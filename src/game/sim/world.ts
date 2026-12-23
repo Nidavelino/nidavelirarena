@@ -588,6 +588,10 @@ function stepFighter(world: World, f: Fighter, dt: number): void {
   const stunned = isStunned(f);
   const px = f.x;
   const pz = f.z;
+  if (f.statuses.some((st) => st.label === "Tempo parado")) {
+    f.speedNow = 0;
+    return;
+  }
 
   // A held ability: fires when the button is let go, or at full charge.
   if (f.charging) {
@@ -716,6 +720,9 @@ function separate(world: World): void {
 
 function stepProjectiles(world: World, dt: number): void {
   for (const p of world.projectiles) {
+    // Time stop freezes enemy projectiles exactly where they are, including their lifetime.
+    const stopped = world.fighters.some((f) => f.team === p.team && f.statuses.some((st) => st.label === "Tempo parado"));
+    if (stopped) continue;
     p.life -= dt;
     const owner = fighterById(world, p.ownerId) ?? null;
     const touching = (e: Fighter) =>
@@ -764,6 +771,8 @@ function stepProjectiles(world: World, dt: number): void {
 
 function stepZones(world: World, dt: number): void {
   for (const zone of world.zones) {
+    const owner = fighterById(world, zone.ownerId);
+    if (owner?.statuses.some((st) => st.label === "Tempo parado")) continue;
     zone.life -= dt;
     zone.acc += dt;
     while (zone.acc >= zone.interval) {

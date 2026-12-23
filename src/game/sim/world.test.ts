@@ -210,3 +210,79 @@ describe("novos personagens", () => {
     expect(sizes[1]!).toBeGreaterThan(sizes[0]! + 1);
   });
 });
+
+
+import { spawnProjectile } from "./world";
+it("o tempo parado conserva posição e vida do projétil inimigo", () => {
+  const { world, a, b } = start(draella, guts);
+  const p = spawnProjectile(world, b, { kind: "orb", speed: 10, radius: 0.3, damage: 5, life: 5 });
+  const x = p.x, z = p.z, life = p.life;
+  a.ult = 100;
+  tryCast(world, a, 4);
+  run(world, 2);
+  expect(p.x).toBe(x);
+  expect(p.z).toBe(z);
+  expect(p.life).toBe(life);
+  run(world, 2);
+  expect(p.life).toBeLessThan(life);
+});
+
+it("cada habilidade dos nove personagens produz um efeito na luta", () => {
+  for (const p1 of Object.values(CHARACTERS)) {
+    for (let index = 0; index < 5; index++) {
+      const { world, a, b } = start(p1, guts);
+      a.hp = p1.maxHp / 2;
+      b.hp = b.maxHp = 10000;
+      b.x = a.x;
+      b.z = a.z + 2.2;
+      a.ult = 100;
+      const beforeHp = a.hp;
+      const beforeX = a.x, beforeZ = a.z;
+      const beforeStatuses = JSON.stringify(a.statuses);
+      world.events = [];
+      expect(tryCast(world, a, index)).toBe(true);
+      run(world, 1.2);
+      const effect = b.hp < 10000 || a.hp !== beforeHp || b.statuses.length > 0 ||
+        JSON.stringify(a.statuses) !== beforeStatuses || world.zones.length > 0 ||
+        world.fighters.length > 2 || world.projectiles.length > 0 ||
+        Math.hypot(a.x - beforeX, a.z - beforeZ) > 0.2;
+      expect(effect, `${p1.name}: ${p1.abilities[index]?.name}`).toBe(true);
+    }
+  }
+});
+
+it("o clone desaparece ao completar seus 10 segundos", () => {
+  const { world, a } = start(severino, guts);
+  tryCast(world, a, 3);
+  run(world, 9.8);
+  expect(world.fighters.length).toBe(3);
+  run(world, 0.4);
+  expect(world.fighters.length).toBe(2);
+});
+
+it("a ultimate aleatória do Severino tem dragão, mecha e horda", () => {
+  for (const [roll, kind] of [[0, "portal"], [0.4, "mecha"], [0.8, "horde"]] as const) {
+    const { world, a } = start(severino, guts);
+    world.rng = () => roll;
+    a.ult = 100;
+    tryCast(world, a, 4);
+    if (kind === "horde") {
+      expect(world.fighters.filter((f) => f.summon)).toHaveLength(4);
+      expect(world.fighters.filter((f) => f.summon).every((f) => f.allowed?.length === 0)).toBe(true);
+    } else {
+      expect(world.zones[0]?.kind).toBe(kind);
+      run(world, 0.9);
+      expect(world.projectiles.length).toBeGreaterThan(0);
+    }
+  }
+});
+
+it("a fera marinha aleatória do Zahir tem três formas", () => {
+  for (const [roll, kind] of [[0, "shark"], [0.4, "jelly"], [0.8, "whale"]] as const) {
+    const { world, a } = start(zahir, guts);
+    world.rng = () => roll;
+    tryCast(world, a, 0);
+    run(world, 0.1);
+    expect(world.projectiles[0]?.kind).toBe(kind);
+  }
+});

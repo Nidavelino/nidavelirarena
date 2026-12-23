@@ -682,6 +682,7 @@ export class Fx {
       if (liveP.has(id)) continue;
       this.sparks(view.object.position.x, view.object.position.y, view.object.position.z, 0xffffff, 6, 5, 0.25);
       this.group.remove(view.object);
+      this.release(view.object);
       this.projectiles.delete(id);
     }
 
@@ -704,6 +705,7 @@ export class Fx {
     for (const [id, view] of this.zones) {
       if (liveZ.has(id)) continue;
       this.group.remove(view.object);
+      this.release(view.object);
       this.zones.delete(id);
     }
 
@@ -723,10 +725,26 @@ export class Fx {
     }
   }
 
+  /** Release only per-view materials. Geometry and the color pools belong to Fx. */
+  private release(object: THREE.Object3D): void {
+    const shared = new Set<THREE.Material>([...Object.values(this.shared), ...this.mats.values()]);
+    const disposed = new Set<THREE.Material>();
+    object.traverse((o) => {
+      if (!(o instanceof THREE.Mesh)) return;
+      const mats = Array.isArray(o.material) ? o.material : [o.material];
+      for (const mat of mats) {
+        if (!shared.has(mat) && !disposed.has(mat)) {
+          mat.dispose();
+          disposed.add(mat);
+        }
+      }
+    });
+  }
+
   clear(): void {
-    for (const view of this.projectiles.values()) this.group.remove(view.object);
+    for (const view of this.projectiles.values()) { this.group.remove(view.object); this.release(view.object); }
     this.projectiles.clear();
-    for (const view of this.zones.values()) this.group.remove(view.object);
+    for (const view of this.zones.values()) { this.group.remove(view.object); this.release(view.object); }
     this.zones.clear();
   }
 

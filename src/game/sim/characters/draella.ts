@@ -111,7 +111,6 @@ export const draella: CharacterDef = {
         f.busy = 0.5;
         emit(world, { type: "burst", x: f.x, y: 0, z: f.z, radius: 10, color: 0x111111, kind: "ult" });
         for (const e of enemiesOf(world, f)) stun(e, TIME_STOP, "Tempo parado", "#a3a3a3");
-        for (const p of world.projectiles) if (p.team !== f.team) p.life = 0;
         addStatus(f, { kind: "haste", label: "Fora do tempo", color: "#34d399", t: TIME_STOP, speed: 1.3 });
         spawnZone(world, f, { kind: "sand", x: 0, z: 0, radius: ARENA_RADIUS, life: TIME_STOP, interval: 99, color: 0x111111, onTick() {} });
       },
