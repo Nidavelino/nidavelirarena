@@ -93,7 +93,7 @@ export function blade(color = 0xdce5ef, length = 1.7, width = 0.17): THREE.Group
   return g;
 }
 
-export function glow(color: number): THREE.MeshStandardMaterial {
+export function glow(color: number): THREE.MeshToonMaterial {
   return plastic(0x15101a, { emissive: color, emissiveIntensity: 1.6 });
 }
 

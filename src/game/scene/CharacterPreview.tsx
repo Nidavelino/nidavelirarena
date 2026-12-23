@@ -7,7 +7,8 @@ import type { World } from "../sim/types";
 import { Rig } from "./rig";
 import { getLook } from "./looks";
 import { Fx } from "./fx";
-import { RetroPass } from "./RetroPass";
+import { ToonPass } from "./ToonPass";
+import { renderBudget, useSettings } from "../settings";
 
 const SHOWCASE: Record<string, number> = { claire: 4, guts: 3, severino: 0, zahir: 0, darkkano: 2, john: 4, ember: 4, bruce: 4, draella: 4 };
 function PreviewStage({ id, cue, paused }: { id: string; cue: number; paused: boolean }) {
@@ -52,16 +53,18 @@ function PreviewStage({ id, cue, paused }: { id: string; cue: number; paused: bo
   return null;
 }
 export function CharacterPreview({ id, cue, paused }: { id:string; cue:number; paused:boolean }) {
+  const settings = useSettings();
+  const budget = renderBudget(settings);
   return <div className="character-preview" role="img" aria-label={`Demonstração de ${getCharacter(id).name}`}>
-    <Canvas flat dpr={1} gl={{antialias:false}} camera={{near:.5,far:80,fov:42}}>
-      <color attach="background" args={["#17131f"]}/>
-      <hemisphereLight args={["#dcc9ec","#543e49",2]}/>
-      <directionalLight position={[3,6,5]} intensity={3}/>
-      <pointLight position={[-4,3,-2]} color={getCharacter(id).color} intensity={12}/>
-      <mesh rotation-x={-Math.PI/2} position={[0,-.04,0]}><circleGeometry args={[7,16]}/><meshStandardMaterial color="#332936" flatShading/></mesh>
-      <mesh rotation-x={-Math.PI/2} position={[0,.008,0]}><ringGeometry args={[2.1,2.15,48]}/><meshBasicMaterial color="#8c6950"/></mesh>
+    <Canvas flat dpr={[1, budget.maxDpr]} gl={{antialias:false}} camera={{near:.5,far:80,fov:42}}>
+      <color attach="background" args={["#2b2470"]}/>
+      <hemisphereLight args={["#b4bcff","#ff9d6e",0.95]}/>
+      <directionalLight position={[3,6,5]} color="#ffe6c4" intensity={2.6}/>
+      <pointLight position={[-4,3,-2]} color={getCharacter(id).color} intensity={5}/>
+      <mesh rotation-x={-Math.PI/2} position={[0,-.04,0]}><circleGeometry args={[7,16]}/><meshBasicMaterial color="#4a3f9a"/></mesh>
+      <mesh rotation-x={-Math.PI/2} position={[0,.008,0]}><ringGeometry args={[2.1,2.15,48]}/><meshBasicMaterial color="#ffb347"/></mesh>
       <PreviewStage id={id} cue={cue} paused={paused}/>
-      <RetroPass/>
+      <ToonPass outline={settings.outlines} scale={budget.scale}/>
     </Canvas>
     <span className="preview-caption">{paused ? "ANIMAÇÃO PAUSADA" : "DEMONSTRAÇÃO DE PODER"}</span>
   </div>;

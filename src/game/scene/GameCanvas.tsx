@@ -1,6 +1,6 @@
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Environment, Lightformer } from "@react-three/drei";
-import { RetroPass } from "./RetroPass";
+import { ToonPass } from "./ToonPass";
+import { getSettings, renderBudget, useSettings } from "../settings";
 import { useEffect, useRef, type RefObject } from "react";
 import * as THREE from "three";
 import type { GameSession } from "../session";
@@ -154,7 +154,7 @@ function Stage({ session, layer, touch, onReady }: { session: GameSession; layer
     );
     cam.lookAt(focus.current.x, focus.current.y + (portrait ? -2.4 : 0.9), focus.current.z);
     // Shake is added after the rig, and replaced each frame, so it never drifts.
-    const s = session.shake * session.shake * 0.35;
+    const s = getSettings().shake ? session.shake * session.shake * 0.35 : 0;
     shakeOff.current.set((Math.random() - 0.5) * s, (Math.random() - 0.5) * s, (Math.random() - 0.5) * s);
     cam.position.add(shakeOff.current);
 
@@ -169,23 +169,18 @@ function Stage({ session, layer, touch, onReady }: { session: GameSession; layer
 }
 
 export default function GameCanvas({ session, layer, touch, onReady }: { session: GameSession; layer: RefObject<HTMLDivElement | null>; touch: boolean; onReady: () => void }) {
+  const settings = useSettings();
+  const budget = renderBudget(settings);
   return (
     <Canvas
       flat
-      dpr={1}
+      dpr={[1, budget.maxDpr]}
       gl={{ antialias: false, powerPreference: "high-performance" }}
       camera={{ fov: FOV_WIDE, near: 0.5, far: 300, position: [0, 5, -18] }}
     >
-      <color attach="background" args={["#0c1220"]} />
-      <Environment resolution={64} environmentIntensity={0.7}>
-        <color attach="background" args={["#172030"]} />
-        <Lightformer form="rect" intensity={2.2} color="#b5c6e4" position={[0, 6, 0]} rotation-x={Math.PI / 2} scale={[14, 14, 1]} />
-        <Lightformer form="rect" intensity={3} color="#eea46c" position={[-6, 1, -7]} scale={[10, 4, 1]} />
-        <Lightformer form="rect" intensity={1.4} color="#7099c7" position={[7, 1.5, 6]} rotation-y={Math.PI} scale={[10, 4, 1]} />
-        <Lightformer form="rect" intensity={0.9} color="#7b6b74" position={[0, -5, 0]} rotation-x={-Math.PI / 2} scale={[14, 14, 1]} />
-      </Environment>
+      <color attach="background" args={["#2a1f6e"]} />
       <Stage session={session} layer={layer} touch={touch} onReady={onReady} />
-      <RetroPass />
+      <ToonPass outline={settings.outlines} scale={budget.scale} />
     </Canvas>
   );
 }

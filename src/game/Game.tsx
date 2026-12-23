@@ -4,7 +4,10 @@ import GameCanvas from "./scene/GameCanvas";
 import { CHARACTERS } from "./sim/characters";
 import { GameSession, type MatchConfig } from "./session";
 import { Hud } from "./ui/Hud";
+import { Home } from "./ui/Home";
 import { Menu } from "./ui/Menu";
+import { VersusScreen } from "./scene/VersusScreen";
+import { setSettings, useSettings } from "./settings";
 
 const TOUCH_LOOK = 1.7;
 
@@ -14,7 +17,9 @@ export function Game() {
   const [config, setConfig] = useState<MatchConfig>({ player: "claire", enemy: "guts", difficulty: "normal" });
   const [session, setSession] = useState<GameSession | null>(null);
   const [ready, setReady] = useState(false);
-  const [muted, setMuted] = useState(false);
+  const [screen, setScreen] = useState<"home" | "select" | "versus">("home");
+  const settings = useSettings();
+  const muted = !settings.sound;
   const [touch, setTouch] = useState(() => window.matchMedia("(pointer: coarse)").matches);
   const layer = useRef<HTMLDivElement>(null);
   const lookId = useRef(-1);
@@ -63,7 +68,23 @@ export function Game() {
 
   const onReady = useCallback(() => setReady(true), []);
 
-  if (!session) return <Menu initial={config} onStart={start} />;
+  useEffect(() => {
+    sfx.current?.setMuted(muted);
+  }, [muted]);
+
+  // Before every fight the two fighters pose on the versus screen.
+  const versus = (cfg: MatchConfig) => {
+    sfx.current?.unlock();
+    setConfig(cfg);
+    setSession(null);
+    setScreen("versus");
+  };
+
+  if (!session) {
+    if (screen === "home") return <Home onDuel={() => setScreen("select")} />;
+    if (screen === "versus") return <VersusScreen config={config} onDone={() => start(config)} />;
+    return <Menu initial={config} onStart={versus} onBack={() => setScreen("home")} />;
+  }
   const input = session.input;
 
   return (
@@ -102,13 +123,12 @@ export function Game() {
         session={session}
         touch={touch}
         muted={muted}
-        onMute={() => {
-          const m = !muted;
-          setMuted(m);
-          sfx.current?.setMuted(m);
+        onMute={() => setSettings({ sound: muted })}
+        onRematch={() => versus(config)}
+        onMenu={() => {
+          setSession(null);
+          setScreen("select");
         }}
-        onRematch={() => start(config)}
-        onMenu={() => setSession(null)}
       />
       {!ready && (
         <div className="menu-sky absolute inset-0 flex items-center justify-center">

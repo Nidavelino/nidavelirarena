@@ -246,25 +246,62 @@ body {
   }
 }
 
-/* PSX: crisp type, beveled frames and a quiet backdrop; HUD stays full resolution. */
-@theme inline {
-  --font-display: Georgia, "Times New Roman", serif;
+/* Anime: vivid sunset palette, thick ink borders and hard comic shadows. */
+:root {
+  --background: oklch(0.2 0.09 285);
+  --card: oklch(0.27 0.1 285);
+  --primary: oklch(0.82 0.18 70);
+  --primary-foreground: oklch(0.18 0.06 290);
+  --secondary: oklch(0.36 0.12 285);
+  --muted: oklch(0.32 0.08 285);
+  --muted-foreground: oklch(0.84 0.05 290);
+  --accent: oklch(0.7 0.22 15);
+  --ring: oklch(0.82 0.18 70);
+  --ink: oklch(0.13 0.06 290);
 }
 .menu-sky {
-  background: radial-gradient(ellipse at 50% 0%, oklch(0.30 0.06 25), transparent 65%), oklch(0.15 0.025 260);
+  background:
+    repeating-conic-gradient(from 0deg at 50% 12%, oklch(1 0 0 / 5%) 0deg 5deg, transparent 5deg 14deg),
+    radial-gradient(ellipse at 50% 0%, oklch(0.78 0.18 55) 0%, oklch(0.56 0.22 5) 32%, oklch(0.3 0.16 295) 68%, oklch(0.2 0.09 285) 100%);
+}
+.title-ink {
+  font-style: italic;
+  text-shadow: 3px 3px 0 var(--ink), -1px -1px 0 var(--ink), 1px -1px 0 var(--ink), -1px 1px 0 var(--ink);
 }
 .menu-sky section {
-  border-radius: 3px;
-  border: 2px solid oklch(0.49 0.035 70);
-  background: oklch(0.21 0.025 300);
-  box-shadow: inset 2px 2px oklch(0.66 0.025 80 / 20%), 4px 4px oklch(0.08 0.01 300);
+  border-radius: 14px;
+  border: 3px solid var(--ink);
+  background: oklch(0.27 0.1 285 / 94%);
+  box-shadow: 6px 6px 0 var(--ink);
   backdrop-filter: none;
 }
-.menu-sky h1, .menu-sky h2, .menu-sky .font-display { font-weight: 900; }
-.menu-sky button { border-radius: 2px; }
-.menu-sky button[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--primary); }
-.character-preview { position: relative; height: 250px; overflow: hidden; border: 1px solid var(--border); background: var(--background); }
-.character-preview canvas { image-rendering: pixelated; }
-.preview-caption { position:absolute; bottom:9px; left:12px; font: 10px monospace; letter-spacing: .16em; color: var(--primary); pointer-events:none; }
-.preview-control { border:1px solid var(--border); background:var(--secondary); color:var(--foreground); font: 11px monospace; padding:8px 12px; }
+.mode-button {
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  background: linear-gradient(100deg, var(--primary), oklch(0.74 0.2 40));
+  color: var(--primary-foreground);
+  box-shadow: 6px 6px 0 var(--ink);
+  transform: skewX(-6deg);
+  transition: transform 0.12s, box-shadow 0.12s, filter 0.12s;
+}
+.mode-button:hover, .mode-button:focus-visible { filter: brightness(1.1); transform: skewX(-6deg) translate(-2px, -2px); box-shadow: 8px 8px 0 var(--ink); }
+.mode-button:active { transform: skewX(-6deg) translate(3px, 3px); box-shadow: 2px 2px 0 var(--ink); }
+.mode-chip { border: 2px solid var(--ink); border-radius: 10px; background: var(--secondary); color: var(--foreground); box-shadow: 3px 3px 0 var(--ink); }
+.setting-row { border: 2px solid var(--ink); border-radius: 10px; background: oklch(0.22 0.09 285); width: 100%; }
+.character-preview { position: relative; height: 250px; overflow: hidden; border: 3px solid var(--ink); border-radius: 12px; background: var(--background); }
+.preview-caption { position: absolute; bottom: 9px; left: 12px; font-size: 11px; font-weight: 900; letter-spacing: 0.14em; color: var(--primary); text-shadow: 1px 1px 0 var(--ink); pointer-events: none; }
+.preview-control { border: 2px solid var(--ink); border-radius: 10px; background: var(--secondary); color: var(--foreground); font-size: 12px; font-weight: 800; padding: 8px 12px; box-shadow: 3px 3px 0 var(--ink); }
 @media (max-width: 600px) { .character-preview { height: 220px; } }
+
+/* Versus screen. */
+.versus-card { position: absolute; display: flex; flex-direction: column; gap: 2px; animation: versus-in 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+.versus-left { left: 5%; top: 8%; align-items: flex-start; text-align: left; }
+.versus-right { right: 5%; bottom: 22%; align-items: flex-end; text-align: right; animation-delay: 0.15s; }
+.versus-card p { text-shadow: 2px 2px 0 var(--ink); }
+.versus-vs { position: absolute; left: 50%; top: 46%; translate: -50% -50%; font-size: clamp(64px, 14vw, 150px); line-height: 1; color: var(--primary); animation: versus-pop 0.45s 0.35s cubic-bezier(0.2, 1.8, 0.4, 1) both; }
+.versus-timer { height: 6px; width: min(260px, 60vw); border-radius: 99px; border: 2px solid var(--ink); background: var(--primary); transform-origin: left; animation: versus-timer linear both; }
+@keyframes versus-in { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes versus-pop { from { opacity: 0; scale: 3; } to { opacity: 1; scale: 1; } }
+@keyframes versus-timer { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) { .versus-card, .versus-vs { animation: none; } }
+@media (orientation: portrait) { .versus-left { top: 2%; } .versus-right { bottom: 15%; } }

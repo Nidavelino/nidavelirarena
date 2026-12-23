@@ -5,7 +5,7 @@ import { box, canvasTexture, plastic } from "./rig";
 
 /** Direction the sun shines from; the key light and the sky disc share it. */
 export const SUN_DIR = new THREE.Vector3(-0.55, 0.42, -0.72).normalize();
-export const FOG_COLOR = 0x171c2b;
+export const FOG_COLOR = 0x8a4a92;
 
 function rng(seed: number): () => number {
   let a = seed;
@@ -23,13 +23,13 @@ function skyTexture(): THREE.CanvasTexture {
   if (ctx) {
     // Top of the canvas is the zenith.
     const g = ctx.createLinearGradient(0, 0, 0, 512);
-    g.addColorStop(0, "#090e1b");
-    g.addColorStop(0.28, "#10192c");
-    g.addColorStop(0.42, "#1e2940");
-    g.addColorStop(0.5, "#34425a");
-    g.addColorStop(0.54, "#29344a");
-    g.addColorStop(0.7, "#161e30");
-    g.addColorStop(1, "#0c1220");
+    g.addColorStop(0, "#141a63");
+    g.addColorStop(0.28, "#3a2a94");
+    g.addColorStop(0.42, "#b0388f");
+    g.addColorStop(0.5, "#ffa24a");
+    g.addColorStop(0.54, "#e0567c");
+    g.addColorStop(0.7, "#6b3192");
+    g.addColorStop(1, "#2a1f6e");
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, 16, 512);
   }
@@ -39,7 +39,7 @@ function skyTexture(): THREE.CanvasTexture {
 }
 
 function floorTexture(): THREE.CanvasTexture {
-  const tex = canvasTexture(512, (ctx, s) => {
+  const tex = canvasTexture(1024, (ctx, s) => {
     const r = rng(42);
     const c = s / 2;
     ctx.fillStyle = "#6f6a7c";
@@ -63,7 +63,7 @@ function floorTexture(): THREE.CanvasTexture {
         ctx.closePath();
         ctx.fill();
         ctx.strokeStyle = "rgba(30,24,44,0.75)";
-        ctx.lineWidth = 4;
+        ctx.lineWidth = 7;
         ctx.stroke();
       }
     }
@@ -102,7 +102,7 @@ function floorTexture(): THREE.CanvasTexture {
       ctx.fillRect(x, y, 2 + r() * 3, 2 + r() * 3);
     }
   });
-  tex.anisotropy = 1;
+  tex.anisotropy = 8;
   return tex;
 }
 
@@ -113,7 +113,7 @@ export interface Arena {
   dispose: () => void;
 }
 
-/** Moonlit dark-fantasy courtyard with braziers and distant mist. */
+/** Floating courtyard under a vivid anime sunset, with braziers and pink clouds. */
 export function buildArena(): Arena {
   const group = new THREE.Group();
   const r = rng(7);
@@ -128,17 +128,18 @@ export function buildArena(): Arena {
   group.add(sky);
   const sunDisc = new THREE.Mesh(
     new THREE.CircleGeometry(7, 24),
-    new THREE.MeshBasicMaterial({ color: new THREE.Color(.7, .82, 1.0), fog: false, toneMapped: false, depthWrite: false }),
+    new THREE.MeshBasicMaterial({ color: new THREE.Color(1.6, 1.25, 0.7), fog: false, toneMapped: false, depthWrite: false }),
   );
   sunDisc.position.copy(SUN_DIR).multiplyScalar(240);
-  sunDisc.position.y = 115;
+  sunDisc.position.y = 58;
   sunDisc.lookAt(0, 10, 0);
   sunDisc.rotation.z = Math.PI / 8;
   sunDisc.renderOrder = -9;
   group.add(sunDisc);
 
   // Key light.
-  const sun = new THREE.DirectionalLight(0xb7c9ee, 2.3);
+  const sun = new THREE.DirectionalLight(0xffe6c4, 2.6);
+  group.add(new THREE.HemisphereLight(0xb4bcff, 0xff9d6e, 0.95));
   sun.position.copy(SUN_DIR).multiplyScalar(70);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
@@ -155,7 +156,7 @@ export function buildArena(): Arena {
   group.add(sun, sun.target);
 
   // Floor.
-  const stoneSide = plastic(0x4a4458, { roughness: 0.9 });
+  const stoneSide = plastic(0x6a5f92, { roughness: 0.9 });
   const top = floorTexture();
   const floor = new THREE.Mesh(
     new THREE.CylinderGeometry(R + 3, R + 1, 3, 64),
@@ -194,7 +195,7 @@ export function buildArena(): Arena {
     q.setFromAxisAngle(up, a);
     m.compose(new THREE.Vector3(Math.sin(a) * (R + 1.4), tall / 2, Math.cos(a) * (R + 1.4)), q, new THREE.Vector3(1, tall, 1));
     rim.setMatrixAt(i, m);
-    const v = 0.3 + r() * 0.12;
+    const v = 0.46 + r() * 0.14;
     rim.setColorAt(i, col.setRGB(v + 0.03, v, v + 0.1));
   }
   rim.castShadow = true;
@@ -203,8 +204,8 @@ export function buildArena(): Arena {
 
   // Pillars with crystals, alternating the two corner colors.
   const crystals: THREE.Mesh[] = [];
-  const pillarMat = plastic(0x5b546c, { roughness: 0.85 });
-  const capMat = plastic(0x7b7390, { roughness: 0.7 });
+  const pillarMat = plastic(0x7a6fa6, { roughness: 0.85 });
+  const capMat = plastic(0xa79cd0, { roughness: 0.7 });
   const warm = new THREE.MeshStandardMaterial({ color: 0x40120a, emissive: 0xff7a3c, emissiveIntensity: 2.4 });
 
   for (let i = 0; i < 8; i++) {
@@ -218,14 +219,14 @@ export function buildArena(): Arena {
     pillar.add(box(1.9, h, 1.9, pillarMat, 0, h / 2, 0));
     pillar.add(box(2.5, 0.6, 2.5, capMat, 0, 0.3, 0));
     pillar.add(box(2.4, 0.5, 2.4, capMat, 0, h + 0.25, 0));
-    const banner = box(1.3, 3.2, 0.08, plastic(i % 2 === 0 ? 0x581a22 : 0x262538, { roughness: 0.9 }), 0, h - 2.2, -1.0);
+    const banner = box(1.3, 3.2, 0.08, plastic(i % 2 === 0 ? 0xd4263f : 0x2f52c8, { roughness: 0.9 }), 0, h - 2.2, -1.0);
     pillar.add(banner);
     const crystal = new THREE.Mesh(new THREE.ConeGeometry(0.42, 1.5, 5), warm);
     crystal.position.set(0, h + 1.6, 0);
     pillar.add(crystal);
     const brazier = new THREE.Mesh(new THREE.CylinderGeometry(.7,.4,.4,8),plastic(0x382d29,{metalness:.5}));
     brazier.position.set(0,h+.85,0);pillar.add(brazier);
-    if(i%2===0){const fireLight=new THREE.PointLight(0xff8b42,28,22,2);fireLight.position.set(px,h+1,pz);group.add(fireLight);}
+    if(i%2===0){const fireLight=new THREE.PointLight(0xff8b42,14,22,2);fireLight.position.set(px,h+1,pz);group.add(fireLight);}
     // Only the shaft casts a shadow.
     pillar.children.forEach((c, n) => {
       if (n > 0) c.castShadow = false;
@@ -244,8 +245,8 @@ export function buildArena(): Arena {
     const s = 6 + r() * 16;
     m.compose(new THREE.Vector3(Math.sin(a) * d, -26 + r() * 30, Math.cos(a) * d), q.identity(), new THREE.Vector3(s * (1.4 + r()), s * 0.45, s));
     cloudMesh.setMatrixAt(i, m);
-    const v = 0.13 + r() * 0.09;
-    cloudMesh.setColorAt(i, col.setRGB(v, v * 0.78, v * 0.9));
+    const v = 0.7 + r() * 0.3;
+    cloudMesh.setColorAt(i, col.setRGB(v, v * 0.62, v * 0.78));
   }
   clouds.add(cloudMesh);
   group.add(clouds);
@@ -260,7 +261,7 @@ export function buildArena(): Arena {
     q.setFromEuler(new THREE.Euler(r() * 0.6, r() * 3, r() * 0.6));
     m.compose(new THREE.Vector3(Math.sin(a) * d, -8 + r() * 24, Math.cos(a) * d), q, new THREE.Vector3(s, s * (0.6 + r() * 0.8), s));
     rockMesh.setMatrixAt(i, m);
-    const v = 0.22 + r() * 0.12;
+    const v = 0.38 + r() * 0.14;
     rockMesh.setColorAt(i, col.setRGB(v + 0.04, v, v + 0.1));
   }
   rocks.add(rockMesh);

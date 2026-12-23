@@ -39,4 +39,5 @@ use the editor.
 - Held abilities use `AbilityDef.charge` and the input hold bitmask; the simulation releases them, not UI timers. Why: keyboard, touch and bots use the same charge rules.
 - Summons use `spawnFighter` with a finite lifetime and allowed ability slots; only primary fighters decide rounds and timeout health. Why: clones cannot keep a defeated player in the match or survive a round reset.
 
-- PSX rendering is one nearest-filtered low-resolution pass in `RetroPass`; the HUD stays full resolution. Why: one stable render pipeline keeps mobile cost low and text readable.
+- Rendering is one cel-shaded pipeline: `plastic()` in `scene/rig.ts` makes every toon material, and `ToonPass` renders the scene to one target and inks depth-edge outlines in a single pass; the HUD is DOM. Why: per-mesh outline hulls would double the draw calls on phones.
+- Device preferences (sound, outlines, shake, image quality) live in `src/game/settings.ts` and are read through `useSettings`/`getSettings`. Why: the menu, the preview, the versus screen and the fight share them without prop drilling.

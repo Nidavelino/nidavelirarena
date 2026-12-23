@@ -208,7 +208,7 @@ export class Fx {
     },
     blackwave: (p) => {
       const g = new THREE.Group();
-      g.add(this.part(this.solid(0x12001f, 1), p.radius * 2, 1.7, 0.25), this.part(this.solid(0x9333ea, 2.6), p.radius * 2.1, 1.8, 0.08, 0, 0, -0.15));
+      g.add(this.part(this.solid(0x12001f, 1), p.radius * 2, 1.7, 0.25), this.part(this.solid(0x9333ea, 1.2), p.radius * 2.1, 1.8, 0.08, 0, 0, -0.15));
       return { object: g, update: (pr, _t, fx) => fx.sparks(pr.x, pr.y, pr.z, 0x9333ea, 2, 5, 0.4) };
     },
     orb: (p) => {

@@ -1,4 +1,4 @@
-import { Lock, Swords } from "lucide-react";
+import { ArrowLeft, Lock, Swords } from "lucide-react";
 import { useState } from "react";
 import { ROSTER, type RosterEntry } from "../roster";
 import type { MatchConfig } from "../session";
@@ -28,7 +28,7 @@ function BlockHead({ entry, size }: { entry: RosterEntry; size: number }) {
   );
 }
 
-export function Menu({ initial, onStart }: { initial: MatchConfig; onStart: (cfg: MatchConfig) => void }) {
+export function Menu({ initial, onStart, onBack }: { initial: MatchConfig; onStart: (cfg: MatchConfig) => void; onBack: () => void }) {
   const [cue, setCue] = useState(0);
   const [paused, setPaused] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const [player, setPlayer] = useState(initial.player);
@@ -40,9 +40,15 @@ export function Menu({ initial, onStart }: { initial: MatchConfig; onStart: (cfg
   return (
     <div className="menu-sky fixed inset-0 overflow-y-auto">
       <div className="mx-auto flex min-h-full w-full max-w-5xl flex-col gap-5 px-4 py-6 sm:px-6 sm:py-10">
-        <header className="text-center">
-          <p className="text-xs font-bold uppercase tracking-[0.3em] text-accent">Fantasia sombria · Combate de impacto</p>
-          <h1 className="font-display text-5xl leading-none text-primary drop-shadow-lg sm:text-7xl">Arena de Aurin</h1>
+        <header className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3">
+          <button type="button" onClick={onBack} className="mode-chip flex items-center gap-2 px-3 py-2 text-sm font-bold">
+            <ArrowLeft className="size-4" aria-hidden />
+            Modos
+          </button>
+          <div className="min-w-0">
+            <p className="text-xs font-bold uppercase tracking-[0.3em] text-accent">Modo 1x1</p>
+            <h1 className="title-ink truncate font-display text-3xl leading-none text-primary sm:text-5xl">Arena de Aurin</h1>
+          </div>
         </header>
 
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">

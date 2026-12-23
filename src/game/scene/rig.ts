@@ -10,23 +10,30 @@ export function canvasTexture(size: number, draw: (ctx: CanvasRenderingContext2D
   if (ctx) draw(ctx, size);
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 1;
-  tex.magFilter = THREE.NearestFilter;
-  tex.minFilter = THREE.NearestFilter;
-  tex.generateMipmaps = false;
+  tex.anisotropy = 4;
   return tex;
 }
 
 export { hex };
 
-export function plastic(color: number, extra: THREE.MeshStandardMaterialParameters = {}): THREE.MeshStandardMaterial {
-  const mat = new THREE.MeshStandardMaterial({ color, flatShading: true, roughness: 0.85, metalness: 0.02, ...extra });
-  mat.onBeforeCompile = (shader) => {
-    shader.vertexShader = shader.vertexShader.replace("#include <project_vertex>", `#include <project_vertex>
-      vec2 snapGrid = vec2(840.0, 600.0);
-      gl_Position.xy = floor(gl_Position.xy / gl_Position.w * snapGrid + 0.5) / snapGrid * gl_Position.w;`);
-  };
-  mat.customProgramCacheKey = () => "aurin-psx";
+let ramp: THREE.DataTexture | null = null;
+/** Three hard bands of light: shadow, mid, lit. Shared by every toon material. */
+function toonRamp(): THREE.DataTexture {
+  if (!ramp) {
+    ramp = new THREE.DataTexture(new Uint8Array([92, 186, 255]), 3, 1, THREE.RedFormat);
+    ramp.minFilter = THREE.NearestFilter;
+    ramp.magFilter = THREE.NearestFilter;
+    ramp.needsUpdate = true;
+  }
+  return ramp;
+}
+
+/** The cel-shaded surface every character and arena block uses. */
+export function plastic(color: number, extra: THREE.MeshStandardMaterialParameters = {}): THREE.MeshToonMaterial {
+  const { roughness: _r, metalness, flatShading: _f, ...rest } = extra;
+  const mat = new THREE.MeshToonMaterial({ color, gradientMap: toonRamp(), ...(rest as THREE.MeshToonMaterialParameters) });
+  // Metal reads as a brighter, cooler tint; toon light has no reflections.
+  if (metalness !== undefined && metalness >= 0.5 && !rest.map) mat.color.lerp(new THREE.Color(0xdfe9ff), 0.18);
   return mat;
 }
 
@@ -39,7 +46,7 @@ export function box(w: number, h: number, d: number, material: THREE.Material | 
 }
 
 function limb(top: number, bottom: number, h: number, material: THREE.Material, x: number, y: number, z: number): THREE.Mesh {
-  const mesh = new THREE.Mesh(new THREE.CylinderGeometry(top, bottom, h, 5), material);
+  const mesh = new THREE.Mesh(new THREE.CylinderGeometry(top, bottom, h, 8), material);
   mesh.position.set(x, y, z);
   mesh.castShadow = true;
   return mesh;
@@ -63,12 +70,26 @@ export interface LookDef {
   build: (rig: Rig) => ((f: Fighter, time: number, dt: number) => void) | void;
 }
 
+interface Stance { ax?: number; az?: number; bx?: number; bz?: number; lx?: number; rx?: number; lean?: number; twist?: number; headX?: number }
+/** Signature pose of each fighter on the versus screen. */
+const VERSUS_POSE: Record<string, Stance> = {
+  claire: { ax: -1.9, az: 0.35, bx: -0.3, bz: -0.2, headX: 0.1, twist: -0.25 },
+  guts: { bx: -2.4, bz: -0.4, ax: -0.3, az: 0.55, lean: -0.1, twist: 0.3 },
+  severino: { ax: -0.5, az: 1.0, bx: -0.5, bz: -1.0, headX: -0.2, lean: -0.12 },
+  zahir: { ax: -2.5, az: 0.6, bx: 0, bz: -0.3, twist: -0.2, lean: -0.1 },
+  darkkano: { bx: -0.9, bz: 0.5, ax: -0.4, az: 0.2, lean: 0.3, twist: 0.5, lx: 0.35, rx: -0.35, headX: 0.15 },
+  john: { ax: -1.5, bx: -1.5, az: 0.5, bz: -0.5, lx: 0.2, rx: -0.2 },
+  ember: { bx: -2.9, bz: -0.2, ax: -0.8, az: 0.3, lean: -0.15, headX: -0.2 },
+  bruce: { ax: -1.2, az: -0.7, bx: -1.2, bz: 0.7, headX: -0.05 },
+  draella: { ax: -1.5, az: -0.1, bx: -1.4, bz: 0.9, twist: 0.6 },
+};
+
 const ease = (p: number) => 1 - (1 - p) * (1 - p);
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
 /**
- * A faceted PSX figure: head, torso, two arms, two legs, each on a
+ * A cel-shaded figure: head, torso, two arms, two legs, each on a
  * pivot. Faces +Z; its right hand is on -X. Looks attach parts to the pivots.
  */
 export class Rig {
@@ -83,8 +104,8 @@ export class Rig {
   handL = new THREE.Group();
   handR = new THREE.Group();
   ring: THREE.Mesh;
-  skinMats: THREE.MeshStandardMaterial[] = [];
-  flashMats: THREE.MeshStandardMaterial[] = [];
+  skinMats: THREE.MeshToonMaterial[] = [];
+  flashMats: THREE.MeshToonMaterial[] = [];
   baseScale: number;
   /** Extra size multiplier a look may drive (a transformation). */
   grow = 1;
@@ -100,7 +121,7 @@ export class Rig {
     const skin = plastic(look.skin);
     this.skinMats.push(skin);
 
-    const faceTex = canvasTexture(128, (ctx, s) => {
+    const faceTex = canvasTexture(256, (ctx, s) => {
       ctx.fillStyle = hex(look.skin);
       ctx.fillRect(0, 0, s, s);
       look.face(ctx, s);
@@ -111,11 +132,11 @@ export class Rig {
     this.head.add(headMesh);
 
     const torsoMat = plastic(look.torso);
-    let chestMat: THREE.MeshStandardMaterial = torsoMat;
+    let chestMat: THREE.MeshToonMaterial = torsoMat;
     if (look.chest) {
       const paint = look.chest;
       chestMat = plastic(0xffffff, {
-        map: canvasTexture(128, (ctx, s) => {
+        map: canvasTexture(256, (ctx, s) => {
           ctx.fillStyle = hex(look.torso);
           ctx.fillRect(0, 0, s, s);
           paint(ctx, s);
@@ -135,7 +156,7 @@ export class Rig {
     if (look.sleeve) {
       const paint = look.sleeve;
       armMat = plastic(0xffffff, {
-        map: canvasTexture(128, (ctx, s) => {
+        map: canvasTexture(256, (ctx, s) => {
           ctx.fillStyle = hex(look.arms);
           ctx.fillRect(0, 0, s, s);
           paint(ctx, s);
@@ -331,6 +352,19 @@ export class Rig {
       const entry = Math.min(1,time % 3);
       ax-=entry*.35; bx-=entry*.3; twist+=Math.sin(time*2)*.12;
     }
+    const stance = f.vars["versus"] === 1 ? VERSUS_POSE[f.def.id] : undefined;
+    if (stance) {
+      const sway = Math.sin(time * 1.8 + f.id) * 0.05;
+      ax = (stance.ax ?? 0) + sway;
+      bx = (stance.bx ?? 0) - sway;
+      az = stance.az ?? 0.06;
+      bz = stance.bz ?? -0.06;
+      lx = stance.lx ?? 0;
+      rx = stance.rx ?? 0;
+      lean = stance.lean ?? 0;
+      twist = (stance.twist ?? 0) + sway * 0.6;
+      headX = stance.headX ?? 0;
+    }
     if (f.statuses.some((s) => s.stun === true)) {
       ax = 0.15;
       bx = 0.15;
@@ -389,7 +423,7 @@ export class Rig {
       mesh.geometry.dispose();
       const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
       for (const m of mats) {
-        const map = (m as THREE.MeshStandardMaterial).map;
+        const map = (m as THREE.MeshToonMaterial).map;
         if (map) map.dispose();
         m.dispose();
       }
