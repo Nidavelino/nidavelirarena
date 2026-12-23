@@ -3,7 +3,7 @@ import { box, canvasTexture, plastic, type LookDef } from "../rig";
 
 const SKIN = 0xf3dcd4;
 const COAT = 0x4a0f22;
-const HAIR = 0xe9e4ee;
+const HAIR = 0xdc143c;
 const BLOOD = 0xff2d55;
 
 function veins(ctx: CanvasRenderingContext2D, s: number, seed: number, count: number): void {
@@ -85,7 +85,7 @@ export const claireLook: LookDef = {
     // Cover the middle so the veins stay at the temples and jaw.
     ctx.fillStyle = "#f3dcd4";
     ctx.fillRect(s * 0.22, s * 0.2, s * 0.56, s * 0.62);
-    ctx.fillStyle = "#e9e4ee";
+    ctx.fillStyle = "#dc143c";
     ctx.fillRect(0, 0, s, s * 0.2);
     ctx.fillRect(0, 0, s * 0.14, s * 0.55);
     ctx.fillRect(s * 0.86, 0, s * 0.14, s * 0.55);
@@ -134,7 +134,7 @@ export const claireLook: LookDef = {
     rig.head.add(box(0.7, 0.62, 0.14, hair, 0, 0.33, -0.3));
     rig.head.add(box(0.1, 0.5, 0.56, hair, -0.33, 0.36, -0.02));
     rig.head.add(box(0.1, 0.5, 0.56, hair, 0.33, 0.36, -0.02));
-    rig.head.add(box(0.24, 0.1, 0.1, glow, 0.2, 0.74, 0.18));
+    rig.head.add(box(0.24, 0.1, 0.1, gold, 0.2, 0.74, 0.18));
 
     // Coat: short sleeves, collar, tails and a belt of vials.
     rig.armL.add(box(0.56, 0.36, 0.56, coat, 0, -0.16, 0));

@@ -97,7 +97,7 @@ function Bar({ f, wins, winsNeeded, flip, testId }: { f: FighterSnap; wins: numb
       <div className={`flex min-h-5 flex-wrap gap-1 ${flip ? "justify-end" : ""}`}>
         {f.statuses.map((s) => (
           <span key={s.kind} className="rounded-full bg-background/75 px-1.5 py-0.5 text-[10px] font-bold leading-none" style={{ color: s.color }}>
-            {s.label} {Math.ceil(s.t)}s
+            {s.label}{s.t < 600 ? ` ${Math.ceil(s.t)}s` : ""}
           </span>
         ))}
       </div>
@@ -123,7 +123,11 @@ function AbilityButton({ session, index, cd, ult, size, showKey }: { session: Ga
         e.preventDefault();
         e.stopPropagation();
         session.input.pressAbility(index);
+        session.input.holdAbility(index, true);
       }}
+      onPointerUp={() => session.input.holdAbility(index, false)}
+      onPointerCancel={() => session.input.holdAbility(index, false)}
+      onPointerLeave={() => session.input.holdAbility(index, false)}
       className={`pointer-events-auto relative flex touch-none items-center justify-center overflow-hidden rounded-full border-2 shadow-lg ${
         isUlt ? "border-primary bg-primary text-primary-foreground" : "border-foreground/40 bg-secondary text-secondary-foreground"
       } ${ready && isUlt ? "ult-ready" : ""}`}

@@ -67,16 +67,36 @@ function makeFighter(world: World, def: CharacterDef, team: number, isBot: boole
     dead: false,
     grounded: true,
     speedNow: 0,
-    intent: { mx: 0, mz: 0, jump: false, attack: false, ability: -1 },
+    intent: { mx: 0, mz: 0, jump: false, attack: false, ability: -1, hold: 0 },
     ai: { thinkT: 0, strafe: 1, mode: "approach", modeT: 0, attack: false },
+    vars: {},
+    charging: null,
+    summon: false,
+    lifeT: Infinity,
+    allowed: null,
   };
   world.fighters.push(f);
+  def.onSpawn?.(world, f);
   return f;
 }
 
-/** Adds a fighter mid-match (a clone, a summon). It fights for `team`. */
-export function spawnFighter(world: World, def: CharacterDef, team: number, x: number, z: number, yaw: number): Fighter {
-  return makeFighter(world, def, team, true, x, z, yaw);
+/** Adds a clone or minion for `life` seconds. It fights for `team` with the `allowed` ability slots. */
+export function spawnFighter(world: World, def: CharacterDef, team: number, x: number, z: number, yaw: number, o: { life: number; allowed?: number[] }): Fighter {
+  const f = makeFighter(world, def, team, true, x, z, yaw);
+  f.summon = true;
+  f.lifeT = o.life;
+  f.allowed = o.allowed ?? [];
+  clampToArena(f);
+  return f;
+}
+
+export function clampToArena(f: { x: number; z: number }): void {
+  const r = Math.hypot(f.x, f.z);
+  const max = ARENA_RADIUS - FIGHTER_RADIUS;
+  if (r > max) {
+    f.x *= max / r;
+    f.z *= max / r;
+  }
 }
 
 export function createWorld(cfg: WorldConfig): World {
@@ -107,6 +127,7 @@ function resetRound(world: World): void {
   world.projectiles.length = 0;
   world.zones.length = 0;
   world.timers.length = 0;
+  world.fighters = world.fighters.filter((f) => !f.summon);
   for (const f of world.fighters) {
     f.x = f.spawn.x;
     f.z = f.spawn.z;
@@ -123,6 +144,9 @@ function resetRound(world: World): void {
     f.dead = false;
     f.grounded = true;
     f.anim = { name: "idle", t: 0, dur: 1 };
+    f.vars = {};
+    f.charging = null;
+    f.def.onSpawn?.(world, f);
   }
   world.round += 1;
   world.roundTime = ROUND_TIME;
@@ -173,15 +197,17 @@ export interface Mods {
   damage: number;
   attackSpeed: number;
   lifesteal: number;
+  resist: number;
 }
 
 export function mods(f: Fighter): Mods {
-  const m: Mods = { speed: 1, damage: 1, attackSpeed: 1, lifesteal: 0 };
+  const m: Mods = { speed: 1, damage: 1, attackSpeed: 1, lifesteal: 0, resist: 1 };
   for (const s of f.statuses) {
     if (s.speed !== undefined) m.speed *= s.speed;
     if (s.damage !== undefined) m.damage *= s.damage;
     if (s.attackSpeed !== undefined) m.attackSpeed *= s.attackSpeed;
     if (s.lifesteal !== undefined) m.lifesteal += s.lifesteal;
+    if (s.resist !== undefined) m.resist *= s.resist;
   }
   return m;
 }
@@ -197,6 +223,19 @@ export function addStatus(f: Fighter, s: Omit<Status, "dur"> & { dur?: number })
 
 export function setAnim(f: Fighter, name: string, dur: number): void {
   f.anim = { name, t: 0, dur };
+}
+
+export function stun(f: Fighter, t: number, label = "Atordoado", color = "#fde047"): void {
+  addStatus(f, { kind: "stun", label, color, t, stun: true });
+}
+
+export function slow(f: Fighter, t: number, factor = 0.55): void {
+  addStatus(f, { kind: "slow", label: "Lento", color: "#7dd3fc", t, speed: factor });
+}
+
+/** Damage over time from `src`. */
+export function burn(f: Fighter, src: Fighter, dps: number, t: number, label = "Queimando", color = "#fb923c"): void {
+  addStatus(f, { kind: "burn", label, color, t, dps, acc: 0, srcId: src.id });
 }
 
 /** Turns toward the nearest enemy within `range` (aim assist); returns it. */
@@ -236,7 +275,7 @@ export interface DamageOpts {
 export function damage(world: World, src: Fighter | null, target: Fighter, amount: number, opts: DamageOpts = {}): number {
   if (target.dead || world.phase !== "fight") return 0;
   const m = src ? mods(src) : null;
-  const scaled = amount * (m && !opts.raw ? m.damage : 1);
+  const scaled = amount * (m && !opts.raw ? m.damage : 1) * mods(target).resist;
   const dealt = Math.min(target.hp, scaled);
   target.hp -= dealt;
   target.hitFlash = 1;
@@ -301,6 +340,8 @@ export function damage(world: World, src: Fighter | null, target: Fighter, amoun
     target.dead = true;
     target.dash = null;
     target.statuses = [];
+    target.charging = null;
+    if (target.summon) target.lifeT = Math.min(target.lifeT, 1.2);
     setAnim(target, "ko", 99);
     emit(world, { type: "ko", fighterId: target.id });
     checkRoundEnd(world);
@@ -317,6 +358,7 @@ export interface MeleeOpts {
   lifesteal?: number;
   heavy?: boolean;
   color?: number;
+  onHit?: (target: Fighter) => void;
 }
 
 /** A swing in front of the fighter. Returns the total damage dealt. */
@@ -341,6 +383,7 @@ export function melee(world: World, f: Fighter, o: MeleeOpts): number {
     if (o.heavy !== undefined) opts.heavy = o.heavy;
     if (o.color !== undefined) opts.color = o.color;
     total += damage(world, f, e, o.damage, opts);
+    o.onHit?.(e);
   }
   return total;
 }
@@ -359,18 +402,23 @@ export interface ProjectileOpts {
   tickInterval?: number;
   color?: number;
   onExpire?: (world: World, p: Projectile) => void;
+  onHit?: (world: World, p: Projectile, target: Fighter) => void;
+  /** Fire from this point instead of the fighter (a turret, a portal). */
+  from?: { x: number; z: number; yaw: number };
 }
 
 export function spawnProjectile(world: World, f: Fighter, o: ProjectileOpts): Projectile {
-  const a = f.yaw + (o.angle ?? 0);
+  const a = (o.from?.yaw ?? f.yaw) + (o.angle ?? 0);
+  const ox = o.from?.x ?? f.x;
+  const oz = o.from?.z ?? f.z;
   const p: Projectile = {
     id: world.nextId++,
     kind: o.kind,
     ownerId: f.id,
     team: f.team,
-    x: f.x + Math.sin(a) * 1.1,
-    y: f.y + (o.height ?? 1.3),
-    z: f.z + Math.cos(a) * 1.1,
+    x: ox + Math.sin(a) * 1.1,
+    y: (o.from ? 0 : f.y) + (o.height ?? 1.3),
+    z: oz + Math.cos(a) * 1.1,
     vx: Math.sin(a) * o.speed,
     vz: Math.cos(a) * o.speed,
     radius: o.radius,
@@ -384,6 +432,7 @@ export function spawnProjectile(world: World, f: Fighter, o: ProjectileOpts): Pr
     color: o.color ?? f.def.color,
   };
   if (o.onExpire) p.onExpire = o.onExpire;
+  if (o.onHit) p.onHit = o.onHit;
   world.projectiles.push(p);
   return p;
 }
@@ -392,6 +441,7 @@ export interface ZoneOpts {
   kind: string;
   x: number;
   z: number;
+  yaw?: number;
   radius: number;
   life: number;
   interval: number;
@@ -407,6 +457,7 @@ export function spawnZone(world: World, f: Fighter, o: ZoneOpts): Zone {
     team: f.team,
     x: o.x,
     z: o.z,
+    yaw: o.yaw ?? f.yaw,
     radius: o.radius,
     life: o.life,
     dur: o.life,
@@ -444,7 +495,8 @@ export function explode(world: World, src: Fighter | null, team: number, x: numb
 export function canCast(world: World, f: Fighter, i: number): boolean {
   const a = f.def.abilities[i];
   if (!a || f.dead || world.phase !== "fight") return false;
-  if (f.busy > 0 || f.dash || isStunned(f)) return false;
+  if (f.busy > 0 || f.dash || f.charging || isStunned(f)) return false;
+  if (f.allowed && !f.allowed.includes(i)) return false;
   if ((f.cds[i] ?? 0) > 0) return false;
   if (i === 4 && f.ult < 100) return false;
   return true;
@@ -458,6 +510,7 @@ export function tryCast(world: World, f: Fighter, i: number): boolean {
   if (i === 4) f.ult = 0;
   emit(world, { type: "cast", fighterId: f.id, index: i, name: a.name });
   a.cast(world, f);
+  if (a.charge) f.charging = { index: i, t: 0, botT: a.charge.max * world.rng() };
   return true;
 }
 
@@ -481,7 +534,7 @@ function checkRoundEnd(world: World): void {
   if (world.phase !== "fight") return;
   const alive = [0, 0];
   for (const f of world.fighters) {
-    if (!f.dead && (f.team === 0 || f.team === 1)) alive[f.team] = (alive[f.team] ?? 0) + 1;
+    if (!f.dead && !f.summon && (f.team === 0 || f.team === 1)) alive[f.team] = (alive[f.team] ?? 0) + 1;
   }
   if ((alive[0] ?? 0) > 0 && (alive[1] ?? 0) > 0) return;
   const winner = (alive[0] ?? 0) > 0 ? 0 : (alive[1] ?? 0) > 0 ? 1 : -1;
@@ -500,7 +553,7 @@ function teamHealth(world: World, team: number): number {
   let hp = 0;
   let max = 0;
   for (const f of world.fighters) {
-    if (f.team !== team) continue;
+    if (f.team !== team || f.summon) continue;
     hp += f.hp;
     max += f.maxHp;
   }
@@ -511,8 +564,10 @@ function stepFighter(world: World, f: Fighter, dt: number): void {
   const fighting = world.phase === "fight";
 
   // Statuses.
+  if (f.summon) f.lifeT -= dt;
   for (const s of f.statuses) {
     s.t -= dt;
+    if (s.drain !== undefined && fighting && !f.dead) f.hp = Math.max(1, f.hp - s.drain * dt);
     if (s.dps !== undefined && fighting) {
       s.acc = (s.acc ?? 0) + dt;
       while (s.acc >= 0.5 && !f.dead) {
@@ -533,6 +588,24 @@ function stepFighter(world: World, f: Fighter, dt: number): void {
   const stunned = isStunned(f);
   const px = f.x;
   const pz = f.z;
+
+  // A held ability: fires when the button is let go, or at full charge.
+  if (f.charging) {
+    const c = f.charging;
+    const ch = f.def.abilities[c.index]?.charge;
+    c.t += dt;
+    if (!ch || stunned || f.dead || !fighting) f.charging = null;
+    else {
+      const held = f.isBot ? c.t < c.botT : (f.intent.hold & (1 << c.index)) !== 0;
+      f.busy = Math.max(f.busy, 0.1);
+      addStatus(f, { kind: "charge", label: "Carregando", color: "#fde047", t: 0.15, dur: ch.max });
+      if (!held || c.t >= ch.max) {
+        f.charging = null;
+        f.busy = 0.2;
+        ch.release(world, f, Math.min(1, c.t / ch.max));
+      }
+    }
+  }
 
   if (f.dash) {
     const d = f.dash;
@@ -584,7 +657,13 @@ function stepFighter(world: World, f: Fighter, dt: number): void {
   const drag = Math.exp(-KNOCKBACK_DRAG * dt);
   f.vx *= drag;
   f.vz *= drag;
-  if (!f.grounded || f.y > 0) {
+  let hover = 0;
+  for (const st of f.statuses) if (st.hover !== undefined) hover = Math.max(hover, st.hover);
+  if (hover > 0 && !f.dead) {
+    f.y += (hover - f.y) * Math.min(1, 7 * dt);
+    f.vy = 0;
+    f.grounded = false;
+  } else if (!f.grounded || f.y > 0) {
     f.vy -= GRAVITY * dt;
     f.y += f.vy * dt;
     if (f.y <= 0) {
@@ -637,14 +716,14 @@ function separate(world: World): void {
 
 function stepProjectiles(world: World, dt: number): void {
   for (const p of world.projectiles) {
-    p.x += p.vx * dt;
-    p.z += p.vz * dt;
     p.life -= dt;
     const owner = fighterById(world, p.ownerId) ?? null;
     const touching = (e: Fighter) =>
       Math.hypot(e.x - p.x, e.z - p.z) <= p.radius + FIGHTER_RADIUS * 0.7 && p.y + p.radius > e.y - 0.2 && p.y - p.radius < e.y + 2.3;
 
     if (p.tickInterval > 0) {
+      p.x += p.vx * dt;
+      p.z += p.vz * dt;
       p.tickAcc += dt;
       while (p.tickAcc >= p.tickInterval) {
         p.tickAcc -= p.tickInterval;
@@ -653,15 +732,24 @@ function stepProjectiles(world: World, dt: number): void {
         }
       }
     } else {
-      for (const e of enemiesOf(world, p)) {
-        if (p.hitIds.includes(e.id) || !touching(e)) continue;
-        p.hitIds.push(e.id);
-        const opts: DamageOpts = { fromX: p.x - p.vx * 0.05, fromZ: p.z - p.vz * 0.05, color: p.color };
-        if (p.kb) opts.kb = p.kb;
-        damage(world, owner, e, p.damage, opts);
-        if (!p.pierce) {
-          p.life = 0;
-          break;
+      // Fast shots move in short hops so they cannot skip over a fighter.
+      const hops = Math.max(1, Math.ceil((Math.hypot(p.vx, p.vz) * dt) / Math.max(0.3, p.radius)));
+      let stopped = false;
+      for (let h = 0; h < hops && !stopped; h++) {
+        p.x += (p.vx * dt) / hops;
+        p.z += (p.vz * dt) / hops;
+        for (const e of enemiesOf(world, p)) {
+          if (p.hitIds.includes(e.id) || !touching(e)) continue;
+          p.hitIds.push(e.id);
+          const opts: DamageOpts = { fromX: p.x - p.vx * 0.05, fromZ: p.z - p.vz * 0.05, color: p.color };
+          if (p.kb) opts.kb = p.kb;
+          damage(world, owner, e, p.damage, opts);
+          p.onHit?.(world, p, e);
+          if (!p.pierce) {
+            p.life = 0;
+            stopped = true;
+            break;
+          }
         }
       }
     }
@@ -737,6 +825,12 @@ export function step(world: World, dt: number): void {
 
   if (world.phase === "fight") stepTimers(world, dt);
   for (const f of world.fighters) stepFighter(world, f, dt);
+  if (world.fighters.some((f) => f.summon && f.lifeT <= 0)) {
+    for (const f of world.fighters) {
+      if (f.summon && f.lifeT <= 0) emit(world, { type: "burst", x: f.x, y: 0.5, z: f.z, radius: 2, color: f.def.color, kind: "ring" });
+    }
+    world.fighters = world.fighters.filter((f) => !f.summon || f.lifeT > 0);
+  }
   separate(world);
   if (world.phase === "fight") {
     stepProjectiles(world, dt);

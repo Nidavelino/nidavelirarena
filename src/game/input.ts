@@ -15,6 +15,8 @@ export class Input {
   /** Seconds since the player last turned the camera by hand. */
   sinceLook = 99;
   private queue: number[] = [];
+  /** Ability buttons held on the touch screen, as a bitmask. */
+  touchHold = 0;
   onToggleLock: (() => void) | null = null;
   onTogglePause: (() => void) | null = null;
 
@@ -37,6 +39,7 @@ export class Input {
     this.jumpHeld = false;
     this.stickX = 0;
     this.stickY = 0;
+    this.touchHold = 0;
   };
 
   attach(): () => void {
@@ -87,6 +90,17 @@ export class Input {
 
   pressAbility(i: number): void {
     this.queue.push(i);
+  }
+
+  holdAbility(i: number, on: boolean): void {
+    this.touchHold = on ? this.touchHold | (1 << i) : this.touchHold & ~(1 << i);
+  }
+
+  /** Bitmask of ability slots held down right now (keys 1 to 5 or buttons). */
+  holdMask(): number {
+    let m = this.touchHold;
+    for (let i = 0; i < 5; i++) if (this.held(`Digit${i + 1}`, `Numpad${i + 1}`)) m |= 1 << i;
+    return m;
   }
 
   /** The next ability pressed since the last frame, or -1. */

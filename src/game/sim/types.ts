@@ -18,6 +18,14 @@ export interface Status {
   srcId?: number;
   /** While active, every hit the owner lands applies this poison. */
   applyPoison?: { dps: number; t: number };
+  /** How many times it was stacked (runes). */
+  stacks?: number;
+  /** Multiplies damage taken (0.5 halves it). */
+  resist?: number;
+  /** While active the fighter floats at this height. */
+  hover?: number;
+  /** Life the owner loses per second; never the last point. */
+  drain?: number;
 }
 
 export interface Intent {
@@ -28,6 +36,8 @@ export interface Intent {
   attack: boolean;
   /** Ability slot to cast this step, or -1. */
   ability: number;
+  /** Bitmask of ability slots whose button is held down (charged abilities). */
+  hold: number;
 }
 
 export interface Anim {
@@ -63,6 +73,8 @@ export interface AbilityDef {
   cooldown: number;
   ai: AiHint;
   cast: (world: World, f: Fighter) => void;
+  /** Hold to charge: `cast` starts it, `release` fires with power 0..1. */
+  charge?: { max: number; release: (world: World, f: Fighter, power: number) => void };
 }
 
 export interface BasicAttackDef {
@@ -88,6 +100,8 @@ export interface CharacterDef {
   basic: BasicAttackDef;
   /** Slots 1 to 5; the fifth is the ultimate, charged by dealing damage. */
   abilities: [AbilityDef, AbilityDef, AbilityDef, AbilityDef, AbilityDef];
+  /** Runs when the fighter enters and at every round start. */
+  onSpawn?: (world: World, f: Fighter) => void;
 }
 
 export interface AiState {
@@ -131,6 +145,14 @@ export interface Fighter {
   speedNow: number;
   intent: Intent;
   ai: AiState;
+  /** Free numbers a character keeps between casts (current element...). */
+  vars: Record<string, number>;
+  charging: { index: number; t: number; botT: number } | null;
+  /** A clone or minion: leaves after `lifeT` and never decides the round. */
+  summon: boolean;
+  lifeT: number;
+  /** Ability slots it may use; null means all. */
+  allowed: number[] | null;
 }
 
 export interface Projectile {
@@ -154,6 +176,7 @@ export interface Projectile {
   hitIds: number[];
   color: number;
   onExpire?: (world: World, p: Projectile) => void;
+  onHit?: (world: World, p: Projectile, target: Fighter) => void;
 }
 
 export interface Zone {
@@ -163,6 +186,8 @@ export interface Zone {
   team: number;
   x: number;
   z: number;
+  /** Facing, for zones that have a front. */
+  yaw: number;
   radius: number;
   life: number;
   dur: number;

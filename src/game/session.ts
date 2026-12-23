@@ -104,6 +104,7 @@ export class GameSession {
     p.intent.jump = input.jump();
     p.intent.attack = input.attack();
     p.intent.ability = input.takeAbility();
+    p.intent.hold = input.holdMask();
 
     thinkBots(world, dt, this.config.difficulty);
     step(world, dt);

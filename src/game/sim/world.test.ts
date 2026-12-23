@@ -92,3 +92,121 @@ describe("regras da luta", () => {
     expect(a.hp).toBeLessThan(a.maxHp);
   });
 });
+
+import { CHARACTERS } from "./characters";
+import { bruce, PACT_DRAIN } from "./characters/bruce";
+import { darkkano, MAX_RUNES, VOID_BASE, VOID_PER_RUNE } from "./characters/darkkano";
+import { draella, TIME_STOP } from "./characters/draella";
+import { ELEMENTS, elementOf, john } from "./characters/john";
+import { severino } from "./characters/severino";
+import { zahir } from "./characters/zahir";
+import { isStunned } from "./world";
+
+describe("novos personagens", () => {
+  it("todos os lutadores usam as cinco habilidades e lutam como bot sem erro", () => {
+    for (const p1 of Object.values(CHARACTERS)) {
+      for (const p2 of Object.values(CHARACTERS)) {
+        const world = createWorld({ p1, p2, seed: 3 });
+        const a = world.fighters[0]!;
+        a.isBot = true;
+        for (let t = 0; t < 40 && world.phase !== "matchEnd"; t += DT) {
+          for (const f of world.fighters) if (!f.summon) f.ult = 100;
+          thinkBots(world, DT, "dificil");
+          step(world, DT);
+          for (const f of world.fighters) expect(Number.isFinite(f.x + f.z + f.hp + f.y)).toBe(true);
+        }
+        expect(a.hp + world.fighters[1]!.hp).toBeLessThan(p1.maxHp + p2.maxHp);
+      }
+    }
+  });
+
+  it("as runas do Darkkano acumulam até 5 e cada uma soma dano à ultimate", () => {
+    const { world, a, b } = start(darkkano, guts);
+    for (let i = 0; i < MAX_RUNES + 2; i++) {
+      a.cds[1] = 0;
+      expect(tryCast(world, a, 1)).toBe(true);
+      run(world, 0.4);
+    }
+    expect(b.hp).toBe(guts.maxHp);
+    expect(a.statuses.find((s) => s.kind === "runa")?.stacks).toBe(MAX_RUNES);
+    b.x = a.x;
+    b.z = a.z + 3;
+    a.ult = 100;
+    expect(tryCast(world, a, 4)).toBe(true);
+    run(world, 0.7);
+    expect(b.hp).toBe(guts.maxHp - (VOID_BASE + VOID_PER_RUNE * MAX_RUNES));
+    expect(a.statuses.some((s) => s.kind === "runa")).toBe(false);
+  });
+
+  it("a Palavra de Poder do Zahir atordoa quem está perto", () => {
+    const { world, a, b } = start(zahir, guts);
+    b.x = a.x;
+    b.z = a.z + 6;
+    a.ult = 100;
+    expect(tryCast(world, a, 4)).toBe(true);
+    run(world, 1);
+    expect(isStunned(b)).toBe(true);
+    run(world, 2.5);
+    expect(isStunned(b)).toBe(false);
+  });
+
+  it("a ultimate da Draella para o tempo dos inimigos por 3,5 segundos", () => {
+    const { world, a, b } = start(draella, guts);
+    a.ult = 100;
+    expect(tryCast(world, a, 4)).toBe(true);
+    run(world, TIME_STOP - 0.3);
+    expect(isStunned(b)).toBe(true);
+    run(world, 0.6);
+    expect(isStunned(b)).toBe(false);
+  });
+
+  it("o pacto do Bruce drena a própria vida, mas nunca o mata", () => {
+    const { world, a } = start(bruce, guts);
+    a.ult = 100;
+    expect(tryCast(world, a, 4)).toBe(true);
+    run(world, 2);
+    expect(a.hp).toBeCloseTo(bruce.maxHp - PACT_DRAIN * 2, 0);
+    a.hp = 3;
+    run(world, 5);
+    expect(a.hp).toBe(1);
+    expect(a.dead).toBe(false);
+  });
+
+  it("John troca de elemento na ordem gelo, fogo, água, raio", () => {
+    const { world, a } = start(john, guts);
+    expect(elementOf(a)).toBe(0);
+    for (let i = 1; i <= ELEMENTS.length; i++) {
+      a.cds[3] = 0;
+      expect(tryCast(world, a, 3)).toBe(true);
+      run(world, 0.5);
+      expect(elementOf(a)).toBe(i % ELEMENTS.length);
+    }
+  });
+
+  it("o clone do Severino dura 10 segundos e não decide a rodada", () => {
+    const { world, a, b } = start(severino, guts);
+    expect(tryCast(world, a, 3)).toBe(true);
+    expect(world.fighters.length).toBe(3);
+    const clone = world.fighters[2]!;
+    expect(clone.allowed).toEqual([1, 2]);
+    damage(world, b, a, 999);
+    expect(world.phase).toBe("roundEnd");
+    expect(world.wins).toEqual([0, 1]);
+    run(world, 12);
+    expect(world.fighters.length).toBe(2);
+  });
+
+  it("segurar o botão aumenta o enxame do Severino", () => {
+    const sizes: number[] = [];
+    for (const hold of [0.05, 1.6]) {
+      const { world, a } = start(severino, guts);
+      a.intent.hold = 1;
+      expect(tryCast(world, a, 0)).toBe(true);
+      run(world, hold);
+      a.intent.hold = 0;
+      run(world, 0.1);
+      sizes.push(world.projectiles[0]!.radius);
+    }
+    expect(sizes[1]!).toBeGreaterThan(sizes[0]! + 1);
+  });
+});

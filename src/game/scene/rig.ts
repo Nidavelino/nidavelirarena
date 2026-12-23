@@ -253,6 +253,23 @@ export class Rig {
         az = -0.2;
         headX = 0.25;
         break;
+      case "shoot":
+        ax = -1.5;
+        bx = -1.5;
+        az = -0.25;
+        bz = 0.25;
+        lean = -0.05;
+        break;
+      case "surf":
+        twist = 1.25;
+        az = 1.1;
+        bz = -1.1;
+        ax = 0;
+        bx = 0;
+        lx = 0.35;
+        rx = -0.35;
+        lean = 0.1;
+        break;
       case "ult":
         ax = -2.8;
         bx = -2.8;

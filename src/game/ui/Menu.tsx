@@ -39,7 +39,7 @@ export function Menu({ initial, onStart }: { initial: MatchConfig; onStart: (cfg
       <div className="mx-auto flex min-h-full w-full max-w-5xl flex-col gap-5 px-4 py-6 sm:px-6 sm:py-10">
         <header className="text-center">
           <p className="text-xs font-bold uppercase tracking-[0.3em] text-accent">Luta em arena 3D</p>
-          <h1 className="font-display text-5xl leading-none text-primary drop-shadow-lg sm:text-7xl">Arena de Blocos</h1>
+          <h1 className="font-display text-5xl leading-none text-primary drop-shadow-lg sm:text-7xl">Arena de Aurin</h1>
         </header>
 
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
@@ -101,17 +101,17 @@ export function Menu({ initial, onStart }: { initial: MatchConfig; onStart: (cfg
               })}
             </ul>
 
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid gap-3">
               <div>
                 <h3 className="mb-1.5 text-xs font-bold uppercase tracking-wider text-muted-foreground">Adversário</h3>
-                <div className="flex gap-2">
+                <div className="grid grid-cols-3 gap-1.5">
                   {playable.map((r) => (
                     <button
                       key={r.id}
                       type="button"
                       aria-pressed={enemy === r.id}
                       onClick={() => setEnemy(r.id)}
-                      className={`flex min-w-0 flex-1 items-center gap-2 rounded-lg border-2 px-2 py-1.5 text-sm font-bold ${enemy === r.id ? "border-accent bg-accent/20 text-foreground" : "border-transparent bg-muted text-muted-foreground"}`}
+                      className={`flex min-w-0 items-center gap-2 rounded-lg border-2 px-2 py-1.5 text-xs font-bold ${enemy === r.id ? "border-accent bg-accent/20 text-foreground" : "border-transparent bg-muted text-muted-foreground"}`}
                     >
                       <BlockHead entry={r} size={24} />
                       <span className="truncate">{r.name}</span>

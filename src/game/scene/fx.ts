@@ -74,16 +74,142 @@ export class Fx {
     mistPuff: new THREE.MeshBasicMaterial({ color: 0xffb3c4, transparent: true, opacity: 0.09, depthWrite: false }),
     shard: new THREE.MeshStandardMaterial({ color: 0x7a1030, emissive: 0xff2d55, emissiveIntensity: 1.4, roughness: 0.2, transparent: true, opacity: 0.9 }),
     generic: new THREE.MeshBasicMaterial({ color: new THREE.Color(2.5, 2.5, 2.5), toneMapped: false }),
+    metal: new THREE.MeshStandardMaterial({ color: 0x9ca3af, metalness: 0.8, roughness: 0.3 }),
+    ice: new THREE.MeshStandardMaterial({ color: 0xbfefff, emissive: 0x38bdf8, emissiveIntensity: 0.5, roughness: 0.15, transparent: true, opacity: 0.85 }),
+    hide: new THREE.MeshStandardMaterial({ color: 0x5a1010, roughness: 0.6 }),
   };
+  private mats = new Map<string, THREE.MeshBasicMaterial>();
+
+  /** A flat bright color, shared by every mesh that asks for it. */
+  private solid(color: number, gain = 2.4): THREE.MeshBasicMaterial {
+    const key = `s${color}:${gain}`;
+    let m = this.mats.get(key);
+    if (!m) {
+      m = new THREE.MeshBasicMaterial({ color: hot(color, gain), toneMapped: false });
+      this.mats.set(key, m);
+    }
+    return m;
+  }
+
+  private glow(color: number): THREE.MeshBasicMaterial {
+    const key = `g${color}`;
+    let m = this.mats.get(key);
+    if (!m) {
+      m = additive(hot(color, 0.9));
+      this.mats.set(key, m);
+    }
+    return m;
+  }
+
+  /** A see-through color of its own, so a zone can fade it. */
+  private haze(color: number, opacity: number): THREE.MeshBasicMaterial {
+    return new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false });
+  }
+
+  private part(material: THREE.Material, w: number, h: number, d: number, x = 0, y = 0, z = 0): THREE.Mesh {
+    const m = new THREE.Mesh(this.geo.box, material);
+    m.scale.set(w, h, d);
+    m.position.set(x, y, z);
+    return m;
+  }
+
+  private shot(color: number, w: number, h: number, l: number, sparks = 0): (p: Projectile) => ProjectileView {
+    return () => {
+      const object = this.part(this.solid(color), w, h, l);
+      if (sparks === 0) return { object };
+      return { object, update: (pr, _t, fx) => fx.sparks(pr.x, pr.y, pr.z, color, sparks, 4, 0.3) };
+    };
+  }
+
+  private ball(color: number, sparks: number): (p: Projectile) => ProjectileView {
+    return (p) => {
+      const g = new THREE.Group();
+      const core = new THREE.Mesh(this.geo.sphere, this.solid(color, 3));
+      core.scale.setScalar(p.radius * 0.6);
+      const shell = new THREE.Mesh(this.geo.sphere, this.glow(color));
+      shell.scale.setScalar(p.radius * 1.1);
+      g.add(core, shell);
+      return { object: g, update: (pr, _t, fx) => fx.sparks(pr.x, pr.y, pr.z, color, sparks, 5, 0.4) };
+    };
+  }
+
+  private beast(shape: "shark" | "jelly" | "whale", color: number): (p: Projectile) => ProjectileView {
+    return (p) => {
+      const g = new THREE.Group();
+      const body = this.solid(color, 1.1);
+      const pale = this.solid(0xe2e8f0, 1.2);
+      if (shape === "shark") {
+        g.add(this.part(body, 0.7, 0.7, 2.4), this.part(body, 0.1, 0.6, 0.6, 0, 0.6, 0), this.part(body, 0.1, 0.8, 0.4, 0, 0.1, -1.4), this.part(pale, 0.6, 0.12, 0.7, 0, -0.3, 0.9));
+      } else if (shape === "jelly") {
+        g.add(this.part(body, 1.4, 0.9, 1.4, 0, 0.3, 0));
+        for (const [x, z] of [[-0.4, -0.4], [0.4, -0.4], [-0.4, 0.4], [0.4, 0.4]] as const) g.add(this.part(this.glow(color), 0.14, 1.1, 0.14, x, -0.7, z));
+      } else {
+        g.add(this.part(body, 1.3, 1.1, 2.6), this.part(body, 1.7, 0.15, 0.6, 0, 0.1, -1.6), this.part(pale, 1.1, 0.3, 2.2, 0, -0.5, 0.1));
+      }
+      g.scale.setScalar(p.radius);
+      return {
+        object: g,
+        update: (pr, time, fx) => {
+          g.rotation.z = Math.sin(time * 10) * 0.15;
+          fx.sparks(pr.x, 0.3, pr.z, 0x7dd3fc, 2, 5, 0.4);
+        },
+      };
+    };
+  }
   private geo = {
     needle: new THREE.BoxGeometry(0.09, 0.09, 1.2),
     sphere: new THREE.SphereGeometry(1, 18, 12),
     box: new THREE.BoxGeometry(1, 1, 1),
     disc: new THREE.CircleGeometry(1, 40),
+    hoop: new THREE.RingGeometry(0.8, 1, 32),
   };
 
   projectileViews: Record<string, (p: Projectile) => ProjectileView> = {
     needle: () => ({ object: new THREE.Mesh(this.geo.needle, this.shared.needle) }),
+    sniper: this.shot(0xfff1a8, 0.08, 0.08, 2.6),
+    laser: this.shot(0xff3344, 0.14, 0.14, 2.2),
+    bullet: this.shot(0xffd27a, 0.1, 0.1, 0.7),
+    arrow: this.shot(0xa7f3d0, 0.07, 0.07, 1.3),
+    dagger: this.shot(0xe5e7eb, 0.06, 0.2, 0.7),
+    icespike: this.shot(0x9be7ff, 0.25, 0.25, 1.4, 1),
+    icelance: this.shot(0xbfefff, 0.3, 0.3, 3.2, 2),
+    shock: this.shot(0xfff27a, 0.2, 0.2, 1.2, 2),
+    fireball: this.ball(0xff7a1a, 3),
+    shark: this.beast("shark", 0x64748b),
+    jelly: this.beast("jelly", 0xf0abfc),
+    whale: this.beast("whale", 0x1e40af),
+    swarm: () => {
+      const g = new THREE.Group();
+      const bugs: THREE.Mesh[] = [];
+      for (let i = 0; i < 16; i++) {
+        const s = 0.16 + (i % 3) * 0.05;
+        const b = this.part(i % 4 === 0 ? this.solid(0xff3b3b, 2.5) : this.solid(0x1a0a05, 1), s, s, s);
+        g.add(b);
+        bugs.push(b);
+      }
+      return {
+        object: g,
+        update: (pr, time) => {
+          for (let i = 0; i < bugs.length; i++) {
+            const b = bugs[i];
+            if (!b) continue;
+            const a = time * (3 + (i % 5)) + i * 1.7;
+            const r = pr.radius * (0.35 + ((i * 29) % 60) / 100);
+            b.position.set(Math.sin(a) * r, Math.sin(a * 1.3 + i) * r * 0.5, Math.cos(a * 0.9 + i) * r);
+          }
+        },
+      };
+    },
+    wave: (p) => {
+      const g = new THREE.Group();
+      g.add(this.part(this.haze(0x3b82f6, 0.55), p.radius * 2, 1.6, 0.9, 0, -0.5, 0), this.part(this.solid(0xdbeafe, 1.6), p.radius * 2, 0.2, 0.5, 0, 0.35, 0.1));
+      return { object: g, update: (pr, _t, fx) => fx.sparks(pr.x, 0.4, pr.z, 0x7dd3fc, 3, 6, 0.4) };
+    },
+    blackwave: (p) => {
+      const g = new THREE.Group();
+      g.add(this.part(this.solid(0x12001f, 1), p.radius * 2, 1.7, 0.25), this.part(this.solid(0x9333ea, 2.6), p.radius * 2.1, 1.8, 0.08, 0, 0, -0.15));
+      return { object: g, update: (pr, _t, fx) => fx.sparks(pr.x, pr.y, pr.z, 0x9333ea, 2, 5, 0.4) };
+    },
     orb: (p) => {
       const g = new THREE.Group();
       const core = new THREE.Mesh(this.geo.sphere, this.shared.orbCore);
@@ -157,6 +283,193 @@ export class Fx {
         },
       };
     },
+
+    smoke: (z) => {
+      const g = new THREE.Group();
+      const mat = this.haze(0xd4d4d8, 0.2);
+      const puffs: THREE.Mesh[] = [];
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * Math.PI * 2;
+        const d = i % 3 === 0 ? 0.15 : 0.62;
+        const puff = this.part(mat, 3.4, 1.8, 3.4, Math.sin(a) * z.radius * d, 1 + (i % 3) * 0.6, Math.cos(a) * z.radius * d);
+        g.add(puff);
+        puffs.push(puff);
+      }
+      return {
+        object: g,
+        update: (zn, time) => {
+          mat.opacity = 0.2 * Math.min(1, zn.life / 0.6, (zn.dur - zn.life) / 0.3);
+          for (let i = 0; i < puffs.length; i++) {
+            const pf = puffs[i];
+            if (pf) pf.rotation.y = time * 0.4 + i;
+          }
+          g.rotation.y = time * 0.15;
+        },
+      };
+    },
+    fire: (z) => {
+      const g = new THREE.Group();
+      const mat = this.haze(0xff5a1a, 0.35);
+      const disc = new THREE.Mesh(this.geo.disc, mat);
+      disc.rotation.x = -Math.PI / 2;
+      disc.position.y = 0.08;
+      disc.scale.setScalar(z.radius);
+      g.add(disc);
+      const flames: THREE.Mesh[] = [];
+      for (let i = 0; i < 10; i++) {
+        const a = i * 2.4;
+        const d = z.radius * (0.2 + ((i * 37) % 70) / 100);
+        const flame = this.part(this.solid(i % 2 ? 0xff7a1a : 0xffc233, 2.2), 0.3, 1, 0.3, Math.sin(a) * d, 0.5, Math.cos(a) * d);
+        g.add(flame);
+        flames.push(flame);
+      }
+      return {
+        object: g,
+        update: (zn, time) => {
+          const fade = Math.min(1, zn.life / 0.5, (zn.dur - zn.life) / 0.2);
+          mat.opacity = 0.35 * fade;
+          for (let i = 0; i < flames.length; i++) {
+            const fl = flames[i];
+            if (!fl) continue;
+            fl.scale.y = (0.5 + Math.abs(Math.sin(time * 9 + i * 1.3)) * 1.1) * fade + 0.01;
+            fl.position.y = fl.scale.y / 2;
+          }
+        },
+      };
+    },
+    spikes: (z) => {
+      const g = new THREE.Group();
+      const spikes: THREE.Mesh[] = [];
+      for (let i = 0; i < 18; i++) {
+        const a = i * 2.4;
+        const d = z.radius * Math.sqrt((i + 0.5) / 18);
+        const spike = this.part(this.shared.metal, 0.22, 1.2, 0.22, Math.sin(a) * d, 0.6, Math.cos(a) * d);
+        spike.rotation.set(Math.sin(i) * 0.25, i, Math.cos(i) * 0.25);
+        spike.castShadow = true;
+        g.add(spike);
+        spikes.push(spike);
+      }
+      return {
+        object: g,
+        update: (zn) => {
+          const rise = Math.min(1, zn.life / 0.3, (zn.dur - zn.life) / 0.15);
+          for (let i = 0; i < spikes.length; i++) {
+            const sp = spikes[i];
+            if (!sp) continue;
+            sp.scale.y = (0.9 + (i % 3) * 0.3) * rise + 0.01;
+            sp.position.y = sp.scale.y / 2;
+          }
+        },
+      };
+    },
+    ladder: () => {
+      const g = new THREE.Group();
+      const inner = new THREE.Group();
+      inner.add(this.part(this.shared.metal, 0.12, 5, 0.12, -0.5, 2.5, 0), this.part(this.shared.metal, 0.12, 5, 0.12, 0.5, 2.5, 0));
+      for (let i = 0; i < 7; i++) inner.add(this.part(this.shared.metal, 1, 0.1, 0.1, 0, 0.5 + i * 0.65, 0));
+      g.add(inner);
+      return {
+        object: g,
+        update: (zn) => {
+          inner.position.y = -5.2 + 5.2 * Math.min(1, (zn.dur - zn.life) / 0.3, zn.life / 0.4);
+        },
+      };
+    },
+    icewall: () => {
+      const g = new THREE.Group();
+      const pillars: THREE.Mesh[] = [];
+      for (let i = 0; i < 7; i++) {
+        const pillar = this.part(this.shared.ice, 0.7, 2, 0.6, (i - 3) * 0.72, 1, Math.abs(i - 3) * -0.18);
+        pillar.rotation.y = i * 0.5;
+        g.add(pillar);
+        pillars.push(pillar);
+      }
+      return {
+        object: g,
+        update: (zn) => {
+          const rise = Math.min(1, zn.life / 0.4, (zn.dur - zn.life) / 0.2);
+          for (let i = 0; i < pillars.length; i++) {
+            const pl = pillars[i];
+            if (!pl) continue;
+            pl.scale.y = (2.5 - Math.abs(i - 3) * 0.3) * rise + 0.01;
+            pl.position.y = pl.scale.y / 2;
+          }
+        },
+      };
+    },
+    portal: () => {
+      const g = new THREE.Group();
+      const inner = new THREE.Group();
+      const hoop = new THREE.Mesh(this.geo.hoop, this.glow(0xff3b3b));
+      hoop.scale.setScalar(2.6);
+      hoop.position.y = 2.2;
+      const hole = new THREE.Mesh(this.geo.disc, this.solid(0x1a0006, 1));
+      hole.scale.setScalar(2.1);
+      hole.position.set(0, 2.2, -0.05);
+      const head = new THREE.Group();
+      const hide = this.shared.hide;
+      const jaw = this.part(hide, 1.2, 0.3, 1.5, 0, -0.6, 0.1);
+      head.add(this.part(hide, 1.3, 1, 1.7), jaw);
+      head.add(this.part(this.solid(0xffe066, 3), 0.2, 0.16, 0.1, -0.4, 0.2, 0.86), this.part(this.solid(0xffe066, 3), 0.2, 0.16, 0.1, 0.4, 0.2, 0.86));
+      head.add(this.part(hide, 0.18, 0.7, 0.18, -0.5, 0.8, -0.5), this.part(hide, 0.18, 0.7, 0.18, 0.5, 0.8, -0.5));
+      for (let i = 0; i < 4; i++) head.add(this.part(this.solid(0xf5f5f4, 1.1), 0.12, 0.22, 0.12, -0.42 + i * 0.28, -0.38, 0.75));
+      head.position.set(0, 2.2, 0);
+      inner.add(hoop, hole, head);
+      g.add(inner);
+      return {
+        object: g,
+        update: (zn, time) => {
+          const k = Math.min(1, zn.life / 0.4, (zn.dur - zn.life) / 0.3);
+          inner.scale.setScalar(0.01 + k);
+          hoop.rotation.z = time * 2;
+          head.position.z = 1.4 * k + Math.sin(time * 5) * 0.15;
+          jaw.rotation.x = 0.3 + Math.sin(time * 9) * 0.25;
+        },
+      };
+    },
+    mecha: () => {
+      const g = new THREE.Group();
+      const inner = new THREE.Group();
+      const m = this.shared.metal;
+      const red = this.solid(0xff3344, 2.6);
+      inner.add(this.part(m, 0.5, 1.2, 0.6, -0.45, 0.6, 0), this.part(m, 0.5, 1.2, 0.6, 0.45, 0.6, 0));
+      inner.add(this.part(m, 1.6, 1.3, 1.1, 0, 1.9, 0), this.part(m, 0.7, 0.5, 0.7, 0, 2.85, 0));
+      inner.add(this.part(red, 0.5, 0.14, 0.1, 0, 2.9, 0.36), this.part(red, 0.3, 0.3, 0.1, 0, 2, 0.56));
+      inner.add(this.part(m, 0.45, 0.45, 1.7, -1.1, 1.95, 0.5), this.part(red, 0.2, 0.2, 0.1, -1.1, 1.95, 1.36), this.part(m, 0.4, 1.1, 0.4, 1.05, 1.7, 0));
+      for (const c of inner.children) c.castShadow = true;
+      g.add(inner);
+      return {
+        object: g,
+        update: (zn) => {
+          const land = Math.min(1, (zn.dur - zn.life) / 0.25);
+          inner.position.y = 9 * (1 - land) * (1 - land);
+          inner.scale.setScalar(Math.max(0.01, Math.min(1, zn.life / 0.3)));
+        },
+      };
+    },
+    sand: (z) => {
+      const g = new THREE.Group();
+      const mat = this.haze(0x050505, 0.45);
+      const disc = new THREE.Mesh(this.geo.disc, mat);
+      disc.rotation.x = -Math.PI / 2;
+      disc.position.y = 0.05;
+      disc.scale.setScalar(z.radius);
+      g.add(disc);
+      for (let i = 0; i < 36; i++) {
+        const a = i * 2.4;
+        const d = 17 * Math.sqrt((i + 0.5) / 36);
+        const s = 0.12 + (i % 3) * 0.06;
+        g.add(this.part(i % 6 === 0 ? this.solid(0xfde68a, 2.2) : this.solid(0x1c1c1c, 1), s, s, s, Math.sin(a) * d, 0.6 + ((i * 53) % 34) / 10, Math.cos(a) * d));
+      }
+      return {
+        object: g,
+        update: (zn) => {
+          const fade = Math.min(1, zn.life / 0.5, (zn.dur - zn.life) / 0.25);
+          mat.opacity = 0.45 * fade;
+          g.scale.set(1, Math.max(0.01, fade), 1);
+        },
+      };
+    },
   };
 
   constructor(private layer: HTMLElement | null) {
@@ -189,7 +502,7 @@ export class Fx {
     }
     const dummyP: Projectile = { id: -1, kind: "", ownerId: -1, team: 0, x: 0, y: 0, z: 0, vx: 0, vz: 1, radius: 1, damage: 0, kb: 0, life: 1, pierce: false, tickInterval: 0, tickAcc: 0, hitIds: [], color: 0xffffff };
     for (const build of Object.values(this.projectileViews)) this.warm.add(build(dummyP).object);
-    const dummyZ: Zone = { id: -1, kind: "", ownerId: -1, team: 0, x: 0, z: 0, radius: 1, life: 1, dur: 1, interval: 1, acc: 0, color: 0xffffff, onTick: () => {} };
+    const dummyZ: Zone = { id: -1, kind: "", ownerId: -1, team: 0, x: 0, z: 0, yaw: 0, radius: 1, life: 1, dur: 1, interval: 1, acc: 0, color: 0xffffff, onTick: () => {} };
     for (const build of Object.values(this.zoneViews)) this.warm.add(build(dummyZ).object);
     this.warm.add(new THREE.Mesh(this.geo.sphere, this.shared.generic));
     this.warm.scale.setScalar(0.02);
@@ -385,6 +698,7 @@ export class Fx {
         this.group.add(view.object);
       }
       view.object.position.set(z.x, 0, z.z);
+      view.object.rotation.y = z.yaw;
       view.update(z, time);
     }
     for (const [id, view] of this.zones) {
@@ -428,5 +742,6 @@ export class Fx {
     });
     for (const g of Object.values(this.geo)) g.dispose();
     for (const m of Object.values(this.shared)) m.dispose();
+    for (const m of this.mats.values()) m.dispose();
   }
 }

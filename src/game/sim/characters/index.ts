@@ -1,6 +1,13 @@
 import type { CharacterDef } from "../types";
+import { bruce } from "./bruce";
 import { claire } from "./claire";
+import { darkkano } from "./darkkano";
+import { draella } from "./draella";
+import { ember } from "./ember";
 import { guts } from "./guts";
+import { john } from "./john";
+import { severino } from "./severino";
+import { zahir } from "./zahir";
 
 /**
  * Playable characters. To add one: write its rules in this folder, its look in
@@ -8,7 +15,14 @@ import { guts } from "./guts";
  */
 export const CHARACTERS: Record<string, CharacterDef> = {
   claire,
+  severino,
   guts,
+  zahir,
+  darkkano,
+  john,
+  ember,
+  bruce,
+  draella,
 };
 
 export function getCharacter(id: string): CharacterDef {
