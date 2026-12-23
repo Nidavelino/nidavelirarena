@@ -101,6 +101,17 @@ export class Fx {
     return m;
   }
 
+  /** A bright two-sided color for open shells (a funnel of fire). */
+  private flame(color: number): THREE.MeshBasicMaterial {
+    const key = `f${color}`;
+    let m = this.mats.get(key);
+    if (!m) {
+      m = new THREE.MeshBasicMaterial({ color: hot(color, 2.3), toneMapped: false, side: THREE.DoubleSide });
+      this.mats.set(key, m);
+    }
+    return m;
+  }
+
   /** A see-through color of its own, so a zone can fade it. */
   private haze(color: number, opacity: number): THREE.MeshBasicMaterial {
     return new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false });
@@ -162,6 +173,7 @@ export class Fx {
     box: new THREE.BoxGeometry(1, 1, 1),
     disc: new THREE.CircleGeometry(1, 40),
     hoop: new THREE.RingGeometry(0.8, 1, 32),
+    funnel: new THREE.CylinderGeometry(1, 0.8, 1, 10, 1, true),
   };
 
   projectileViews: Record<string, (p: Projectile) => ProjectileView> = {
@@ -189,6 +201,16 @@ export class Fx {
       for (const x of [-0.2, 0.2]) jaw.add(this.part(bright, 0.08, 0.2, 0.08, x, 0.14, 0.58));
       g.add(jaw);
       for (let i = 0; i < 4; i++) g.add(this.part(dark, 0.3 - i * 0.05, 0.3 - i * 0.05, 0.5, 0, -0.1, -0.7 - i * 0.45));
+      g.add(this.part(bright, 0.34, 0.34, 0.34, 0, -0.1, -2.5));
+      const mane = this.part(blood, 1.5, 1.5, 0.4, 0, 0, -0.3);
+      mane.rotation.z = Math.PI / 4;
+      g.add(mane);
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2;
+        const tuft = this.part(i % 2 ? bright : blood, 0.26, 0.6, 0.26, Math.sin(a) * 1.0, Math.cos(a) * 1.0, -0.3);
+        tuft.rotation.z = -a;
+        g.add(tuft);
+      }
       g.scale.setScalar(p.radius * 0.85);
       return {
         object: g,
@@ -201,12 +223,14 @@ export class Fx {
     firetornado: (p) => {
       const g = new THREE.Group();
       const rings: THREE.Mesh[] = [];
-      for (let i = 0; i < 7; i++) {
-        const ring = this.part(i % 2 ? this.solid(0xff7a1a, 2.2) : this.solid(0xffc233, 2.4), 1, 0.5, 1, 0, -1.3 + i * 0.75, 0);
+      // A funnel: open rings that widen with height, each turning at its own pace.
+      for (let i = 0; i < 8; i++) {
+        const ring = new THREE.Mesh(this.geo.funnel, i % 2 ? this.flame(0xff7a1a) : this.flame(0xffc233));
+        ring.position.y = -1.4 + i * 0.7;
         g.add(ring);
         rings.push(ring);
       }
-      const core = this.part(this.glow(0xff652d), 0.9, 5.5, 0.9, 0, 1.2, 0);
+      const core = this.part(this.glow(0xff652d), 0.5, 5.6, 0.5, 0, 1.2, 0);
       g.add(core);
       return {
         object: g,
@@ -214,8 +238,8 @@ export class Fx {
           for (let i = 0; i < rings.length; i++) {
             const ring = rings[i];
             if (!ring) continue;
-            const w = pr.radius * (0.35 + i * 0.13);
-            ring.scale.set(w, 0.5, w);
+            const w = pr.radius * (0.22 + i * 0.12);
+            ring.scale.set(w, 0.72, w);
             ring.rotation.y = time * (9 - i * 0.6) + i;
             ring.position.x = Math.sin(time * 5 + i * 0.8) * 0.25 * i * 0.3;
             ring.position.z = Math.cos(time * 5 + i * 0.8) * 0.25 * i * 0.3;
@@ -566,11 +590,11 @@ export class Fx {
       const g = new THREE.Group();
       const strands: THREE.Mesh[] = [];
       const hairMat = this.solid(0x0c0810, 1);
-      const sheen = this.solid(0x3b0764, 1);
+      const sheen = this.solid(0x7c3aed, 1.5);
       for (let i = 0; i < 9; i++) {
         const a = (i / 9) * Math.PI * 2;
         const r = i === 0 ? 0 : 0.55;
-        const strand = this.part(i % 3 === 0 ? sheen : hairMat, 0.5, 4.5, 0.5, Math.sin(a) * r, 2.25, Math.cos(a) * r);
+        const strand = this.part(i % 2 === 0 ? sheen : hairMat, i % 2 === 0 ? 0.16 : 0.5, 4.5, i % 2 === 0 ? 0.16 : 0.5, Math.sin(a) * r * (i % 2 === 0 ? 1.25 : 1), 2.25, Math.cos(a) * r * (i % 2 === 0 ? 1.25 : 1));
         strand.rotation.y = a;
         g.add(strand);
         strands.push(strand);
