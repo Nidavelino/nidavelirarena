@@ -27,6 +27,7 @@ export const wanheada: CharacterDef = {
   color: FLAME,
   maxHp: 115,
   speed: 7.3,
+  defense: { kind: "dodge", name: "Voo Lateral", description: "Bate as asas e voa para o lado, escapando do golpe.", anim: "dash", color: 0xff652d, hop: 5 },
   basic: { name: "Florete", damage: 11, range: 3.1, arc: 0.9, cooldown: 0.5, hitDelay: 0.14, kb: 3, anim: "slash" },
   abilities: [
     {

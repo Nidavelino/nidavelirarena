@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { box, plastic, type LookDef } from "../rig";
-import { costume, belt, blade, boots, eyes, glow, hair } from "./helpers";
+import { aimed, costume, belt, blade, boots, eyes, glow, hair } from "./helpers";
 
 export const bruceLook: LookDef = {
   frame: "strong",
@@ -44,7 +44,7 @@ export const bruceLook: LookDef = {
       const gun = new THREE.Group();
       gun.add(box(0.14, 0.18, 0.62, steel, 0, 0.04, 0.3));
       gun.add(box(0.13, 0.32, 0.15, plastic(0x231c1c), 0, -0.1, 0.04));
-      hand.add(gun);
+      hand.add(aimed(gun));
       pistols.push(gun);
     }
     const horns = new THREE.Group();

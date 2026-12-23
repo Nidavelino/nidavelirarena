@@ -10,6 +10,7 @@ export const guts: CharacterDef = {
   color: STORM,
   maxHp: 135,
   speed: 6.6,
+  defense: { kind: "block", name: "Guarda do Espadão", description: "Segure para se proteger atrás do espadão: quase todo o dano é barrado e nada o empurra.", anim: "guard", color: 0x4cc9ff, resist: 0.15 },
   basic: { name: "Espadão", damage: 13, range: 3.4, arc: 1.2, cooldown: 0.62, hitDelay: 0.2, kb: 4, anim: "slash" },
   abilities: [
     {

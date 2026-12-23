@@ -5,6 +5,8 @@ const BLOOD = 0xff2d55;
 /** Seconds as a child after the Chimeric Form ends, without abilities. */
 export const CHILD_TIME = 2;
 export const NEEDLES = 6;
+/** Seconds the Chimeric Form lasts. */
+export const CHIMERA_TIME = 5;
 
 export const claire: CharacterDef = {
   id: "claire",
@@ -13,6 +15,7 @@ export const claire: CharacterDef = {
   color: BLOOD,
   maxHp: 100,
   speed: 7.6,
+  defense: { kind: "dodge", name: "Salto de Esquiva", description: "Salta para o lado que você anda; os golpes passam direto por um instante.", anim: "hop", color: 0xff2d55, hop: 7 },
   basic: { name: "Bisturi", damage: 8, range: 2.7, arc: 1.15, cooldown: 0.42, hitDelay: 0.12, kb: 3, anim: "slash" },
   abilities: [
     {
@@ -131,7 +134,7 @@ export const claire: CharacterDef = {
     {
       id: "forma-quimerica",
       name: "Forma Quimérica",
-      description: "ULTIMATE. Por 10 segundos fica mais rápida, mais forte, ataca mais depressa e rouba vida. Ao acabar, vira criança por 2 segundos e não usa habilidades.",
+      description: "ULTIMATE. Por 5 segundos fica mais rápida, mais forte, ataca mais depressa e rouba vida. Ao acabar, vira criança por 2 segundos e não usa habilidades.",
       icon: "wolf",
       cooldown: 2,
       ai: { type: "buff", range: 14 },
@@ -142,7 +145,7 @@ export const claire: CharacterDef = {
           kind: "wolf",
           label: "Forma Quimérica",
           color: "#ff2d55",
-          t: 10,
+          t: CHIMERA_TIME,
           speed: 1.45,
           damage: 1.6,
           attackSpeed: 1.5,

@@ -42,6 +42,7 @@ export const darkkano: CharacterDef = {
   color: VOID,
   maxHp: 105,
   speed: 7.8,
+  defense: { kind: "block", name: "Muralha de Cabelo", description: "Segure para erguer o cabelo como uma parede que barra a maior parte do dano.", anim: "guard", color: 0x7c3aed },
   basic: { name: "Katana", damage: 13, range: 3.1, arc: 1.15, cooldown: 0.5, hitDelay: 0.14, kb: 3, anim: "slash" },
   abilities: [
     {

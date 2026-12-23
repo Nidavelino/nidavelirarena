@@ -10,7 +10,7 @@ import { Fx } from "./fx";
 import { ToonPass } from "./ToonPass";
 import { renderBudget, useSettings } from "../settings";
 
-const SHOWCASE: Record<string, number> = { claire: 4, guts: 4, wanheada: 4, severino: 0, zahir: 0, darkkano: 0, john: 4, ember: 4, bruce: 4, draella: 4 };
+const SHOWCASE: Record<string, number> = { claire: 4, guts: 4, wanheada: 4, severino: 0, zahir: 0, darkkano: 0, john: 4, ember: 4, bruce: 4, draella: 4, yukio: 4, valefor: 1, inosuke: 4 };
 function PreviewStage({ id, cue, paused, idle }: { id: string; cue: number; paused: boolean; idle: boolean }) {
   const { scene, gl } = useThree();
   const view = useRef<{ rig: Rig; world: World; fx: Fx; age: number; summons: Map<number,Rig> } | null>(null);

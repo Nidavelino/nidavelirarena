@@ -73,7 +73,8 @@ export function floorMatch(run: ArcadeRun): MatchConfig {
     difficulty: "normal",
     tuning: floorTuning(run.stage),
     winsNeeded: 1,
-    ...(isBossFloor(run.stage) ? { roundTime: BOSS_ROUND } : {}),
+    // Each boss is fought in an arena of his own.
+    ...(isBossFloor(run.stage) ? { roundTime: BOSS_ROUND, arena: enemy } : {}),
     arcade: { label: `Arcanium · Andar ${run.stage + 1} de ${run.ladder.length}`, short: `Andar ${run.stage + 1}/${run.ladder.length}`, kind: last ? "final" : "floor" },
   };
 }

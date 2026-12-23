@@ -66,6 +66,7 @@ export const john: CharacterDef = {
   color: 0x38bdf8,
   maxHp: 105,
   speed: 7.3,
+  defense: { kind: "block", name: "Escudo de Gelo", description: "Segure para erguer um pequeno escudo de gelo que barra a maior parte do dano.", anim: "guard", color: 0x9be7ff },
   basic: { name: "Golpe Elemental", damage: 9, range: 2.8, arc: 1.2, cooldown: 0.45, hitDelay: 0.13, kb: 3, anim: "slash" },
   onSpawn(_world, f) {
     setElement(f, 0);

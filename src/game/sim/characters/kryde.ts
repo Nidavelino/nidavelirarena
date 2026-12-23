@@ -15,6 +15,7 @@ export const kryde: CharacterDef = {
   color: SAND,
   maxHp: 105,
   speed: 7.6,
+  defense: { kind: "dodge", name: "Salto no Tempo", description: "Pula um instante no tempo e reaparece mais adiante.", anim: "vanish", color: 0xc9a66b, blink: true },
   basic: { name: "Espada de Areia Negra", damage: 11, range: 3.3, arc: 1.1, cooldown: 0.5, hitDelay: 0.15, kb: 4, anim: "slash" },
   abilities: [
     {

@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { box, plastic, type LookDef } from "../rig";
-import { costume, belt, boots, eyes, glow, hair } from "./helpers";
+import { aimed, costume, belt, boots, eyes, glow, hair } from "./helpers";
 
 export const severinoLook: LookDef = {
   frame: "slender",
@@ -52,7 +52,8 @@ export const severinoLook: LookDef = {
     sniper.add(box(0.25, 0.32, 0.45, plastic(0x291616), 0, -0.12, -0.2));
     sniper.add(box(0.16, 0.16, 0.55, plastic(0x080a0f), 0, 0.25, 0.45));
     sniper.add(box(0.12, 0.12, 0.04, glow(0xef4444), 0, 0.25, 0.75));
-    rig.handR.add(sniper);
+    // Held along the arm: it points where he aims.
+    rig.handR.add(aimed(sniper));
     // The living shadow, the Espreitadora: a broken silhouette behind his shoulder.
     const watcher = new THREE.Group();
     const shadow = plastic(0x090412, { transparent: true, opacity: 0.7 });
@@ -69,7 +70,7 @@ export const severinoLook: LookDef = {
       watcher.position.y = 0.8 + Math.sin(time * 3) * 0.08;
       watcher.rotation.y = Math.sin(time * 5) * 0.07;
       shadow.opacity = 0.55 + Math.sin(time * 11) * 0.15;
-      sniper.visible = f.anim.name === "shoot" || (f.summon && f.anim.name !== "slash");
+      sniper.visible = f.anim.name === "shoot" || f.vars["versus"] === 1 || (f.summon && f.anim.name !== "slash");
       if (f.summon) {
         for (const m of rig.skinMats) m.color.set(0xa78bfa);
         violet.emissiveIntensity = 2.5;

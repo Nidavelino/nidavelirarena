@@ -4,7 +4,7 @@ import { getSettings, renderBudget, useSettings } from "../settings";
 import { useEffect, useRef, type RefObject } from "react";
 import * as THREE from "three";
 import type { GameSession } from "../session";
-import { buildArena, FOG_COLOR, type Arena } from "./arena";
+import { buildArena, type Arena } from "./arena";
 import { Fx } from "./fx";
 import { getLook } from "./looks";
 import { Rig } from "./rig";
@@ -30,11 +30,11 @@ function Stage({ session, layer, touch, onReady }: { session: GameSession; layer
   const shakeOff = useRef(new THREE.Vector3());
 
   useEffect(() => {
-    const arena = buildArena();
+    const arena = buildArena(session.config.arena);
     if (touch) arena.sun.shadow.mapSize.set(1024, 1024);
     const fx = new Fx(layer.current);
     scene.add(arena.group, fx.group);
-    scene.fog = new THREE.Fog(FOG_COLOR, 24, 170);
+    scene.fog = arena.fog;
     const v: View = { arena, fx, rigs: new Map() };
     view.current = v;
     return () => {
@@ -48,7 +48,7 @@ function Stage({ session, layer, touch, onReady }: { session: GameSession; layer
       }
       view.current = null;
     };
-  }, [scene, layer, touch]);
+  }, [scene, layer, touch, session.config.arena]);
 
   // A new match (rematch): drop the old fighters' rigs and effects.
   useEffect(() => {
@@ -158,6 +158,8 @@ function Stage({ session, layer, touch, onReady }: { session: GameSession; layer
     shakeOff.current.set((Math.random() - 0.5) * s, (Math.random() - 0.5) * s, (Math.random() - 0.5) * s);
     cam.position.add(shakeOff.current);
 
+    // The last boss changes the sky when his second life bar starts.
+    v.arena.mood = session.enemy.vars["phase"] === 2 ? 1 : 0;
     v.arena.update(time, simDt);
     v.fx.update(world, time, simDt, cam, state.size.width, state.size.height);
 

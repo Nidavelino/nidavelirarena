@@ -138,6 +138,14 @@ export const claireLook: LookDef = {
     rig.head.add(box(0.1, 0.5, 0.56, hair, -0.33, 0.36, -0.02));
     rig.head.add(box(0.1, 0.5, 0.56, hair, 0.33, 0.36, -0.02));
     rig.head.add(box(0.24, 0.1, 0.1, gold, 0.2, 0.74, 0.18));
+    // A fringe, tufts by the cheeks and a darker under-layer give the bob some depth.
+    const under = plastic(0xa80f2d);
+    rig.head.add(box(0.5, 0.13, 0.07, under, 0, 0.55, 0.25), box(0.64, 0.2, 0.1, under, 0, 0.07, -0.31));
+    for (const side of [-1, 1]) {
+      const tuft = box(0.11, 0.36, 0.08, hair, side * 0.25, 0.42, 0.24);
+      tuft.rotation.z = side * 0.14;
+      rig.head.add(tuft);
+    }
 
     // Coat: short sleeves, collar, tails and a belt of vials.
     rig.armL.add(box(0.56, 0.36, 0.56, coat, 0, -0.16, 0));
@@ -164,6 +172,10 @@ export const claireLook: LookDef = {
     tool.add(box(0.08, 0.08, 0.3, glow, 0, 0, 0.2));
     tool.add(box(0.04, 0.1, 0.5, plastic(0xffffff, { metalness: 0.9, roughness: 0.15 }), 0, 0, 0.68));
     rig.handR.add(tool);
+    // The glowing flask she shows off before a fight.
+    const flask = new THREE.Group();
+    flask.add(box(0.2, 0.26, 0.2, glow, 0, -0.14, 0.1), box(0.09, 0.12, 0.09, plastic(0xdfe7ee), 0, 0.05, 0.1), box(0.11, 0.05, 0.11, plastic(0x7a5230), 0, 0.13, 0.1));
+    rig.handR.add(flask);
 
     // A human chimera: muscular, taller, sharp teeth and claws, no animal head.
     const bone = plastic(0xf0d9cb);
@@ -191,7 +203,10 @@ export const claireLook: LookDef = {
       mix += ((isWolf ? 1 : 0) - mix) * (1 - Math.exp(-8 * dt));
       small += ((isChild ? 1 : 0) - small) * (1 - Math.exp(-10 * dt));
       for (const part of chimeraParts) part.visible = mix > 0.3;
-      tool.visible = mix < 0.3;
+      const posing = f.vars["versus"] === 1;
+      tool.visible = mix < 0.3 && !posing;
+      flask.visible = posing;
+      glow.emissiveIntensity = 2.2 + Math.sin(time * 4) * 0.5;
       // After the form she is a child for a moment: much shorter, with a bigger head.
       rig.grow = (1 + mix * 0.48) * (1 - small * 0.42);
       rig.head.scale.setScalar(1 + small * 0.35);

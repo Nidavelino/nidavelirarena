@@ -31,6 +31,7 @@ export const ember: CharacterDef = {
   color: FIRE,
   maxHp: 95,
   speed: 7.8,
+  defense: { kind: "dodge", name: "Desvio de Fogo", description: "Um jato de fogo o joga para o lado, fora do golpe.", anim: "dash", color: 0xf97316 },
   basic: { name: "Punho de Fogo", damage: 9, range: 2.7, arc: 1.2, cooldown: 0.42, hitDelay: 0.12, kb: 3, anim: "slash" },
   abilities: [
     {

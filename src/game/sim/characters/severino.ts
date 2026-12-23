@@ -170,6 +170,7 @@ export const severino: CharacterDef = {
   color: SHADOW,
   maxHp: 95,
   speed: 7.0,
+  defense: { kind: "dodge", name: "Nuvem de Fumaça", description: "Some numa nuvem de fumaça e reaparece mais adiante; nada o acerta no caminho.", anim: "vanish", color: 0x9ca3af },
   basic: { name: "Garra da Sombra", damage: 9, range: 3.0, arc: 1.2, cooldown: 0.5, hitDelay: 0.15, kb: 3, anim: "slash" },
   abilities: [
     {

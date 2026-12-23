@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { box, plastic, type LookDef } from "../rig";
-import { belt, boots, costume, eyes, glow, hair } from "./helpers";
+import { aimed, belt, boots, costume, eyes, glow, hair } from "./helpers";
 
 /** Kryde "Ghost": dark overcoat, eyepatch, a sword of black sand and a revolver. */
 export const krydeLook: LookDef = {
@@ -55,7 +55,7 @@ export const krydeLook: LookDef = {
     const revolver = new THREE.Group();
     const iron = plastic(0x3f3f46, { metalness: 0.8 });
     revolver.add(box(0.09, 0.12, 0.55, iron, 0, 0.03, 0.32), box(0.16, 0.16, 0.16, iron, 0, 0.02, 0.16), box(0.09, 0.26, 0.11, plastic(0x4a2a1c), 0, -0.11, 0.06));
-    rig.handL.add(revolver);
+    rig.handL.add(aimed(revolver));
     return (f, time) => {
       revolver.visible = f.anim.name === "shoot";
       const guard = f.statuses.some((s) => s.kind === "guarda");

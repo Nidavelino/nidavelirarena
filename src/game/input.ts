@@ -12,6 +12,7 @@ export class Input {
   lookY = 0;
   attackHeld = false;
   jumpHeld = false;
+  defendHeld = false;
   /** Seconds since the player last turned the camera by hand. */
   sinceLook = 99;
   private queue: number[] = [];
@@ -37,6 +38,7 @@ export class Input {
     this.keys.clear();
     this.attackHeld = false;
     this.jumpHeld = false;
+    this.defendHeld = false;
     this.stickX = 0;
     this.stickY = 0;
     this.touchHold = 0;
@@ -80,6 +82,11 @@ export class Input {
 
   jump(): boolean {
     return this.jumpHeld || this.held("Space");
+  }
+
+  /** The defense button: Shift, K or the touch button. */
+  defend(): boolean {
+    return this.defendHeld || this.held("ShiftLeft", "ShiftRight", "KeyK");
   }
 
   look(dx: number, dy: number): void {

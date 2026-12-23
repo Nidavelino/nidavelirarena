@@ -12,6 +12,9 @@ import { johnLook } from "./john";
 import { emberLook } from "./ember";
 import { bruceLook } from "./bruce";
 import { draellaLook } from "./draella";
+import { yukioLook } from "./yukio";
+import { valeforLook } from "./valefor";
+import { inosukeLook } from "./inosuke";
 
 /** One look per character id in sim/characters. */
 export const LOOKS: Record<string, LookDef> = {
@@ -29,6 +32,9 @@ export const LOOKS: Record<string, LookDef> = {
   ember: emberLook,
   bruce: bruceLook,
   draella: draellaLook,
+  yukio: yukioLook,
+  valefor: valeforLook,
+  inosuke: inosukeLook,
   kryde: krydeLook,
   brunj: brunjLook,
   misty: mistyLook,

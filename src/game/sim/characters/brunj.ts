@@ -36,10 +36,11 @@ function moonCut(world: World, f: Fighter, from?: { x: number; z: number; yaw: n
 export const brunj: CharacterDef = {
   id: "brunj",
   name: "Brunj",
-  title: "O Pirata do Luar",
+  title: "O Pirata do Espaço",
   color: MOON,
   maxHp: 220,
   speed: 6.4,
+  defense: { kind: "block", name: "Portal Devorador", description: "Abre um portal à frente que engole projéteis e barra metade do dano.", anim: "guard", color: 0x60a5fa, resist: 0.5, eatsProjectiles: true },
   basic: { name: "Espadão de Luar", damage: 13, range: 3.8, arc: 1.1, cooldown: 0.75, hitDelay: 0.24, kb: 6, anim: "slash" },
   abilities: [
     {

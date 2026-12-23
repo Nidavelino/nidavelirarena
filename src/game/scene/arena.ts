@@ -15,7 +15,74 @@ function rng(seed: number): () => number {
   };
 }
 
-function skyTexture(): THREE.CanvasTexture {
+type Tint = readonly [number, number, number];
+
+/** Where a fight happens: the same courtyard under another sky, light and stone. */
+export interface ArenaTheme {
+  /** Sky gradient, zenith to nadir. */
+  sky: readonly [string, string, string, string, string, string, string];
+  fog: number;
+  sun: number;
+  sunPower: number;
+  hemi: readonly [number, number];
+  /** Multiplies the color of the floor, the stone and the clouds. */
+  floor: Tint;
+  stone: Tint;
+  cloud: Tint;
+  flame: number;
+  banners: readonly [number, number];
+  ember: Tint;
+  /** Height multiplier of the pillars. */
+  pillars: number;
+  /** Stone rings join the pillars, like the inside of a tower. */
+  tower?: boolean;
+  /** Glowing strips on the pillars and around the floor. */
+  neon?: boolean;
+  /** `mood` 1 turns the sky into outer space. */
+  space?: boolean;
+}
+
+export const ARENAS: Record<string, ArenaTheme> = {
+  // The courtyard of Aurin: overcast night, brazier light.
+  aurin: { sky: ["#07080b", "#14171d", "#2a2e36", "#4a4b4a", "#2b2e34", "#15171b", "#0a0b0d"], fog: 0x2b2e34, sun: 0xc9d2e4, sunPower: 2.1, hemi: [0x8a94a6, 0x4c3c30], floor: [1, 1, 1], stone: [1, 1, 1], cloud: [1, 1, 1], flame: 0xff7a3c, banners: [0x5e1c20, 0x26282d], ember: [2.4, 1.2, 0.5], pillars: 1 },
+  // Brunj: blue moonlight inside a tall tower.
+  brunj: { sky: ["#02040c", "#081030", "#142456", "#2f4f94", "#14224e", "#091028", "#03050d"], fog: 0x14224e, sun: 0xa9c4ff, sunPower: 2.4, hemi: [0x6f8fd6, 0x1c2a4a], floor: [0.75, 0.9, 1.35], stone: [0.7, 0.85, 1.3], cloud: [0.5, 0.65, 1.2], flame: 0x4c9bff, banners: [0x1c2f6b, 0x0d1533], ember: [0.6, 1.3, 2.8], pillars: 2.1, tower: true },
+  // Misty: pale blue-white and futuristic.
+  misty: { sky: ["#8fa6c4", "#b9cbe0", "#dbe7f3", "#f4f8fc", "#c9d8ea", "#9fb3cf", "#7f93b3"], fog: 0xc9d8ea, sun: 0xffffff, sunPower: 2.7, hemi: [0xdbe9ff, 0x8aa0c0], floor: [2.0, 2.15, 2.4], stone: [2.3, 2.4, 2.65], cloud: [2.6, 2.7, 2.9], flame: 0x67e8f9, banners: [0xe0f2fe, 0x7dd3fc], ember: [1.2, 2.5, 2.9], pillars: 1.25, neon: true },
+  // Lúcifer: red at first; outer space on his second life bar.
+  lucifer: { sky: ["#120204", "#2a0508", "#5a0d12", "#a3261c", "#4a0c10", "#200507", "#0c0203"], fog: 0x3a0a0d, sun: 0xffb09a, sunPower: 2.3, hemi: [0xb0544a, 0x3a1210], floor: [1.35, 0.8, 0.78], stone: [1.3, 0.75, 0.75], cloud: [1.2, 0.4, 0.4], flame: 0xff3b1f, banners: [0x7a0f1c, 0x2a0508], ember: [2.8, 0.7, 0.4], pillars: 1.15, space: true },
+};
+
+/** Outer space: stars and two faint clouds of dust. */
+function starTexture(): THREE.CanvasTexture {
+  const c = document.createElement("canvas");
+  c.width = 2048;
+  c.height = 1024;
+  const ctx = c.getContext("2d");
+  if (ctx) {
+    const r = rng(99);
+    ctx.fillStyle = "#020108";
+    ctx.fillRect(0, 0, c.width, c.height);
+    for (const [x, y, rad, col] of [[500, 380, 420, "rgba(96,40,160,0.35)"], [1500, 300, 380, "rgba(30,70,170,0.3)"], [1100, 520, 300, "rgba(170,40,70,0.22)"]] as const) {
+      const g = ctx.createRadialGradient(x, y, 0, x, y, rad);
+      g.addColorStop(0, col);
+      g.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, c.width, c.height);
+    }
+    for (let i = 0; i < 1600; i++) {
+      const size = r() < 0.94 ? 1.5 : 3.5;
+      const v = 170 + Math.floor(r() * 85);
+      ctx.fillStyle = r() < 0.2 ? `rgb(${v},${v - 40},255)` : `rgb(${v},${v},${v})`;
+      ctx.fillRect(r() * c.width, r() * c.height * 0.62, size, size);
+    }
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function skyTexture(stops: ArenaTheme["sky"]): THREE.CanvasTexture {
   const c = document.createElement("canvas");
   c.width = 16;
   c.height = 512;
@@ -23,13 +90,7 @@ function skyTexture(): THREE.CanvasTexture {
   if (ctx) {
     // Top of the canvas is the zenith.
     const g = ctx.createLinearGradient(0, 0, 0, 512);
-    g.addColorStop(0, "#07080b");
-    g.addColorStop(0.28, "#14171d");
-    g.addColorStop(0.42, "#2a2e36");
-    g.addColorStop(0.5, "#4a4b4a");
-    g.addColorStop(0.54, "#2b2e34");
-    g.addColorStop(0.7, "#15171b");
-    g.addColorStop(1, "#0a0b0d");
+    [0, 0.28, 0.42, 0.5, 0.54, 0.7, 1].forEach((at, i) => g.addColorStop(at, stops[i] ?? "#000"));
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, 16, 512);
   }
@@ -109,12 +170,20 @@ function floorTexture(): THREE.CanvasTexture {
 export interface Arena {
   group: THREE.Group;
   sun: THREE.DirectionalLight;
+  fog: THREE.Fog;
+  /** 0 is the arena as built; 1 its second face (outer space, for arenas that have one). */
+  mood: number;
   update: (time: number, dt: number) => void;
   dispose: () => void;
 }
 
 /** Floating ash-grey courtyard under an overcast night: cold moonlight, pools of brazier light, fog banks. */
-export function buildArena(): Arena {
+export function buildArena(themeId = "aurin"): Arena {
+  const theme = ARENAS[themeId] ?? ARENAS["aurin"]!;
+  const tint = (m: THREE.MeshToonMaterial, t: Tint) => {
+    m.color.multiply(new THREE.Color(t[0], t[1], t[2]));
+    return m;
+  };
   const group = new THREE.Group();
   const r = rng(7);
   const R = ARENA_RADIUS;
@@ -122,7 +191,7 @@ export function buildArena(): Arena {
   // Sky dome with a pale moon behind the overcast.
   const sky = new THREE.Mesh(
     new THREE.SphereGeometry(260, 24, 16),
-    new THREE.MeshBasicMaterial({ map: skyTexture(), side: THREE.BackSide, fog: false, toneMapped: false, depthWrite: false }),
+    new THREE.MeshBasicMaterial({ map: skyTexture(theme.sky), side: THREE.BackSide, fog: false, toneMapped: false, depthWrite: false }),
   );
   sky.renderOrder = -10;
   group.add(sky);
@@ -138,8 +207,17 @@ export function buildArena(): Arena {
   group.add(sunDisc);
 
   // Key light.
-  const sun = new THREE.DirectionalLight(0xc9d2e4, 2.1);
-  group.add(new THREE.HemisphereLight(0x8a94a6, 0x4c3c30, 0.8));
+  const sun = new THREE.DirectionalLight(theme.sun, theme.sunPower);
+  const hemi = new THREE.HemisphereLight(theme.hemi[0], theme.hemi[1], 0.8);
+  group.add(hemi);
+  const fog = new THREE.Fog(theme.fog, 24, 170);
+  // Outer space, hidden until the mood calls for it.
+  let stars: THREE.Mesh<THREE.SphereGeometry, THREE.MeshBasicMaterial> | null = null;
+  if (theme.space) {
+    stars = new THREE.Mesh(new THREE.SphereGeometry(250, 24, 16), new THREE.MeshBasicMaterial({ map: starTexture(), side: THREE.BackSide, fog: false, toneMapped: false, depthWrite: false, transparent: true, opacity: 0 }));
+    stars.renderOrder = -8;
+    group.add(stars);
+  }
   sun.position.copy(SUN_DIR).multiplyScalar(70);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
@@ -156,11 +234,11 @@ export function buildArena(): Arena {
   group.add(sun, sun.target);
 
   // Floor.
-  const stoneSide = plastic(0x4c4a48, { roughness: 0.9 });
+  const stoneSide = tint(plastic(0x4c4a48, { roughness: 0.9 }), theme.stone);
   const top = floorTexture();
   const floor = new THREE.Mesh(
     new THREE.CylinderGeometry(R + 3, R + 1, 3, 64),
-    [stoneSide, plastic(0xffffff, { map: top, roughness: 0.95 }), stoneSide],
+    [stoneSide, tint(plastic(0xffffff, { map: top, roughness: 0.95 }), theme.floor), stoneSide],
   );
   floor.position.y = -1.5;
   floor.receiveShadow = true;
@@ -177,14 +255,14 @@ export function buildArena(): Arena {
     for (let j = 0; j < 9; j += 3) shade.toArray(rockColors, i + j);
   }
   rockGeo.setAttribute("color", new THREE.BufferAttribute(rockColors, 3));
-  const rock = new THREE.Mesh(rockGeo, plastic(0x3b3937, { roughness: 1, flatShading: true, vertexColors: true }));
+  const rock = new THREE.Mesh(rockGeo, tint(plastic(0x3b3937, { roughness: 1, flatShading: true, vertexColors: true }), theme.stone));
   rock.rotation.x = Math.PI;
   rock.position.y = -16;
   group.add(rock);
 
   // Rim of battlement blocks.
   const rimCount = 56;
-  const rim = new THREE.InstancedMesh(new THREE.BoxGeometry(2.5, 1, 1.5), plastic(0xffffff, { roughness: 0.85 }), rimCount);
+  const rim = new THREE.InstancedMesh(new THREE.BoxGeometry(2.5, 1, 1.5), tint(plastic(0xffffff, { roughness: 0.85 }), theme.stone), rimCount);
   const m = new THREE.Matrix4();
   const q = new THREE.Quaternion();
   const up = new THREE.Vector3(0, 1, 0);
@@ -204,29 +282,46 @@ export function buildArena(): Arena {
 
   // Pillars with crystals, alternating the two corner colors.
   const crystals: THREE.Mesh[] = [];
-  const pillarMat = plastic(0x595755, { roughness: 0.85 });
-  const capMat = plastic(0x73706b, { roughness: 0.7 });
-  const warm = new THREE.MeshStandardMaterial({ color: 0x40120a, emissive: 0xff7a3c, emissiveIntensity: 2.4 });
+  const pillarMat = tint(plastic(0x595755, { roughness: 0.85 }), theme.stone);
+  const capMat = tint(plastic(0x73706b, { roughness: 0.7 }), theme.stone);
+  const warm = new THREE.MeshStandardMaterial({ color: 0x1a1210, emissive: theme.flame, emissiveIntensity: 2.4 });
+  const fires: THREE.PointLight[] = [];
+  if (theme.tower) {
+    // Stone rings from pillar to pillar: the walls of a tower closing overhead.
+    for (const y of [6.5 * theme.pillars, 9 * theme.pillars]) {
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(R + 1.6, 0.7, 5, 40), pillarMat);
+      ring.rotation.x = Math.PI / 2;
+      ring.position.y = y;
+      group.add(ring);
+    }
+  }
+  if (theme.neon) {
+    const strip = new THREE.Mesh(new THREE.TorusGeometry(R + 0.35, 0.09, 4, 72), warm);
+    strip.rotation.x = Math.PI / 2;
+    strip.position.y = 0.1;
+    group.add(strip);
+  }
 
   for (let i = 0; i < 8; i++) {
     const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
     const px = Math.sin(a) * (R + 1.6);
     const pz = Math.cos(a) * (R + 1.6);
-    const h = i % 2 === 0 ? 9 : 6.5;
+    const h = (i % 2 === 0 ? 9 : 6.5) * theme.pillars;
     const pillar = new THREE.Group();
     pillar.position.set(px, 0, pz);
     pillar.rotation.y = a;
     pillar.add(box(1.9, h, 1.9, pillarMat, 0, h / 2, 0));
     pillar.add(box(2.5, 0.6, 2.5, capMat, 0, 0.3, 0));
     pillar.add(box(2.4, 0.5, 2.4, capMat, 0, h + 0.25, 0));
-    const banner = box(1.3, 3.2, 0.08, plastic(i % 2 === 0 ? 0x5e1c20 : 0x26282d, { roughness: 0.9 }), 0, h - 2.2, -1.0);
+    const banner = box(1.3, 3.2, 0.08, plastic(theme.banners[i % 2] ?? 0x26282d, { roughness: 0.9 }), 0, h - 2.2, -1.0);
     pillar.add(banner);
+    if (theme.neon) pillar.add(box(0.14, h - 1, 0.06, warm, 0, h / 2, -0.98));
     const crystal = new THREE.Mesh(new THREE.ConeGeometry(0.42, 1.5, 5), warm);
     crystal.position.set(0, h + 1.6, 0);
     pillar.add(crystal);
     const brazier = new THREE.Mesh(new THREE.CylinderGeometry(.7,.4,.4,8),plastic(0x382d29,{metalness:.5}));
     brazier.position.set(0,h+.85,0);pillar.add(brazier);
-    if(i%2===0){const fireLight=new THREE.PointLight(0xff8b42,30,30,2);fireLight.position.set(px,h+1,pz);group.add(fireLight);}
+    if(i%2===0){const fireLight=new THREE.PointLight(theme.flame,30,30,2);fireLight.position.set(px,Math.min(h+1,11),pz);group.add(fireLight);fires.push(fireLight);}
     // Only the shaft casts a shadow.
     pillar.children.forEach((c, n) => {
       if (n > 0) c.castShadow = false;
@@ -238,7 +333,8 @@ export function buildArena(): Arena {
   // Clouds and drifting rocks around the island.
   const clouds = new THREE.Group();
   const cloudCount = 90;
-  const cloudMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), plastic(0xffffff, { roughness: 1 }), cloudCount);
+  const cloudMat = tint(plastic(0xffffff, { roughness: 1 }), theme.cloud);
+  const cloudMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), cloudMat, cloudCount);
   for (let i = 0; i < cloudCount; i++) {
     const a = r() * Math.PI * 2;
     const d = 45 + r() * 130;
@@ -271,7 +367,7 @@ export function buildArena(): Arena {
   const emberCount = 70;
   const embers = new THREE.InstancedMesh(
     new THREE.BoxGeometry(0.09, 0.09, 0.09),
-    new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 1.2, 0.5), toneMapped: false }),
+    new THREE.MeshBasicMaterial({ color: new THREE.Color(theme.ember[0], theme.ember[1], theme.ember[2]), toneMapped: false }),
     emberCount,
   );
   embers.frustumCulled = false;
@@ -283,7 +379,7 @@ export function buildArena(): Arena {
   group.updateMatrixWorld(true);
   const staticMaterials = new Map<THREE.Material, THREE.Mesh[]>();
   group.traverse(o => {
-    if (!(o instanceof THREE.Mesh) || o instanceof THREE.InstancedMesh || crystals.includes(o) || o === sky || o === sunDisc || o === floor || o === rock) return;
+    if (!(o instanceof THREE.Mesh) || o instanceof THREE.InstancedMesh || crystals.includes(o) || o === sky || o === sunDisc || o === floor || o === rock || o === stars) return;
     if (Array.isArray(o.material)) return;
     const list=staticMaterials.get(o.material) ?? []; list.push(o); staticMaterials.set(o.material,list);
   });
@@ -297,10 +393,28 @@ export function buildArena(): Arena {
 
   const pos = new THREE.Vector3();
   const one = new THREE.Vector3(1, 1, 1);
-  return {
+  // The second face of the arena: cold starlight instead of the sky it was built with.
+  const day = { sun: sun.color.clone(), hemiSky: hemi.color.clone(), hemiGround: hemi.groundColor.clone(), fog: fog.color.clone(), flame: warm.emissive.clone(), cloud: cloudMat.color.clone() };
+  const night = { sun: new THREE.Color(0xb9b0ff), hemiSky: new THREE.Color(0x6a5acd), hemiGround: new THREE.Color(0x140a2e), fog: new THREE.Color(0x05030f), flame: new THREE.Color(0xc4b5fd), cloud: new THREE.Color(0x0b0718) };
+  let mood = 0;
+  const arena: Arena = {
     group,
     sun,
-    update(time) {
+    fog,
+    mood: 0,
+    update(time, dt) {
+      if (stars && Math.abs(arena.mood - mood) > 0.001) {
+        mood += (arena.mood - mood) * Math.min(1, dt * 1.6);
+        stars.material.opacity = mood;
+        sun.color.copy(day.sun).lerp(night.sun, mood);
+        hemi.color.copy(day.hemiSky).lerp(night.hemiSky, mood);
+        hemi.groundColor.copy(day.hemiGround).lerp(night.hemiGround, mood);
+        fog.color.copy(day.fog).lerp(night.fog, mood);
+        warm.emissive.copy(day.flame).lerp(night.flame, mood);
+        cloudMat.color.copy(day.cloud).lerp(night.cloud, mood);
+        for (const fire of fires) fire.color.copy(warm.emissive);
+      }
+      if (stars) stars.rotation.y = time * 0.004;
       clouds.rotation.y = time * 0.006;
       rocks.rotation.y = -time * 0.01;
       rocks.position.y = Math.sin(time * 0.3) * 0.6;
@@ -335,4 +449,5 @@ export function buildArena(): Arena {
       });
     },
   };
+  return arena;
 }

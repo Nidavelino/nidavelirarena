@@ -11,6 +11,7 @@ export const bruce: CharacterDef = {
   color: METAL,
   maxHp: 125,
   speed: 6.9,
+  defense: { kind: "block", name: "Escudo", description: "Segure para se cobrir com o escudo: barra a maior parte do dano e nada o empurra.", anim: "guard", color: 0x8290a1, resist: 0.25 },
   basic: { name: "Espada", damage: 12, range: 3.1, arc: 1.2, cooldown: 0.55, hitDelay: 0.17, kb: 4, anim: "slash" },
   abilities: [
     {

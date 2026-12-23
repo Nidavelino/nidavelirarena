@@ -5,6 +5,8 @@ import {
   Bug,
   ChevronsRight,
   Cloud,
+  Copy,
+  Heart,
   CloudFog,
   Crosshair,
   Droplets,
@@ -81,6 +83,8 @@ export const ABILITY_ICONS: Record<string, LucideIcon> = {
   arrow: ArrowUpRight,
   snowflake: Snowflake,
   hourglass: Hourglass,
+  heart: Heart,
+  copy: Copy,
 };
 
 export function abilityIcon(key: string): LucideIcon {

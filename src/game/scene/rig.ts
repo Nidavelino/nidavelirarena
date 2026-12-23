@@ -70,23 +70,36 @@ export interface LookDef {
   build: (rig: Rig) => ((f: Fighter, time: number, dt: number) => void) | void;
 }
 
-interface Stance { ax?: number; az?: number; bx?: number; bz?: number; lx?: number; rx?: number; lean?: number; twist?: number; headX?: number }
+interface Stance { ax?: number; az?: number; bx?: number; bz?: number; lx?: number; rx?: number; lean?: number; twist?: number; headX?: number; spread?: number }
 /** Signature pose of each fighter on the versus screen. */
 const VERSUS_POSE: Record<string, Stance> = {
-  claire: { ax: -1.9, az: 0.35, bx: -0.3, bz: -0.2, headX: 0.1, twist: -0.25 },
+  // Torso turned a little to her left, looking up from under the brow, left arm raised ahead, the flask low in the right hand.
+  claire: { ax: -1.5, az: 0.12, bx: -0.25, bz: -0.18, headX: 0.22, twist: 0.25 },
   guts: { bx: -2.4, bz: -0.4, ax: -0.3, az: 0.55, lean: -0.1, twist: 0.3 },
-  wanheada: { bx: -1.45, bz: 0.15, ax: -0.2, az: 0.9, lean: -0.08, twist: -0.45, headX: -0.1 },
-  severino: { ax: -0.5, az: 1.0, bx: -0.5, bz: -1.0, headX: -0.2, lean: -0.12 },
+  // Turned hard to her left, chin up, sword arm straight ahead, the other arm open to the side.
+  wanheada: { bx: -1.5, bz: 0.05, ax: -0.2, az: 1.25, lean: -0.06, twist: 0.7, headX: -0.2 },
+  // At the ready: both hands on the rifle, its barrel pointing down and ahead.
+  severino: { bx: -0.75, bz: 0.3, ax: -0.95, az: -0.5, headX: 0.08, lean: 0.14, twist: -0.2 },
   zahir: { ax: -2.5, az: 0.6, bx: 0, bz: -0.3, twist: -0.2, lean: -0.1 },
   darkkano: { bx: -0.9, bz: 0.5, ax: -0.4, az: 0.2, lean: 0.3, twist: 0.5, lx: 0.35, rx: -0.35, headX: 0.15 },
-  john: { ax: -1.5, bx: -1.5, az: 0.5, bz: -0.5, lx: 0.2, rx: -0.2 },
+  // Firm base, legs apart, both arms ahead and open in a symmetric guard.
+  john: { ax: -1.3, bx: -1.3, az: 0.55, bz: -0.55, spread: 0.3 },
   ember: { bx: -2.9, bz: -0.2, ax: -0.8, az: 0.3, lean: -0.15, headX: -0.2 },
   bruce: { ax: -1.2, az: -0.7, bx: -1.2, bz: 0.7, headX: -0.05 },
   draella: { ax: -1.5, az: -0.1, bx: -1.4, bz: 0.9, twist: 0.6 },
   kryde: { bx: -1.3, bz: 0.2, ax: -0.2, az: 0.25, twist: 0.4, headX: 0.12 },
-  brunj: { bx: -2.5, bz: -0.5, ax: -0.4, az: 0.7, lean: -0.12, twist: 0.25 },
-  misty: { ax: -1.5, az: -0.1, bx: -1.3, bz: 0.8, twist: -0.55, headX: -0.1 },
-  lucifer: { ax: -0.9, az: 1.1, bx: -0.9, bz: -1.1, headX: -0.25, lean: -0.15 },
+  // Leaning back in a laugh, greatsword arm high, the other open.
+  brunj: { bx: -2.7, bz: -0.3, ax: -0.3, az: 1.0, lean: -0.25, twist: 0.3, headX: -0.3, spread: 0.15 },
+  // Draella's mirror: turned the other way, bow held out, chin slightly up.
+  misty: { ax: -1.5, az: -0.1, bx: -1.3, bz: 0.8, twist: -0.6, headX: -0.15 },
+  // Arms wide like a cross, head high, leaning back a little.
+  lucifer: { ax: -0.1, az: 1.5, bx: -0.1, bz: -1.5, headX: -0.3, lean: -0.18 },
+  // Half sideways, one hand out with blue fire, the other near the chest, chin up.
+  yukio: { ax: -1.5, az: 0.1, bx: -1.0, bz: 0.65, twist: 0.5, headX: -0.2 },
+  // Upright: the black sword low on one side, the white one raised on the other.
+  valefor: { bx: -0.2, bz: -0.5, ax: -2.4, az: 0.5, headX: -0.05 },
+  // Feral: bent far forward, both serrated swords open to the sides.
+  inosuke: { ax: -0.5, az: 1.1, bx: -0.5, bz: -1.1, lean: 0.45, headX: -0.3, lx: 0.3, rx: -0.3, spread: 0.2 },
 };
 
 const ease = (p: number) => 1 - (1 - p) * (1 - p);
@@ -120,7 +133,9 @@ export class Rig {
   private koT = 0;
   private flashing = false;
   private onUpdate: ((f: Fighter, time: number, dt: number) => void) | void;
-  private pose = { ax: 0, az: 0, bx: 0, bz: 0, lx: 0, rx: 0, lean: 0, twist: 0, lift: 0, headX: 0 };
+  private flip = 0;
+  private hidden = false;
+  private pose = { ax: 0, az: 0, bx: 0, bz: 0, lx: 0, rx: 0, lean: 0, twist: 0, lift: 0, headX: 0, spread: 0 };
 
   constructor(look: LookDef) {
     this.baseScale = look.scale;
@@ -239,6 +254,8 @@ export class Rig {
     let lift = Math.abs(Math.sin(this.phase)) * moving * 0.06;
     let headX = 0;
     let spin = 0;
+    let flip = 0;
+    let spread = 0;
 
     // Each fighter carries their silhouette even between attacks.
     switch (f.def.id) {
@@ -256,6 +273,9 @@ export class Rig {
       case "brunj": bx = -0.9 + swing * 0.25; bz = -0.35; lean += 0.08; break;
       case "misty": ax = -0.7; az = -0.2; twist = -0.15; break;
       case "lucifer": az = 0.3; bz = -0.3; headX = -0.12; lean -= 0.05; break;
+      case "yukio": ax = -0.75; az = 0.2; bx = -0.55; bz = 0.3; break;
+      case "valefor": az = 0.35; bz = -0.35; bx = -0.35; ax = -0.35; break;
+      case "inosuke": az = 0.7; bz = -0.7; lean += 0.28; headX = -0.2; break;
     }
 
     if (!f.grounded) {
@@ -360,6 +380,36 @@ export class Rig {
         rx = -0.35;
         lean = 0.1;
         break;
+      case "guard":
+        // Forearms crossed in front of the chest, weight low.
+        ax = -1.35;
+        bx = -1.35;
+        az = -0.75;
+        bz = 0.75;
+        lean = 0.14;
+        headX = 0.12;
+        spread = 0.16;
+        break;
+      case "roll":
+        // Tucked in, one full turn over the shoulder.
+        flip = ease(t) * Math.PI * 2;
+        ax = -1.6;
+        bx = -1.6;
+        az = -0.4;
+        bz = 0.4;
+        lx = -1.3;
+        rx = -1.3;
+        headX = 0.5;
+        break;
+      case "hop":
+        ax = -0.9;
+        bx = -0.9;
+        az = 0.9;
+        bz = -0.9;
+        lx = -0.9;
+        rx = 0.5;
+        lean = -0.2;
+        break;
       case "ult":
         ax = -2.8;
         bx = -2.8;
@@ -392,6 +442,7 @@ export class Rig {
       lean = stance.lean ?? 0;
       twist = (stance.twist ?? 0) + sway * 0.6;
       headX = stance.headX ?? 0;
+      spread = stance.spread ?? 0;
     }
     if (f.statuses.some((s) => s.stun === true)) {
       ax = 0.15;
@@ -413,17 +464,26 @@ export class Rig {
     p.twist = lerp(p.twist, twist, k);
     p.lift = lerp(p.lift, lift, k);
     p.headX = lerp(p.headX, headX, k);
+    p.spread = lerp(p.spread, spread, k);
     this.spin = spin;
+    this.flip = flip;
+    // Gone for a moment (a smoke cloud, a skip in time).
+    const vanish = a.name === "vanish" && !f.dead;
+    if (vanish !== this.hidden) {
+      this.hidden = vanish;
+      this.body.visible = !vanish;
+    }
 
     this.armL.rotation.set(p.ax, 0, p.az);
     this.armR.rotation.set(p.bx, 0, p.bz);
-    this.legL.rotation.x = p.lx;
-    this.legR.rotation.x = p.rx;
+    this.legL.rotation.set(p.lx, 0, p.spread);
+    this.legR.rotation.set(p.rx, 0, -p.spread);
     this.head.rotation.x = p.headX;
 
     const fall = ease(this.koT);
-    this.body.rotation.set(p.lean * (1 - fall) - fall * 1.5, p.twist + this.spin, 0);
-    this.body.position.y = p.lift * (1 - fall) + fall * 0.3;
+    this.body.rotation.set(p.lean * (1 - fall) - fall * 1.5 + this.flip, p.twist + this.spin, 0);
+    // A roll turns around the waist, not the feet, and stays low.
+    this.body.position.set(0, p.lift * (1 - fall) + fall * 0.3 + 1.3 * (1 - Math.cos(this.flip)) - Math.sin(this.flip / 2) * 0.55, -1.3 * Math.sin(this.flip));
 
     if (this.onUpdate) this.onUpdate(f, time, dt);
     for (const update of this.details) update(f,time,dt);

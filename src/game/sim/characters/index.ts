@@ -5,13 +5,16 @@ import { darkkano } from "./darkkano";
 import { draella } from "./draella";
 import { ember } from "./ember";
 import { guts } from "./guts";
+import { inosuke } from "./inosuke";
 import { john } from "./john";
 import { kryde } from "./kryde";
 import { lucifer } from "./lucifer";
 import { misty } from "./misty";
 import { brunj } from "./brunj";
 import { severino } from "./severino";
+import { valefor } from "./valefor";
 import { wanheada } from "./wanheada";
+import { yukio } from "./yukio";
 import { zahir } from "./zahir";
 
 /**
@@ -29,6 +32,9 @@ export const CHARACTERS: Record<string, CharacterDef> = {
   ember,
   bruce,
   draella,
+  yukio,
+  valefor,
+  inosuke,
   kryde,
 };
 

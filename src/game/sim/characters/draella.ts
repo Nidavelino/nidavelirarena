@@ -11,6 +11,7 @@ export const draella: CharacterDef = {
   color: LEAF,
   maxHp: 95,
   speed: 8.0,
+  defense: { kind: "dodge", name: "Rolamento", description: "Rola pelo chão para o lado que você anda; os golpes passam direto por um instante.", anim: "roll", color: 0x34d399 },
   basic: { name: "Lança-arco", damage: 9, range: 3.3, arc: 1.0, cooldown: 0.45, hitDelay: 0.13, kb: 4, anim: "slash" },
   abilities: [
     {

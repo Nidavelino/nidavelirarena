@@ -15,6 +15,8 @@ export interface MatchConfig {
   winsNeeded?: number;
   /** Seconds per round. */
   roundTime?: number;
+  /** Where the fight happens (a theme in scene/arena.ts); the courtyard when omitted. */
+  arena?: string;
   /** Set on tower fights. */
   arcade?: { label: string; short: string; kind: "floor" | "final" | "challenger" };
 }
@@ -116,6 +118,7 @@ export class GameSession {
     p.intent.attack = input.attack();
     p.intent.ability = input.takeAbility();
     p.intent.hold = input.holdMask();
+    p.intent.defend = input.defend();
 
     const combatDt = this.hitStop > 0 ? dt * 0.16 : dt;
     this.hitStop = Math.max(0, this.hitStop - dt);

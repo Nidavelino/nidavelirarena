@@ -1,5 +1,5 @@
 import type { Fighter, World } from "./types";
-import { canCast, hasStatus, isStunned, nearestEnemy } from "./world";
+import { canCast, defenseOf, hasStatus, isStunned, nearestEnemy } from "./world";
 
 export type Difficulty = "facil" | "normal" | "dificil";
 
@@ -45,6 +45,8 @@ export function thinkBots(world: World, dt: number, difficulty: Difficulty | Tun
     const it = f.intent;
     it.ability = -1;
     it.jump = false;
+    f.ai.guardT -= dt;
+    it.defend = f.ai.guardT > 0;
     const target = nearestEnemy(world, f);
     if (!target || f.dead || world.phase !== "fight" || isStunned(f)) {
       it.mx = 0;
@@ -84,9 +86,16 @@ export function thinkBots(world: World, dt: number, difficulty: Difficulty | Tun
           ai.modeT = 0.4;
         }
       }
-      // Hop over low shots now and then.
-      if (world.projectiles.some((p) => p.team !== f.team && Math.hypot(p.x - f.x, p.z - f.z) < 6) && world.rng() < tune.skill * 0.5) {
-        it.jump = true;
+      // Under threat (a shot nearby, a swing in reach): defend, or hop over it.
+      const shot = world.projectiles.some((p) => p.team !== f.team && Math.hypot(p.x - f.x, p.z - f.z) < 6);
+      const swing = target.busy > 0 && !target.summon && dist < target.def.basic.range + 1.5;
+      if ((shot || swing) && world.rng() < tune.skill * 0.5) {
+        const d = defenseOf(f);
+        if (d && world.rng() < 0.7) {
+          // A dodge needs one press; a block is held for a moment.
+          ai.guardT = d.kind === "block" ? 0.35 + world.rng() * 0.4 : 0.05;
+          it.defend = true;
+        } else if (shot) it.jump = true;
       }
     }
 

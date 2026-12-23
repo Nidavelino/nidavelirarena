@@ -1,46 +1,69 @@
 import * as THREE from "three";
 import { box, plastic, type LookDef } from "../rig";
 import { ELEMENTS, elementOf } from "../../sim/characters/john";
-import { costume, belt, boots, eyes, glow, hair } from "./helpers";
+import { belt, boots, eyes, glow, hair, ward } from "./helpers";
 
+const SKIN = 0xf1d9c5;
+const SHIRT = 0x121214;
+
+/** John: short black hair, blue crystal earrings, a tight black gym shirt, tattooed arms and elemental rings on the hands. */
 export const johnLook: LookDef = {
   frame: "balanced",
   scale: 0.88,
-  skin: 0xf1d9c5,
-  torso: 0x2f5f8f,
-  arms: 0x2f5f8f,
-  legs: 0x182c49,
+  skin: SKIN,
+  torso: SHIRT,
+  arms: SKIN,
+  legs: 0x1a2a4a,
   face(ctx, s) { eyes(ctx, s, "#3b82f6"); },
   chest(ctx, s) {
-    ctx.fillStyle = "#e4e8ed";
+    // A tight shirt: only the lines of the chest and stomach show.
+    ctx.strokeStyle = "#26262b";
+    ctx.lineWidth = s * 0.025;
     ctx.beginPath();
-    ctx.moveTo(s * 0.16, 0);
-    ctx.lineTo(s * 0.5, s * 0.38);
-    ctx.lineTo(s * 0.84, 0);
-    ctx.lineTo(s * 0.72, 0);
-    ctx.lineTo(s * 0.5, s * 0.2);
-    ctx.lineTo(s * 0.28, 0);
-    ctx.fill();
-    ctx.fillStyle = "#164268";
-    ctx.fillRect(s * 0.45, s * 0.32, s * 0.1, s * 0.5);
+    ctx.moveTo(s * 0.14, s * 0.36); ctx.quadraticCurveTo(s * 0.32, s * 0.46, s * 0.5, s * 0.36); ctx.quadraticCurveTo(s * 0.68, s * 0.46, s * 0.86, s * 0.36);
+    ctx.moveTo(s * 0.5, s * 0.36); ctx.lineTo(s * 0.5, s * 0.9);
+    for (const y of [0.56, 0.7, 0.84]) { ctx.moveTo(s * 0.32, s * y); ctx.lineTo(s * 0.68, s * y); }
+    ctx.stroke();
+    ctx.fillStyle = "#f1d9c5";
+    ctx.beginPath(); ctx.moveTo(s * 0.36, 0); ctx.quadraticCurveTo(s * 0.5, s * 0.14, s * 0.64, 0); ctx.fill();
+  },
+  sleeve(ctx, s) {
+    // Black tattoos: bands and angular marks down the arm.
+    ctx.fillStyle = "#101014";
+    ctx.fillRect(0, s * 0.3, s, s * 0.05);
+    ctx.fillRect(0, s * 0.38, s, s * 0.02);
+    ctx.fillRect(0, s * 0.78, s, s * 0.04);
+    ctx.strokeStyle = "#101014";
+    ctx.lineWidth = s * 0.03;
+    for (let i = 0; i < 4; i++) {
+      const x = s * (0.12 + i * 0.25);
+      ctx.beginPath(); ctx.moveTo(x, s * 0.46); ctx.lineTo(x + s * 0.09, s * 0.58); ctx.lineTo(x, s * 0.7); ctx.stroke();
+    }
   },
   build(rig) {
-    costume(rig,"john",0x233f59,0x9aaeb4);
-    hair(rig, 0x15151a, 0.4);
-    belt(rig, 0x295375);
-    boots(rig, 0x142a41);
+    hair(rig, 0x15151a, 0.26);
+    belt(rig, 0x0c1524);
+    boots(rig, 0x0c1524);
+    const shirt = plastic(SHIRT);
+    // Short sleeves over the shoulders.
+    for (const arm of [rig.armL, rig.armR]) arm.add(box(0.46, 0.32, 0.46, shirt, 0, -0.13, 0));
     const crystal = glow(0x3b82f6);
     for (const side of [-1, 1]) {
       const earring = box(0.1, 0.2, 0.1, crystal, side * 0.38, 0.17, 0.02);
       earring.rotation.z = side * 0.15;
       rig.head.add(earring);
     }
+    // Elemental rings: a band on each hand and a cube that turns over it, in the color of the current element.
     const handMat = glow(0x7dd3fc);
     const handFx: THREE.Mesh[] = [];
     for (const hand of [rig.handL, rig.handR]) {
-      const m = box(0.28, 0.28, 0.28, handMat, 0, 0.06, 0.08);
-      hand.add(m);
-      handFx.push(m);
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.035, 5, 14), handMat);
+      ring.rotation.x = Math.PI / 2;
+      ring.position.y = 0.02;
+      hand.add(ring);
+      const cube = box(0.13, 0.13, 0.13, handMat, 0, -0.06, 0.2);
+      hand.add(cube);
+      handFx.push(cube);
     }
     const animals: THREE.Group[] = [];
     // Ice bison: broad horns and a heavy brow.
@@ -63,10 +86,11 @@ export const johnLook: LookDef = {
       wings.add(wing);
     }
     rig.body.add(wings);
+    ward(rig, "pane", 0x9be7ff, 0xbfefff);
     return (f, time) => {
       const elem = elementOf(f);
       handMat.emissive.set((ELEMENTS[elem] ?? ELEMENTS[0]).color);
-      handMat.emissiveIntensity = 1.3 + Math.sin(time * 5) * 0.4;
+      handMat.emissiveIntensity = 1.5 + Math.sin(time * 5) * 0.4;
       const active = (f.cds[1] ?? 0) > 7.4;
       for (let i = 0; i < animals.length; i++) {
         const g = animals[i];

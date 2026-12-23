@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { box, plastic, type LookDef } from "../rig";
-import { costume, belt, blade, boots, eyes, hair } from "./helpers";
+import { costume, belt, blade, boots, eyes, hair, ward } from "./helpers";
 
 export const darkkanoLook: LookDef = {
   frame: "balanced",
@@ -45,6 +45,8 @@ export const darkkanoLook: LookDef = {
       segment.add(box(.22-i*.022,.10,.75,whipMat,0,0,.35));anchor.add(segment);whip.push(segment);anchor=segment;
     }
     rig.root.add(lash);
+    // His block: the hair rises in front of him like a wall.
+    ward(rig, "wall", 0x2a1838, 0x0c0c10);
     return (f, time) => {
       lash.visible = f.anim.name === "whip";
       lash.rotation.y = Math.sin(f.anim.t * 12) * 0.9;

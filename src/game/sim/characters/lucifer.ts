@@ -42,6 +42,7 @@ export const lucifer: CharacterDef = {
   maxHp: 200,
   speed: 7.6,
   lives: 2,
+  defense: { kind: "block", name: "Asas do Caído", description: "Fecha as asas à frente do corpo e barra a maior parte do dano.", anim: "guard", color: 0xdc143c },
   basic: { name: "Lâmina de Luz", damage: 14, range: 3.6, arc: 1.1, cooldown: 0.6, hitDelay: 0.18, kb: 6, anim: "slash" },
   onLastHit(world, f) {
     if (risen(f)) return false;

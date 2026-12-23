@@ -46,6 +46,7 @@ export const zahir: CharacterDef = {
   color: SEA,
   maxHp: 110,
   speed: 7.4,
+  defense: { kind: "dodge", name: "Manobra de Prancha", description: "Desliza na prancha de surf para fora do golpe.", anim: "surf", color: 0x17a9bb },
   basic: { name: "Adagas", damage: 9, range: 2.8, arc: 1.2, cooldown: 0.4, hitDelay: 0.11, kb: 3, anim: "slash" },
   abilities: [
     {

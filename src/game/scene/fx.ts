@@ -187,6 +187,8 @@ export class Fx {
     icelance: this.shot(0xbfefff, 0.3, 0.3, 3.2, 2),
     shock: this.shot(0xfff27a, 0.2, 0.2, 1.2, 2),
     fireball: this.ball(0xff7a1a, 3),
+    bluefire: this.ball(0x38bdf8, 3),
+    bluepellet: this.shot(0x7dd3fc, 0.24, 0.24, 0.7, 1),
     lion: (p) => {
       // A lion of blood: mane, muzzle and a jaw that snaps as it lunges.
       const g = new THREE.Group();
@@ -570,6 +572,38 @@ export class Fx {
           rock.position.set((1 - k) * 6, 0.8 + (1 - k) * 34, 0);
           rock.rotation.set(time * 3, time * 2, 0);
           mark.rotation.z = time;
+        },
+      };
+    },
+    goldmark: (z) => {
+      // A golden target on the ground, then a great arrow straight down from the sky.
+      const g = new THREE.Group();
+      const mark = new THREE.Mesh(this.geo.hoop, this.glow(0xfbbf24));
+      mark.rotation.x = -Math.PI / 2; mark.position.y = 0.1; mark.scale.setScalar(z.radius);
+      const aim = new THREE.Mesh(this.geo.hoop, this.solid(0xfbbf24, 2.4));
+      aim.rotation.x = -Math.PI / 2; aim.position.y = 0.12;
+      const cross = new THREE.Group();
+      cross.add(this.part(this.solid(0xfbbf24, 2), 0.08, 0.02, 1.6, 0, 0.11, 0), this.part(this.solid(0xfbbf24, 2), 1.6, 0.02, 0.08, 0, 0.11, 0));
+      cross.scale.setScalar(z.radius * 0.6);
+      const arrow = new THREE.Group();
+      arrow.add(this.part(this.solid(0xfde68a, 2.6), 0.22, 6, 0.22, 0, 3, 0), this.part(this.solid(0xfbbf24, 2.2), 0.7, 0.9, 0.7, 0, 0.2, 0), this.part(this.glow(0xfbbf24), 0.9, 9, 0.9, 0, 5, 0));
+      for (const r of [0, Math.PI / 2]) {
+        const fin = this.part(this.solid(0xffffff, 2), 0.9, 1.1, 0.06, 0, 5.8, 0);
+        fin.rotation.y = r;
+        arrow.add(fin);
+      }
+      g.add(mark, aim, cross, arrow);
+      return {
+        object: g,
+        update: (zn, time) => {
+          const k = Math.min(1, (zn.dur - zn.life) / zn.interval);
+          aim.scale.setScalar(Math.max(0.05, zn.radius * (1 - k)));
+          // The arrow only shows on the last stretch: it falls fast.
+          const fall = Math.min(1, Math.max(0, (k - 0.7) / 0.3));
+          arrow.visible = k > 0.7;
+          arrow.position.y = (1 - fall) * 40;
+          mark.rotation.z = time * 1.5;
+          cross.rotation.y = -time;
         },
       };
     },

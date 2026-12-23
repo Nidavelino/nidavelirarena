@@ -30,6 +30,12 @@ export interface Status {
   drain?: number;
   /** While active the fighter cannot use abilities. */
   silence?: boolean;
+  /** Guarding: hits from enemies are weakened by `resist`, push nothing and wear the guard down. */
+  block?: boolean;
+  /** Dodging: hits from enemies miss. */
+  evade?: boolean;
+  /** While active the fighter cannot be healed. */
+  noHeal?: boolean;
   /** While active, the next hit from an enemy is cancelled and this runs instead. */
   counter?: (world: World, f: Fighter, src: Fighter) => void;
   /** Runs when the status runs out on a living fighter. */
@@ -46,6 +52,8 @@ export interface Intent {
   ability: number;
   /** Bitmask of ability slots whose button is held down (charged abilities). */
   hold: number;
+  /** The defense button is held: a dodge fires on the press, a block lasts while held. */
+  defend: boolean;
 }
 
 export interface Anim {
@@ -90,6 +98,28 @@ export interface AbilityDef {
   };
 }
 
+/** What the defense button does for a fighter: a dodge, a block, or a dodge that turns into a block. */
+export interface DefenseDef {
+  kind: "dodge" | "block" | "both";
+  name: string;
+  description: string;
+  /** Pose while it lasts (a case in scene/rig.ts). */
+  anim: string;
+  color: number;
+  /** Dodge: jumps to the end point at once instead of sliding. */
+  blink?: boolean;
+  /** Dodge: upward speed of the hop. */
+  hop?: number;
+  /** Dodge: seconds before the next one. */
+  cooldown?: number;
+  /** Block: share of the damage that still gets through. */
+  resist?: number;
+  /** Block: enemy projectiles in front are destroyed. */
+  eatsProjectiles?: boolean;
+  /** Block: runs on every hit it stops. */
+  onBlocked?: (world: World, f: Fighter, src: Fighter) => void;
+}
+
 export interface BasicAttackDef {
   name: string;
   damage: number;
@@ -121,6 +151,8 @@ export interface CharacterDef {
   onLastHit?: (world: World, f: Fighter) => boolean;
   /** Runs when the fighter enters and at every round start. */
   onSpawn?: (world: World, f: Fighter) => void;
+  /** The defense button. A function when it depends on the fighter's form. */
+  defense?: DefenseDef | ((f: Fighter) => DefenseDef);
 }
 
 export interface AiState {
@@ -129,6 +161,8 @@ export interface AiState {
   mode: "approach" | "circle" | "retreat";
   modeT: number;
   attack: boolean;
+  /** Seconds the bot keeps the defense button down. */
+  guardT: number;
 }
 
 export interface Fighter {
@@ -172,6 +206,12 @@ export interface Fighter {
   lifeT: number;
   /** Ability slots it may use; null means all. */
   allowed: number[] | null;
+  /** Damage the block can still take before it breaks. */
+  guard: number;
+  /** Seconds until the defense button works again. */
+  defCd: number;
+  /** The defense button was down on the last step. */
+  defHeld: boolean;
 }
 
 export interface Projectile {

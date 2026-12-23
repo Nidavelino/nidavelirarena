@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { box, plastic, type LookDef } from "../rig";
-import { costume, eyes, hair, boots, belt, glow } from "./helpers";
+import { aimed, costume, eyes, hair, boots, belt, glow } from "./helpers";
 
 /** Wanheada, a Capeituda: a red-skinned demon woman with a slim pointed sword and a pistol. */
 export const wanheadaLook: LookDef = {
@@ -20,7 +20,8 @@ export const wanheadaLook: LookDef = {
   },
   build(rig) {
     costume(rig, "wanheada", 0x321a30, 0xd29a63);
-    const locks = hair(rig, 0x20101e, 2.1);
+    // Very long, curly, purple-black.
+    const locks = hair(rig, 0x2a1533, 2.2, { curly: true });
     boots(rig, 0x321a30); belt(rig, 0x5e2835);
     const bone = plastic(0xe6b382);
     const wings: THREE.Group[] = [];
@@ -57,7 +58,7 @@ export const wanheadaLook: LookDef = {
     pistol.add(box(0.1, 0.16, 0.5, iron, 0, 0.02, 0.3));
     pistol.add(box(0.09, 0.24, 0.12, plastic(0x4a2a1c), 0, -0.1, 0.08));
     pistol.add(box(0.06, 0.06, 0.04, heat, 0, 0.03, 0.56));
-    rig.handL.add(pistol);
+    rig.handL.add(aimed(pistol));
     const tail = new THREE.Group(); tail.position.set(0, 1, -0.25);
     for (let i = 0; i < 5; i++) tail.add(box(0.16 - i * 0.02, 0.16 - i * 0.02, 0.34, plastic(0xa82d45), 0, -i * 0.1, -i * 0.28));
     rig.body.add(tail);

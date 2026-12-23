@@ -1,10 +1,11 @@
-import { ArrowUp, Crosshair, Pause, Sword, Volume2, VolumeX } from "lucide-react";
+import { ArrowUp, ChevronsRight, Crosshair, Pause, Shield, Sword, Volume2, VolumeX } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { hex } from "../colors";
 import type { GameSession } from "../session";
 import type { Fighter, Phase } from "../sim/types";
 import { abilityIcon } from "./icons";
 import { ELEMENTS, elementOf, pickedElement } from "../sim/characters/john";
+import { DODGE_COOLDOWN, GUARD_MAX, defenseOf } from "../sim/world";
 import { Droplets, Flame, Snowflake, Zap } from "lucide-react";
 
 const ELEMENT_ICONS = [Snowflake, Flame, Droplets, Zap];
@@ -39,6 +40,8 @@ interface Snap {
   cds: number[];
   /** Name of the charge level being held, or "". */
   charge: string;
+  /** The defense button: its name, whether it is a dodge, time to wait and how much guard is left (0..1). */
+  defense: { name: string; dodge: boolean; cd: number; cdMax: number; guard: number } | null;
   /** John only: current element and the one a release would pick. */
   john: { elem: number; pick: number; picking: boolean } | null;
 }
@@ -63,6 +66,12 @@ function chargeLabel(f: Fighter): string {
   return ch.tiers[Math.min(ch.tiers.length - 1, Math.floor((c.t / ch.max) * ch.tiers.length))] ?? "";
 }
 
+function snapDefense(f: Fighter): Snap["defense"] {
+  const d = defenseOf(f);
+  if (!d) return null;
+  return { name: d.name, dodge: d.kind !== "block", cd: f.defCd, cdMax: d.cooldown ?? DODGE_COOLDOWN, guard: f.guard / GUARD_MAX };
+}
+
 function snapshot(s: GameSession): Snap {
   const w = s.world;
   const cast = s.lastCast[1];
@@ -83,6 +92,7 @@ function snapshot(s: GameSession): Snap {
     enemyCast: cast && w.time - cast.at < 1.6 ? cast.name : "",
     cds: [...s.player.cds],
     charge: chargeLabel(s.player),
+    defense: snapDefense(s.player),
     john: s.player.def.id === "john" ? { elem: elementOf(s.player), pick: pickedElement(s.player), picking: s.player.charging?.index === 3 } : null,
   };
 }
@@ -199,6 +209,42 @@ function AbilityButton({ session, index, cd, ult, size, showKey }: { session: Ga
   );
 }
 
+/** The defense button: tap to dodge, hold to block. Shows the wait after a dodge and the guard that is left. */
+function DefenseButton({ session, defense, size, showKey }: { session: GameSession; defense: NonNullable<Snap["defense"]>; size: number; showKey: boolean }) {
+  const Icon = defense.dodge ? ChevronsRight : Shield;
+  const cover = Math.min(1, defense.cd / defense.cdMax);
+  const set = (on: boolean) => (session.input.defendHeld = on);
+  return (
+    <button
+      type="button"
+      aria-label={`Defesa: ${defense.name}`}
+      aria-disabled={defense.cd > 0}
+      title={defense.name}
+      data-testid="defense"
+      onPointerDown={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        try {
+          e.currentTarget.setPointerCapture(e.pointerId);
+        } catch {
+          // The pointer is already gone; the button still counts as pressed.
+        }
+        set(true);
+      }}
+      onPointerUp={() => set(false)}
+      onPointerCancel={() => set(false)}
+      className={`pointer-events-auto relative flex touch-none items-center justify-center overflow-hidden rounded-full border border-foreground/35 bg-secondary/55 backdrop-blur-xs ${defense.cd > 0 ? "text-muted-foreground" : "text-foreground"}`}
+      style={{ width: size, height: size }}
+    >
+      <Icon style={{ width: size * 0.45, height: size * 0.45 }} aria-hidden />
+      {cover > 0 && <span className="absolute inset-0 bg-background/70" style={{ clipPath: `inset(0 0 ${(1 - cover) * 100}% 0)` }} />}
+      {defense.cd > 0 && <span className="absolute font-display text-sm text-foreground">{defense.cd.toFixed(1)}</span>}
+      {!defense.dodge && <span className="absolute inset-x-2 bottom-1.5 h-1 overflow-hidden rounded-full bg-background/70"><span className="block h-full bg-primary" style={{ width: `${Math.max(0, defense.guard) * 100}%` }} /></span>}
+      {showKey && <span className="absolute top-0.5 rounded-sm bg-background/80 px-1 text-[10px] leading-tight text-muted-foreground">Shift</span>}
+    </button>
+  );
+}
+
 function Joystick({ session }: { session: GameSession }) {
   const knob = useRef<HTMLDivElement>(null);
   const id = useRef(-1);
@@ -301,6 +347,11 @@ function TouchControls({ session, snap }: { session: GameSession; snap: Snap }) 
             <ArrowUp className="size-6" aria-hidden />
           </HoldButton>
         </div>
+        {snap.defense && (
+          <div className="absolute" style={{ right: 46 + Math.cos(1.35) * 196 - 29, bottom: 46 + Math.sin(1.35) * 196 - 29 }}>
+            <DefenseButton session={session} defense={snap.defense} size={58} showKey={false} />
+          </div>
+        )}
       </div>
     </div>
   );
@@ -407,9 +458,10 @@ export function Hud({ session, touch, muted, onMute, onRematch, onMenu, arcade }
             {[0, 1, 2, 3, 4].map((i) => (
               <AbilityButton key={i} session={session} index={i} cd={snap.cds[i] ?? 0} ult={snap.p.ult} size={i === 4 ? 68 : 58} showKey />
             ))}
+            {snap.defense && <span className="ml-3"><DefenseButton session={session} defense={snap.defense} size={58} showKey /></span>}
           </div>
           <p className="px-3 text-center text-[11px] text-muted-foreground/80">
-            WASD mover · Espaço pular · Clique ou J atacar · Botão direito ou Q/E câmera · T mira · P pausa
+            WASD mover · Espaço pular · Clique ou J atacar · Shift {snap.defense?.dodge ? "esquivar" : "defender (segure)"} · Botão direito ou Q/E câmera · T mira · P pausa
           </p>
         </div>
       )}

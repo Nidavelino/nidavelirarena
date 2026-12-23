@@ -1,5 +1,6 @@
 import type {
   CharacterDef,
+  DefenseDef,
   Fighter,
   GameEvent,
   Projectile,
@@ -18,6 +19,20 @@ export const FIGHTER_RADIUS = 0.7;
 export const ROUND_TIME = 90;
 export const COUNTDOWN = 3.4;
 export const ROUND_END_PAUSE = 3.2;
+// Defense button.
+export const DODGE_TIME = 0.3;
+export const DODGE_SPEED = 26;
+export const BLINK_DISTANCE = 7;
+/** Seconds a dodge lets hits pass through. */
+export const EVADE_TIME = 0.35;
+export const DODGE_COOLDOWN = 2;
+/** Share of the damage a block lets through, unless the fighter sets its own. */
+export const BLOCK_RESIST = 0.3;
+/** Damage a block absorbs before it breaks. */
+export const GUARD_MAX = 60;
+export const GUARD_REGEN = 12;
+export const GUARD_BREAK_STUN = 1.2;
+export const BLOCK_MOVE = 0.35;
 /** Ultimate charge per point of damage dealt: about 85 damage fills it. */
 export const ULT_PER_DAMAGE = 100 / 85;
 
@@ -69,13 +84,16 @@ function makeFighter(world: World, def: CharacterDef, team: number, isBot: boole
     dead: false,
     grounded: true,
     speedNow: 0,
-    intent: { mx: 0, mz: 0, jump: false, attack: false, ability: -1, hold: 0 },
-    ai: { thinkT: 0, strafe: 1, mode: "approach", modeT: 0, attack: false },
+    intent: { mx: 0, mz: 0, jump: false, attack: false, ability: -1, hold: 0, defend: false },
+    ai: { thinkT: 0, strafe: 1, mode: "approach", modeT: 0, attack: false, guardT: 0 },
     vars: {},
     charging: null,
     summon: false,
     lifeT: Infinity,
     allowed: null,
+    guard: GUARD_MAX,
+    defCd: 0,
+    defHeld: false,
   };
   world.fighters.push(f);
   def.onSpawn?.(world, f);
@@ -150,6 +168,8 @@ function resetRound(world: World): void {
     f.anim = { name: "idle", t: 0, dur: 1 };
     f.vars = {};
     f.charging = null;
+    f.guard = GUARD_MAX;
+    f.defCd = 0;
     f.def.onSpawn?.(world, f);
   }
   world.round += 1;
@@ -274,7 +294,7 @@ export function after(world: World, f: Fighter, delay: number, fn: () => void): 
 }
 
 export function heal(world: World, f: Fighter, amount: number): number {
-  if (f.dead || amount <= 0) return 0;
+  if (f.dead || amount <= 0 || f.statuses.some((s) => s.noHeal === true)) return 0;
   const got = Math.min(f.maxHp - f.hp, amount);
   f.hp += got;
   if (got >= 1) emit(world, { type: "heal", targetId: f.id, amount: got });
@@ -297,14 +317,36 @@ export interface DamageOpts {
 /** The one place hit points go down. Returns the damage actually dealt. */
 export function damage(world: World, src: Fighter | null, target: Fighter, amount: number, opts: DamageOpts = {}): number {
   if (target.dead || world.phase !== "fight") return 0;
+  let blocked = false;
   if (src && src !== target && src.team !== target.team && !opts.raw) {
+    if (target.statuses.some((s) => s.evade === true)) {
+      if (world.time - (target.vars["evadedAt"] ?? -9) > 0.4) emit(world, { type: "text", fighterId: target.id, text: "Desviou!", color: "#e5e7eb" });
+      target.vars["evadedAt"] = world.time;
+      return 0;
+    }
     const guard = target.statuses.find((s) => s.counter !== undefined);
     if (guard?.counter) {
       target.statuses = target.statuses.filter((s) => s !== guard);
       guard.counter(world, target, src);
       return 0;
     }
+    if (target.statuses.some((s) => s.block === true)) {
+      // A block wears down with what it stops; when it breaks, this hit lands in full.
+      target.guard -= amount * mods(src).damage;
+      defenseOf(target)?.onBlocked?.(world, target, src);
+      if (target.guard <= 0) {
+        target.statuses = target.statuses.filter((s) => s.block !== true);
+        target.guard = GUARD_MAX / 2;
+        target.defCd = GUARD_BREAK_STUN + 0.6;
+        stun(target, GUARD_BREAK_STUN, "Guarda quebrada", "#fca5a5");
+        emit(world, { type: "text", fighterId: target.id, text: "Guarda quebrada!", color: "#fca5a5" });
+      } else {
+        blocked = true;
+        emit(world, { type: "burst", x: target.x, y: 1, z: target.z, radius: 1.2, color: defenseOf(target)?.color ?? 0xffffff, kind: "ring" });
+      }
+    }
   }
+  if (blocked) opts = { ...opts, kb: 0, kbUp: 0, heavy: false };
   const m = src ? mods(src) : null;
   const scaled = amount * (m && !opts.raw ? m.damage : 1) * mods(target).resist;
   const dealt = Math.min(target.hp, scaled);
@@ -506,6 +548,88 @@ export function enemiesInZone(world: World, zone: Zone): Fighter[] {
   return enemiesOf(world, zone).filter((e) => Math.hypot(e.x - zone.x, e.z - zone.z) <= zone.radius + FIGHTER_RADIUS * 0.5);
 }
 
+/** What the defense button does for this fighter right now. */
+export function defenseOf(f: Fighter): DefenseDef | undefined {
+  const d = f.def.defense;
+  return typeof d === "function" ? d(f) : d;
+}
+
+export function isBlocking(f: Fighter): boolean {
+  return f.statuses.some((s) => s.block === true);
+}
+
+/** Removes the other teams' shots around a point, without their end effects. Returns how many. */
+export function destroyProjectiles(world: World, team: number, x: number, z: number, radius: number): number {
+  let n = 0;
+  for (const p of world.projectiles) {
+    if (p.team === team || p.life <= 0 || Math.hypot(p.x - x, p.z - z) > radius + p.radius) continue;
+    p.life = 0;
+    delete p.onExpire;
+    n += 1;
+    emit(world, { type: "burst", x: p.x, y: p.y, z: p.z, radius: 0.9, color: p.color, kind: "ring" });
+  }
+  return n;
+}
+
+function dodge(world: World, f: Fighter, d: DefenseDef): void {
+  let dx = f.intent.mx;
+  let dz = f.intent.mz;
+  const len = Math.hypot(dx, dz);
+  if (len < 0.2) {
+    // No direction held: straight back.
+    dx = -Math.sin(f.yaw);
+    dz = -Math.cos(f.yaw);
+  } else {
+    dx /= len;
+    dz /= len;
+  }
+  f.defCd = d.cooldown ?? DODGE_COOLDOWN;
+  addStatus(f, { kind: "esquiva", label: d.name, color: "#e5e7eb", t: EVADE_TIME, evade: true });
+  emit(world, { type: "burst", x: f.x, y: 0.5, z: f.z, radius: 1.5, color: d.color, kind: "ring" });
+  if (d.blink) {
+    f.x += dx * BLINK_DISTANCE;
+    f.z += dz * BLINK_DISTANCE;
+    clampToArena(f);
+    emit(world, { type: "burst", x: f.x, y: 0.5, z: f.z, radius: 1.5, color: d.color, kind: "ring" });
+    setAnim(f, d.anim, 0.22);
+    f.busy = Math.max(f.busy, 0.15);
+  } else {
+    f.dash = { dx, dz, speed: DODGE_SPEED, t: DODGE_TIME, damage: 0, kb: 0, radius: 0, hitIds: [] };
+    setAnim(f, d.anim, DODGE_TIME);
+    f.busy = Math.max(f.busy, DODGE_TIME);
+  }
+  if (d.hop !== undefined && f.grounded) {
+    f.vy = d.hop;
+    f.grounded = false;
+  }
+}
+
+/** The defense button: a dodge on the press, a block while it is held. */
+function stepDefense(world: World, f: Fighter, dt: number, active: boolean): void {
+  const held = f.intent.defend && active;
+  const pressed = held && !f.defHeld;
+  f.defHeld = f.intent.defend;
+  f.defCd = Math.max(0, f.defCd - dt);
+  const d = defenseOf(f);
+  const was = isBlocking(f);
+  let blocking = false;
+  if (d && held && !f.charging) {
+    if (d.kind !== "block" && pressed && f.defCd <= 0 && !f.dash && f.rootT <= 0) dodge(world, f, d);
+    else if (d.kind !== "dodge" && !f.dash && (was || f.busy <= 0) && (d.kind === "both" || f.defCd <= 0)) {
+      blocking = true;
+      addStatus(f, { kind: "bloqueio", label: d.name, color: "#e5e7eb", t: 0.1, dur: 1, block: true, resist: d.resist ?? BLOCK_RESIST, speed: BLOCK_MOVE });
+      f.busy = Math.max(f.busy, 0.08);
+      if (f.anim.name === d.anim) f.anim.t = 0;
+      else setAnim(f, d.anim, 0.2);
+      if (d.eatsProjectiles) destroyProjectiles(world, f.team, f.x + Math.sin(f.yaw) * 1.6, f.z + Math.cos(f.yaw) * 1.6, 3.2);
+    }
+  }
+  if (!blocking) {
+    if (was) f.statuses = f.statuses.filter((s) => s.block !== true);
+    f.guard = Math.min(GUARD_MAX, f.guard + GUARD_REGEN * dt);
+  }
+}
+
 export function startDash(f: Fighter, o: { speed: number; time: number; damage: number; kb: number; radius: number }): void {
   f.dash = { dx: Math.sin(f.yaw), dz: Math.cos(f.yaw), speed: o.speed, t: o.time, damage: o.damage, kb: o.kb, radius: o.radius, hitIds: [] };
 }
@@ -636,6 +760,7 @@ function stepFighter(world: World, f: Fighter, dt: number): void {
   const stunned = isStunned(f);
   const px = f.x;
   const pz = f.z;
+  stepDefense(world, f, dt, fighting && !f.dead && !stunned);
 
   // A held ability: fires when the button is let go, or at full charge.
   if (f.charging) {
@@ -661,7 +786,7 @@ function stepFighter(world: World, f: Fighter, dt: number): void {
     f.z += d.dz * d.speed * dt;
     for (const e of enemiesOf(world, f)) {
       if (d.hitIds.includes(e.id)) continue;
-      if (Math.hypot(e.x - f.x, e.z - f.z) <= d.radius && Math.abs(e.y - f.y) < 2.3) {
+      if (d.damage > 0 && Math.hypot(e.x - f.x, e.z - f.z) <= d.radius && Math.abs(e.y - f.y) < 2.3) {
         d.hitIds.push(e.id);
         damage(world, f, e, d.damage, { kb: d.kb, kbUp: 4, heavy: true });
       }

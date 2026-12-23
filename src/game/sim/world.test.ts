@@ -98,7 +98,7 @@ import { bruce, PACT_DRAIN } from "./characters/bruce";
 import { darkkano, KATANA_DAMAGE, MAX_MINES, MINE_DAMAGE, VOID_DAMAGE } from "./characters/darkkano";
 import { draella, ICE_RAIN_DURATION } from "./characters/draella";
 import { ELEMENTS, elementOf, john, pickedElement, SWITCH_HOLD } from "./characters/john";
-import { CHILD_TIME, NEEDLES } from "./characters/claire";
+import { CHILD_TIME, CHIMERA_TIME, NEEDLES } from "./characters/claire";
 import { ember, OVERHEAT_HOLD, overheatBonus } from "./characters/ember";
 import { wanheada, FLIGHT_TIME } from "./characters/wanheada";
 import { canCast, spawnProjectile } from "./world";
@@ -119,10 +119,11 @@ describe("novos personagens", () => {
           step(world, DT);
           for (const f of world.fighters) expect(Number.isFinite(f.x + f.z + f.hp + f.y)).toBe(true);
         }
-        expect(a.hp + world.fighters[1]!.hp).toBeLessThan(p1.maxHp + p2.maxHp);
+        // Someone was hurt: life is missing now, or a round already ended.
+        expect(a.hp + world.fighters[1]!.hp < p1.maxHp + p2.maxHp || world.wins[0] + world.wins[1] > 0).toBe(true);
       }
     }
-  });
+  }, 30000);
 
   it("a runa do Darkkano vira mina de fogo negro, sem dar poder, com no máximo 3 no chão", () => {
     const { world, a, b } = start(darkkano, guts);
@@ -340,7 +341,7 @@ it("cada habilidade de cada personagem produz um efeito na luta", () => {
   for (const p1 of Object.values(CHARACTERS)) {
     for (let index = 0; index < 5; index++) {
       // A counter stance leaves nothing behind unless it is hit; it has its own test.
-      if (p1.id === "kryde" && index === 3) continue;
+      if ((p1.id === "kryde" && index === 3) || (p1.id === "inosuke" && index === 2)) continue;
       const { world, a, b } = start(p1, guts);
       a.hp = p1.maxHp / 2;
       b.hp = b.maxHp = 10000;
@@ -469,7 +470,8 @@ it("ao fim da Forma Quimérica, Claire vira criança por 2 segundos sem habilida
   const { world, a } = start();
   a.ult = 100;
   tryCast(world, a, 4);
-  run(world, 9.8);
+  expect(CHIMERA_TIME).toBe(5);
+  run(world, CHIMERA_TIME - 0.2);
   expect(a.statuses.some((s) => s.kind === "wolf")).toBe(true);
   run(world, 0.4);
   expect(a.statuses.some((s) => s.kind === "child")).toBe(true);

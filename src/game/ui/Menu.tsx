@@ -1,9 +1,11 @@
 import { ArrowLeft } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ROSTER, type RosterEntry } from "../roster";
 import type { MatchConfig } from "../session";
 import type { Difficulty } from "../sim/ai";
 import { getCharacter } from "../sim/characters";
+import { createWorld, defenseOf } from "../sim/world";
+import { ChevronsRight, Shield } from "lucide-react";
 import { abilityIcon } from "./icons";
 import { CharacterPreview } from "../scene/CharacterPreview";
 import { useUnlocks } from "../unlocks";
@@ -65,6 +67,11 @@ export function Menu({ initial, onStart, onBack, mode = "duel" }: { initial: Mat
   const [difficulty, setDifficulty] = useState<Difficulty>(initial.difficulty);
   const wide = useWide();
   const def = getCharacter(player);
+  // The defense as the fighter starts a match with it.
+  const defense = useMemo(() => {
+    const f = createWorld({ p1: def, p2: def }).fighters[0];
+    return f ? defenseOf(f) : undefined;
+  }, [def]);
   const enemyEntry = ROSTER.find((r) => r.id === enemy);
 
   const pick = (id: string) => {
@@ -131,6 +138,19 @@ export function Menu({ initial, onStart, onBack, mode = "duel" }: { initial: Mat
                   </li>
                 );
               })}
+              {defense && (
+                <li className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-3 p-2.5" data-testid="defense-info">
+                  <span className="flex size-9 items-center justify-center border border-border text-foreground">
+                    {defense.kind === "block" ? <Shield className="size-4" aria-hidden /> : <ChevronsRight className="size-4" aria-hidden />}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="font-display text-sm tracking-wide text-foreground">
+                      {defense.name} <span className="font-sans text-xs text-muted-foreground">· {defense.kind === "block" ? "bloqueio" : defense.kind === "dodge" ? "esquiva" : "bloqueio e esquiva"}</span>
+                    </p>
+                    <p className="text-xs leading-snug text-muted-foreground">{defense.description}</p>
+                  </div>
+                </li>
+              )}
             </ul>
           </section>
 
