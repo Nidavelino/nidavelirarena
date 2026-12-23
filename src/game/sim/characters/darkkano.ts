@@ -1,5 +1,5 @@
 import type { CharacterDef, Fighter } from "../types";
-import { addStatus, after, burn, emit, explode, face, melee, setAnim, spawnProjectile } from "../world";
+import { addStatus, after, burn, emit, explode, face, melee, setAnim, spawnProjectile, startDash } from "../world";
 
 const VOID = 0x9333ea;
 export const MAX_RUNES = 5;
@@ -54,17 +54,16 @@ export const darkkano: CharacterDef = {
     {
       id: "corte-katana",
       name: "Corte de Katana",
-      description: "Avança um passo e corta rápido, com dano alto.",
+      description: "O cabelo o impulsiona num dash para a frente, seguido por um corte de katana.",
       icon: "slice",
       cooldown: 5,
       ai: { type: "melee", range: 4.5 },
       cast(world, f) {
         face(world, f, 10);
-        setAnim(f, "slash", 0.4);
-        f.busy = 0.32;
-        f.vx += Math.sin(f.yaw) * 11;
-        f.vz += Math.cos(f.yaw) * 11;
-        after(world, f, 0.13, () => {
+        setAnim(f, "hairdash", 0.6);
+        f.busy = 0.55;
+        startDash(f, { speed: 20, time: 0.2, damage: 0, kb: 0, radius: 0 });
+        after(world, f, 0.22, () => {
           melee(world, f, { range: 3.9, arc: 1.1, damage: 20, kb: 6, heavy: true });
         });
       },

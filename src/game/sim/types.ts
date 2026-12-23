@@ -10,6 +10,8 @@ export interface Status {
   speed?: number;
   damage?: number;
   attackSpeed?: number;
+  /** Local action clock, for slow-motion effects. */
+  actionSpeed?: number;
   lifesteal?: number;
   stun?: boolean;
   /** Damage over time, per second. */

@@ -51,21 +51,21 @@ export const severinoLook: LookDef = {
     sniper.add(box(0.16, 0.16, 0.55, plastic(0x080a0f), 0, 0.25, 0.45));
     sniper.add(box(0.12, 0.12, 0.04, glow(0xef4444), 0, 0.25, 0.75));
     rig.handR.add(sniper);
-    // The living shadow, his sister: a broken silhouette behind his shoulder.
-    const sister = new THREE.Group();
+    // The living shadow, the Espreitadora: a broken silhouette behind his shoulder.
+    const watcher = new THREE.Group();
     const shadow = plastic(0x090412, { transparent: true, opacity: 0.7 });
     const violet = glow(0xa855f7);
-    sister.add(box(0.65, 1.6, 0.12, shadow, 0, 0.75, 0));
-    sister.add(box(0.45, 0.5, 0.18, shadow, 0, 1.75, 0));
-    sister.add(box(0.55, 0.18, 0.12, shadow, 0.07, 1.03, 0.08));
-    for (const x of [-0.12, 0.12]) sister.add(box(0.1, 0.06, 0.06, violet, x, 1.78, 0.12));
-    sister.position.set(0.6, 0.8, -0.55);
-    rig.body.add(sister);
+    watcher.add(box(0.65, 1.6, 0.12, shadow, 0, 0.75, 0));
+    watcher.add(box(0.45, 0.5, 0.18, shadow, 0, 1.75, 0));
+    watcher.add(box(0.55, 0.18, 0.12, shadow, 0.07, 1.03, 0.08));
+    for (const x of [-0.12, 0.12]) watcher.add(box(0.1, 0.06, 0.06, violet, x, 1.78, 0.12));
+    watcher.position.set(0.6, 0.8, -0.55);
+    rig.body.add(watcher);
     return (f, time) => {
       locks.rotation.z = Math.sin(time * 2) * 0.04;
-      sister.position.x = 0.6 + Math.sin(time * 7) * 0.035;
-      sister.position.y = 0.8 + Math.sin(time * 3) * 0.08;
-      sister.rotation.y = Math.sin(time * 5) * 0.07;
+      watcher.position.x = 0.6 + Math.sin(time * 7) * 0.035;
+      watcher.position.y = 0.8 + Math.sin(time * 3) * 0.08;
+      watcher.rotation.y = Math.sin(time * 5) * 0.07;
       shadow.opacity = 0.55 + Math.sin(time * 11) * 0.15;
       sniper.visible = f.anim.name === "shoot" || (f.summon && f.anim.name !== "slash");
       if (f.summon) {

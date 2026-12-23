@@ -6,6 +6,7 @@ import type { Difficulty } from "../sim/ai";
 import { getCharacter } from "../sim/characters";
 import { hex } from "../colors";
 import { abilityIcon } from "./icons";
+import { CharacterPreview } from "../scene/CharacterPreview";
 
 const DIFFICULTIES: { id: Difficulty; label: string }[] = [
   { id: "facil", label: "Fácil" },
@@ -28,6 +29,8 @@ function BlockHead({ entry, size }: { entry: RosterEntry; size: number }) {
 }
 
 export function Menu({ initial, onStart }: { initial: MatchConfig; onStart: (cfg: MatchConfig) => void }) {
+  const [cue, setCue] = useState(0);
+  const [paused, setPaused] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const [player, setPlayer] = useState(initial.player);
   const [enemy, setEnemy] = useState(initial.enemy);
   const [difficulty, setDifficulty] = useState<Difficulty>(initial.difficulty);
@@ -38,7 +41,7 @@ export function Menu({ initial, onStart }: { initial: MatchConfig; onStart: (cfg
     <div className="menu-sky fixed inset-0 overflow-y-auto">
       <div className="mx-auto flex min-h-full w-full max-w-5xl flex-col gap-5 px-4 py-6 sm:px-6 sm:py-10">
         <header className="text-center">
-          <p className="text-xs font-bold uppercase tracking-[0.3em] text-accent">Luta em arena 3D</p>
+          <p className="text-xs font-bold uppercase tracking-[0.3em] text-accent">Edição PSX · Combate estratégico</p>
           <h1 className="font-display text-5xl leading-none text-primary drop-shadow-lg sm:text-7xl">Arena de Aurin</h1>
         </header>
 
@@ -56,6 +59,7 @@ export function Menu({ initial, onStart }: { initial: MatchConfig; onStart: (cfg
                     aria-pressed={selected}
                     onClick={() => {
                       setPlayer(r.id);
+                      setCue(n => n + 1);
                       if (enemy === r.id) setEnemy(playable.find((o) => o.id !== r.id)?.id ?? r.id);
                     }}
                     className={`relative flex flex-col items-center gap-1.5 rounded-xl border-2 p-2 text-center transition ${
@@ -80,6 +84,11 @@ export function Menu({ initial, onStart }: { initial: MatchConfig; onStart: (cfg
               <p className="text-sm text-muted-foreground">
                 {def.title} · {def.maxHp} de vida
               </p>
+            </div>
+            <CharacterPreview id={player} cue={cue} paused={paused} />
+            <div className="flex flex-wrap gap-2">
+              <button type="button" className="preview-control" onClick={() => {setCue(n=>n+1);setPaused(false);}}>Demonstrar poder</button>
+              <button type="button" className="preview-control" onClick={() => setPaused(p=>!p)}>{paused ? "Retomar animação" : "Pausar animação"}</button>
             </div>
             <ul className="flex flex-col gap-2">
               {def.abilities.map((a, i) => {

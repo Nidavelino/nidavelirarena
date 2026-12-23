@@ -1,7 +1,7 @@
-# Arena de Aurin
+# Arena de Aurin — edição PSX
 
-- [x] Trocar o nome e os cabelos da Claire e do Zahir para carmesim.
-- [x] Regras e habilidades de Severino, Zahir, Darkkano, John, Ember, Bruce e Draella.
-- [x] Aparências dos sete personagens e das invocações.
-- [x] Verificar os nove lutadores no navegador e os controles no celular.
-- [x] Testes finais e salvar as alterações.
+- [x] Visual retrô legível e personalidades dos nove lutadores.
+- [x] Combate mais cadenciado e impactos.
+- [x] Seleção com modelos animados e demonstrações de poderes.
+- [x] Mudanças de Draella, Darkkano, Claire, Severino e Wanheada.
+- [x] Testes das regras e verificação no computador e celular.

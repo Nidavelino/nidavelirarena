@@ -38,3 +38,5 @@ use the editor.
 
 - Held abilities use `AbilityDef.charge` and the input hold bitmask; the simulation releases them, not UI timers. Why: keyboard, touch and bots use the same charge rules.
 - Summons use `spawnFighter` with a finite lifetime and allowed ability slots; only primary fighters decide rounds and timeout health. Why: clones cannot keep a defeated player in the match or survive a round reset.
+
+- PSX rendering is one nearest-filtered low-resolution pass in `RetroPass`; the HUD stays full resolution. Why: one stable render pipeline keeps mobile cost low and text readable.

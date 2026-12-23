@@ -10,8 +10,7 @@ export const darkkanoLook: LookDef = {
   legs: 0x08080c,
   face(ctx, s) {
     eyes(ctx, s, "#a855f7");
-    ctx.fillStyle = "#0c0c10";
-    ctx.fillRect(0, s * 0.64, s, s * 0.36);
+
   },
   chest(ctx, s) {
     ctx.strokeStyle = "#3a3044";
@@ -26,7 +25,7 @@ export const darkkanoLook: LookDef = {
     ctx.fillRect(0, s * 0.86, s, s * 0.08);
   },
   build(rig) {
-    const locks = hair(rig, 0x0c0c10, 1.9);
+    const locks = hair(rig, 0x0c0c10, 2.6);
     belt(rig, 0x271338);
     boots(rig, 0x090910);
     rig.handR.add(blade(0xc4b5fd, 2.2, 0.13));
@@ -57,6 +56,7 @@ export const darkkanoLook: LookDef = {
       }
       lash.visible = f.anim.name === "slash2" && (f.cds[0] ?? 0) > 4;
       lash.rotation.y = Math.sin(f.anim.t * 12) * 0.5;
+      locks.rotation.x = f.anim.name === "hairdash" ? -1.1 : Math.min(0.45, f.speedNow * 0.05);
       locks.rotation.z = Math.sin(time * 2) * 0.04;
     };
   },

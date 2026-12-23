@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { ARENA_RADIUS } from "../sim/world";
 import { box, canvasTexture, plastic } from "./rig";
 
@@ -38,7 +39,7 @@ function skyTexture(): THREE.CanvasTexture {
 }
 
 function floorTexture(): THREE.CanvasTexture {
-  const tex = canvasTexture(1024, (ctx, s) => {
+  const tex = canvasTexture(512, (ctx, s) => {
     const r = rng(42);
     const c = s / 2;
     ctx.fillStyle = "#6f6a7c";
@@ -101,7 +102,7 @@ function floorTexture(): THREE.CanvasTexture {
       ctx.fillRect(x, y, 2 + r() * 3, 2 + r() * 3);
     }
   });
-  tex.anisotropy = 8;
+  tex.anisotropy = 1;
   return tex;
 }
 
@@ -158,7 +159,7 @@ export function buildArena(): Arena {
   const top = floorTexture();
   const floor = new THREE.Mesh(
     new THREE.CylinderGeometry(R + 3, R + 1, 3, 64),
-    [stoneSide, new THREE.MeshStandardMaterial({ map: top, bumpMap: top, bumpScale: 0.6, roughness: 0.82, metalness: 0.05 }), stoneSide],
+    [stoneSide, plastic(0xffffff, { map: top, roughness: 0.95 }), stoneSide],
   );
   floor.position.y = -1.5;
   floor.receiveShadow = true;
@@ -273,6 +274,22 @@ export function buildArena(): Arena {
   const emberSeed: { a: number; d: number; s: number; o: number }[] = [];
   for (let i = 0; i < emberCount; i++) emberSeed.push({ a: r() * Math.PI * 2, d: 3 + r() * (R + 4), s: 0.4 + r() * 0.8, o: r() * 14 });
   group.add(embers);
+
+  // Static architecture with the same material becomes a single draw call.
+  group.updateMatrixWorld(true);
+  const staticMaterials = new Map<THREE.Material, THREE.Mesh[]>();
+  group.traverse(o => {
+    if (!(o instanceof THREE.Mesh) || o instanceof THREE.InstancedMesh || crystals.includes(o) || o === sky || o === sunDisc || o === floor || o === rock) return;
+    if (Array.isArray(o.material)) return;
+    const list=staticMaterials.get(o.material) ?? []; list.push(o); staticMaterials.set(o.material,list);
+  });
+  for(const [mat,meshes] of staticMaterials) {
+    if(meshes.length<2)continue;
+    const geometries=meshes.map(mesh=>mesh.geometry.clone().applyMatrix4(mesh.matrixWorld));
+    const merged=mergeGeometries(geometries);
+    if(merged){for(const mesh of meshes){mesh.parent?.remove(mesh);mesh.geometry.dispose();}group.add(new THREE.Mesh(merged,mat));}
+    for(const geo of geometries)geo.dispose();
+  }
 
   const pos = new THREE.Vector3();
   const one = new THREE.Vector3(1, 1, 1);

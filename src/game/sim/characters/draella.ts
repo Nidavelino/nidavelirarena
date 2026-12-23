@@ -1,8 +1,8 @@
 import type { CharacterDef } from "../types";
-import { ARENA_RADIUS, addStatus, after, emit, enemiesOf, face, setAnim, spawnProjectile, spawnZone, startDash, stun } from "../world";
+import { after, emit, face, setAnim, spawnProjectile, spawnZone, startDash, damage, addStatus } from "../world";
 
 const LEAF = 0x34d399;
-export const TIME_STOP = 3.5;
+export const ICE_RAIN_DURATION = 4;
 
 export const draella: CharacterDef = {
   id: "draella",
@@ -100,19 +100,29 @@ export const draella: CharacterDef = {
       },
     },
     {
-      id: "parar-o-tempo",
-      name: "Areia Negra do Tempo",
-      description: "ULTIMATE. A areia negra para o tempo: todos os inimigos e seus projéteis ficam parados por 3,5 segundos.",
-      icon: "hourglass",
+      id: "chuva-de-gelo",
+      name: "Chuva de Flechas de Gelo",
+      description: "ULTIMATE. Marca uma área e faz chover flechas de gelo por 4 segundos. Quem é atingido se move e ataca em câmera lenta.",
+      icon: "snowflake",
       cooldown: 2,
-      ai: { type: "buff", range: 30 },
+      ai: { type: "zone", range: 20 },
       cast(world, f) {
-        setAnim(f, "ult", 0.7);
-        f.busy = 0.5;
-        emit(world, { type: "burst", x: f.x, y: 0, z: f.z, radius: 10, color: 0x111111, kind: "ult" });
-        for (const e of enemiesOf(world, f)) stun(e, TIME_STOP, "Tempo parado", "#a3a3a3");
-        addStatus(f, { kind: "haste", label: "Fora do tempo", color: "#34d399", t: TIME_STOP, speed: 1.3 });
-        spawnZone(world, f, { kind: "sand", x: 0, z: 0, radius: ARENA_RADIUS, life: TIME_STOP, interval: 99, color: 0x111111, onTick() {} });
+        const target = face(world, f, 30);
+        const x = target?.x ?? f.x + Math.sin(f.yaw) * 6;
+        const z = target?.z ?? f.z + Math.cos(f.yaw) * 6;
+        setAnim(f, "ult", 0.9);
+        f.busy = 0.65;
+        spawnZone(world, f, {
+          kind: "icerain", x, z, radius: 5.5, life: ICE_RAIN_DURATION + 0.6, interval: 0.4, color: 0x9be7ff,
+          onTick(w, zone, inside) {
+            if (zone.dur - zone.life < 0.6) return;
+            for (const e of inside) {
+              addStatus(e, { kind: "ice-slow", label: "Câmera lenta", color: "#9be7ff", t: 1.2, speed: 0.45, actionSpeed: 0.45 });
+              damage(w, f, e, 4, { color: 0x9be7ff, heavy: false });
+            }
+          },
+        });
+        emit(world, { type: "burst", x, y: 0, z, radius: 5.5, color: 0x9be7ff, kind: "ring" });
       },
     },
   ],

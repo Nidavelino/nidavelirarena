@@ -514,15 +514,21 @@ export function tryCast(world: World, f: Fighter, i: number): boolean {
   return true;
 }
 
+export const MOVE_PACE = 0.8;
+export const BASIC_PACE = 1.25;
+export function actionRate(f: Fighter): number {
+  return f.statuses.reduce((rate, status) => rate * (status.actionSpeed ?? 1), 1);
+}
+
 export function tryBasic(world: World, f: Fighter): boolean {
   if (f.dead || world.phase !== "fight" || f.busy > 0 || f.basicCd > 0 || f.dash || isStunned(f)) return false;
   const b = f.def.basic;
   const haste = mods(f).attackSpeed;
   face(world, f, b.range + 5);
-  f.basicCd = b.cooldown / haste;
-  f.busy = (b.hitDelay + 0.08) / haste;
-  setAnim(f, b.anim, (b.cooldown * 0.9) / haste);
-  after(world, f, b.hitDelay / haste, () => {
+  f.basicCd = b.cooldown * BASIC_PACE / haste;
+  f.busy = (b.hitDelay * BASIC_PACE + 0.18) / haste;
+  setAnim(f, b.anim, (b.cooldown * BASIC_PACE) / haste);
+  after(world, f, b.hitDelay * BASIC_PACE / haste, () => {
     melee(world, f, { range: b.range, arc: b.arc, damage: b.damage, kb: b.kb });
   });
   return true;
@@ -579,19 +585,16 @@ function stepFighter(world: World, f: Fighter, dt: number): void {
   }
   if (!f.dead) f.statuses = f.statuses.filter((s) => s.t > 0);
 
-  for (let i = 0; i < f.cds.length; i++) f.cds[i] = Math.max(0, (f.cds[i] ?? 0) - dt);
-  f.basicCd = Math.max(0, f.basicCd - dt);
-  f.busy = Math.max(0, f.busy - dt);
+  const actionDt = dt * actionRate(f);
+  for (let i = 0; i < f.cds.length; i++) f.cds[i] = Math.max(0, (f.cds[i] ?? 0) - actionDt);
+  f.basicCd = Math.max(0, f.basicCd - actionDt);
+  f.busy = Math.max(0, f.busy - actionDt);
   f.rootT = Math.max(0, f.rootT - dt);
   f.hitFlash = Math.max(0, f.hitFlash - dt * 4);
 
   const stunned = isStunned(f);
   const px = f.x;
   const pz = f.z;
-  if (f.statuses.some((st) => st.label === "Tempo parado")) {
-    f.speedNow = 0;
-    return;
-  }
 
   // A held ability: fires when the button is let go, or at full charge.
   if (f.charging) {
@@ -637,7 +640,7 @@ function stepFighter(world: World, f: Fighter, dt: number): void {
       mz /= len;
     }
     if (len > 0.05) {
-      const speed = f.def.speed * mods(f).speed * (f.rootT > 0 ? 0.15 : 1);
+      const speed = f.def.speed * MOVE_PACE * mods(f).speed * (f.rootT > 0 ? 0.15 : 1);
       f.x += mx * speed * dt;
       f.z += mz * speed * dt;
       if (f.busy <= 0) {
@@ -686,7 +689,7 @@ function stepFighter(world: World, f: Fighter, dt: number): void {
     if (f.dash) f.dash = null;
   }
 
-  f.anim.t += dt;
+  f.anim.t += actionDt;
   if (f.anim.t >= f.anim.dur && !f.dead) f.anim = { name: "idle", t: 0, dur: 1 };
 }
 
@@ -720,9 +723,6 @@ function separate(world: World): void {
 
 function stepProjectiles(world: World, dt: number): void {
   for (const p of world.projectiles) {
-    // Time stop freezes enemy projectiles exactly where they are, including their lifetime.
-    const stopped = world.fighters.some((f) => f.team === p.team && f.statuses.some((st) => st.label === "Tempo parado"));
-    if (stopped) continue;
     p.life -= dt;
     const owner = fighterById(world, p.ownerId) ?? null;
     const touching = (e: Fighter) =>
@@ -771,8 +771,6 @@ function stepProjectiles(world: World, dt: number): void {
 
 function stepZones(world: World, dt: number): void {
   for (const zone of world.zones) {
-    const owner = fighterById(world, zone.ownerId);
-    if (owner?.statuses.some((st) => st.label === "Tempo parado")) continue;
     zone.life -= dt;
     zone.acc += dt;
     while (zone.acc >= zone.interval) {
@@ -787,7 +785,8 @@ function stepTimers(world: World, dt: number): void {
   const due: (() => void)[] = [];
   const keep = [];
   for (const t of world.timers) {
-    t.t -= dt;
+    const clockOwner = fighterById(world, t.ownerId);
+    t.t -= dt * (clockOwner ? actionRate(clockOwner) : 1);
     if (t.t > 0) {
       keep.push(t);
       continue;

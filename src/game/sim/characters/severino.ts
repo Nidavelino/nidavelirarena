@@ -99,50 +99,41 @@ export const severino: CharacterDef = {
   basic: { name: "Garra da Sombra", damage: 9, range: 3.0, arc: 1.2, cooldown: 0.5, hitDelay: 0.15, kb: 3, anim: "slash" },
   abilities: [
     {
-      id: "enxame",
-      name: "Enxame Demoníaco",
-      description: "Solta uma nuvem de insetos demoníacos que fere quem atravessa. Segure o botão para aumentar o enxame.",
-      icon: "bug",
-      cooldown: 6,
-      ai: { type: "ranged", range: 14 },
+      id: "semente-demonio",
+      name: "Semente Demoníaca",
+      description: "Planta um demônio no chão. Após 2 segundos ele emerge, corre até o inimigo e ataca com garras.",
+      icon: "skull",
+      cooldown: 8,
+      ai: { type: "buff", range: 22 },
       cast(world, f) {
-        face(world, f, 30);
-        setAnim(f, "cast", 1.6);
-      },
-      charge: {
-        max: 1.5,
-        release(world, f, power) {
-          face(world, f, 30);
-          setAnim(f, "throw", 0.4);
-          spawnProjectile(world, f, { kind: "swarm", speed: 9, radius: 1.2 + power * 1.6, damage: 3 + power * 3, life: 2.2 + power, pierce: true, tickInterval: 0.25, color: 0x7c2d12 });
-        },
+        setAnim(f, "cast", 0.65);
+        f.busy = 0.45;
+        const x = f.x + Math.sin(f.yaw) * 1.8;
+        const z = f.z + Math.cos(f.yaw) * 1.8;
+        spawnZone(world, f, { kind: "demonseed", x, z, radius: 1, life: 2, interval: 99, color: HELL, onTick() {} });
+        after(world, f, 2, () => {
+          const minion = spawnFighter(world, { ...imp, maxHp: 28, speed: 10, basic: { ...imp.basic, damage: 9 } }, f.team, x, z, f.yaw, { life: 7 });
+          minion.vars["seed"] = 1;
+          emit(world, { type: "burst", x, y: 0.5, z, radius: 1.8, color: HELL, kind: "blast" });
+        });
       },
     },
     {
-      id: "irma",
-      name: "Passo da Irmã",
-      description: "A irmã, um demônio de sombra, puxa Severino para as costas do inimigo e o arranha.",
+      id: "espreitadora",
+      name: "Passo da Espreitadora",
+      description: "A Espreitadora leva Severino rapidamente na direção em que olha. Na chegada, causa um pequeno corte de sombra.",
       icon: "ghost",
-      cooldown: 7,
-      ai: { type: "dash", range: 22, minRange: 4 },
+      cooldown: 5,
+      ai: { type: "dash", range: 14, minRange: 4 },
       cast(world, f) {
-        const target = nearestEnemy(world, f, 30);
-        emit(world, { type: "burst", x: f.x, y: 1, z: f.z, radius: 2.2, color: SHADOW, kind: "blast" });
-        if (target) {
-          f.x = target.x - Math.sin(target.yaw) * 2.2;
-          f.z = target.z - Math.cos(target.yaw) * 2.2;
-          f.yaw = Math.atan2(target.x - f.x, target.z - f.z);
-        } else {
-          f.x += Math.sin(f.yaw) * 9;
-          f.z += Math.cos(f.yaw) * 9;
-        }
+        emit(world, { type: "burst", x: f.x, y: 1, z: f.z, radius: 1.5, color: SHADOW, kind: "blast" });
+        f.x += Math.sin(f.yaw) * 7;
+        f.z += Math.cos(f.yaw) * 7;
         clampToArena(f);
-        emit(world, { type: "burst", x: f.x, y: 1, z: f.z, radius: 2.2, color: SHADOW, kind: "ring" });
-        setAnim(f, "slash2", 0.4);
-        f.busy = 0.3;
-        after(world, f, 0.12, () => {
-          melee(world, f, { range: 3.2, arc: 1.4, damage: 10, kb: 5, color: SHADOW });
-        });
+        emit(world, { type: "burst", x: f.x, y: 1, z: f.z, radius: 1.5, color: SHADOW, kind: "ring" });
+        setAnim(f, "slash2", 0.22);
+        f.busy = 0.15;
+        melee(world, f, { range: 2.8, arc: Math.PI, damage: 5, kb: 2, color: SHADOW });
       },
     },
     {

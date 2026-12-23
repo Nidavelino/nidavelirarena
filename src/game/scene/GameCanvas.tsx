@@ -1,7 +1,6 @@
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Environment, Lightformer } from "@react-three/drei";
-import { Bloom, EffectComposer, ToneMapping, Vignette } from "@react-three/postprocessing";
-import { ToneMappingMode } from "postprocessing";
+import { RetroPass } from "./RetroPass";
 import { useEffect, useRef, type RefObject } from "react";
 import * as THREE from "three";
 import type { GameSession } from "../session";
@@ -99,6 +98,7 @@ function Stage({ session, layer, touch, onReady }: { session: GameSession; layer
     const playerId = session.player.id;
     for (const e of session.frameEvents) {
       if (e.type === "hit") {
+        if (e.heavy) v.fx.ring(e.x, e.z, 1.4, 0xffe7b0, 0.28);
         v.fx.sparks(e.x, e.y, e.z, e.color, Math.min(26, 5 + Math.round(e.amount)), e.heavy ? 12 : 8, 0.5);
         if (e.amount >= 0.5) v.fx.number(e.x, e.y, e.z, String(Math.max(1, Math.round(e.amount))), e.targetId === playerId ? "#ff6b6b" : "#ffe066", e.heavy);
       } else if (e.type === "heal") {
@@ -169,8 +169,8 @@ function Stage({ session, layer, touch, onReady }: { session: GameSession; layer
 export default function GameCanvas({ session, layer, touch, onReady }: { session: GameSession; layer: RefObject<HTMLDivElement | null>; touch: boolean; onReady: () => void }) {
   return (
     <Canvas
-      shadows
-      dpr={[1, 1.5]}
+      flat
+      dpr={1}
       gl={{ antialias: false, powerPreference: "high-performance" }}
       camera={{ fov: FOV_WIDE, near: 0.5, far: 300, position: [0, 5, -18] }}
     >
@@ -183,11 +183,7 @@ export default function GameCanvas({ session, layer, touch, onReady }: { session
         <Lightformer form="rect" intensity={0.9} color="#ff6a9a" position={[0, -5, 0]} rotation-x={-Math.PI / 2} scale={[14, 14, 1]} />
       </Environment>
       <Stage session={session} layer={layer} touch={touch} onReady={onReady} />
-      <EffectComposer multisampling={touch ? 0 : 4}>
-        <Bloom mipmapBlur luminanceThreshold={1} intensity={0.75} radius={0.7} />
-        <Vignette darkness={0.45} offset={0.3} />
-        <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
-      </EffectComposer>
+      <RetroPass />
     </Canvas>
   );
 }

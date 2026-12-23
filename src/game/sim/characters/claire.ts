@@ -110,8 +110,8 @@ export const claire: CharacterDef = {
       },
     },
     {
-      id: "lobisomem",
-      name: "Meio-Lobisomem Vermelho",
+      id: "forma-quimerica",
+      name: "Forma Quimérica",
       description: "ULTIMATE. Por 10 segundos fica mais rápida, mais forte, ataca mais depressa e rouba vida.",
       icon: "wolf",
       cooldown: 2,
@@ -119,7 +119,7 @@ export const claire: CharacterDef = {
       cast(world, f) {
         setAnim(f, "ult", 0.7);
         f.busy = 0.5;
-        addStatus(f, { kind: "wolf", label: "Lobisomem", color: "#ff2d55", t: 10, speed: 1.45, damage: 1.6, attackSpeed: 1.5, lifesteal: 0.25 });
+        addStatus(f, { kind: "wolf", label: "Forma Quimérica", color: "#ff2d55", t: 10, speed: 1.45, damage: 1.6, attackSpeed: 1.5, lifesteal: 0.25 });
         explode(world, f, f.team, f.x, f.z, { radius: 5, damage: 10, kb: 12, kbUp: 5, color: BLOOD, kind: "ult" });
       },
     },

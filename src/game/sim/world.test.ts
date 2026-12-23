@@ -59,7 +59,7 @@ describe("regras da luta", () => {
     expect(a.hp).toBe(68);
   });
 
-  it("o corte pesado do Guts causa 28 de dano", () => {
+  it("o corte pesado da Wanheada causa 28 de dano", () => {
     const { world, a, b } = start(guts, claire);
     b.x = a.x;
     b.z = a.z + 2.5;
@@ -96,7 +96,7 @@ describe("regras da luta", () => {
 import { CHARACTERS } from "./characters";
 import { bruce, PACT_DRAIN } from "./characters/bruce";
 import { darkkano, MAX_RUNES, VOID_BASE, VOID_PER_RUNE } from "./characters/darkkano";
-import { draella, TIME_STOP } from "./characters/draella";
+import { draella, ICE_RAIN_DURATION } from "./characters/draella";
 import { ELEMENTS, elementOf, john } from "./characters/john";
 import { severino } from "./characters/severino";
 import { zahir } from "./characters/zahir";
@@ -150,14 +150,20 @@ describe("novos personagens", () => {
     expect(isStunned(b)).toBe(false);
   });
 
-  it("a ultimate da Draella para o tempo dos inimigos por 3,5 segundos", () => {
+  it("a chuva de gelo marca o chão, causa dano e deixa ações e movimento lentos", () => {
     const { world, a, b } = start(draella, guts);
+    b.x = a.x; b.z = a.z + 3;
     a.ult = 100;
     expect(tryCast(world, a, 4)).toBe(true);
-    run(world, TIME_STOP - 0.3);
-    expect(isStunned(b)).toBe(true);
-    run(world, 0.6);
+    expect(world.zones[0]?.kind).toBe("icerain");
+    run(world, 0.5);
+    expect(b.hp).toBe(b.maxHp);
+    run(world, 0.5);
+    expect(b.hp).toBeLessThan(b.maxHp);
+    expect(b.statuses.find(s => s.kind === "ice-slow")?.actionSpeed).toBe(0.45);
     expect(isStunned(b)).toBe(false);
+    run(world, ICE_RAIN_DURATION + 2);
+    expect(b.statuses.some(s => s.kind === "ice-slow")).toBe(false);
   });
 
   it("o pacto do Bruce drena a própria vida, mas nunca o mata", () => {
@@ -196,36 +202,49 @@ describe("novos personagens", () => {
     expect(world.fighters.length).toBe(2);
   });
 
-  it("segurar o botão aumenta o enxame do Severino", () => {
-    const sizes: number[] = [];
-    for (const hold of [0.05, 1.6]) {
-      const { world, a } = start(severino, guts);
-      a.intent.hold = 1;
-      expect(tryCast(world, a, 0)).toBe(true);
-      run(world, hold);
-      a.intent.hold = 0;
-      run(world, 0.1);
-      sizes.push(world.projectiles[0]!.radius);
-    }
-    expect(sizes[1]!).toBeGreaterThan(sizes[0]! + 1);
+  it("o demônio plantado emerge após 2 segundos e persegue o inimigo", () => {
+    const { world, a, b } = start(severino, guts);
+    expect(tryCast(world, a, 0)).toBe(true);
+    expect(world.zones[0]?.kind).toBe("demonseed");
+    run(world, 1.9);
+    expect(world.fighters).toHaveLength(2);
+    run(world, 0.15);
+    expect(world.fighters).toHaveLength(3);
+    const minion = world.fighters[2]!;
+    expect(minion.allowed).toEqual([]);
+    const distance = Math.hypot(minion.x-b.x,minion.z-b.z);
+    for(let t=0;t<4;t+=DT){ thinkBots(world,DT,"dificil"); b.intent.mx=0;b.intent.mz=0;b.intent.attack=false;b.intent.ability=-1;step(world,DT); }
+    expect(Math.hypot(minion.x-b.x,minion.z-b.z)).toBeLessThan(distance);
+    expect(b.hp).toBeLessThan(b.maxHp);
   });
 });
 
-
-import { spawnProjectile } from "./world";
-it("o tempo parado conserva posição e vida do projétil inimigo", () => {
-  const { world, a, b } = start(draella, guts);
-  const p = spawnProjectile(world, b, { kind: "orb", speed: 10, radius: 0.3, damage: 5, life: 5 });
-  const x = p.x, z = p.z, life = p.life;
-  a.ult = 100;
-  tryCast(world, a, 4);
-  run(world, 2);
-  expect(p.x).toBe(x);
-  expect(p.z).toBe(z);
-  expect(p.life).toBe(life);
-  run(world, 2);
-  expect(p.life).toBeLessThan(life);
+import { addStatus, BASIC_PACE, MOVE_PACE, tryBasic } from "./world";
+it("o teleporte segue a direção do olhar e causa apenas 5 de dano na chegada", () => {
+  const { world,a,b }=start(severino,guts);
+  a.x=0;a.z=0;a.yaw=Math.PI/2;b.x=8;b.z=0;
+  expect(tryCast(world,a,1)).toBe(true);
+  expect(a.x).toBeCloseTo(7);expect(a.z).toBeCloseTo(0);
+  expect(b.hp).toBe(b.maxHp-5);
+  expect(a.busy).toBeLessThan(.2);
 });
+it("o corte da katana impulsiona Darkkano com o cabelo",()=>{
+  const {world,a,b}=start(darkkano,guts);a.x=0;a.z=0;b.x=0;b.z=6;
+  tryCast(world,a,2);expect(a.anim.name).toBe("hairdash");expect(a.dash).not.toBeNull();
+  run(world,.35);expect(a.z).toBeGreaterThan(3);expect(b.hp).toBe(b.maxHp-20);
+});
+it("a movimentação é 20% mais lenta e o ataque básico tem mais recuperação",()=>{
+  const {world,a}=start();a.intent.mz=1;const z=a.z;run(world,1);
+  expect(a.z-z).toBeCloseTo(a.def.speed*MOVE_PACE);
+  tryBasic(world,a);expect(a.basicCd).toBeCloseTo(a.def.basic.cooldown*BASIC_PACE);
+});
+it("câmera lenta reduz o relógio de ações, mas não congela o alvo",()=>{
+  const {world,a}=start();a.basicCd=2;a.busy=2;
+  addStatus(a,{kind:"ice-slow",label:"Câmera lenta",color:"#9be7ff",t:3,speed:.45,actionSpeed:.45});
+  a.intent.mz=1;const z=a.z;run(world,1);
+  expect(a.basicCd).toBeCloseTo(1.55);expect(a.z).toBeGreaterThan(z);
+});
+
 
 it("cada habilidade dos nove personagens produz um efeito na luta", () => {
   for (const p1 of Object.values(CHARACTERS)) {
@@ -286,4 +305,12 @@ it("a fera marinha aleatória do Zahir tem três formas", () => {
     run(world, 0.1);
     expect(world.projectiles[0]?.kind).toBe(kind);
   }
+});
+
+it("Wanheada usa poder dracônico, não elétrico",()=>{
+  const {world,a}=start(guts,claire);
+  tryCast(world,a,3);
+  expect(a.statuses.some(s=>s.kind==="dragonpower")).toBe(true);
+  run(world,.6);a.ult=100;tryCast(world,a,4);run(world,.6);
+  expect(world.projectiles.some(p=>p.kind==="dragonorb")).toBe(true);
 });

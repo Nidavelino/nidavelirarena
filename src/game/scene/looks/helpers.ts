@@ -23,9 +23,16 @@ export function hair(rig: Rig, color: number, length = 0.55): THREE.Group {
   const g = new THREE.Group();
   const mat = plastic(color);
   g.add(box(0.69, 0.16, 0.69, mat, 0, 0.65, 0));
-  g.add(box(0.7, length, 0.15, mat, 0, 0.53 - length / 2, -0.31));
+  // Tapered locks replace the rectangular curtain; the silhouette stays readable.
+  for (const side of [-1, 0, 1]) {
+    const geo = new THREE.CylinderGeometry(0.16, 0.045, length, 4);
+    const lock = new THREE.Mesh(geo, mat);
+    lock.position.set(side * 0.22, 0.5 - length / 2, -0.33);
+    lock.scale.z = 0.65;
+    lock.rotation.z = side * 0.06;
+    g.add(lock);
+  }
   for (const side of [-1, 1]) {
-    g.add(box(0.11, length * 0.8, 0.6, mat, side * 0.34, 0.54 - length * 0.4, -0.02));
     const fringe = box(0.19, 0.22, 0.1, mat, side * 0.22, 0.52, 0.33);
     fringe.rotation.z = side * 0.18;
     g.add(fringe);

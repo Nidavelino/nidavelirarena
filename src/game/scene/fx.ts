@@ -158,13 +158,14 @@ export class Fx {
   }
   private geo = {
     needle: new THREE.BoxGeometry(0.09, 0.09, 1.2),
-    sphere: new THREE.SphereGeometry(1, 18, 12),
+    sphere: new THREE.SphereGeometry(1, 8, 6),
     box: new THREE.BoxGeometry(1, 1, 1),
     disc: new THREE.CircleGeometry(1, 40),
     hoop: new THREE.RingGeometry(0.8, 1, 32),
   };
 
   projectileViews: Record<string, (p: Projectile) => ProjectileView> = {
+    dragonorb: this.ball(0xff652d, 3),
     needle: () => ({ object: new THREE.Mesh(this.geo.needle, this.shared.needle) }),
     sniper: this.shot(0xfff1a8, 0.08, 0.08, 2.6),
     laser: this.shot(0xff3344, 0.14, 0.14, 2.2),
@@ -236,6 +237,34 @@ export class Fx {
   };
 
   zoneViews: Record<string, (z: Zone) => ZoneView> = {
+    demonseed: (z) => {
+      const g = new THREE.Group();
+      const ring = new THREE.Mesh(this.geo.hoop, this.glow(0xef4444));
+      ring.rotation.x = -Math.PI / 2; ring.position.y = 0.09;g.add(ring);
+      const crystal = this.part(this.solid(0x991b1b, 1), .35, .55, .35, 0, .2, 0);g.add(crystal);
+      return { object: g, update: (zn,time) => { crystal.rotation.y=time*2;crystal.scale.y=.55+(1-zn.life/zn.dur)*.9; ring.rotation.z=time; } };
+    },
+    icerain: (z) => {
+      const g = new THREE.Group();
+      const mat = this.glow(0x9be7ff);
+      const ring = new THREE.Mesh(this.geo.hoop, mat); ring.rotation.x=-Math.PI/2;ring.position.y=.1;ring.scale.setScalar(z.radius);g.add(ring);
+      const arrows = new THREE.InstancedMesh(this.geo.box, this.solid(0x9be7ff,1.3), 24);
+      arrows.frustumCulled = false; arrows.instanceMatrix.setUsage(THREE.DynamicDrawUsage); g.add(arrows);
+      const matrix = new THREE.Matrix4();
+      const rotation = new THREE.Quaternion().setFromEuler(new THREE.Euler(0,0,-.12));
+      const position = new THREE.Vector3(); const scale = new THREE.Vector3(.11,1.3,.11);
+      return { object:g,update:(zn,time)=>{
+        const age=zn.dur-zn.life;
+        mat.opacity=.5+Math.sin(time*7)*.15;
+        arrows.visible=age>.6;
+        for(let i=0;i<24;i++) {
+          const a=i*2.399,r=zn.radius*Math.sqrt((i+.5)/24)*.92;
+          position.set(Math.sin(a)*r,7-((age*6+i*.37)%7),Math.cos(a)*r);
+          matrix.compose(position,rotation,scale);arrows.setMatrixAt(i,matrix);
+        }
+        arrows.instanceMatrix.needsUpdate=true;
+      }};
+    },
     mist: (z) => {
       const g = new THREE.Group();
       const disc = new THREE.Mesh(this.geo.disc, this.shared.mistDisc.clone());

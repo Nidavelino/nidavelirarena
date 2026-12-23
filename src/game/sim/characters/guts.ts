@@ -1,12 +1,12 @@
 import type { CharacterDef } from "../types";
 import { addStatus, after, emit, explode, face, melee, setAnim, spawnProjectile, startDash } from "../world";
 
-const STORM = 0x4cc9ff;
+const STORM = 0xff652d;
 
 export const guts: CharacterDef = {
   id: "guts",
-  name: "Guts",
-  title: "O Dragão",
+  name: "Wanheada",
+  title: "A Capeituda",
   color: STORM,
   maxHp: 130,
   speed: 6.6,
@@ -61,23 +61,23 @@ export const guts: CharacterDef = {
       },
     },
     {
-      id: "furia-eletrica",
-      name: "Fúria Elétrica",
-      description: "Um raio cai sobre o espadão: 35% a mais de dano por 8 segundos.",
-      icon: "bolt",
+      id: "furia-draconica",
+      name: "Fúria Dracônica",
+      description: "O fogo de dragão envolve o espadão: 35% a mais de dano por 8 segundos.",
+      icon: "flame",
       cooldown: 14,
       ai: { type: "buff", range: 12 },
       cast(world, f) {
         setAnim(f, "cast", 0.5);
         f.busy = 0.35;
-        addStatus(f, { kind: "thunder", label: "Fúria Elétrica", color: "#4cc9ff", t: 8, damage: 1.35 });
-        emit(world, { type: "burst", x: f.x, y: 0, z: f.z, radius: 3, color: STORM, kind: "bolt" });
+        addStatus(f, { kind: "dragonpower", label: "Fúria Dracônica", color: "#4cc9ff", t: 8, damage: 1.35 });
+        emit(world, { type: "burst", x: f.x, y: 0, z: f.z, radius: 3, color: STORM, kind: "blast" });
       },
     },
     {
-      id: "esfera-eletrica",
-      name: "Esfera de Sopro Elétrico",
-      description: "ULTIMATE. Dispara uma esfera de raios que atravessa a arena, fere quem toca e explode no fim.",
+      id: "esfera-draconica",
+      name: "Esfera de Sopro Dracônico",
+      description: "ULTIMATE. Dispara uma esfera de fogo dracônico que atravessa a arena, fere quem toca e explode no fim.",
       icon: "orb",
       cooldown: 2,
       ai: { type: "ranged", range: 26 },
@@ -89,7 +89,7 @@ export const guts: CharacterDef = {
         emit(world, { type: "burst", x: f.x, y: 0, z: f.z, radius: 4, color: STORM, kind: "ult" });
         after(world, f, 0.55, () => {
           spawnProjectile(world, f, {
-            kind: "orb",
+            kind: "dragonorb",
             speed: 13,
             radius: 2.3,
             damage: 7,

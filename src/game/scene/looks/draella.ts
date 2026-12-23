@@ -19,7 +19,7 @@ export const draellaLook: LookDef = {
     ctx.beginPath(); ctx.moveTo(0, s * 0.1); ctx.lineTo(s, s * 0.8); ctx.stroke();
   },
   build(rig) {
-    const locks = hair(rig, 0xc2410c, 1.2);
+    const locks = hair(rig, 0xc2410c, 2.3);
     belt(rig, 0x60452c);
     boots(rig, 0x514232);
     const skin = plastic(0xf3dcc8);

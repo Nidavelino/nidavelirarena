@@ -13,7 +13,7 @@ export interface RosterEntry {
 export const ROSTER: RosterEntry[] = [
   { id: "claire", name: "Claire", title: "Alquimista de Sangue", playable: true, skin: "#f3dcd4", hair: "#dc143c", eyes: "#ff2d55", outfit: "#4a0f22" },
   { id: "severino", name: "Severino", title: "Rei Demônio", playable: true, skin: "#f1d9c5", hair: "#f2d675", eyes: "#e11d2e", outfit: "#1a1024" },
-  { id: "guts", name: "Guts", title: "O Dragão", playable: true, skin: "#2b3140", hair: "#596378", eyes: "#9be7ff", outfit: "#2b3140" },
+  { id: "guts", name: "Wanheada", title: "A Capeituda", playable: true, skin: "#cf3c4e", hair: "#20101e", eyes: "#ffb15d", outfit: "#2b3140" },
   { id: "zahir", name: "Zahir", title: "O Rei", playable: true, skin: "#d9a273", hair: "#dc143c", eyes: "#111111", outfit: "#1f9bb3" },
   { id: "darkkano", name: "Darkkano", title: "O Samurai Negro", playable: true, skin: "#e3c7b0", hair: "#0c0c10", eyes: "#a855f7", outfit: "#0c0c10" },
   { id: "john", name: "John", title: "O Avatar", playable: true, skin: "#f1d9c5", hair: "#15151a", eyes: "#3b82f6", outfit: "#2f5f8f" },

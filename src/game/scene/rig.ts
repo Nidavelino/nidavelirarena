@@ -10,14 +10,24 @@ export function canvasTexture(size: number, draw: (ctx: CanvasRenderingContext2D
   if (ctx) draw(ctx, size);
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 4;
+  tex.anisotropy = 1;
+  tex.magFilter = THREE.NearestFilter;
+  tex.minFilter = THREE.NearestFilter;
+  tex.generateMipmaps = false;
   return tex;
 }
 
 export { hex };
 
 export function plastic(color: number, extra: THREE.MeshStandardMaterialParameters = {}): THREE.MeshStandardMaterial {
-  return new THREE.MeshStandardMaterial({ color, roughness: 0.55, metalness: 0.05, ...extra });
+  const mat = new THREE.MeshStandardMaterial({ color, flatShading: true, roughness: 0.85, metalness: 0.02, ...extra });
+  mat.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader.replace("#include <project_vertex>", `#include <project_vertex>
+      vec2 snapGrid = vec2(420.0, 300.0);
+      gl_Position.xy = floor(gl_Position.xy / gl_Position.w * snapGrid + 0.5) / snapGrid * gl_Position.w;`);
+  };
+  mat.customProgramCacheKey = () => "aurin-psx";
+  return mat;
 }
 
 export function box(w: number, h: number, d: number, material: THREE.Material | THREE.Material[], x = 0, y = 0, z = 0): THREE.Mesh {
@@ -26,6 +36,12 @@ export function box(w: number, h: number, d: number, material: THREE.Material | 
   m.castShadow = true;
   m.receiveShadow = true;
   return m;
+}
+
+function limb(top: number, bottom: number, h: number, material: THREE.Material, x: number, y: number, z: number): THREE.Mesh {
+  const mesh = new THREE.Mesh(new THREE.CylinderGeometry(top, bottom, h, 5), material);
+  mesh.position.set(x, y, z);
+  return mesh;
 }
 
 export interface LookDef {
@@ -50,7 +66,7 @@ const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
 /**
- * A Roblox-style block figure: head, torso, two arms, two legs, each on a
+ * A faceted PSX figure: head, torso, two arms, two legs, each on a
  * pivot. Faces +Z; its right hand is on -X. Looks attach parts to the pivots.
  */
 export class Rig {
@@ -103,7 +119,7 @@ export class Rig {
         }),
       });
     }
-    this.torso = box(1, 1, 0.5, [torsoMat, torsoMat, torsoMat, torsoMat, chestMat, torsoMat], 0, 1.5, 0);
+    this.torso = box(0.84, 1, 0.46, [torsoMat, torsoMat, torsoMat, torsoMat, chestMat, torsoMat], 0, 1.5, 0);
 
     let armMat = plastic(look.arms);
     if (look.sleeve) {
@@ -120,19 +136,19 @@ export class Rig {
     const legMat = plastic(look.legs);
 
     this.armR.position.set(-0.75, 2.0, 0);
-    this.armR.add(box(0.5, 1, 0.5, armMat, 0, -0.5, 0));
+    this.armR.add(limb(0.22, 0.16, 1, armMat, 0, -0.5, 0));
     this.handR.position.set(0, -0.95, 0);
     this.armR.add(this.handR);
 
     this.armL.position.set(0.75, 2.0, 0);
-    this.armL.add(box(0.5, 1, 0.5, armMat, 0, -0.5, 0));
+    this.armL.add(limb(0.22, 0.16, 1, armMat, 0, -0.5, 0));
     this.handL.position.set(0, -0.95, 0);
     this.armL.add(this.handL);
 
     this.legR.position.set(-0.25, 1.0, 0);
-    this.legR.add(box(0.5, 1, 0.5, legMat, 0, -0.5, 0));
+    this.legR.add(limb(0.22, 0.16, 1, legMat, 0, -0.5, 0));
     this.legL.position.set(0.25, 1.0, 0);
-    this.legL.add(box(0.5, 1, 0.5, legMat, 0, -0.5, 0));
+    this.legL.add(limb(0.22, 0.16, 1, legMat, 0, -0.5, 0));
 
     this.body.add(this.torso, this.head, this.armL, this.armR, this.legL, this.legR);
     this.root.add(this.body);
@@ -183,6 +199,19 @@ export class Rig {
     let headX = 0;
     let spin = 0;
 
+    // Each fighter carries their silhouette even between attacks.
+    switch (f.def.id) {
+      case "claire": bx -= 0.35; az = 0.18; headX = 0.1; break;
+      case "guts": bx = -0.8 + swing * 0.25; bz = -0.3; lean += 0.06; break;
+      case "severino": ax = -0.55; az = 0.3; headX = -0.1; break;
+      case "zahir": az = 0.45; bz = -0.45; twist = Math.sin(time * 1.5) * 0.12; break;
+      case "darkkano": bx = -0.65; lean += 0.12; break;
+      case "john": ax = -0.5; bx = -0.5; az = 0.25; bz = -0.25; break;
+      case "ember": ax = -0.9; bx = -0.9; lean += 0.08; break;
+      case "bruce": bx = -0.6; ax = -0.6; headX = -0.05; break;
+      case "draella": ax = -0.7; az = -0.2; twist = 0.15; break;
+    }
+
     if (!f.grounded) {
       lx = 0.35;
       rx = -0.5;
@@ -229,6 +258,7 @@ export class Rig {
         az = 1.2;
         lean = 0.1;
         break;
+      case "hairdash":
       case "dash":
         lean = 0.6;
         bx = -1.25;
