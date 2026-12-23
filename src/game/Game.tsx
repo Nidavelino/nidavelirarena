@@ -5,13 +5,14 @@ import { CHARACTERS } from "./sim/characters";
 import { GameSession, type MatchConfig } from "./session";
 import { Hud } from "./ui/Hud";
 import { Home } from "./ui/Home";
+import { GraphicsGuard } from "./ui/GraphicsGuard";
 import { Menu } from "./ui/Menu";
 import { VersusScreen } from "./scene/VersusScreen";
 import { setSettings, useSettings } from "./settings";
 
 const TOUCH_LOOK = 1.7;
 
-export function Game() {
+function Match() {
   const sfx = useRef<Sfx | null>(null);
   if (!sfx.current) sfx.current = new Sfx();
   const [config, setConfig] = useState<MatchConfig>({ player: "claire", enemy: "guts", difficulty: "normal" });
@@ -136,5 +137,13 @@ export function Game() {
         </div>
       )}
     </div>
+  );
+}
+
+export function Game() {
+  return (
+    <GraphicsGuard>
+      <Match />
+    </GraphicsGuard>
   );
 }
