@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { box, canvasTexture, plastic, type LookDef } from "../rig";
+import { costume } from "./helpers";
 
 const SKIN = 0xf3dcd4;
 const COAT = 0x4a0f22;
@@ -75,6 +76,7 @@ function runeTexture(): THREE.CanvasTexture {
 }
 
 export const claireLook: LookDef = {
+  frame: "slender",
   scale: 0.8,
   skin: SKIN,
   torso: COAT,
@@ -124,6 +126,7 @@ export const claireLook: LookDef = {
     veins(ctx, s, 5, 5);
   },
   build(rig) {
+    costume(rig,"claire",0x4a0f22,0x9f6c58);
     const hair = plastic(HAIR);
     const coat = plastic(COAT);
     const gold = plastic(0xe9c46a, { metalness: 0.6, roughness: 0.3 });
@@ -146,18 +149,13 @@ export const claireLook: LookDef = {
     rig.legL.add(box(0.54, 0.34, 0.54, plastic(0x2a0713), 0, -0.84, 0));
     rig.legR.add(box(0.54, 0.34, 0.54, plastic(0x2a0713), 0, -0.84, 0));
 
-    // The great alchemical rune over the left hand.
-    const runeMat = new THREE.MeshBasicMaterial({
-      map: runeTexture(),
-      color: new THREE.Color(3, 0.35, 0.6),
-      transparent: true,
-      side: THREE.DoubleSide,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-      toneMapped: false,
+    // Blood-red tattoo on the back of the actual hand; never floats or spins.
+    const runeMat = plastic(0x9f102d, {
+      map: runeTexture(), transparent: true, alphaTest: .15,
+      polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
     });
-    const rune = new THREE.Mesh(new THREE.PlaneGeometry(1.25, 1.25), runeMat);
-    rune.position.set(0.5, -0.1, 0.05);
+    const rune = new THREE.Mesh(new THREE.PlaneGeometry(.20,.20),runeMat);
+    rune.position.set(0,-.06,.091);
     rig.handL.add(rune);
 
     // Syringe scalpel in the right hand.
@@ -167,44 +165,35 @@ export const claireLook: LookDef = {
     tool.add(box(0.04, 0.1, 0.5, plastic(0xffffff, { metalness: 0.9, roughness: 0.15 }), 0, 0, 0.68));
     rig.handR.add(tool);
 
-    // Half-werewolf parts, shown only during the ultimate.
-    const wolf = new THREE.Group();
-    const fur = plastic(0x8a0f24);
-    const earL = box(0.2, 0.34, 0.14, fur, 0.22, 0.86, -0.05);
-    const earR = box(0.2, 0.34, 0.14, fur, -0.22, 0.86, -0.05);
-    earL.rotation.z = -0.25;
-    earR.rotation.z = 0.25;
-    const snout = box(0.3, 0.2, 0.2, fur, 0, 0.2, 0.38);
-    wolf.add(earL, earR, snout);
-    rig.head.add(wolf);
-    const claws: THREE.Mesh[] = [];
-    for (const hand of [rig.handL, rig.handR]) {
-      for (const x of [-0.16, 0, 0.16]) {
-        const claw = box(0.07, 0.34, 0.07, glow, x, -0.18, 0.12);
-        claw.rotation.x = -0.4;
-        hand.add(claw);
-        claws.push(claw);
-      }
+    // A human chimera: muscular, taller, sharp teeth and claws, no animal head.
+    const bone = plastic(0xf0d9cb);
+    const teeth: THREE.Mesh[] = [];
+    for(const x of [-.08,.08]) {
+      const tooth = new THREE.Mesh(new THREE.ConeGeometry(.025,.12,4),bone);
+      tooth.position.set(x,.13,.249);tooth.rotation.z=Math.PI;rig.head.add(tooth);teeth.push(tooth);
     }
-    const tail = box(0.22, 0.22, 0.8, fur, 0, 1.1, -0.6);
-    tail.rotation.x = 0.5;
-    rig.body.add(tail);
-    const wolfParts = [wolf, tail, ...claws];
+    const claws: THREE.Mesh[] = [];
+    for (const hand of [rig.handL,rig.handR]) for(const x of [-.08,0,.08]) {
+      const claw = new THREE.Mesh(new THREE.ConeGeometry(.035,.34,4),bone);
+      claw.position.set(x,-.29,.08);claw.rotation.x=Math.PI*.85;
+      hand.add(claw);claws.push(claw);
+    }
+    const chimeraParts=[...teeth,...claws];
 
     const baseSkin = new THREE.Color(SKIN);
     const wolfSkin = new THREE.Color(0xc2283e);
     let mix = 0;
 
     return (f, time, dt) => {
-      rune.rotation.z = time * 1.4;
-      runeMat.opacity = 0.75 + Math.sin(time * 5) * 0.2;
       const isWolf = f.statuses.some((s) => s.kind === "wolf");
       mix += ((isWolf ? 1 : 0) - mix) * (1 - Math.exp(-8 * dt));
-      for (const part of wolfParts) part.visible = mix > 0.3;
+      for (const part of chimeraParts) part.visible = mix > 0.3;
       tool.visible = mix < 0.3;
-      rig.grow = 1 + mix * 0.18;
+      rig.grow = 1 + mix * 0.48;
+      rig.torso.scale.set(1+mix*.30,1+mix*.08,1+mix*.22);
+      rig.armL.scale.set(1+mix*.42,1+mix*.10,1+mix*.42);
+      rig.armR.scale.copy(rig.armL.scale);
       for (const m of rig.skinMats) m.color.copy(m.map ? new THREE.Color(0xffffff) : baseSkin).lerp(wolfSkin, mix * (m.map ? 0.55 : 1));
-      tail.rotation.y = Math.sin(time * 7) * 0.4;
     };
   },
 };

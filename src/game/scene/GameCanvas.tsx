@@ -34,7 +34,7 @@ function Stage({ session, layer, touch, onReady }: { session: GameSession; layer
     if (touch) arena.sun.shadow.mapSize.set(1024, 1024);
     const fx = new Fx(layer.current);
     scene.add(arena.group, fx.group);
-    scene.fog = new THREE.Fog(FOG_COLOR, 60, 250);
+    scene.fog = new THREE.Fog(FOG_COLOR, 38, 230);
     const v: View = { arena, fx, rigs: new Map() };
     view.current = v;
     return () => {
@@ -83,6 +83,8 @@ function Stage({ session, layer, touch, onReady }: { session: GameSession; layer
         v.rigs.set(f.id, rig);
         scene.add(rig.root);
       }
+      f.vars["entry"] = world.phase === "countdown" ? 1 : 0;
+      f.vars["victory"] = (world.phase === "roundEnd" && world.roundWinner === f.team) || (world.phase === "matchEnd" && world.matchWinner === f.team) ? 1 : 0;
       rig.update(f, time, simDt);
     }
     if (v.rigs.size > world.fighters.length) {
@@ -174,13 +176,13 @@ export default function GameCanvas({ session, layer, touch, onReady }: { session
       gl={{ antialias: false, powerPreference: "high-performance" }}
       camera={{ fov: FOV_WIDE, near: 0.5, far: 300, position: [0, 5, -18] }}
     >
-      <color attach="background" args={["#24123f"]} />
+      <color attach="background" args={["#0c1220"]} />
       <Environment resolution={64} environmentIntensity={0.7}>
-        <color attach="background" args={["#2a1a4a"]} />
-        <Lightformer form="rect" intensity={2.2} color="#b9a2ff" position={[0, 6, 0]} rotation-x={Math.PI / 2} scale={[14, 14, 1]} />
-        <Lightformer form="rect" intensity={3} color="#ff9a5c" position={[-6, 1, -7]} scale={[10, 4, 1]} />
-        <Lightformer form="rect" intensity={1.4} color="#6a8cff" position={[7, 1.5, 6]} rotation-y={Math.PI} scale={[10, 4, 1]} />
-        <Lightformer form="rect" intensity={0.9} color="#ff6a9a" position={[0, -5, 0]} rotation-x={-Math.PI / 2} scale={[14, 14, 1]} />
+        <color attach="background" args={["#172030"]} />
+        <Lightformer form="rect" intensity={2.2} color="#b5c6e4" position={[0, 6, 0]} rotation-x={Math.PI / 2} scale={[14, 14, 1]} />
+        <Lightformer form="rect" intensity={3} color="#eea46c" position={[-6, 1, -7]} scale={[10, 4, 1]} />
+        <Lightformer form="rect" intensity={1.4} color="#7099c7" position={[7, 1.5, 6]} rotation-y={Math.PI} scale={[10, 4, 1]} />
+        <Lightformer form="rect" intensity={0.9} color="#7b6b74" position={[0, -5, 0]} rotation-x={-Math.PI / 2} scale={[14, 14, 1]} />
       </Environment>
       <Stage session={session} layer={layer} touch={touch} onReady={onReady} />
       <RetroPass />

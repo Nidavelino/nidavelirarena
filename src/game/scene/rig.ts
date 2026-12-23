@@ -23,7 +23,7 @@ export function plastic(color: number, extra: THREE.MeshStandardMaterialParamete
   const mat = new THREE.MeshStandardMaterial({ color, flatShading: true, roughness: 0.85, metalness: 0.02, ...extra });
   mat.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader.replace("#include <project_vertex>", `#include <project_vertex>
-      vec2 snapGrid = vec2(420.0, 300.0);
+      vec2 snapGrid = vec2(840.0, 600.0);
       gl_Position.xy = floor(gl_Position.xy / gl_Position.w * snapGrid + 0.5) / snapGrid * gl_Position.w;`);
   };
   mat.customProgramCacheKey = () => "aurin-psx";
@@ -41,6 +41,7 @@ export function box(w: number, h: number, d: number, material: THREE.Material | 
 function limb(top: number, bottom: number, h: number, material: THREE.Material, x: number, y: number, z: number): THREE.Mesh {
   const mesh = new THREE.Mesh(new THREE.CylinderGeometry(top, bottom, h, 5), material);
   mesh.position.set(x, y, z);
+  mesh.castShadow = true;
   return mesh;
 }
 
@@ -48,6 +49,7 @@ export interface LookDef {
   /** Overall height multiplier. */
   scale: number;
   skin: number;
+  frame?: "slender" | "strong" | "balanced";
   torso: number;
   arms: number;
   legs: number;
@@ -86,6 +88,7 @@ export class Rig {
   baseScale: number;
   /** Extra size multiplier a look may drive (a transformation). */
   grow = 1;
+  details: ((f: Fighter, time: number, dt: number) => void)[] = [];
   private phase = 0;
   private spin = 0;
   private koT = 0;
@@ -103,8 +106,8 @@ export class Rig {
       look.face(ctx, s);
     });
     const faceMat = plastic(0xffffff, { map: faceTex });
-    const headMesh = box(0.62, 0.62, 0.62, [skin, skin, skin, skin, faceMat, skin], 0, 0.31, 0);
-    this.head.position.set(0, 2.0, 0);
+    const headMesh = box(0.5, 0.58, 0.48, [skin, skin, skin, skin, faceMat, skin], 0, 0.31, 0);
+    this.head.position.set(0, 2.32, 0);
     this.head.add(headMesh);
 
     const torsoMat = plastic(look.torso);
@@ -119,7 +122,14 @@ export class Rig {
         }),
       });
     }
-    this.torso = box(0.84, 1, 0.46, [torsoMat, torsoMat, torsoMat, torsoMat, chestMat, torsoMat], 0, 1.5, 0);
+    const width = look.frame === "strong" ? 1.04 : look.frame === "slender" ? 0.74 : 0.88;
+    this.torso = box(width, 1.12, 0.44, [torsoMat, torsoMat, torsoMat, torsoMat, chestMat, torsoMat], 0, 1.66, 0);
+    const verts = this.torso.geometry.getAttribute("position");
+    for (let i=0;i<verts.count;i++) {
+      if (verts.getY(i)<0) verts.setX(i,verts.getX(i)*0.72);
+    }
+    this.torso.geometry.computeVertexNormals();
+    this.body.add(limb(0.21,0.24,0.14,skin,0,2.28,0));
 
     let armMat = plastic(look.arms);
     if (look.sleeve) {
@@ -135,21 +145,22 @@ export class Rig {
     if (look.arms === look.skin) this.skinMats.push(armMat);
     const legMat = plastic(look.legs);
 
-    this.armR.position.set(-0.75, 2.0, 0);
-    this.armR.add(limb(0.22, 0.16, 1, armMat, 0, -0.5, 0));
+    this.armR.position.set(-width * 0.65, 2.15, 0);
+    this.armR.add(limb(0.20, 0.16, 0.55, armMat, 0, -0.27, 0), limb(0.16, 0.11, 0.51, armMat, 0, -0.77, 0));
     this.handR.position.set(0, -0.95, 0);
     this.armR.add(this.handR);
 
-    this.armL.position.set(0.75, 2.0, 0);
-    this.armL.add(limb(0.22, 0.16, 1, armMat, 0, -0.5, 0));
+    this.armL.position.set(width * 0.65, 2.15, 0);
+    this.armL.add(limb(0.20, 0.16, 0.55, armMat, 0, -0.27, 0), limb(0.16, 0.11, 0.51, armMat, 0, -0.77, 0));
     this.handL.position.set(0, -0.95, 0);
     this.armL.add(this.handL);
 
-    this.legR.position.set(-0.25, 1.0, 0);
-    this.legR.add(limb(0.22, 0.16, 1, legMat, 0, -0.5, 0));
-    this.legL.position.set(0.25, 1.0, 0);
-    this.legL.add(limb(0.22, 0.16, 1, legMat, 0, -0.5, 0));
+    this.legR.position.set(-0.22, 1.12, 0);
+    this.legR.add(limb(0.22, 0.14, 1.12, legMat, 0, -0.56, 0));
+    this.legL.position.set(0.22, 1.12, 0);
+    this.legL.add(limb(0.22, 0.14, 1.12, legMat, 0, -0.56, 0));
 
+    for (const hand of [this.handL,this.handR]) hand.add(box(0.22,0.23,0.18,skin,0,-0.06,0));
     this.body.add(this.torso, this.head, this.armL, this.armR, this.legL, this.legR);
     this.root.add(this.body);
 
@@ -313,6 +324,13 @@ export class Rig {
         break;
     }
 
+    const winner = f.hp > 0 && !f.summon && f.vars["victory"] === 1;
+    if (winner) {
+      ax=-2.6; bx=f.def.id==="darkkano"?-1.1:-2.2; az=.35;bz=-.35;lean=-.08;twist=.15;lx=0;rx=0;
+    } else if (f.vars["entry"] === 1) {
+      const entry = Math.min(1,time % 3);
+      ax-=entry*.35; bx-=entry*.3; twist+=Math.sin(time*2)*.12;
+    }
     if (f.statuses.some((s) => s.stun === true)) {
       ax = 0.15;
       bx = 0.15;
@@ -361,6 +379,7 @@ export class Rig {
     }
 
     if (this.onUpdate) this.onUpdate(f, time, dt);
+    for (const update of this.details) update(f,time,dt);
   }
 
   dispose(): void {

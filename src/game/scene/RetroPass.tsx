@@ -13,7 +13,7 @@ export function RetroPass() {
       fragmentShader: `uniform sampler2D image; uniform vec2 resolution; varying vec2 uvP;
       void main(){ vec3 c=texture2D(image,uvP).rgb; c=c/(c+vec3(1.)); c=pow(c,vec3(1./2.2));
       vec2 p=mod(floor(uvP*resolution),4.); float b=mod(p.x*2.+p.y*3.,4.)/4.-.375;
-      c=floor(clamp(c+b/60.,0.,1.)*31.+.5)/31.;
+      c=floor(clamp(c+b/100.,0.,1.)*63.+.5)/63.;
       float edge=(1.-smoothstep(.28,.85,length(uvP-.5))); c*=.86+.14*edge;
       gl_FragColor=vec4(c,1.); }`,
       depthTest: false, depthWrite: false, toneMapped: false,
@@ -23,7 +23,7 @@ export function RetroPass() {
     return { target, material, geometry, scene, camera: new THREE.Camera() };
   }, []);
   useEffect(() => {
-    const h = Math.min(450, Math.max(180, Math.round(size.height / 2.5)));
+    const h = Math.min(600, Math.max(260, Math.round(size.height / 1.8)));
     const w = Math.round(h * size.width / size.height);
     pass.target.setSize(w, h);
     pass.material.uniforms["resolution"]!.value.set(w, h);

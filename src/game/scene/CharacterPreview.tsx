@@ -59,7 +59,7 @@ export function CharacterPreview({ id, cue, paused }: { id:string; cue:number; p
       <directionalLight position={[3,6,5]} intensity={3}/>
       <pointLight position={[-4,3,-2]} color={getCharacter(id).color} intensity={12}/>
       <mesh rotation-x={-Math.PI/2} position={[0,-.04,0]}><circleGeometry args={[7,16]}/><meshStandardMaterial color="#332936" flatShading/></mesh>
-      <gridHelper args={[14,14,"#77614e","#443b43"]} position={[0,.005,0]}/>
+      <mesh rotation-x={-Math.PI/2} position={[0,.008,0]}><ringGeometry args={[2.1,2.15,48]}/><meshBasicMaterial color="#8c6950"/></mesh>
       <PreviewStage id={id} cue={cue} paused={paused}/>
       <RetroPass/>
     </Canvas>

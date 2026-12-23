@@ -1,7 +1,8 @@
-# Arena de Aurin — edição PSX
+# Arena de Aurin — fantasia sombria e combate de impacto
 
-- [x] Visual retrô legível e personalidades dos nove lutadores.
-- [x] Combate mais cadenciado e impactos.
-- [x] Seleção com modelos animados e demonstrações de poderes.
-- [x] Mudanças de Draella, Darkkano, Claire, Severino e Wanheada.
-- [x] Testes das regras e verificação no computador e celular.
+- [ ] Renovar os nove corpos, roupas e cabelo do Darkkano.
+- [ ] Claire: tatuagem de sangue e transformação alta e forte, sem partes de lobo.
+- [ ] Severino: semente nasce em 1 segundo.
+- [ ] Sequência de quatro golpes, arremesso e quique; poses de entrada e vitória.
+- [ ] Arena noturna com tochas, mantendo visibilidade.
+- [ ] Testes das regras e conferência no navegador.

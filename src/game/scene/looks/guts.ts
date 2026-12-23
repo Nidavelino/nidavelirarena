@@ -1,9 +1,10 @@
 import * as THREE from "three";
 import { box, plastic, type LookDef } from "../rig";
-import { eyes, hair, boots, belt, blade } from "./helpers";
+import { costume, eyes, hair, boots, belt, blade } from "./helpers";
 
 /** Internal id kept for existing match links; on screen she is Wanheada. */
 export const gutsLook: LookDef = {
+  frame: "strong",
   scale: 1.02, skin: 0xcf3c4e, torso: 0x321a30, arms: 0xcf3c4e, legs: 0x261725,
   face(ctx, s) {
     eyes(ctx, s, "#ffb15d");
@@ -18,6 +19,7 @@ export const gutsLook: LookDef = {
     ctx.beginPath();ctx.moveTo(s*.2,s*.55);ctx.lineTo(s*.5,s*.75);ctx.lineTo(s*.8,s*.55);ctx.stroke();
   },
   build(rig) {
+    costume(rig,"guts",0x321a30,0xd29a63);
     const locks = hair(rig, 0x20101e, 2.1);
     boots(rig, 0x321a30); belt(rig, 0x5e2835);
     const bone = plastic(0xe6b382);

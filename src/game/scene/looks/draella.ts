@@ -1,8 +1,9 @@
 import * as THREE from "three";
 import { box, plastic, type LookDef } from "../rig";
-import { belt, blade, boots, eyes, hair } from "./helpers";
+import { costume, belt, blade, boots, eyes, hair } from "./helpers";
 
 export const draellaLook: LookDef = {
+  frame: "slender",
   scale: 1.02,
   skin: 0xf3dcc8,
   torso: 0x3f5a36,
@@ -19,6 +20,7 @@ export const draellaLook: LookDef = {
     ctx.beginPath(); ctx.moveTo(0, s * 0.1); ctx.lineTo(s, s * 0.8); ctx.stroke();
   },
   build(rig) {
+    costume(rig,"draella",0x35402d,0x968064);
     const locks = hair(rig, 0xc2410c, 2.3);
     belt(rig, 0x60452c);
     boots(rig, 0x514232);

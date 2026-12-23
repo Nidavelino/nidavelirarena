@@ -17,7 +17,7 @@ const DIFFICULTIES: { id: Difficulty; label: string }[] = [
 function BlockHead({ entry, size }: { entry: RosterEntry; size: number }) {
   const eye = size * 0.16;
   return (
-    <div className="relative shrink-0 overflow-hidden rounded-md shadow-md" style={{ width: size, height: size, background: entry.skin }}>
+    <div className="relative shrink-0 overflow-hidden rounded-md shadow-md" style={{ width: size, height: size, background: entry.skin, clipPath: "polygon(20% 0,80% 0,100% 25%,90% 78%,65% 100%,35% 100%,10% 78%,0 25%)" }}>
       <div className="absolute inset-x-0 top-0" style={{ height: "30%", background: entry.hair }} />
       <div className="absolute left-0 top-0" style={{ width: "14%", height: "62%", background: entry.hair }} />
       <div className="absolute right-0 top-0" style={{ width: "14%", height: "62%", background: entry.hair }} />
@@ -41,7 +41,7 @@ export function Menu({ initial, onStart }: { initial: MatchConfig; onStart: (cfg
     <div className="menu-sky fixed inset-0 overflow-y-auto">
       <div className="mx-auto flex min-h-full w-full max-w-5xl flex-col gap-5 px-4 py-6 sm:px-6 sm:py-10">
         <header className="text-center">
-          <p className="text-xs font-bold uppercase tracking-[0.3em] text-accent">Edição PSX · Combate estratégico</p>
+          <p className="text-xs font-bold uppercase tracking-[0.3em] text-accent">Fantasia sombria · Combate de impacto</p>
           <h1 className="font-display text-5xl leading-none text-primary drop-shadow-lg sm:text-7xl">Arena de Aurin</h1>
         </header>
 

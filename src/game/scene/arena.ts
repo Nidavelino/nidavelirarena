@@ -5,7 +5,7 @@ import { box, canvasTexture, plastic } from "./rig";
 
 /** Direction the sun shines from; the key light and the sky disc share it. */
 export const SUN_DIR = new THREE.Vector3(-0.55, 0.42, -0.72).normalize();
-export const FOG_COLOR = 0x8a4a78;
+export const FOG_COLOR = 0x171c2b;
 
 function rng(seed: number): () => number {
   let a = seed;
@@ -23,13 +23,13 @@ function skyTexture(): THREE.CanvasTexture {
   if (ctx) {
     // Top of the canvas is the zenith.
     const g = ctx.createLinearGradient(0, 0, 0, 512);
-    g.addColorStop(0, "#140c33");
-    g.addColorStop(0.28, "#3a1a66");
-    g.addColorStop(0.42, "#8a3a86");
-    g.addColorStop(0.5, "#ff8f5a");
-    g.addColorStop(0.54, "#c2567a");
-    g.addColorStop(0.7, "#5a2a6a");
-    g.addColorStop(1, "#24123f");
+    g.addColorStop(0, "#090e1b");
+    g.addColorStop(0.28, "#10192c");
+    g.addColorStop(0.42, "#1e2940");
+    g.addColorStop(0.5, "#34425a");
+    g.addColorStop(0.54, "#29344a");
+    g.addColorStop(0.7, "#161e30");
+    g.addColorStop(1, "#0c1220");
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, 16, 512);
   }
@@ -113,7 +113,7 @@ export interface Arena {
   dispose: () => void;
 }
 
-/** A floating stone ring above a sea of blocky clouds at dusk. */
+/** Moonlit dark-fantasy courtyard with braziers and distant mist. */
 export function buildArena(): Arena {
   const group = new THREE.Group();
   const r = rng(7);
@@ -127,18 +127,18 @@ export function buildArena(): Arena {
   sky.renderOrder = -10;
   group.add(sky);
   const sunDisc = new THREE.Mesh(
-    new THREE.CircleGeometry(15, 8),
-    new THREE.MeshBasicMaterial({ color: new THREE.Color(3.2, 2.0, 1.1), fog: false, toneMapped: false, depthWrite: false }),
+    new THREE.CircleGeometry(7, 24),
+    new THREE.MeshBasicMaterial({ color: new THREE.Color(.7, .82, 1.0), fog: false, toneMapped: false, depthWrite: false }),
   );
   sunDisc.position.copy(SUN_DIR).multiplyScalar(240);
-  sunDisc.position.y = 22;
+  sunDisc.position.y = 115;
   sunDisc.lookAt(0, 10, 0);
   sunDisc.rotation.z = Math.PI / 8;
   sunDisc.renderOrder = -9;
   group.add(sunDisc);
 
   // Key light.
-  const sun = new THREE.DirectionalLight(0xffc89a, 3.1);
+  const sun = new THREE.DirectionalLight(0xb7c9ee, 2.3);
   sun.position.copy(SUN_DIR).multiplyScalar(70);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
@@ -206,7 +206,7 @@ export function buildArena(): Arena {
   const pillarMat = plastic(0x5b546c, { roughness: 0.85 });
   const capMat = plastic(0x7b7390, { roughness: 0.7 });
   const warm = new THREE.MeshStandardMaterial({ color: 0x40120a, emissive: 0xff7a3c, emissiveIntensity: 2.4 });
-  const cool = new THREE.MeshStandardMaterial({ color: 0x0a2440, emissive: 0x4cc9ff, emissiveIntensity: 2.4 });
+
   for (let i = 0; i < 8; i++) {
     const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
     const px = Math.sin(a) * (R + 1.6);
@@ -218,11 +218,14 @@ export function buildArena(): Arena {
     pillar.add(box(1.9, h, 1.9, pillarMat, 0, h / 2, 0));
     pillar.add(box(2.5, 0.6, 2.5, capMat, 0, 0.3, 0));
     pillar.add(box(2.4, 0.5, 2.4, capMat, 0, h + 0.25, 0));
-    const banner = box(1.3, 3.2, 0.08, plastic(i % 2 === 0 ? 0xb3202e : 0x2456b3, { roughness: 0.9 }), 0, h - 2.2, -1.0);
+    const banner = box(1.3, 3.2, 0.08, plastic(i % 2 === 0 ? 0x581a22 : 0x262538, { roughness: 0.9 }), 0, h - 2.2, -1.0);
     pillar.add(banner);
-    const crystal = new THREE.Mesh(new THREE.OctahedronGeometry(0.75), i % 2 === 0 ? warm : cool);
+    const crystal = new THREE.Mesh(new THREE.ConeGeometry(0.42, 1.5, 5), warm);
     crystal.position.set(0, h + 1.6, 0);
     pillar.add(crystal);
+    const brazier = new THREE.Mesh(new THREE.CylinderGeometry(.7,.4,.4,8),plastic(0x382d29,{metalness:.5}));
+    brazier.position.set(0,h+.85,0);pillar.add(brazier);
+    if(i%2===0){const fireLight=new THREE.PointLight(0xff8b42,28,22,2);fireLight.position.set(px,h+1,pz);group.add(fireLight);}
     // Only the shaft casts a shadow.
     pillar.children.forEach((c, n) => {
       if (n > 0) c.castShadow = false;
@@ -241,7 +244,7 @@ export function buildArena(): Arena {
     const s = 6 + r() * 16;
     m.compose(new THREE.Vector3(Math.sin(a) * d, -26 + r() * 30, Math.cos(a) * d), q.identity(), new THREE.Vector3(s * (1.4 + r()), s * 0.45, s));
     cloudMesh.setMatrixAt(i, m);
-    const v = 0.75 + r() * 0.25;
+    const v = 0.13 + r() * 0.09;
     cloudMesh.setColorAt(i, col.setRGB(v, v * 0.78, v * 0.9));
   }
   clouds.add(cloudMesh);
@@ -303,7 +306,7 @@ export function buildArena(): Arena {
       for (let i = 0; i < crystals.length; i++) {
         const cr = crystals[i];
         if (!cr) continue;
-        cr.rotation.y = time * 0.9 + i;
+        cr.scale.set(1 + Math.sin(time * 10 + i) * .12, 1 + Math.sin(time * 13 + i) * .18, 1);
         cr.position.y += Math.sin(time * 1.6 + i) * 0.003;
       }
       for (let i = 0; i < emberCount; i++) {

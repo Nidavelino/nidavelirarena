@@ -101,7 +101,7 @@ export const severino: CharacterDef = {
     {
       id: "semente-demonio",
       name: "Semente Demoníaca",
-      description: "Planta um demônio no chão. Após 2 segundos ele emerge, corre até o inimigo e ataca com garras.",
+      description: "Planta um demônio no chão. Após 1 segundo ele emerge, corre até o inimigo e ataca com garras.",
       icon: "skull",
       cooldown: 8,
       ai: { type: "buff", range: 22 },
@@ -110,8 +110,8 @@ export const severino: CharacterDef = {
         f.busy = 0.45;
         const x = f.x + Math.sin(f.yaw) * 1.8;
         const z = f.z + Math.cos(f.yaw) * 1.8;
-        spawnZone(world, f, { kind: "demonseed", x, z, radius: 1, life: 2, interval: 99, color: HELL, onTick() {} });
-        after(world, f, 2, () => {
+        spawnZone(world, f, { kind: "demonseed", x, z, radius: 1, life: 1, interval: 99, color: HELL, onTick() {} });
+        after(world, f, 1, () => {
           const minion = spawnFighter(world, { ...imp, maxHp: 28, speed: 10, basic: { ...imp.basic, damage: 9 } }, f.team, x, z, f.yaw, { life: 7 });
           minion.vars["seed"] = 1;
           emit(world, { type: "burst", x, y: 0.5, z, radius: 1.8, color: HELL, kind: "blast" });

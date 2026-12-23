@@ -299,6 +299,7 @@ export function damage(world: World, src: Fighter | null, target: Fighter, amoun
   if (opts.kbUp && target.grounded) {
     target.vy = opts.kbUp;
     target.grounded = false;
+    if (opts.heavy) target.vars["bounce"] = 1;
   }
 
   if (src && src !== target) {
@@ -527,9 +528,13 @@ export function tryBasic(world: World, f: Fighter): boolean {
   face(world, f, b.range + 5);
   f.basicCd = b.cooldown * BASIC_PACE / haste;
   f.busy = (b.hitDelay * BASIC_PACE + 0.18) / haste;
-  setAnim(f, b.anim, (b.cooldown * BASIC_PACE) / haste);
+  const chain = world.time - (f.vars["comboAt"] ?? -99) < 1.35 ? (f.vars["combo"] ?? 0) : 0;
+  const finisher = chain === 3 && !f.summon;
+  f.vars["combo"] = (chain + 1) % 4;
+  f.vars["comboAt"] = world.time;
+  setAnim(f, finisher ? "heavy" : chain % 2 === 1 ? "slash2" : b.anim, (b.cooldown * BASIC_PACE) / haste);
   after(world, f, b.hitDelay * BASIC_PACE / haste, () => {
-    melee(world, f, { range: b.range, arc: b.arc, damage: b.damage, kb: b.kb });
+    melee(world, f, { range: b.range, arc: b.arc, damage: b.damage, kb: finisher ? 12 : b.kb, kbUp: finisher ? 7 : 0, heavy: finisher });
   });
   return true;
 }
@@ -675,8 +680,14 @@ function stepFighter(world: World, f: Fighter, dt: number): void {
     f.y += f.vy * dt;
     if (f.y <= 0) {
       f.y = 0;
-      f.vy = 0;
-      f.grounded = true;
+      if ((f.vars["bounce"] ?? 0) > 0 && !f.dead) {
+        f.vars["bounce"] = 0;
+        f.vy = 3.5;
+        emit(world, { type: "burst", x: f.x, y: 0.1, z: f.z, radius: 1.2, color: 0xc3ad92, kind: "ring" });
+      } else {
+        f.vy = 0;
+        f.grounded = true;
+      }
     }
   }
 

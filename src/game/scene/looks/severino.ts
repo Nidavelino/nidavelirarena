@@ -1,8 +1,9 @@
 import * as THREE from "three";
 import { box, plastic, type LookDef } from "../rig";
-import { belt, boots, eyes, glow, hair } from "./helpers";
+import { costume, belt, boots, eyes, glow, hair } from "./helpers";
 
 export const severinoLook: LookDef = {
+  frame: "slender",
   scale: 0.9,
   skin: 0xf1d9c5,
   torso: 0x1a1024,
@@ -37,6 +38,7 @@ export const severinoLook: LookDef = {
     ctx.stroke();
   },
   build(rig) {
+    costume(rig,"severino",0x160f21,0x987247);
     const locks = hair(rig, 0xf2d675, 1.65);
     belt(rig);
     boots(rig, 0x120a19);

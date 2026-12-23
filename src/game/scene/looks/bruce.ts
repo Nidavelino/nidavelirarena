@@ -1,8 +1,9 @@
 import * as THREE from "three";
 import { box, plastic, type LookDef } from "../rig";
-import { belt, blade, boots, eyes, glow, hair } from "./helpers";
+import { costume, belt, blade, boots, eyes, glow, hair } from "./helpers";
 
 export const bruceLook: LookDef = {
+  frame: "strong",
   scale: 0.96,
   skin: 0xeccfb6,
   torso: 0x4b5563,
@@ -25,6 +26,7 @@ export const bruceLook: LookDef = {
     ctx.fillRect(s * 0.18, s * 0.28, s * 0.12, s * 0.12);
   },
   build(rig) {
+    costume(rig,"bruce",0x303941,0x828385);
     hair(rig, 0x6b4226, 0.3);
     belt(rig);
     boots(rig, 0x1f252e);

@@ -202,13 +202,13 @@ describe("novos personagens", () => {
     expect(world.fighters.length).toBe(2);
   });
 
-  it("o demônio plantado emerge após 2 segundos e persegue o inimigo", () => {
+  it("o demônio plantado emerge após 1 segundo e persegue o inimigo", () => {
     const { world, a, b } = start(severino, guts);
     expect(tryCast(world, a, 0)).toBe(true);
     expect(world.zones[0]?.kind).toBe("demonseed");
-    run(world, 1.9);
+    run(world, 0.95);
     expect(world.fighters).toHaveLength(2);
-    run(world, 0.15);
+    run(world, 0.1);
     expect(world.fighters).toHaveLength(3);
     const minion = world.fighters[2]!;
     expect(minion.allowed).toEqual([]);
@@ -313,4 +313,26 @@ it("Wanheada usa poder dracônico, não elétrico",()=>{
   expect(a.statuses.some(s=>s.kind==="dragonpower")).toBe(true);
   run(world,.6);a.ult=100;tryCast(world,a,4);run(world,.6);
   expect(world.projectiles.some(p=>p.kind==="dragonorb")).toBe(true);
+});
+
+
+it("o quarto básico arremessa e reinicia a sequência; uma pausa encerra o combo", () => {
+  const {world,a,b}=start(); b.hp=b.maxHp=1000;
+  for(let i=0;i<4;i++) {
+    a.x=0;a.z=0;a.yaw=0;b.x=0;b.z=2;b.vx=b.vz=b.vy=0;b.y=0;b.grounded=true;
+    expect(tryBasic(world,a)).toBe(true);
+    expect(a.vars["combo"]).toBe((i+1)%4);
+    run(world,a.def.basic.hitDelay*BASIC_PACE+.02);
+    expect(b.grounded).toBe(i!==3);
+    run(world,a.def.basic.cooldown*BASIC_PACE);
+  }
+  run(world,1.5);expect(tryBasic(world,a)).toBe(true);expect(a.vars["combo"]).toBe(1);
+});
+it("um arremesso forte quica uma vez ao atingir o chão", () => {
+  const {world,a,b}=start();
+  damage(world,a,b,8,{kb:12,kbUp:7,heavy:true});
+  expect(b.vars["bounce"]).toBe(1);
+  for(let i=0;i<120 && (b.vars["bounce"] ?? 0)>0;i++) step(world,DT);
+  expect(b.vars["bounce"]).toBe(0);expect(b.vy).toBeGreaterThan(0);expect(b.grounded).toBe(false);
+  run(world,1);expect(b.grounded).toBe(true);
 });

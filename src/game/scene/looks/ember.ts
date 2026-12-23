@@ -1,7 +1,8 @@
 import { box, plastic, type LookDef } from "../rig";
-import { belt, boots, eyes, glow, hair } from "./helpers";
+import { costume, belt, boots, eyes, glow, hair } from "./helpers";
 
 export const emberLook: LookDef = {
+  frame: "slender",
   scale: 0.84,
   skin: 0xf1d9c5,
   torso: 0xc2410c,
@@ -22,6 +23,7 @@ export const emberLook: LookDef = {
     ctx.moveTo(s * 0.5, s * 0.25); ctx.lineTo(s * 0.67, s * 0.55); ctx.lineTo(s * 0.5, s * 0.72); ctx.lineTo(s * 0.33, s * 0.55); ctx.closePath(); ctx.stroke();
   },
   build(rig) {
+    costume(rig,"ember",0x532516,0xad7135);
     hair(rig, 0x15151a, 0.4);
     // A swept-up crown of black hair.
     const black = plastic(0x15151a);

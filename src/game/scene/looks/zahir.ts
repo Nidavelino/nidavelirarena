@@ -1,10 +1,11 @@
 import * as THREE from "three";
 import { box, plastic, type LookDef } from "../rig";
-import { blade, eyes, hair } from "./helpers";
+import { costume, blade, eyes, hair } from "./helpers";
 
 /** The exact same crimson as Claire. */
 const CRIMSON = 0xdc143c;
 export const zahirLook: LookDef = {
+  frame: "balanced",
   scale: 0.92,
   skin: 0xd9a273,
   torso: 0xd9a273,
@@ -33,6 +34,7 @@ export const zahirLook: LookDef = {
     ctx.fillRect(0, s * 0.9, s, s * 0.1);
   },
   build(rig) {
+    costume(rig,"zahir",0x195d67,0xb8a078);
     const locks = hair(rig, CRIMSON, 0.6);
     const shades = plastic(0x090b11, { metalness: 0.4, roughness: 0.18 });
     for (const x of [-0.19, 0.19]) rig.head.add(box(0.24, 0.14, 0.05, shades, x, 0.33, 0.34));

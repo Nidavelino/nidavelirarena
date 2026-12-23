@@ -1,8 +1,9 @@
 import * as THREE from "three";
 import { box, plastic, type LookDef } from "../rig";
-import { belt, blade, boots, eyes, glow, hair } from "./helpers";
+import { costume, belt, blade, boots, eyes, glow, hair } from "./helpers";
 
 export const darkkanoLook: LookDef = {
+  frame: "balanced",
   scale: 0.94,
   skin: 0xe3c7b0,
   torso: 0x0c0c10,
@@ -25,7 +26,8 @@ export const darkkanoLook: LookDef = {
     ctx.fillRect(0, s * 0.86, s, s * 0.08);
   },
   build(rig) {
-    const locks = hair(rig, 0x0c0c10, 2.6);
+    costume(rig,"darkkano",0x15131d,0x655370);
+    const locks = hair(rig, 0x0c0c10, 2.15, true);
     belt(rig, 0x271338);
     boots(rig, 0x090910);
     rig.handR.add(blade(0xc4b5fd, 2.2, 0.13));
@@ -42,7 +44,13 @@ export const darkkanoLook: LookDef = {
       rig.root.add(m);
       runes.push(m);
     }
-    const lash = box(0.13, 0.13, 5.8, plastic(0x15091c), 0.3, 2.2, 2.4);
+    const lash = new THREE.Group();lash.position.set(0,2.8,-.3);
+    const whipMat=plastic(0x15091c);
+    const whip:THREE.Group[]=[];let anchor=lash;
+    for(let i=0;i<8;i++) {
+      const segment=new THREE.Group();if(i>0)segment.position.z=.7;
+      segment.add(box(.22-i*.022,.10,.75,whipMat,0,0,.35));anchor.add(segment);whip.push(segment);anchor=segment;
+    }
     rig.root.add(lash);
     return (f, time) => {
       const n = f.statuses.find((s) => s.kind === "runa")?.stacks ?? 0;
@@ -55,8 +63,9 @@ export const darkkanoLook: LookDef = {
         r.rotation.set(0, -a, Math.PI / 4);
       }
       lash.visible = f.anim.name === "slash2" && (f.cds[0] ?? 0) > 4;
-      lash.rotation.y = Math.sin(f.anim.t * 12) * 0.5;
-      locks.rotation.x = f.anim.name === "hairdash" ? -1.1 : Math.min(0.45, f.speedNow * 0.05);
+      lash.rotation.y = Math.sin(f.anim.t * 12) * 0.9;
+      for(let i=0;i<whip.length;i++){const piece=whip[i];if(piece){piece.rotation.y=Math.sin(f.anim.t*14-i*.65)*.22;piece.rotation.x=Math.cos(f.anim.t*12-i*.5)*.12;}}
+      locks.rotation.x = f.anim.name === "hairdash" ? 0.35 : 0;
       locks.rotation.z = Math.sin(time * 2) * 0.04;
     };
   },

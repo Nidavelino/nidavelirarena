@@ -1,9 +1,10 @@
 import * as THREE from "three";
 import { box, plastic, type LookDef } from "../rig";
 import { ELEMENTS, elementOf } from "../../sim/characters/john";
-import { belt, boots, eyes, glow, hair } from "./helpers";
+import { costume, belt, boots, eyes, glow, hair } from "./helpers";
 
 export const johnLook: LookDef = {
+  frame: "balanced",
   scale: 0.88,
   skin: 0xf1d9c5,
   torso: 0x2f5f8f,
@@ -24,6 +25,7 @@ export const johnLook: LookDef = {
     ctx.fillRect(s * 0.45, s * 0.32, s * 0.1, s * 0.5);
   },
   build(rig) {
+    costume(rig,"john",0x233f59,0x9aaeb4);
     hair(rig, 0x15151a, 0.4);
     belt(rig, 0x295375);
     boots(rig, 0x142a41);
