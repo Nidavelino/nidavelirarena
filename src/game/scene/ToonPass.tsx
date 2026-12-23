@@ -4,7 +4,7 @@ import * as THREE from "three";
 
 /**
  * The one render pipeline: the scene at full resolution into a target, then a
- * single pass that inks depth edges (anime outlines) and grades the color.
+ * single pass that inks thin depth edges and grades the color: muted, cold, with a heavy vignette.
  */
 export function ToonPass({ outline = true, scale = 1 }: { outline?: boolean; scale?: number }) {
   const gl = useThree((s) => s.gl);
@@ -35,11 +35,16 @@ export function ToonPass({ outline = true, scale = 1 }: { outline?: boolean; sca
         // Keep the hue of colors brighter than white instead of clipping them.
         float m=max(c.r,max(c.g,c.b));
         if(m>1.) c=mix(c/m,vec3(1.),clamp((m-1.)*.22,0.,.55));
+        // Muted world, vivid magic: surfaces lose color, anything brighter than white keeps it.
+        float vivid=smoothstep(.85,1.4,m);
         float g=dot(c,vec3(.299,.587,.114));
-        c=clamp(mix(vec3(g),c,1.16),0.,1.);
-        c=mix(c,c*vec3(.07,.05,.12),edge);
+        c=mix(vec3(g),c,mix(.58,1.05,vivid));
+        // Cold shadows, faintly warm lights.
+        c*=mix(vec3(.84,.92,1.04),vec3(1.05,1.,.93),smoothstep(.12,.7,g));
+        c=clamp(c,0.,1.);
+        c=mix(c,c*vec3(.05,.05,.06),edge*.75);
         c=pow(c,vec3(1./2.2));
-        c*=.9+.1*(1.-smoothstep(.35,.9,length(uvP-.5)));
+        c*=.66+.34*(1.-smoothstep(.28,.95,length(uvP-.5)));
         gl_FragColor=vec4(c,1.);
       }`,
       depthTest: false, depthWrite: false, toneMapped: false,
@@ -52,8 +57,8 @@ export function ToonPass({ outline = true, scale = 1 }: { outline?: boolean; sca
     const w = Math.max(2, Math.round(size.width * dpr * scale));
     const h = Math.max(2, Math.round(size.height * dpr * scale));
     pass.target.setSize(w, h);
-    // Lines about 1/600 of the frame height thick, never under a pixel.
-    const t = Math.max(1, h / 600);
+    // Lines about 1/900 of the frame height thick, never under a pixel.
+    const t = Math.max(1, h / 900);
     pass.material.uniforms["texel"]!.value.set(t / w, t / h);
   }, [size.width, size.height, dpr, scale, pass]);
   useEffect(() => { pass.material.uniforms["ink"]!.value = outline ? 1 : 0; }, [outline, pass]);

@@ -1,7 +1,10 @@
 import type { CharacterDef } from "../types";
-import { addStatus, after, damage, enemiesOf, emit, explode, face, heal, melee, setAnim, spawnProjectile, spawnZone } from "../world";
+import { addStatus, after, damage, enemiesOf, emit, explode, face, heal, setAnim, spawnProjectile, spawnZone } from "../world";
 
 const BLOOD = 0xff2d55;
+/** Seconds as a child after the Chimeric Form ends, without abilities. */
+export const CHILD_TIME = 2;
+export const NEEDLES = 6;
 
 export const claire: CharacterDef = {
   id: "claire",
@@ -15,49 +18,65 @@ export const claire: CharacterDef = {
     {
       id: "injecao",
       name: "Injeção Aleatória",
-      description: "Aplica uma seringa ao acaso: cura, velocidade, força ou veneno nos seus golpes.",
+      description: "Aplica uma seringa ao acaso: cura, velocidade, força ou veneno nos golpes. Segure o botão para um efeito mais forte.",
       icon: "syringe",
       cooldown: 8,
       ai: { type: "buff", range: 16 },
-      cast(world, f) {
-        setAnim(f, "inject", 0.45);
-        f.busy = 0.3;
-        const roll = Math.floor(world.rng() * 4);
-        if (roll === 0) {
-          heal(world, f, 24);
-          emit(world, { type: "text", fighterId: f.id, text: "Cura!", color: "#4ade80" });
-        } else if (roll === 1) {
-          addStatus(f, { kind: "haste", label: "Velocidade", color: "#38bdf8", t: 6, speed: 1.45 });
-          emit(world, { type: "text", fighterId: f.id, text: "Velocidade!", color: "#38bdf8" });
-        } else if (roll === 2) {
-          addStatus(f, { kind: "might", label: "Força", color: "#fb923c", t: 6, damage: 1.4 });
-          emit(world, { type: "text", fighterId: f.id, text: "Força!", color: "#fb923c" });
-        } else {
-          addStatus(f, { kind: "venom", label: "Lâmina Venenosa", color: "#a3e635", t: 7, applyPoison: { dps: 5, t: 4 } });
-          emit(world, { type: "text", fighterId: f.id, text: "Veneno!", color: "#a3e635" });
-        }
+      cast(_world, f) {
+        setAnim(f, "inject", 1.4);
+      },
+      charge: {
+        max: 1.2,
+        tiers: ["Dose fraca", "Dose forte", "Dose máxima"],
+        release(world, f, p) {
+          setAnim(f, "inject", 0.35);
+          const roll = Math.floor(world.rng() * 4);
+          if (roll === 0) {
+            heal(world, f, 16 + 18 * p);
+            emit(world, { type: "text", fighterId: f.id, text: "Cura!", color: "#4ade80" });
+          } else if (roll === 1) {
+            addStatus(f, { kind: "haste", label: "Velocidade", color: "#38bdf8", t: 5 + 3 * p, speed: 1.3 + 0.3 * p });
+            emit(world, { type: "text", fighterId: f.id, text: "Velocidade!", color: "#38bdf8" });
+          } else if (roll === 2) {
+            addStatus(f, { kind: "might", label: "Força", color: "#fb923c", t: 5 + 3 * p, damage: 1.25 + 0.3 * p });
+            emit(world, { type: "text", fighterId: f.id, text: "Força!", color: "#fb923c" });
+          } else {
+            addStatus(f, { kind: "venom", label: "Lâmina Venenosa", color: "#a3e635", t: 6 + 3 * p, applyPoison: { dps: 4 + 3 * p, t: 4 } });
+            emit(world, { type: "text", fighterId: f.id, text: "Veneno!", color: "#a3e635" });
+          }
+        },
       },
     },
     {
       id: "corte-vampirico",
       name: "Corte Vampírico",
-      description: "Um corte largo que devolve como vida todo o dano causado.",
+      description: "Um leão vermelho de sangue salta da mão, morde quem estiver à frente e devolve como vida todo o dano causado.",
       icon: "droplets",
       cooldown: 6,
-      ai: { type: "melee", range: 3.2 },
+      ai: { type: "melee", range: 4 },
       cast(world, f) {
         face(world, f, 9);
         setAnim(f, "slash2", 0.5);
         f.busy = 0.4;
         after(world, f, 0.16, () => {
-          melee(world, f, { range: 3.5, arc: 1.4, damage: 18, kb: 5, lifesteal: 1, heavy: true });
+          spawnProjectile(world, f, {
+            kind: "lion",
+            speed: 15,
+            radius: 1.3,
+            damage: 18,
+            kb: 5,
+            life: 0.3,
+            height: 1.2,
+            pierce: true,
+            onHit: (w, _p, _t, dealt) => heal(w, f, dealt),
+          });
         });
       },
     },
     {
       id: "agulhas",
       name: "Agulhas",
-      description: "Arremessa três agulhas em leque.",
+      description: "Arremessa seis agulhas em leque.",
       icon: "needles",
       cooldown: 5,
       ai: { type: "ranged", range: 20, minRange: 3 },
@@ -66,8 +85,8 @@ export const claire: CharacterDef = {
         setAnim(f, "throw", 0.4);
         f.busy = 0.28;
         after(world, f, 0.12, () => {
-          for (const angle of [-0.13, 0, 0.13]) {
-            spawnProjectile(world, f, { kind: "needle", angle, speed: 32, radius: 0.35, damage: 8, kb: 2, life: 0.75 });
+          for (let i = 0; i < NEEDLES; i++) {
+            spawnProjectile(world, f, { kind: "needle", angle: (i - (NEEDLES - 1) / 2) * 0.1, speed: 32, radius: 0.35, damage: 5, kb: 1.5, life: 0.75 });
           }
         });
       },
@@ -112,14 +131,27 @@ export const claire: CharacterDef = {
     {
       id: "forma-quimerica",
       name: "Forma Quimérica",
-      description: "ULTIMATE. Por 10 segundos fica mais rápida, mais forte, ataca mais depressa e rouba vida.",
+      description: "ULTIMATE. Por 10 segundos fica mais rápida, mais forte, ataca mais depressa e rouba vida. Ao acabar, vira criança por 2 segundos e não usa habilidades.",
       icon: "wolf",
       cooldown: 2,
       ai: { type: "buff", range: 14 },
       cast(world, f) {
         setAnim(f, "ult", 0.7);
         f.busy = 0.5;
-        addStatus(f, { kind: "wolf", label: "Forma Quimérica", color: "#ff2d55", t: 10, speed: 1.45, damage: 1.6, attackSpeed: 1.5, lifesteal: 0.25 });
+        addStatus(f, {
+          kind: "wolf",
+          label: "Forma Quimérica",
+          color: "#ff2d55",
+          t: 10,
+          speed: 1.45,
+          damage: 1.6,
+          attackSpeed: 1.5,
+          lifesteal: 0.25,
+          onEnd(w, me) {
+            addStatus(me, { kind: "child", label: "Criança", color: "#fbcfe8", t: CHILD_TIME, silence: true, speed: 0.85, damage: 0.6 });
+            emit(w, { type: "burst", x: me.x, y: 0.5, z: me.z, radius: 2, color: 0xfbcfe8, kind: "ring" });
+          },
+        });
         explode(world, f, f.team, f.x, f.z, { radius: 5, damage: 10, kb: 12, kbUp: 5, color: BLOOD, kind: "ult" });
       },
     },

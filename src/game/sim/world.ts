@@ -170,9 +170,14 @@ export function enemiesOf(world: World, f: { team: number }): Fighter[] {
   return world.fighters.filter((o) => o.team !== f.team && !o.dead);
 }
 
+/** A taunting enemy this close is targeted before anyone nearer. */
+export const TAUNT_RANGE = 9;
+
 export function nearestEnemy(world: World, f: Fighter, maxRange = Infinity): Fighter | null {
   let best: Fighter | null = null;
   let bestD = maxRange;
+  let taunt: Fighter | null = null;
+  let tauntD = Math.min(maxRange, TAUNT_RANGE);
   for (const o of world.fighters) {
     if (o.team === f.team || o.dead) continue;
     const d = Math.hypot(o.x - f.x, o.z - f.z);
@@ -180,8 +185,17 @@ export function nearestEnemy(world: World, f: Fighter, maxRange = Infinity): Fig
       bestD = d;
       best = o;
     }
+    if (o.vars["taunt"] === 1 && d <= tauntD) {
+      tauntD = d;
+      taunt = o;
+    }
   }
-  return best;
+  return taunt ?? best;
+}
+
+/** Which of `count` charge levels a held power 0..1 reached. */
+export function tierOf(power: number, count: number): number {
+  return Math.min(count - 1, Math.floor(power * count));
 }
 
 export function hasStatus(f: Fighter, kind: string): boolean {
@@ -236,6 +250,11 @@ export function slow(f: Fighter, t: number, factor = 0.55): void {
 /** Damage over time from `src`. */
 export function burn(f: Fighter, src: Fighter, dps: number, t: number, label = "Queimando", color = "#fb923c"): void {
   addStatus(f, { kind: "burn", label, color, t, dps, acc: 0, srcId: src.id });
+}
+
+/** Bleeding: damage over time that stacks with burning. */
+export function bleed(f: Fighter, src: Fighter, dps: number, t: number): void {
+  addStatus(f, { kind: "bleed", label: "Sangrando", color: "#b91c1c", t, dps, acc: 0, srcId: src.id });
 }
 
 /** Turns toward the nearest enemy within `range` (aim assist); returns it. */
@@ -403,7 +422,7 @@ export interface ProjectileOpts {
   tickInterval?: number;
   color?: number;
   onExpire?: (world: World, p: Projectile) => void;
-  onHit?: (world: World, p: Projectile, target: Fighter) => void;
+  onHit?: (world: World, p: Projectile, target: Fighter, dealt: number) => void;
   /** Fire from this point instead of the fighter (a turret, a portal). */
   from?: { x: number; z: number; yaw: number };
 }
@@ -497,6 +516,7 @@ export function canCast(world: World, f: Fighter, i: number): boolean {
   const a = f.def.abilities[i];
   if (!a || f.dead || world.phase !== "fight") return false;
   if (f.busy > 0 || f.dash || f.charging || isStunned(f)) return false;
+  if (f.statuses.some((s) => s.silence === true)) return false;
   if (f.allowed && !f.allowed.includes(i)) return false;
   if ((f.cds[i] ?? 0) > 0) return false;
   if (i === 4 && f.ult < 100) return false;
@@ -588,7 +608,11 @@ function stepFighter(world: World, f: Fighter, dt: number): void {
       }
     }
   }
-  if (!f.dead) f.statuses = f.statuses.filter((s) => s.t > 0);
+  if (!f.dead && f.statuses.some((s) => s.t <= 0)) {
+    const ended = f.statuses.filter((s) => s.t <= 0);
+    f.statuses = f.statuses.filter((s) => s.t > 0);
+    for (const s of ended) s.onEnd?.(world, f);
+  }
 
   const actionDt = dt * actionRate(f);
   for (let i = 0; i < f.cds.length; i++) f.cds[i] = Math.max(0, (f.cds[i] ?? 0) - actionDt);
@@ -761,8 +785,8 @@ function stepProjectiles(world: World, dt: number): void {
           p.hitIds.push(e.id);
           const opts: DamageOpts = { fromX: p.x - p.vx * 0.05, fromZ: p.z - p.vz * 0.05, color: p.color };
           if (p.kb) opts.kb = p.kb;
-          damage(world, owner, e, p.damage, opts);
-          p.onHit?.(world, p, e);
+          const dealt = damage(world, owner, e, p.damage, opts);
+          p.onHit?.(world, p, e, dealt);
           if (!p.pierce) {
             p.life = 0;
             stopped = true;

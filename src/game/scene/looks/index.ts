@@ -1,7 +1,9 @@
 import type { LookDef } from "../rig";
 import { claireLook } from "./claire";
 import { gutsLook } from "./guts";
-import { severinoLook, impLook } from "./severino";
+import { severinoLook } from "./severino";
+import { wanheadaLook } from "./wanheada";
+import { bocasLook, diaboLook, houndLook, totodileLook } from "./minions";
 import { zahirLook } from "./zahir";
 import { darkkanoLook } from "./darkkano";
 import { johnLook } from "./john";
@@ -14,7 +16,11 @@ export const LOOKS: Record<string, LookDef> = {
   claire: claireLook,
   guts: gutsLook,
   severino: severinoLook,
-  imp: impLook,
+  hound: houndLook,
+  bocas: bocasLook,
+  diabo: diaboLook,
+  totodile: totodileLook,
+  wanheada: wanheadaLook,
   zahir: zahirLook,
   darkkano: darkkanoLook,
   john: johnLook,

@@ -40,8 +40,12 @@ export const emberLook: LookDef = {
     const jets = [box(0.22, 0.75, 0.22, fire, -0.25, -0.15, 0), box(0.22, 0.75, 0.22, fire, 0.25, -0.15, 0)];
     rig.root.add(...jets);
     return (f, time) => {
-      const heat = f.statuses.some((s) => s.kind === "overheat");
-      fire.emissiveIntensity = (heat ? 3.5 : 1.2) + Math.sin(time * 14) * 0.35;
+      // Charging builds the glow; the stronger the Superaquecimento, the hotter he burns.
+      const level = f.statuses.find((s) => s.kind === "overheat")?.stacks ?? 0;
+      const charging = f.charging?.index === 3 ? f.charging.t : 0;
+      fire.emissiveIntensity = 1.2 + level * 1.1 + charging * 1.6 + Math.sin(time * 14) * 0.35;
+      const hot = level > 0 || charging > 0 ? Math.min(1, level / 3 + charging / 2) : 0;
+      for (const m of rig.skinMats) m.emissive.setRGB(hot * 0.5, hot * 0.14, 0);
       const fly = f.statuses.some((s) => s.kind === "voo");
       for (const j of jets) {
         j.visible = fly;

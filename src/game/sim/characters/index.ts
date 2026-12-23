@@ -7,6 +7,7 @@ import { ember } from "./ember";
 import { guts } from "./guts";
 import { john } from "./john";
 import { severino } from "./severino";
+import { wanheada } from "./wanheada";
 import { zahir } from "./zahir";
 
 /**
@@ -17,6 +18,7 @@ export const CHARACTERS: Record<string, CharacterDef> = {
   claire,
   severino,
   guts,
+  wanheada,
   zahir,
   darkkano,
   john,

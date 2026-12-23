@@ -4,6 +4,10 @@ import { hex } from "../colors";
 import type { GameSession } from "../session";
 import type { Fighter, Phase } from "../sim/types";
 import { abilityIcon } from "./icons";
+import { ELEMENTS, elementOf, pickedElement } from "../sim/characters/john";
+import { Droplets, Flame, Snowflake, Zap } from "lucide-react";
+
+const ELEMENT_ICONS = [Snowflake, Flame, Droplets, Zap];
 
 interface FighterSnap {
   name: string;
@@ -29,6 +33,10 @@ interface Snap {
   e: FighterSnap;
   enemyCast: string;
   cds: number[];
+  /** Name of the charge level being held, or "". */
+  charge: string;
+  /** John only: current element and the one a release would pick. */
+  john: { elem: number; pick: number; picking: boolean } | null;
 }
 
 function snapFighter(f: Fighter): FighterSnap {
@@ -40,6 +48,13 @@ function snapFighter(f: Fighter): FighterSnap {
     ult: f.ult,
     statuses: f.statuses.map((s) => ({ kind: s.kind, label: s.label, color: s.color, t: s.t })),
   };
+}
+
+function chargeLabel(f: Fighter): string {
+  const c = f.charging;
+  const ch = c ? f.def.abilities[c.index]?.charge : undefined;
+  if (!c || !ch?.tiers) return "";
+  return ch.tiers[Math.min(ch.tiers.length - 1, Math.floor((c.t / ch.max) * ch.tiers.length))] ?? "";
 }
 
 function snapshot(s: GameSession): Snap {
@@ -60,6 +75,8 @@ function snapshot(s: GameSession): Snap {
     e: snapFighter(s.enemy),
     enemyCast: cast && w.time - cast.at < 1.6 ? cast.name : "",
     cds: [...s.player.cds],
+    charge: chargeLabel(s.player),
+    john: s.player.def.id === "john" ? { elem: elementOf(s.player), pick: pickedElement(s.player), picking: s.player.charging?.index === 3 } : null,
   };
 }
 
@@ -67,15 +84,14 @@ function Bar({ f, wins, winsNeeded, flip, testId }: { f: FighterSnap; wins: numb
   const pct = Math.max(0, (f.hp / f.maxHp) * 100);
   return (
     <div className={`flex min-w-0 flex-1 flex-col gap-1 ${flip ? "items-end" : "items-start"}`}>
-      <div className={`flex w-full items-center gap-2 ${flip ? "flex-row-reverse" : ""}`}>
-        <span className="truncate font-display text-base leading-none sm:text-xl" style={{ color: f.color }}>
-          {f.name}
-        </span>
+      <div className={`flex w-full items-baseline gap-2 ${flip ? "flex-row-reverse" : ""}`}>
+        <span className="truncate font-display text-sm uppercase leading-none tracking-[0.18em] text-foreground sm:text-base">{f.name}</span>
         <span className="flex gap-1">
           {Array.from({ length: winsNeeded }, (_, i) => (
-            <span key={i} className={`size-2.5 rounded-full border border-primary ${i < wins ? "bg-primary" : "bg-transparent"}`} />
+            <span key={i} className={`size-2 rotate-45 border border-primary/70 ${i < wins ? "bg-primary" : "bg-transparent"}`} />
           ))}
         </span>
+        <span className="ml-auto text-[11px] leading-none text-muted-foreground" style={flip ? { marginLeft: 0, marginRight: "auto" } : undefined}>{Math.ceil(f.hp)}</span>
       </div>
       <div
         role="progressbar"
@@ -84,23 +100,50 @@ function Bar({ f, wins, winsNeeded, flip, testId }: { f: FighterSnap; wins: numb
         aria-valuemax={f.maxHp}
         aria-valuenow={Math.round(f.hp)}
         data-testid={testId}
-        className="relative h-5 w-full overflow-hidden rounded-md border-2 border-background/80 bg-background/70 sm:h-6"
+        className="relative h-2.5 w-full overflow-hidden border border-foreground/25 bg-background/70 sm:h-3"
       >
-        <div className={`absolute inset-y-0 bg-health transition-[width] duration-150 ${flip ? "right-0" : "left-0"} ${pct < 30 ? "bg-destructive" : ""}`} style={{ width: `${pct}%` }} />
-        <span className="absolute inset-0 flex items-center justify-center text-xs font-black text-foreground drop-shadow">
-          {Math.ceil(f.hp)} / {f.maxHp}
-        </span>
+        <div className={`absolute inset-y-0 bg-health transition-[width] duration-150 ${flip ? "right-0" : "left-0"}`} style={{ width: `${pct}%` }} />
       </div>
-      <div className="h-1.5 w-3/4 overflow-hidden rounded-full bg-background/70" aria-label={`Ultimate de ${f.name}`}>
-        <div className={`h-full bg-ult ${flip ? "ml-auto" : ""} ${f.ult >= 100 ? "animate-pulse" : ""}`} style={{ width: `${f.ult}%` }} />
+      <div className="h-1 w-2/3 overflow-hidden bg-background/70" aria-label={`Ultimate de ${f.name}`}>
+        <div className={`h-full bg-ult ${flip ? "ml-auto" : ""} ${f.ult >= 100 ? "animate-pulse" : "opacity-70"}`} style={{ width: `${f.ult}%` }} />
       </div>
       <div className={`flex min-h-5 flex-wrap gap-1 ${flip ? "justify-end" : ""}`}>
         {f.statuses.map((s) => (
-          <span key={s.kind} className="rounded-full bg-background/75 px-1.5 py-0.5 text-[10px] font-bold leading-none" style={{ color: s.color }}>
+          <span key={s.kind} className="border border-foreground/15 bg-background/70 px-1.5 py-0.5 text-[10px] leading-none text-foreground/90">
+            <span className="mr-1 inline-block size-1.5 rounded-full align-middle" style={{ background: s.color }} />
             {s.label}{s.t < 600 ? ` ${Math.ceil(s.t)}s` : ""}
           </span>
         ))}
       </div>
+    </div>
+  );
+}
+
+/** John's four elements, each with its animal; the one a release would pick is lit. */
+function ElementWheel({ john }: { john: NonNullable<Snap["john"]> }) {
+  return (
+    <div role="group" aria-label="Elementos de John" className={`flex gap-1.5 border border-foreground/20 bg-background/70 p-1.5 transition-transform ${john.picking ? "scale-125" : ""}`}>
+      {ELEMENTS.map((e, i) => {
+        const Icon = ELEMENT_ICONS[i] ?? Snowflake;
+        const current = i === john.elem;
+        const next = john.picking && i === john.pick;
+        return (
+          <div
+            key={e.name}
+            data-current={current}
+            data-next={next}
+            aria-label={`${e.name}: ${e.animal}${current ? " (atual)" : ""}`}
+            className={`flex w-12 flex-col items-center gap-0.5 border px-1 py-1 ${next ? "border-primary bg-primary/15" : current ? "border-foreground/60" : "border-transparent opacity-45"}`}
+          >
+            <span className="flex items-center gap-1">
+              <Icon className="size-4" style={{ color: e.css }} aria-hidden />
+              <span className="text-base leading-none" aria-hidden>{e.emoji}</span>
+            </span>
+            <span className="text-[9px] uppercase leading-none tracking-wider text-foreground">{e.name}</span>
+            <span className="text-[9px] leading-none text-muted-foreground">{e.animal}</span>
+          </div>
+        );
+      })}
     </div>
   );
 }
@@ -128,16 +171,16 @@ function AbilityButton({ session, index, cd, ult, size, showKey }: { session: Ga
       onPointerUp={() => session.input.holdAbility(index, false)}
       onPointerCancel={() => session.input.holdAbility(index, false)}
       onPointerLeave={() => session.input.holdAbility(index, false)}
-      className={`pointer-events-auto relative flex touch-none items-center justify-center overflow-hidden rounded-full border-2 shadow-lg ${
-        isUlt ? "border-primary bg-primary text-primary-foreground" : "border-foreground/40 bg-secondary text-secondary-foreground"
-      } ${ready && isUlt ? "ult-ready" : ""}`}
+      className={`pointer-events-auto relative flex touch-none items-center justify-center overflow-hidden rounded-full border backdrop-blur-xs ${
+        isUlt ? "border-primary bg-background/55 text-primary" : "border-foreground/35 bg-secondary/55 text-foreground"
+      } ${ready ? "" : "text-muted-foreground"} ${ready && isUlt ? "ult-ready" : ""}`}
       style={{ width: size, height: size }}
     >
       <Icon style={{ width: size * 0.45, height: size * 0.45 }} aria-hidden />
-      {cover > 0 && <span className="absolute inset-0 bg-background/75" style={{ clipPath: `inset(0 0 ${(1 - cover) * 100}% 0)` }} />}
-      {cd > 0 && <span className="absolute text-sm font-black text-foreground">{cd >= 1 ? Math.ceil(cd) : cd.toFixed(1)}</span>}
-      {isUlt && cd <= 0 && ult < 100 && <span className="absolute text-xs font-black text-foreground">{Math.floor(ult)}%</span>}
-      {showKey && <span className="absolute bottom-0.5 rounded-sm bg-background/80 px-1 text-[10px] font-bold leading-tight text-foreground">{index + 1}</span>}
+      {cover > 0 && <span className="absolute inset-0 bg-background/70" style={{ clipPath: `inset(0 0 ${(1 - cover) * 100}% 0)` }} />}
+      {cd > 0 && <span className="absolute font-display text-sm text-foreground">{cd >= 1 ? Math.ceil(cd) : cd.toFixed(1)}</span>}
+      {isUlt && cd <= 0 && ult < 100 && <span className="absolute font-display text-xs text-foreground">{Math.floor(ult)}%</span>}
+      {showKey && <span className="absolute bottom-0.5 rounded-sm bg-background/80 px-1 text-[10px] leading-tight text-muted-foreground">{index + 1}</span>}
     </button>
   );
 }
@@ -169,7 +212,7 @@ function Joystick({ session }: { session: GameSession }) {
   return (
     <div
       aria-label="Mover"
-      className="pointer-events-auto relative flex size-32 touch-none items-center justify-center rounded-full border-2 border-foreground/30 bg-background/35"
+      className="pointer-events-auto relative flex size-32 touch-none items-center justify-center rounded-full border border-foreground/25 bg-background/30"
       onPointerDown={(e) => {
         e.stopPropagation();
         id.current = e.pointerId;
@@ -186,7 +229,7 @@ function Joystick({ session }: { session: GameSession }) {
       onPointerUp={end}
       onPointerCancel={end}
     >
-      <div ref={knob} className="size-14 rounded-full bg-foreground/70 shadow-lg" />
+      <div ref={knob} className="size-14 rounded-full border border-foreground/40 bg-foreground/25" />
     </div>
   );
 }
@@ -196,7 +239,7 @@ function HoldButton({ label, size, className, onChange, children }: { label: str
     <button
       type="button"
       aria-label={label}
-      className={`pointer-events-auto flex touch-none items-center justify-center rounded-full border-2 shadow-lg active:scale-95 ${className}`}
+      className={`pointer-events-auto flex touch-none items-center justify-center rounded-full border backdrop-blur-xs active:scale-95 ${className}`}
       style={{ width: size, height: size }}
       onPointerDown={(e) => {
         e.preventDefault();
@@ -226,7 +269,7 @@ function TouchControls({ session, snap }: { session: GameSession; snap: Snap }) 
       <Joystick session={session} />
       <div className="relative size-[236px]">
         <div className="absolute" style={{ right: 4, bottom: 4 }}>
-          <HoldButton label="Atacar" size={84} className="border-accent bg-accent text-accent-foreground" onChange={(h) => (session.input.attackHeld = h)}>
+          <HoldButton label="Atacar" size={84} className="border-ember bg-accent/45 text-accent-foreground" onChange={(h) => (session.input.attackHeld = h)}>
             <Sword className="size-9" aria-hidden />
           </HoldButton>
         </div>
@@ -240,7 +283,7 @@ function TouchControls({ session, snap }: { session: GameSession; snap: Snap }) 
           );
         })}
         <div className="absolute" style={{ right: 46 + Math.cos(0.8) * 196 - 27, bottom: 46 + Math.sin(0.8) * 196 - 27 }}>
-          <HoldButton label="Pular" size={54} className="border-foreground/40 bg-background/50 text-foreground" onChange={(h) => (session.input.jumpHeld = h)}>
+          <HoldButton label="Pular" size={54} className="border-foreground/35 bg-secondary/55 text-foreground" onChange={(h) => (session.input.jumpHeld = h)}>
             <ArrowUp className="size-6" aria-hidden />
           </HoldButton>
         </div>
@@ -259,15 +302,17 @@ export function Hud({ session, touch, muted, onMute, onRematch, onMenu }: { sess
 
   const won = snap.matchWinner === 0;
   const count = Math.ceil(snap.phaseT);
-  const small = "pointer-events-auto flex size-9 items-center justify-center rounded-full border border-foreground/30 bg-background/60 text-foreground";
+  const small = "pointer-events-auto flex size-9 items-center justify-center rounded-full border border-foreground/25 bg-background/50 text-foreground/80";
+  const roundText = snap.roundWinner === -1 ? "Empate" : snap.roundWinner === 0 ? "Inimigo abatido" : "Você morreu";
+  const line = "border border-border bg-background/40 px-4 py-3 font-display uppercase tracking-[0.2em] text-foreground transition hover:border-primary hover:text-primary";
 
   return (
     <div className="pointer-events-none absolute inset-0 select-none">
       <div className="flex items-start gap-2 px-3 pt-[calc(env(safe-area-inset-top)+0.6rem)] sm:gap-4 sm:px-6">
         <Bar f={snap.p} wins={snap.wins[0]} winsNeeded={snap.winsNeeded} flip={false} testId="hp-player" />
         <div className="flex shrink-0 flex-col items-center">
-          <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Rodada {snap.round}</span>
-          <span className="font-display text-3xl leading-none text-foreground drop-shadow sm:text-4xl">{Math.ceil(snap.roundTime)}</span>
+          <span className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Rodada {snap.round}</span>
+          <span className="font-display text-2xl leading-none text-primary sm:text-3xl">{Math.ceil(snap.roundTime)}</span>
         </div>
         <Bar f={snap.e} wins={snap.wins[1]} winsNeeded={snap.winsNeeded} flip testId="hp-enemy" />
       </div>
@@ -290,69 +335,78 @@ export function Hud({ session, touch, muted, onMute, onRematch, onMenu }: { sess
             <Crosshair className="size-4" aria-hidden />
           </button>
         </div>
-        {snap.enemyCast && <span className="rounded-full bg-background/70 px-2.5 py-1 text-xs font-bold text-accent">{snap.enemyCast}!</span>}
+        {snap.enemyCast && <span className="border border-foreground/15 bg-background/70 px-2.5 py-1 text-xs italic text-ember">{snap.enemyCast}</span>}
       </div>
 
       {snap.phase === "countdown" && (
         <div className="absolute inset-x-0 top-[16%] text-center">
-          <p key={count} className="pop font-display text-6xl text-primary sm:text-8xl drop-shadow-lg">
+          <p key={count} className="pop souls-text text-5xl text-primary sm:text-7xl">
             {count > 3 ? `Rodada ${snap.round}` : count}
           </p>
         </div>
       )}
       {snap.phase === "fight" && snap.roundTime > 88.8 && (
         <div className="absolute inset-x-0 top-[16%] text-center">
-          <p className="pop font-display text-6xl text-accent sm:text-8xl drop-shadow-lg">Lute!</p>
+          <p className="pop souls-text text-5xl text-primary sm:text-7xl">Lute</p>
         </div>
       )}
       {snap.phase === "roundEnd" && (
-        <div className="absolute inset-x-0 top-[18%] px-4 text-center">
-          <p className="pop font-display text-6xl text-primary drop-shadow-lg sm:text-7xl">{snap.roundWinner === -1 ? "Empate" : "Nocaute!"}</p>
-          {snap.roundWinner !== -1 && <p className="mt-1 font-display text-2xl text-foreground drop-shadow">{snap.roundWinner === 0 ? snap.p.name : snap.e.name} vence a rodada</p>}
+        <div className="souls-band absolute inset-x-0 top-[30%] px-4 py-8 text-center">
+          <p className={`souls-text text-4xl sm:text-6xl ${snap.roundWinner === 1 ? "text-destructive" : "text-primary"}`}>{roundText}</p>
         </div>
       )}
 
       {touch ? (
-        <TouchControls session={session} snap={snap} />
+        <>
+          {(snap.john || snap.charge) && (
+            <div className="absolute inset-x-0 top-[22%] flex flex-col items-center gap-2">
+              {snap.charge && <p className="border border-primary/50 bg-background/70 px-3 py-1 font-display text-sm uppercase tracking-[0.2em] text-primary" data-testid="charge-tier">{snap.charge}</p>}
+              {snap.john && <ElementWheel john={snap.john} />}
+            </div>
+          )}
+          <TouchControls session={session} snap={snap} />
+        </>
       ) : (
-        <div className="absolute inset-x-0 bottom-0 flex flex-col items-center gap-2 pb-12">
+        <div className="absolute inset-x-0 bottom-0 flex flex-col items-center gap-2 pb-10">
+          {snap.charge && <p className="border border-primary/50 bg-background/70 px-3 py-1 font-display text-sm uppercase tracking-[0.2em] text-primary" data-testid="charge-tier">{snap.charge}</p>}
+          {snap.john && <ElementWheel john={snap.john} />}
           <div className="flex items-end gap-3">
             {[0, 1, 2, 3, 4].map((i) => (
-              <AbilityButton key={i} session={session} index={i} cd={snap.cds[i] ?? 0} ult={snap.p.ult} size={i === 4 ? 72 : 60} showKey />
+              <AbilityButton key={i} session={session} index={i} cd={snap.cds[i] ?? 0} ult={snap.p.ult} size={i === 4 ? 68 : 58} showKey />
             ))}
           </div>
-          <p className="rounded-full bg-background/60 px-3 py-1 text-xs text-muted-foreground">
-            WASD mover · Espaço pular · Clique ou J atacar · Botão direito ou Q/E gira a câmera · T mira · P pausa
+          <p className="px-3 text-center text-[11px] text-muted-foreground/80">
+            WASD mover · Espaço pular · Clique ou J atacar · Botão direito ou Q/E câmera · T mira · P pausa
           </p>
         </div>
       )}
 
       {(snap.paused || snap.phase === "matchEnd") && (
-        <div className="pointer-events-auto absolute inset-0 flex items-center justify-center bg-background/70 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-sm rounded-2xl border border-border bg-card p-6 text-center shadow-2xl">
+        <div className="pointer-events-auto absolute inset-0 flex items-center justify-center bg-background/75 backdrop-blur-xs">
+          <div className="souls-band w-full px-4 py-10 text-center">
             {snap.phase === "matchEnd" ? (
               <>
-                <h2 className={`font-display text-6xl ${won ? "text-primary" : "text-destructive"}`}>{won ? "Vitória!" : "Derrota"}</h2>
-                <p className="mt-1 text-sm text-muted-foreground">
+                <h2 className={`souls-text text-4xl sm:text-6xl ${won ? "text-primary" : "text-destructive"}`}>{won ? "Vitória alcançada" : "Você morreu"}</h2>
+                <p className="mt-3 text-sm italic text-muted-foreground">
                   {snap.p.name} {snap.wins[0]} × {snap.wins[1]} {snap.e.name}
                 </p>
-                <div className="mt-5 flex flex-col gap-2">
-                  <button type="button" onClick={onRematch} className="rounded-xl bg-primary px-4 py-3 font-display text-xl text-primary-foreground">
+                <div className="mx-auto mt-6 flex w-full max-w-xs flex-col gap-2">
+                  <button type="button" onClick={onRematch} className={line}>
                     Revanche
                   </button>
-                  <button type="button" onClick={onMenu} className="rounded-xl bg-secondary px-4 py-3 font-bold text-secondary-foreground">
+                  <button type="button" onClick={onMenu} className={line}>
                     Trocar personagem
                   </button>
                 </div>
               </>
             ) : (
               <>
-                <h2 className="font-display text-5xl text-foreground">Pausado</h2>
-                <div className="mt-5 flex flex-col gap-2">
-                  <button type="button" onClick={() => (session.paused = false)} className="rounded-xl bg-primary px-4 py-3 font-display text-xl text-primary-foreground">
+                <h2 className="souls-text text-4xl text-primary sm:text-5xl">Pausado</h2>
+                <div className="mx-auto mt-6 flex w-full max-w-xs flex-col gap-2">
+                  <button type="button" onClick={() => (session.paused = false)} className={line}>
                     Continuar
                   </button>
-                  <button type="button" onClick={onMenu} className="rounded-xl bg-secondary px-4 py-3 font-bold text-secondary-foreground">
+                  <button type="button" onClick={onMenu} className={line}>
                     Sair da luta
                   </button>
                 </div>

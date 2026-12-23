@@ -69,7 +69,7 @@ export class Fx {
   private shared = {
     needle: new THREE.MeshBasicMaterial({ color: new THREE.Color(3, 0.4, 0.6), toneMapped: false }),
     orbCore: new THREE.MeshBasicMaterial({ color: new THREE.Color(2.2, 3, 3.6), toneMapped: false }),
-    orbShell: additive(new THREE.Color(0.25, 0.8, 1.4)),
+    orbShell: Object.assign(additive(new THREE.Color(0.25, 0.8, 1.4)), { opacity: 0.4 }),
     mistDisc: new THREE.MeshBasicMaterial({ color: 0xb01238, transparent: true, opacity: 0.4, depthWrite: false }),
     mistPuff: new THREE.MeshBasicMaterial({ color: 0xffb3c4, transparent: true, opacity: 0.09, depthWrite: false }),
     shard: new THREE.MeshStandardMaterial({ color: 0x7a1030, emissive: 0xff2d55, emissiveIntensity: 1.4, roughness: 0.2, transparent: true, opacity: 0.9 }),
@@ -165,7 +165,6 @@ export class Fx {
   };
 
   projectileViews: Record<string, (p: Projectile) => ProjectileView> = {
-    dragonorb: this.ball(0xff652d, 3),
     needle: () => ({ object: new THREE.Mesh(this.geo.needle, this.shared.needle) }),
     sniper: this.shot(0xfff1a8, 0.08, 0.08, 2.6),
     laser: this.shot(0xff3344, 0.14, 0.14, 2.2),
@@ -176,6 +175,56 @@ export class Fx {
     icelance: this.shot(0xbfefff, 0.3, 0.3, 3.2, 2),
     shock: this.shot(0xfff27a, 0.2, 0.2, 1.2, 2),
     fireball: this.ball(0xff7a1a, 3),
+    lion: (p) => {
+      // A lion of blood: mane, muzzle and a jaw that snaps as it lunges.
+      const g = new THREE.Group();
+      const blood = this.solid(0xb3122e, 1.3);
+      const dark = this.solid(0x5a0a18, 1);
+      const bright = this.solid(0xff2d55, 2.6);
+      g.add(this.part(dark, 1.5, 1.5, 0.5, 0, 0, -0.25), this.part(blood, 1.0, 1.0, 0.9, 0, 0, 0.2), this.part(blood, 0.6, 0.45, 0.6, 0, -0.05, 0.85));
+      for (const x of [-0.26, 0.26]) g.add(this.part(bright, 0.16, 0.12, 0.06, x, 0.2, 0.67), this.part(dark, 0.3, 0.3, 0.2, x * 1.9, 0.62, -0.1));
+      const jaw = new THREE.Group();
+      jaw.position.set(0, -0.3, 0.5);
+      jaw.add(this.part(blood, 0.55, 0.14, 0.7, 0, 0, 0.3));
+      for (const x of [-0.2, 0.2]) jaw.add(this.part(bright, 0.08, 0.2, 0.08, x, 0.14, 0.58));
+      g.add(jaw);
+      for (let i = 0; i < 4; i++) g.add(this.part(dark, 0.3 - i * 0.05, 0.3 - i * 0.05, 0.5, 0, -0.1, -0.7 - i * 0.45));
+      g.scale.setScalar(p.radius * 0.85);
+      return {
+        object: g,
+        update: (pr, time, fx) => {
+          jaw.rotation.x = 0.35 + Math.sin(time * 40) * 0.35;
+          fx.sparks(pr.x, pr.y, pr.z, 0xff2d55, 3, 5, 0.35);
+        },
+      };
+    },
+    firetornado: (p) => {
+      const g = new THREE.Group();
+      const rings: THREE.Mesh[] = [];
+      for (let i = 0; i < 7; i++) {
+        const ring = this.part(i % 2 ? this.solid(0xff7a1a, 2.2) : this.solid(0xffc233, 2.4), 1, 0.5, 1, 0, -1.3 + i * 0.75, 0);
+        g.add(ring);
+        rings.push(ring);
+      }
+      const core = this.part(this.glow(0xff652d), 0.9, 5.5, 0.9, 0, 1.2, 0);
+      g.add(core);
+      return {
+        object: g,
+        update: (pr, time, fx) => {
+          for (let i = 0; i < rings.length; i++) {
+            const ring = rings[i];
+            if (!ring) continue;
+            const w = pr.radius * (0.35 + i * 0.13);
+            ring.scale.set(w, 0.5, w);
+            ring.rotation.y = time * (9 - i * 0.6) + i;
+            ring.position.x = Math.sin(time * 5 + i * 0.8) * 0.25 * i * 0.3;
+            ring.position.z = Math.cos(time * 5 + i * 0.8) * 0.25 * i * 0.3;
+          }
+          g.rotation.y = -Math.atan2(pr.vx, pr.vz);
+          fx.sparks(pr.x, 0.5 + Math.random() * 4, pr.z, 0xff7a1a, 4, 9, 0.5, -4);
+        },
+      };
+    },
     shark: this.beast("shark", 0x64748b),
     jelly: this.beast("jelly", 0xf0abfc),
     whale: this.beast("whale", 0x1e40af),
@@ -456,46 +505,88 @@ export class Fx {
         },
       };
     },
-    mecha: () => {
+    egg: () => {
       const g = new THREE.Group();
-      const inner = new THREE.Group();
-      const m = this.shared.metal;
-      const red = this.solid(0xff3344, 2.6);
-      inner.add(this.part(m, 0.5, 1.2, 0.6, -0.45, 0.6, 0), this.part(m, 0.5, 1.2, 0.6, 0.45, 0.6, 0));
-      inner.add(this.part(m, 1.6, 1.3, 1.1, 0, 1.9, 0), this.part(m, 0.7, 0.5, 0.7, 0, 2.85, 0));
-      inner.add(this.part(red, 0.5, 0.14, 0.1, 0, 2.9, 0.36), this.part(red, 0.3, 0.3, 0.1, 0, 2, 0.56));
-      inner.add(this.part(m, 0.45, 0.45, 1.7, -1.1, 1.95, 0.5), this.part(red, 0.2, 0.2, 0.1, -1.1, 1.95, 1.36), this.part(m, 0.4, 1.1, 0.4, 1.05, 1.7, 0));
-      for (const c of inner.children) c.castShadow = true;
-      g.add(inner);
+      const shell = new THREE.Mesh(this.geo.sphere, this.shared.hide);
+      shell.scale.set(0.55, 0.75, 0.55);
+      shell.position.y = 0.7;
+      const ring = new THREE.Mesh(this.geo.hoop, this.glow(0xef4444));
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.y = 0.09;
+      ring.scale.setScalar(1.3);
+      const crack = this.part(this.solid(0xffb347, 2.6), 0.06, 0.5, 0.06, 0, 0.8, 0.5);
+      g.add(shell, ring, crack);
       return {
         object: g,
-        update: (zn) => {
-          const land = Math.min(1, (zn.dur - zn.life) / 0.25);
-          inner.position.y = 9 * (1 - land) * (1 - land);
-          inner.scale.setScalar(Math.max(0.01, Math.min(1, zn.life / 0.3)));
+        update: (zn, time) => {
+          const k = 1 - zn.life / zn.dur;
+          // It rocks harder and harder until it hatches.
+          shell.rotation.z = Math.sin(time * (10 + k * 30)) * (0.05 + k * 0.25);
+          shell.scale.set(0.55 + k * 0.15, 0.75 + k * 0.2, 0.55 + k * 0.15);
+          crack.scale.y = 0.1 + k * 0.9;
+          ring.rotation.z = time * 2;
         },
       };
     },
-    sand: (z) => {
+    blackmine: (z) => {
       const g = new THREE.Group();
-      const mat = this.haze(0x050505, 0.45);
+      const mat = this.haze(0x12001f, 0.55);
       const disc = new THREE.Mesh(this.geo.disc, mat);
       disc.rotation.x = -Math.PI / 2;
-      disc.position.y = 0.05;
-      disc.scale.setScalar(z.radius);
-      g.add(disc);
-      for (let i = 0; i < 36; i++) {
-        const a = i * 2.4;
-        const d = 17 * Math.sqrt((i + 0.5) / 36);
-        const s = 0.12 + (i % 3) * 0.06;
-        g.add(this.part(i % 6 === 0 ? this.solid(0xfde68a, 2.2) : this.solid(0x1c1c1c, 1), s, s, s, Math.sin(a) * d, 0.6 + ((i * 53) % 34) / 10, Math.cos(a) * d));
+      disc.position.y = 0.07;
+      disc.scale.setScalar(z.radius * 0.8);
+      const rune = new THREE.Mesh(this.geo.hoop, this.glow(0x9333ea));
+      rune.rotation.x = -Math.PI / 2;
+      rune.position.y = 0.1;
+      rune.scale.setScalar(z.radius * 0.8);
+      g.add(disc, rune);
+      const flames: THREE.Mesh[] = [];
+      for (let i = 0; i < 5; i++) {
+        const a = (i / 5) * Math.PI * 2;
+        const flame = this.part(i % 2 ? this.solid(0x9333ea, 1.6) : this.solid(0x15091c, 1), 0.16, 0.5, 0.16, Math.sin(a) * z.radius * 0.45, 0.25, Math.cos(a) * z.radius * 0.45);
+        g.add(flame);
+        flames.push(flame);
       }
       return {
         object: g,
-        update: (zn) => {
-          const fade = Math.min(1, zn.life / 0.5, (zn.dur - zn.life) / 0.25);
-          mat.opacity = 0.45 * fade;
-          g.scale.set(1, Math.max(0.01, fade), 1);
+        update: (zn, time) => {
+          const armed = zn.dur - zn.life >= 0.6;
+          mat.opacity = armed ? 0.55 : 0.2;
+          rune.rotation.z = time * (armed ? 1.2 : 6);
+          for (let i = 0; i < flames.length; i++) {
+            const fl = flames[i];
+            if (!fl) continue;
+            fl.scale.y = armed ? 0.25 + Math.abs(Math.sin(time * 7 + i * 1.3)) * 0.5 : 0.05;
+            fl.position.y = fl.scale.y / 2;
+          }
+        },
+      };
+    },
+    hairpillar: () => {
+      const g = new THREE.Group();
+      const strands: THREE.Mesh[] = [];
+      const hairMat = this.solid(0x0c0810, 1);
+      const sheen = this.solid(0x3b0764, 1);
+      for (let i = 0; i < 9; i++) {
+        const a = (i / 9) * Math.PI * 2;
+        const r = i === 0 ? 0 : 0.55;
+        const strand = this.part(i % 3 === 0 ? sheen : hairMat, 0.5, 4.5, 0.5, Math.sin(a) * r, 2.25, Math.cos(a) * r);
+        strand.rotation.y = a;
+        g.add(strand);
+        strands.push(strand);
+      }
+      return {
+        object: g,
+        update: (zn, time) => {
+          const rise = Math.min(1, (zn.dur - zn.life) / 0.12, zn.life / 0.4);
+          for (let i = 0; i < strands.length; i++) {
+            const st = strands[i];
+            if (!st) continue;
+            st.scale.y = (4.6 - (i % 3) * 0.5) * rise + 0.01;
+            st.position.y = st.scale.y / 2;
+            st.rotation.z = Math.sin(time * 3 + i) * 0.04;
+          }
+          g.rotation.y = time * 0.6;
         },
       };
     },

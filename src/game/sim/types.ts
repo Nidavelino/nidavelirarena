@@ -28,6 +28,10 @@ export interface Status {
   hover?: number;
   /** Life the owner loses per second; never the last point. */
   drain?: number;
+  /** While active the fighter cannot use abilities. */
+  silence?: boolean;
+  /** Runs when the status runs out on a living fighter. */
+  onEnd?: (world: World, f: Fighter) => void;
 }
 
 export interface Intent {
@@ -76,7 +80,12 @@ export interface AbilityDef {
   ai: AiHint;
   cast: (world: World, f: Fighter) => void;
   /** Hold to charge: `cast` starts it, `release` fires with power 0..1. */
-  charge?: { max: number; release: (world: World, f: Fighter, power: number) => void };
+  charge?: {
+    max: number;
+    release: (world: World, f: Fighter, power: number) => void;
+    /** Names of the levels reached while holding, weakest first (shown in the HUD). */
+    tiers?: string[];
+  };
 }
 
 export interface BasicAttackDef {
@@ -178,7 +187,7 @@ export interface Projectile {
   hitIds: number[];
   color: number;
   onExpire?: (world: World, p: Projectile) => void;
-  onHit?: (world: World, p: Projectile, target: Fighter) => void;
+  onHit?: (world: World, p: Projectile, target: Fighter, dealt: number) => void;
 }
 
 export interface Zone {

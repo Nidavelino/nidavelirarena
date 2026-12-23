@@ -59,7 +59,7 @@ describe("regras da luta", () => {
     expect(a.hp).toBe(68);
   });
 
-  it("o corte pesado da Wanheada causa 28 de dano", () => {
+  it("o corte pesado do Guts causa 28 de dano", () => {
     const { world, a, b } = start(guts, claire);
     b.x = a.x;
     b.z = a.z + 2.5;
@@ -95,12 +95,16 @@ describe("regras da luta", () => {
 
 import { CHARACTERS } from "./characters";
 import { bruce, PACT_DRAIN } from "./characters/bruce";
-import { darkkano, MAX_RUNES, VOID_BASE, VOID_PER_RUNE } from "./characters/darkkano";
+import { darkkano, KATANA_DAMAGE, MAX_MINES, MINE_DAMAGE, VOID_DAMAGE } from "./characters/darkkano";
 import { draella, ICE_RAIN_DURATION } from "./characters/draella";
-import { ELEMENTS, elementOf, john } from "./characters/john";
-import { severino } from "./characters/severino";
-import { zahir } from "./characters/zahir";
-import { isStunned } from "./world";
+import { ELEMENTS, elementOf, john, pickedElement, SWITCH_HOLD } from "./characters/john";
+import { CHILD_TIME, NEEDLES } from "./characters/claire";
+import { ember, OVERHEAT_HOLD, overheatBonus } from "./characters/ember";
+import { wanheada, FLIGHT_TIME } from "./characters/wanheada";
+import { canCast, spawnProjectile } from "./world";
+import { SEED_TIME, severino } from "./characters/severino";
+import { SMOKE_HEAL, zahir } from "./characters/zahir";
+import { isStunned, nearestEnemy } from "./world";
 
 describe("novos personagens", () => {
   it("todos os lutadores usam as cinco habilidades e lutam como bot sem erro", () => {
@@ -120,22 +124,40 @@ describe("novos personagens", () => {
     }
   });
 
-  it("as runas do Darkkano acumulam até 5 e cada uma soma dano à ultimate", () => {
+  it("a runa do Darkkano vira mina de fogo negro, sem dar poder, com no máximo 3 no chão", () => {
     const { world, a, b } = start(darkkano, guts);
-    for (let i = 0; i < MAX_RUNES + 2; i++) {
+    a.x = 0; a.z = -10; b.x = 0; b.z = 12;
+    for (let i = 0; i < MAX_MINES + 1; i++) {
       a.cds[1] = 0;
+      a.x = i * 5 - 8;
       expect(tryCast(world, a, 1)).toBe(true);
       run(world, 0.4);
     }
+    expect(world.zones.filter((z) => z.kind === "blackmine")).toHaveLength(MAX_MINES);
+    expect(a.statuses.some((st) => st.damage !== undefined)).toBe(false);
     expect(b.hp).toBe(guts.maxHp);
-    expect(a.statuses.find((s) => s.kind === "runa")?.stacks).toBe(MAX_RUNES);
-    b.x = a.x;
-    b.z = a.z + 3;
+    const mine = world.zones.find((z) => z.kind === "blackmine")!;
+    b.x = mine.x; b.z = mine.z;
+    run(world, 0.3);
+    expect(b.hp).toBe(guts.maxHp - MINE_DAMAGE);
+    expect(world.zones.filter((z) => z.kind === "blackmine")).toHaveLength(MAX_MINES - 1);
+  });
+
+  it("o Fim Rúnico causa dano fixo e desintegra quem morre nele", () => {
+    const { world, a, b } = start(darkkano, guts);
+    b.x = a.x; b.z = a.z + 3;
     a.ult = 100;
     expect(tryCast(world, a, 4)).toBe(true);
     run(world, 0.7);
-    expect(b.hp).toBe(guts.maxHp - (VOID_BASE + VOID_PER_RUNE * MAX_RUNES));
-    expect(a.statuses.some((s) => s.kind === "runa")).toBe(false);
+    expect(b.hp).toBe(guts.maxHp - VOID_DAMAGE);
+    expect(b.vars["disintegrate"]).toBeUndefined();
+    run(world, 1.5);
+    b.hp = 10; b.x = a.x; b.z = a.z + 3;
+    a.ult = 100; a.cds[4] = 0;
+    expect(tryCast(world, a, 4)).toBe(true);
+    run(world, 0.7);
+    expect(b.dead).toBe(true);
+    expect(b.vars["disintegrate"]).toBe(1);
   });
 
   it("a Palavra de Poder do Zahir atordoa quem está perto", () => {
@@ -146,7 +168,10 @@ describe("novos personagens", () => {
     expect(tryCast(world, a, 4)).toBe(true);
     run(world, 1);
     expect(isStunned(b)).toBe(true);
-    run(world, 2.5);
+    // Two seconds from the cast, no longer almost three.
+    run(world, 0.9);
+    expect(isStunned(b)).toBe(true);
+    run(world, 0.3);
     expect(isStunned(b)).toBe(false);
   });
 
@@ -178,7 +203,7 @@ describe("novos personagens", () => {
     expect(a.dead).toBe(false);
   });
 
-  it("John troca de elemento na ordem gelo, fogo, água, raio", () => {
+  it("John troca de elemento na ordem gelo, fogo, água, raio com um toque", () => {
     const { world, a } = start(john, guts);
     expect(elementOf(a)).toBe(0);
     for (let i = 1; i <= ELEMENTS.length; i++) {
@@ -187,6 +212,19 @@ describe("novos personagens", () => {
       run(world, 0.5);
       expect(elementOf(a)).toBe(i % ELEMENTS.length);
     }
+  });
+
+  it("segurando, John passa pelas opções e solta na que escolher", () => {
+    const { world, a } = start(john, guts);
+    expect(tryCast(world, a, 3)).toBe(true);
+    a.intent.hold = 1 << 3;
+    expect(pickedElement(a)).toBe(1);
+    run(world, SWITCH_HOLD * 0.6);
+    // Past half of the hold the third option (raio) is lit.
+    expect(pickedElement(a)).toBe(3);
+    a.intent.hold = 0;
+    run(world, 0.1);
+    expect(elementOf(a)).toBe(3);
   });
 
   it("o clone do Severino dura 10 segundos e não decide a rodada", () => {
@@ -202,36 +240,88 @@ describe("novos personagens", () => {
     expect(world.fighters.length).toBe(2);
   });
 
-  it("o demônio plantado emerge após 1 segundo e persegue o inimigo", () => {
+  it("a semente nasce em 1 segundo e fica mais forte quanto mais se segura", () => {
+    // Hold time -> what hatches. The cooldown is 6 seconds.
+    expect(severino.abilities[0].cooldown).toBe(6);
+    const cases = [[0, "swarm"], [0.5, "hound"], [0.9, "bocas"], [1.7, "diabo"]] as const;
+    for (const [hold, kind] of cases) {
+      const { world, a, b } = start(severino, guts);
+      a.x = 0; a.z = -6; a.yaw = 0; b.x = 0; b.z = 6;
+      expect(tryCast(world, a, 0)).toBe(true);
+      a.intent.hold = 1;
+      run(world, hold);
+      a.intent.hold = 0;
+      run(world, 0.05);
+      expect(a.charging).toBeNull();
+      expect(world.zones[0]?.kind).toBe(kind === "diabo" ? "egg" : "demonseed");
+      run(world, SEED_TIME - 0.3);
+      expect(world.fighters).toHaveLength(2);
+      expect(world.projectiles).toHaveLength(0);
+      run(world, 0.35);
+      if (kind === "swarm") {
+        expect(world.projectiles.some((p) => p.kind === "swarm")).toBe(true);
+        run(world, 1);
+        expect(b.statuses.some((st) => st.kind === "bleed")).toBe(true);
+      } else {
+        const minion = world.fighters[2]!;
+        expect(minion.def.id).toBe(kind);
+        expect(minion.team).toBe(a.team);
+        if (kind === "hound") expect(minion.maxHp).toBeLessThan(30);
+        if (kind === "diabo") {
+          expect(minion.maxHp).toBe(70);
+          expect(minion.allowed).toEqual([0, 1]);
+        }
+      }
+    }
+  });
+
+  it("a Risonha vira o alvo de quem está por perto", () => {
     const { world, a, b } = start(severino, guts);
-    expect(tryCast(world, a, 0)).toBe(true);
-    expect(world.zones[0]?.kind).toBe("demonseed");
-    run(world, 0.95);
-    expect(world.fighters).toHaveLength(2);
-    run(world, 0.1);
-    expect(world.fighters).toHaveLength(3);
-    const minion = world.fighters[2]!;
-    expect(minion.allowed).toEqual([]);
-    const distance = Math.hypot(minion.x-b.x,minion.z-b.z);
-    for(let t=0;t<4;t+=DT){ thinkBots(world,DT,"dificil"); b.intent.mx=0;b.intent.mz=0;b.intent.attack=false;b.intent.ability=-1;step(world,DT); }
-    expect(Math.hypot(minion.x-b.x,minion.z-b.z)).toBeLessThan(distance);
-    expect(b.hp).toBeLessThan(b.maxHp);
+    a.x = 0; a.z = 0; a.yaw = 0; b.x = 0; b.z = 5;
+    tryCast(world, a, 0);
+    a.intent.hold = 1;
+    run(world, 0.9);
+    a.intent.hold = 0;
+    run(world, SEED_TIME + 0.1);
+    const risonha = world.fighters[2]!;
+    expect(risonha.def.id).toBe("bocas");
+    // Severino stands closer to Guts, but the laughing demon draws the attack.
+    a.x = b.x; a.z = b.z - 1.5; risonha.x = b.x; risonha.z = b.z + 4;
+    expect(nearestEnemy(world, b)).toBe(risonha);
+    risonha.x = b.x + 20;
+    expect(nearestEnemy(world, b)).toBe(a);
+  });
+
+  it("o cão e o diabo perseguem e ferem o inimigo", () => {
+    for (const hold of [0.5, 1.7]) {
+      const { world, a, b } = start(severino, guts);
+      a.x = 0; a.z = -4; a.yaw = 0; b.x = 0; b.z = 5;
+      tryCast(world, a, 0);
+      a.intent.hold = 1;
+      run(world, hold);
+      a.intent.hold = 0;
+      run(world, SEED_TIME + 0.1);
+      for (let t = 0; t < 5; t += DT) { thinkBots(world, DT, "dificil"); b.intent.mx = 0; b.intent.mz = 0; b.intent.attack = false; b.intent.ability = -1; step(world, DT); }
+      expect(b.hp).toBeLessThan(b.maxHp);
+    }
   });
 });
 
 import { addStatus, BASIC_PACE, MOVE_PACE, tryBasic } from "./world";
-it("o teleporte segue a direção do olhar e causa apenas 5 de dano na chegada", () => {
+it("o teleporte segue a direção do olhar, não causa dano e recarrega em 4 segundos", () => {
   const { world,a,b }=start(severino,guts);
   a.x=0;a.z=0;a.yaw=Math.PI/2;b.x=8;b.z=0;
   expect(tryCast(world,a,1)).toBe(true);
   expect(a.x).toBeCloseTo(7);expect(a.z).toBeCloseTo(0);
-  expect(b.hp).toBe(b.maxHp-5);
-  expect(a.busy).toBeLessThan(.2);
+  run(world,.3);
+  expect(b.hp).toBe(b.maxHp);
+  expect(a.cds[1]).toBeLessThanOrEqual(4);
+  expect(severino.abilities[1].cooldown).toBe(4);
 });
 it("o corte da katana impulsiona Darkkano com o cabelo",()=>{
   const {world,a,b}=start(darkkano,guts);a.x=0;a.z=0;b.x=0;b.z=6;
   tryCast(world,a,2);expect(a.anim.name).toBe("hairdash");expect(a.dash).not.toBeNull();
-  run(world,.35);expect(a.z).toBeGreaterThan(3);expect(b.hp).toBe(b.maxHp-20);
+  run(world,.35);expect(a.z).toBeGreaterThan(3);expect(b.hp).toBe(b.maxHp-KATANA_DAMAGE);
 });
 it("a movimentação é 20% mais lenta e o ataque básico tem mais recuperação",()=>{
   const {world,a}=start();a.intent.mz=1;const z=a.z;run(world,1);
@@ -246,7 +336,7 @@ it("câmera lenta reduz o relógio de ações, mas não congela o alvo",()=>{
 });
 
 
-it("cada habilidade dos nove personagens produz um efeito na luta", () => {
+it("cada habilidade de cada personagem produz um efeito na luta", () => {
   for (const p1 of Object.values(CHARACTERS)) {
     for (let index = 0; index < 5; index++) {
       const { world, a, b } = start(p1, guts);
@@ -279,42 +369,183 @@ it("o clone desaparece ao completar seus 10 segundos", () => {
   expect(world.fighters.length).toBe(2);
 });
 
-it("a ultimate aleatória do Severino tem dragão, mecha e horda", () => {
-  for (const [roll, kind] of [[0, "portal"], [0.4, "mecha"], [0.8, "horde"]] as const) {
+it("a ultimate do Severino é sempre o dragão", () => {
+  for (const roll of [0, 0.4, 0.8]) {
     const { world, a } = start(severino, guts);
     world.rng = () => roll;
     a.ult = 100;
     tryCast(world, a, 4);
-    if (kind === "horde") {
-      expect(world.fighters.filter((f) => f.summon)).toHaveLength(4);
-      expect(world.fighters.filter((f) => f.summon).every((f) => f.allowed?.length === 0)).toBe(true);
-    } else {
-      expect(world.zones[0]?.kind).toBe(kind);
-      // The dragon bites at 0.45 s and spits on the second tick (just after 0.9 s).
-      run(world, 1.05);
-      expect(world.projectiles.length).toBeGreaterThan(0);
-    }
+    expect(world.zones[0]?.kind).toBe("portal");
+    expect(world.fighters).toHaveLength(2);
+    // The dragon bites at 0.45 s and spits on the second tick (just after 0.9 s).
+    run(world, 1.05);
+    expect(world.projectiles.some((p) => p.kind === "fireball")).toBe(true);
   }
 });
 
-it("a fera marinha aleatória do Zahir tem três formas", () => {
-  for (const [roll, kind] of [[0, "shark"], [0.4, "jelly"], [0.8, "whale"]] as const) {
-    const { world, a } = start(zahir, guts);
-    world.rng = () => roll;
+it("a fera marinha do Zahir cresce com o tempo segurando: tubarão, água-viva, Totodile, baleia", () => {
+  const cases = [[0, "shark"], [0.5, "jelly"], [0.9, "totodile"], [1.7, "whale"]] as const;
+  for (const [hold, kind] of cases) {
+    const { world, a, b } = start(zahir, guts);
+    a.x = 0; a.z = -8; b.x = 0; b.z = 12;
     tryCast(world, a, 0);
-    run(world, 0.1);
-    expect(world.projectiles[0]?.kind).toBe(kind);
+    a.intent.hold = 1;
+    run(world, hold);
+    a.intent.hold = 0;
+    run(world, 0.05);
+    if (kind === "totodile") {
+      const ally = world.fighters[2]!;
+      expect(ally.def.id).toBe("totodile");
+      expect(ally.team).toBe(a.team);
+      expect(ally.allowed).toEqual([0]);
+    } else expect(world.projectiles[0]?.kind).toBe(kind);
   }
 });
 
-it("Wanheada usa poder dracônico, não elétrico",()=>{
+it("o tubarão é a fera mais rápida e a água-viva atordoa", () => {
+  const speeds: number[] = [];
+  for (const hold of [0, 0.5, 1.7]) {
+    const { world, a, b } = start(zahir, guts);
+    a.x = 0; a.z = 0; a.yaw = 0; b.x = 0; b.z = 5;
+    tryCast(world, a, 0);
+    a.intent.hold = 1; run(world, hold); a.intent.hold = 0; run(world, 0.03);
+    const p = world.projectiles[0]!;
+    speeds.push(Math.hypot(p.vx, p.vz));
+    if (hold === 0.5) { run(world, 0.6); expect(isStunned(b)).toBe(true); }
+  }
+  expect(speeds[0]).toBeGreaterThan(speeds[1]! * 2);
+  expect(speeds[0]).toBeGreaterThan(speeds[2]! * 2);
+});
+
+it("a cortina de fumaça cura um pouco o Zahir", () => {
+  const { world, a } = start(zahir, guts);
+  a.hp = 50;
+  tryCast(world, a, 3);
+  expect(a.hp).toBe(50 + SMOKE_HEAL);
+});
+
+it("Guts é o Dragão do Leste, com poder dracônico elétrico", () => {
+  expect(guts.name).toBe("Guts");
   const {world,a}=start(guts,claire);
   tryCast(world,a,3);
   expect(a.statuses.some(s=>s.kind==="dragonpower")).toBe(true);
   run(world,.6);a.ult=100;tryCast(world,a,4);run(world,.6);
-  expect(world.projectiles.some(p=>p.kind==="dragonorb")).toBe(true);
+  expect(world.projectiles.some(p=>p.kind==="orb")).toBe(true);
 });
 
+it("Wanheada dá três estocadas, três tiros, voa queimando o chão e solta um tornado de fogo", () => {
+  const { world, a, b } = start(wanheada, guts);
+  b.hp = b.maxHp = 1000;
+  a.x = 0; a.z = 0; a.yaw = 0; b.x = 0; b.z = 2.5;
+  world.events = [];
+  tryCast(world, a, 0);
+  run(world, 0.6);
+  expect(world.events.filter((e) => e.type === "hit" && e.targetId === b.id)).toHaveLength(3);
+  expect(b.hp).toBe(1000 - 27);
+
+  b.x = 0; b.z = 12; b.vx = b.vz = 0; a.x = 0; a.z = 0;
+  world.events = [];
+  tryCast(world, a, 2);
+  run(world, 0.9);
+  expect(world.events.filter((e) => e.type === "hit" && e.targetId === b.id)).toHaveLength(3);
+
+  b.x = 0; b.z = 20;
+  tryCast(world, a, 3);
+  run(world, 1.2);
+  expect(a.y).toBeGreaterThan(2);
+  expect(world.zones.some((z) => z.kind === "fire")).toBe(true);
+  run(world, FLIGHT_TIME);
+  expect(a.y).toBe(0);
+
+  a.ult = 100;
+  tryCast(world, a, 4);
+  run(world, 0.7);
+  expect(world.projectiles.some((p) => p.kind === "firetornado")).toBe(true);
+});
+
+it("ao fim da Forma Quimérica, Claire vira criança por 2 segundos sem habilidades", () => {
+  const { world, a } = start();
+  a.ult = 100;
+  tryCast(world, a, 4);
+  run(world, 9.8);
+  expect(a.statuses.some((s) => s.kind === "wolf")).toBe(true);
+  run(world, 0.4);
+  expect(a.statuses.some((s) => s.kind === "child")).toBe(true);
+  for (let i = 0; i < 5; i++) { a.cds[i] = 0; a.ult = 100; expect(canCast(world, a, i)).toBe(false); }
+  run(world, CHILD_TIME);
+  expect(a.statuses.some((s) => s.kind === "child")).toBe(false);
+  expect(canCast(world, a, 2)).toBe(true);
+});
+
+it("Claire arremessa 6 agulhas", () => {
+  const { world, a, b } = start();
+  a.x = 0; a.z = -10; b.x = 0; b.z = 12;
+  tryCast(world, a, 2);
+  run(world, 0.2);
+  expect(world.projectiles.filter((p) => p.kind === "needle")).toHaveLength(NEEDLES);
+  expect(NEEDLES).toBe(6);
+});
+
+it("segurar a injeção da Claire aumenta o efeito", () => {
+  const healed: number[] = [];
+  for (const hold of [0, 1.3]) {
+    const { world, a } = start();
+    world.rng = () => 0; // always the healing dose
+    a.hp = 20;
+    tryCast(world, a, 0);
+    a.intent.hold = 1; run(world, hold); a.intent.hold = 0; run(world, 0.05);
+    healed.push(a.hp - 20);
+  }
+  expect(healed[0]).toBeGreaterThan(0);
+  expect(healed[1]).toBeGreaterThan(healed[0]! * 1.5);
+});
+
+it("o chicote do Darkkano empurra, puxa ou ergue um pilar que arremessa e bloqueia projéteis", () => {
+  const far: number[] = [];
+  for (const hold of [0, 0.5]) {
+    const { world, a, b } = start(darkkano, guts);
+    a.x = 0; a.z = 0; a.yaw = 0; b.x = 0; b.z = 4;
+    tryCast(world, a, 0);
+    a.intent.hold = 1; run(world, hold); a.intent.hold = 0; run(world, 0.6);
+    expect(b.hp).toBeLessThan(b.maxHp);
+    far.push(b.z);
+  }
+  expect(far[0]).toBeGreaterThan(4.5);
+  expect(far[1]).toBeLessThan(3.5);
+
+  const { world, a, b } = start(darkkano, guts);
+  a.x = 0; a.z = 0; a.yaw = 0; b.x = 0; b.z = 3.4;
+  tryCast(world, a, 0);
+  a.intent.hold = 1; run(world, 1.2); a.intent.hold = 0; run(world, 0.45);
+  expect(world.zones.some((z) => z.kind === "hairpillar")).toBe(true);
+  expect(b.y).toBeGreaterThan(1);
+  // A shot fired through the pillar never arrives.
+  b.x = 0; b.z = 9; b.y = 0; b.vx = b.vz = b.vy = 0; b.grounded = true; b.yaw = Math.PI;
+  const hp = a.hp;
+  spawnProjectile(world, b, { kind: "bullet", speed: 30, radius: 0.3, damage: 10, life: 1 });
+  run(world, 1.2);
+  expect(world.projectiles.filter((p) => p.team === b.team && p.z < 2)).toHaveLength(0);
+  expect(a.hp).toBe(hp);
+});
+
+it("o Superaquecimento do Ember fica mais forte quanto mais se segura", () => {
+  const bonus: number[] = [];
+  for (const hold of [0, OVERHEAT_HOLD + 0.1]) {
+    const { world, a } = start(ember, guts);
+    tryCast(world, a, 3);
+    a.intent.hold = 1 << 3; run(world, hold); a.intent.hold = 0; run(world, 0.05);
+    bonus.push(a.statuses.find((s) => s.kind === "overheat")?.damage ?? 0);
+  }
+  expect(bonus[0]).toBeCloseTo(overheatBonus(0), 1);
+  expect(bonus[1]).toBe(overheatBonus(1));
+  expect(bonus[1]).toBeGreaterThan(bonus[0]!);
+});
+
+it("o Bruce e a Draella não mudaram", () => {
+  expect(bruce.abilities[4].description).toContain("drena");
+  expect(PACT_DRAIN).toBe(5);
+  expect(draella.abilities[4].id).toBe("chuva-de-gelo");
+});
 
 it("o quarto básico arremessa e reinicia a sequência; uma pausa encerra o combo", () => {
   const {world,a,b}=start(); b.hp=b.maxHp=1000;

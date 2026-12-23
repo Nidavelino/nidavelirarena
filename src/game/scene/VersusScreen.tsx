@@ -1,7 +1,6 @@
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
-import { hex } from "../colors";
 import { ROSTER } from "../roster";
 import type { MatchConfig } from "../session";
 import { renderBudget, useSettings } from "../settings";
@@ -30,7 +29,7 @@ function Duo({ player, enemy }: { player: string; enemy: string }) {
     // One tinted panel behind each fighter; the gap in depth inks the split.
     const geo = new THREE.PlaneGeometry(40, 60);
     const panels = defs.map((d, i) => {
-      const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: new THREE.Color(d.color).multiplyScalar(0.5).lerp(new THREE.Color(i === 0 ? 0x2a3cc0 : 0xb0263c), 0.35) }));
+      const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: new THREE.Color(i === 0 ? 0x1c1b1a : 0x141313).lerp(new THREE.Color(d.color), 0.02) }));
       m.rotation.z = -0.28;
       scene.add(m);
       return m;
@@ -74,9 +73,9 @@ function Card({ id, side }: { id: string; side: "left" | "right" }) {
   const entry = ROSTER.find((r) => r.id === id);
   return (
     <div className={`versus-card versus-${side}`}>
-      <p className="title-ink font-display text-4xl leading-none sm:text-6xl" style={{ color: hex(def.color) }}>{def.name}</p>
-      <p className="text-sm font-black uppercase tracking-widest text-foreground">{def.title}</p>
-      {entry && <p className="mt-1 max-w-[22ch] text-sm italic text-foreground/90">“{entry.quote}”</p>}
+      <p className="title-ink font-display text-4xl leading-none text-primary sm:text-6xl">{def.name}</p>
+      <p className="font-display text-xs uppercase tracking-[0.3em] text-foreground/80 sm:text-sm">{def.title}</p>
+      {entry && <p className="mt-1 max-w-[24ch] text-sm italic text-muted-foreground">“{entry.quote}”</p>}
     </div>
   );
 }
@@ -98,20 +97,21 @@ export function VersusScreen({ config, onDone }: { config: MatchConfig; onDone: 
   return (
     <div className="fixed inset-0 select-none overflow-hidden bg-background" role="dialog" aria-label={`${a.name} contra ${b.name}`}>
       <Canvas flat dpr={[1, budget.maxDpr]} gl={{ antialias: false }} camera={{ near: 0.5, far: 80, fov: 36 }}>
-        <color attach="background" args={["#1b1650"]} />
-        <hemisphereLight args={["#b4bcff", "#ff9d6e", 0.95]} />
-        <directionalLight position={[2, 6, 7]} color="#ffe6c4" intensity={2.6} />
+        <color attach="background" args={["#0b0b0c"]} />
+        <hemisphereLight args={["#8a94a6", "#4c3c30", 0.8]} />
+        <directionalLight position={[2, 6, 7]} color="#d6dcea" intensity={2.3} />
+        <pointLight position={[0, 1.2, 3]} color="#ff8b42" intensity={9} distance={12} />
         <Duo player={config.player} enemy={config.enemy} />
         <ToonPass outline={settings.outlines} scale={budget.scale} />
       </Canvas>
       <div className="pointer-events-none absolute inset-0">
         <Card id={config.player} side="left" />
         <Card id={config.enemy} side="right" />
-        <p className="versus-vs title-ink font-display" aria-hidden>VS</p>
+        <p className="versus-vs font-display" aria-hidden>VS</p>
       </div>
       <div className="absolute inset-x-0 bottom-4 flex flex-col items-center gap-2 px-4">
         {auto && <div className="versus-timer" style={{ animationDuration: `${HOLD}s` }} aria-hidden />}
-        <button type="button" onClick={onDone} className="mode-button px-8 py-3 font-display text-2xl">
+        <button type="button" onClick={onDone} className="mode-button px-8 py-2 font-display text-lg">
           Começar luta
         </button>
       </div>

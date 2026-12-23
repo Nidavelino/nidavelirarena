@@ -3,11 +3,21 @@ import { addStatus, after, burn, emit, enemiesOf, explode, face, melee, setAnim,
 
 /** The four elements, in the order John cycles them. */
 export const ELEMENTS = [
-  { name: "Gelo", color: 0x7dd3fc, css: "#7dd3fc" },
-  { name: "Fogo", color: 0xf97316, css: "#f97316" },
-  { name: "Água", color: 0x3b82f6, css: "#3b82f6" },
-  { name: "Raio", color: 0xfde047, css: "#fde047" },
+  { name: "Gelo", color: 0x7dd3fc, css: "#7dd3fc", animal: "Bisão", emoji: "🦬" },
+  { name: "Fogo", color: 0xf97316, css: "#f97316", animal: "Lobo", emoji: "🐺" },
+  { name: "Água", color: 0x3b82f6, css: "#3b82f6", animal: "Serpente", emoji: "🐍" },
+  { name: "Raio", color: 0xfde047, css: "#fde047", animal: "Corvo", emoji: "🐦" },
 ] as const;
+
+/** Seconds of holding that walk through all four options. */
+export const SWITCH_HOLD = 1.4;
+
+/** The element a release of "Trocar Elemento" would pick now: a tap takes the next one, holding walks further. */
+export function pickedElement(f: Fighter): number {
+  const c = f.charging;
+  const power = c && c.index === 3 ? Math.min(1, c.t / SWITCH_HOLD) : 0;
+  return (elementOf(f) + 1 + Math.min(3, Math.floor(power * 4))) % ELEMENTS.length;
+}
 
 export function elementOf(f: Fighter): number {
   return f.vars["elem"] ?? 0;
@@ -150,22 +160,28 @@ export const john: CharacterDef = {
     {
       id: "trocar",
       name: "Trocar Elemento",
-      description: "Passa para o próximo elemento (gelo, fogo, água, raio) e solta uma explosão dele ao redor.",
+      description: "Um toque passa para o próximo elemento; segurando, as opções aparecem com seu animal e você solta na que quiser. Ao trocar, uma explosão do elemento atinge quem está por perto.",
       icon: "refresh",
       cooldown: 4,
       ai: { type: "melee", range: 4 },
-      cast(world, f) {
-        const elem = (elementOf(f) + 1) % ELEMENTS.length;
-        setElement(f, elem);
-        const e = ELEMENTS[elem] ?? ELEMENTS[0];
-        emit(world, { type: "text", fighterId: f.id, text: `${e.name}!`, color: e.css });
-        setAnim(f, "spin", 0.4);
-        f.busy = 0.3;
-        after(world, f, 0.1, () => {
-          const near = enemiesOf(world, f).filter((o) => Math.hypot(o.x - f.x, o.z - f.z) <= 4.4);
-          explode(world, f, f.team, f.x, f.z, { radius: 4.2, damage: 12, kb: elem === 2 ? 16 : 6, color: e.color });
-          for (const o of near) touch(f, o, elem);
-        });
+      cast(_world, f) {
+        setAnim(f, "cast", SWITCH_HOLD + 0.2);
+      },
+      charge: {
+        max: SWITCH_HOLD,
+        release(world, f, p) {
+          const elem = (elementOf(f) + 1 + Math.min(3, Math.floor(p * 4))) % ELEMENTS.length;
+          setElement(f, elem);
+          const e = ELEMENTS[elem] ?? ELEMENTS[0];
+          emit(world, { type: "text", fighterId: f.id, text: `${e.name}!`, color: e.css });
+          setAnim(f, "spin", 0.4);
+          f.busy = 0.3;
+          after(world, f, 0.1, () => {
+            const near = enemiesOf(world, f).filter((o) => Math.hypot(o.x - f.x, o.z - f.z) <= 4.4);
+            explode(world, f, f.team, f.x, f.z, { radius: 4.2, damage: 12, kb: elem === 2 ? 16 : 6, color: e.color });
+            for (const o of near) touch(f, o, elem);
+          });
+        },
       },
     },
     {

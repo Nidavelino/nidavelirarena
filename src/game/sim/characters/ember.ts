@@ -1,7 +1,13 @@
 import type { CharacterDef, Fighter, World } from "../types";
-import { addStatus, after, burn, damage, emit, enemiesOf, explode, face, setAnim, spawnProjectile, spawnZone, startDash } from "../world";
+import { addStatus, after, burn, damage, emit, enemiesOf, explode, face, setAnim, spawnProjectile, spawnZone, startDash, tierOf } from "../world";
 
 const FIRE = 0xf97316;
+/** Seconds of holding for the strongest Superaquecimento. */
+export const OVERHEAT_HOLD = 2;
+/** Damage multiplier for a charge of 0..1. */
+export function overheatBonus(power: number): number {
+  return 1.25 + 0.5 * power;
+}
 
 function firePatch(world: World, f: Fighter, x: number, z: number, radius: number, life: number): void {
   spawnZone(world, f, {
@@ -87,15 +93,21 @@ export const ember: CharacterDef = {
     {
       id: "superaquecimento",
       name: "Superaquecimento",
-      description: "O corpo ferve: 50% a mais de dano por 7 segundos.",
+      description: "Segure para o corpo ferver: quanto mais tempo carregando, maior o bônus de dano (de 25% a 75%) e mais ele dura.",
       icon: "thermometer",
       cooldown: 14,
       ai: { type: "buff", range: 12 },
-      cast(world, f) {
-        setAnim(f, "cast", 0.5);
-        f.busy = 0.3;
-        addStatus(f, { kind: "overheat", label: "Superaquecimento", color: "#fb923c", t: 7, damage: 1.5 });
-        emit(world, { type: "burst", x: f.x, y: 0, z: f.z, radius: 3, color: FIRE, kind: "ring" });
+      cast(_world, f) {
+        setAnim(f, "cast", OVERHEAT_HOLD + 0.3);
+      },
+      charge: {
+        max: OVERHEAT_HOLD,
+        tiers: ["Morno", "Quente", "Fervendo"],
+        release(world, f, p) {
+          setAnim(f, "ult", 0.4);
+          addStatus(f, { kind: "overheat", label: "Superaquecimento", color: "#fb923c", t: 5 + 4 * p, damage: overheatBonus(p), stacks: 1 + tierOf(p, 3) });
+          emit(world, { type: "burst", x: f.x, y: 0, z: f.z, radius: 3 + 3 * p, color: FIRE, kind: p > 0.66 ? "blast" : "ring" });
+        },
       },
     },
     {

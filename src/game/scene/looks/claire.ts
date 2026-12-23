@@ -183,13 +183,19 @@ export const claireLook: LookDef = {
     const baseSkin = new THREE.Color(SKIN);
     const wolfSkin = new THREE.Color(0xc2283e);
     let mix = 0;
+    let small = 0;
 
     return (f, time, dt) => {
       const isWolf = f.statuses.some((s) => s.kind === "wolf");
+      const isChild = f.statuses.some((s) => s.kind === "child");
       mix += ((isWolf ? 1 : 0) - mix) * (1 - Math.exp(-8 * dt));
+      small += ((isChild ? 1 : 0) - small) * (1 - Math.exp(-10 * dt));
       for (const part of chimeraParts) part.visible = mix > 0.3;
       tool.visible = mix < 0.3;
-      rig.grow = 1 + mix * 0.48;
+      // After the form she is a child for a moment: much shorter, with a bigger head.
+      rig.grow = (1 + mix * 0.48) * (1 - small * 0.42);
+      rig.head.scale.setScalar(1 + small * 0.35);
+      tool.scale.setScalar(1 - small * 0.5);
       rig.torso.scale.set(1+mix*.30,1+mix*.08,1+mix*.22);
       rig.armL.scale.set(1+mix*.42,1+mix*.10,1+mix*.42);
       rig.armR.scale.copy(rig.armL.scale);

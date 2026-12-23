@@ -77,22 +77,3 @@ export const severinoLook: LookDef = {
     };
   },
 };
-
-export const impLook: LookDef = {
-  scale: 0.52,
-  skin: 0x7f1522,
-  torso: 0x381021,
-  arms: 0x7f1522,
-  legs: 0x190a16,
-  face(ctx, s) { eyes(ctx, s, "#fde047", true); },
-  build(rig) {
-    const horn = plastic(0xf0d9ab);
-    for (const side of [-1, 1]) {
-      const h = box(0.14, 0.4, 0.14, horn, side * 0.25, 0.75, 0);
-      h.rotation.z = -side * 0.4;
-      rig.head.add(h);
-      for (const hand of [rig.handL, rig.handR]) hand.add(box(0.07, 0.15, 0.35, horn, side * 0.14, 0, 0.15));
-    }
-    rig.body.add(box(0.14, 0.14, 0.7, plastic(0x7f1522), 0, 1, -0.5));
-  },
-};

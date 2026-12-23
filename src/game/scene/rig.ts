@@ -75,6 +75,7 @@ interface Stance { ax?: number; az?: number; bx?: number; bz?: number; lx?: numb
 const VERSUS_POSE: Record<string, Stance> = {
   claire: { ax: -1.9, az: 0.35, bx: -0.3, bz: -0.2, headX: 0.1, twist: -0.25 },
   guts: { bx: -2.4, bz: -0.4, ax: -0.3, az: 0.55, lean: -0.1, twist: 0.3 },
+  wanheada: { bx: -1.45, bz: 0.15, ax: -0.2, az: 0.9, lean: -0.08, twist: -0.45, headX: -0.1 },
   severino: { ax: -0.5, az: 1.0, bx: -0.5, bz: -1.0, headX: -0.2, lean: -0.12 },
   zahir: { ax: -2.5, az: 0.6, bx: 0, bz: -0.3, twist: -0.2, lean: -0.1 },
   darkkano: { bx: -0.9, bz: 0.5, ax: -0.4, az: 0.2, lean: 0.3, twist: 0.5, lx: 0.35, rx: -0.35, headX: 0.15 },
@@ -113,6 +114,7 @@ export class Rig {
   private phase = 0;
   private spin = 0;
   private koT = 0;
+  private flashing = false;
   private onUpdate: ((f: Fighter, time: number, dt: number) => void) | void;
   private pose = { ax: 0, az: 0, bx: 0, bz: 0, lx: 0, rx: 0, lean: 0, twist: 0, lift: 0, headX: 0 };
 
@@ -210,7 +212,10 @@ export class Rig {
     const root = this.root;
     root.position.set(f.x, f.y, f.z);
     root.rotation.y = f.yaw;
-    root.scale.setScalar(this.baseScale * this.grow);
+    // Knocked out: fall on the back. Disintegrated: crumble to nothing.
+    this.koT = f.dead ? Math.min(1, this.koT + dt * 2.6) : 0;
+    const gone = f.dead && f.vars["disintegrate"] === 1 ? this.koT : 0;
+    root.scale.setScalar(this.baseScale * this.grow * Math.max(0.001, 1 - gone));
 
     const p = this.pose;
     const moving = clamp01(f.speedNow / 6);
@@ -235,6 +240,7 @@ export class Rig {
     switch (f.def.id) {
       case "claire": bx -= 0.35; az = 0.18; headX = 0.1; break;
       case "guts": bx = -0.8 + swing * 0.25; bz = -0.3; lean += 0.06; break;
+      case "wanheada": bx = -1.1 + swing * 0.2; az = 0.4; twist = -0.2; break;
       case "severino": ax = -0.55; az = 0.3; headX = -0.1; break;
       case "zahir": az = 0.45; bz = -0.45; twist = Math.sin(time * 1.5) * 0.12; break;
       case "darkkano": bx = -0.65; lean += 0.12; break;
@@ -261,6 +267,7 @@ export class Rig {
         twist = lerp(0.45, -0.45, clamp01(t * 1.7));
         lean = 0.18;
         break;
+      case "whip":
       case "slash2":
         bx = -1.35;
         bz = lerp(-1.3, 0.9, ease(clamp01(t * 1.6)));
@@ -290,6 +297,19 @@ export class Rig {
         az = 1.2;
         lean = 0.1;
         break;
+      case "thrust": {
+        // Three quick lunges of the sword arm.
+        const jab = Math.abs(Math.sin(t * Math.PI * 3));
+        bx = -1.5;
+        bz = 0.1;
+        ax = 0.5;
+        az = 0.5;
+        twist = -0.5 + jab * 0.35;
+        lean = 0.1 + jab * 0.3;
+        lx = 0.5;
+        rx = -0.4;
+        break;
+      }
       case "hairdash":
       case "dash":
         lean = 0.6;
@@ -393,15 +413,18 @@ export class Rig {
     this.legR.rotation.x = p.rx;
     this.head.rotation.x = p.headX;
 
-    // Knocked out: fall on the back.
-    this.koT = f.dead ? Math.min(1, this.koT + dt * 2.6) : 0;
     const fall = ease(this.koT);
     this.body.rotation.set(p.lean * (1 - fall) - fall * 1.5, p.twist + this.spin, 0);
     this.body.position.y = p.lift * (1 - fall) + fall * 0.3;
 
-    // White flash when hit.
+    if (this.onUpdate) this.onUpdate(f, time, dt);
+    for (const update of this.details) update(f,time,dt);
+
+    // White flash when hit, on top of any glow a look gave the skin.
     const flash = f.hitFlash * 0.9;
-    for (const m of this.flashMats) m.emissive.setScalar(flash);
+    if (flash > 0.01) for (const m of this.flashMats) m.emissive.setScalar(flash);
+    else if (this.flashing) for (const m of this.flashMats) m.emissive.setScalar(0);
+    this.flashing = flash > 0.01;
 
     const top = f.statuses[0];
     this.ring.visible = top !== undefined;
@@ -412,8 +435,6 @@ export class Rig {
       this.ring.scale.setScalar(pulse / this.grow);
     }
 
-    if (this.onUpdate) this.onUpdate(f, time, dt);
-    for (const update of this.details) update(f,time,dt);
   }
 
   dispose(): void {

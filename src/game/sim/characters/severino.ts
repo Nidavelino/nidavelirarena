@@ -1,21 +1,85 @@
 import type { AbilityDef, CharacterDef, Fighter, World } from "../types";
-import { after, clampToArena, emit, explode, face, melee, nearestEnemy, setAnim, spawnFighter, spawnProjectile, spawnZone } from "../world";
+import { after, bleed, clampToArena, emit, explode, face, nearestEnemy, setAnim, spawnFighter, spawnProjectile, spawnZone, startDash, tierOf } from "../world";
 
 const SHADOW = 0xa855f7;
 const HELL = 0xef4444;
+/** Seconds a planted seed takes to hatch. */
+export const SEED_TIME = 1;
 
 const none: AbilityDef = { id: "nada", name: "", description: "", icon: "", cooldown: 99, ai: { type: "melee", range: 0 }, cast() {} };
 
-/** A minion of the demon horde: only claws. */
-export const imp: CharacterDef = {
-  id: "imp",
-  name: "Demônio",
-  title: "Horda",
-  color: HELL,
-  maxHp: 20,
-  speed: 8.4,
-  basic: { name: "Garras", damage: 5, range: 2.3, arc: 1.2, cooldown: 0.7, hitDelay: 0.2, kb: 2, anim: "slash" },
+/** Second seed: a black dog that fights beside Severino. Few hit points. */
+export const hound: CharacterDef = {
+  id: "hound",
+  name: "Cão Negro",
+  title: "Semente",
+  color: 0x52525b,
+  maxHp: 22,
+  speed: 10.5,
+  basic: { name: "Mordida", damage: 7, range: 2.3, arc: 1.2, cooldown: 0.6, hitDelay: 0.16, kb: 2, anim: "slash" },
   abilities: [none, none, none, none, none],
+};
+
+/** Third seed: a headless, armless demon in a dress of mouths. Enemies nearby target it. */
+export const bocas: CharacterDef = {
+  id: "bocas",
+  name: "A Risonha",
+  title: "Semente",
+  color: 0x7f1d1d,
+  maxHp: 45,
+  speed: 9,
+  basic: { name: "Mordidas", damage: 10, range: 2.5, arc: 1.4, cooldown: 0.7, hitDelay: 0.2, kb: 3, anim: "slash" },
+  abilities: [none, none, none, none, none],
+  onSpawn(_world, f) {
+    f.vars["taunt"] = 1;
+  },
+};
+
+/** Fourth seed: the devil that hatches from the egg. Basic attack, dash and leap. */
+export const diabo: CharacterDef = {
+  id: "diabo",
+  name: "Diabo",
+  title: "Semente",
+  color: HELL,
+  maxHp: 70,
+  speed: 8.6,
+  basic: { name: "Garras", damage: 9, range: 2.6, arc: 1.2, cooldown: 0.6, hitDelay: 0.18, kb: 3, anim: "slash" },
+  abilities: [
+    {
+      id: "diabo-dash",
+      name: "Investida",
+      description: "",
+      icon: "dash",
+      cooldown: 4,
+      ai: { type: "dash", range: 10, minRange: 3 },
+      cast(world, f) {
+        face(world, f, 14);
+        setAnim(f, "dash", 0.35);
+        f.busy = 0.35;
+        startDash(f, { speed: 24, time: 0.3, damage: 10, kb: 6, radius: 1.5 });
+      },
+    },
+    {
+      id: "diabo-salto",
+      name: "Salto",
+      description: "",
+      icon: "rocket",
+      cooldown: 5,
+      ai: { type: "dash", range: 7, minRange: 2 },
+      cast(world, f) {
+        face(world, f, 12);
+        setAnim(f, "heavy", 0.6);
+        f.busy = 0.55;
+        f.vy = 10;
+        f.grounded = false;
+        startDash(f, { speed: 11, time: 0.5, damage: 0, kb: 0, radius: 0 });
+        after(world, f, 0.55, () => explode(world, f, f.team, f.x, f.z, { radius: 3, damage: 12, kb: 7, kbUp: 5, color: HELL }));
+      },
+    },
+    none,
+    none,
+    none,
+  ],
 };
 
 function yawTo(x: number, z: number, e: Fighter | null, fallback: number): number {
@@ -63,29 +127,39 @@ function dragon(world: World, f: Fighter): void {
   });
 }
 
-function mecha(world: World, f: Fighter): void {
-  const x = f.x - Math.cos(f.yaw) * 2.6;
-  const z = f.z + Math.sin(f.yaw) * 2.6;
-  spawnZone(world, f, {
-    kind: "mecha",
-    x,
-    z,
-    radius: 1.6,
-    life: 3.2,
-    interval: 0.16,
-    color: HELL,
-    onTick(w, zone) {
-      const target = nearestEnemy(w, f);
-      zone.yaw = yawTo(zone.x, zone.z, target, zone.yaw);
-      spawnProjectile(w, f, { kind: "laser", from: { x: zone.x, z: zone.z, yaw: zone.yaw }, speed: 55, radius: 0.45, damage: 3.5, kb: 1, life: 0.7, height: 1.7, color: HELL });
-    },
-  });
-}
+const SEED_NAMES = ["Insetos", "Cão Negro", "A Risonha", "Ovo do Diabo"];
 
-function horde(world: World, f: Fighter): void {
-  for (let i = 0; i < 4; i++) {
-    const a = f.yaw + (i - 1.5) * 0.9;
-    spawnFighter(world, imp, f.team, f.x + Math.sin(a) * 2.4, f.z + Math.cos(a) * 2.4, f.yaw, { life: 9 });
+/** What grows from the seed at each charge level, weakest first. */
+function hatch(world: World, f: Fighter, tier: number, x: number, z: number): void {
+  emit(world, { type: "burst", x, y: 0.5, z, radius: 1.8, color: HELL, kind: "blast" });
+  const target = nearestEnemy(world, f);
+  const yaw = yawTo(x, z, target, f.yaw);
+  if (tier === 0) {
+    for (const angle of [-0.22, 0, 0.22]) {
+      spawnProjectile(world, f, {
+        kind: "swarm",
+        from: { x, z, yaw },
+        angle,
+        speed: 26,
+        radius: 0.9,
+        damage: 4,
+        life: 1.2,
+        height: 1.3,
+        color: HELL,
+        onHit: (_w, _p, t) => bleed(t, f, 4, 4),
+      });
+    }
+  } else if (tier === 1) {
+    spawnFighter(world, hound, f.team, x, z, yaw, { life: 8 });
+  } else if (tier === 2) {
+    const m = spawnFighter(world, bocas, f.team, x, z, yaw, { life: 8 });
+    const laugh = () => {
+      emit(world, { type: "text", fighterId: m.id, text: "Ha ha ha!", color: "#fca5a5" });
+      after(world, m, 1.3, laugh);
+    };
+    laugh();
+  } else {
+    spawnFighter(world, diabo, f.team, x, z, yaw, { life: 12, allowed: [0, 1] });
   }
 }
 
@@ -101,29 +175,34 @@ export const severino: CharacterDef = {
     {
       id: "semente-demonio",
       name: "Semente Demoníaca",
-      description: "Planta um demônio no chão. Após 1 segundo ele emerge, corre até o inimigo e ataca com garras.",
+      description: "Planta uma semente que nasce em 1 segundo. Quanto mais segurar, mais forte: insetos que fazem sangrar, um cão negro aliado, a Risonha que atrai os ataques, ou um ovo que choca um diabo.",
       icon: "skull",
-      cooldown: 8,
+      cooldown: 6,
       ai: { type: "buff", range: 22 },
-      cast(world, f) {
-        setAnim(f, "cast", 0.65);
-        f.busy = 0.45;
-        const x = f.x + Math.sin(f.yaw) * 1.8;
-        const z = f.z + Math.cos(f.yaw) * 1.8;
-        spawnZone(world, f, { kind: "demonseed", x, z, radius: 1, life: 1, interval: 99, color: HELL, onTick() {} });
-        after(world, f, 1, () => {
-          const minion = spawnFighter(world, { ...imp, maxHp: 28, speed: 10, basic: { ...imp.basic, damage: 9 } }, f.team, x, z, f.yaw, { life: 7 });
-          minion.vars["seed"] = 1;
-          emit(world, { type: "burst", x, y: 0.5, z, radius: 1.8, color: HELL, kind: "blast" });
-        });
+      cast(_world, f) {
+        setAnim(f, "cast", 2);
+      },
+      charge: {
+        max: 1.6,
+        tiers: SEED_NAMES,
+        release(world, f, p) {
+          const tier = tierOf(p, 4);
+          setAnim(f, "cast", 0.4);
+          f.busy = 0.3;
+          const x = f.x + Math.sin(f.yaw) * 1.8;
+          const z = f.z + Math.cos(f.yaw) * 1.8;
+          emit(world, { type: "text", fighterId: f.id, text: `${SEED_NAMES[tier] ?? ""}!`, color: "#f87171" });
+          spawnZone(world, f, { kind: tier === 3 ? "egg" : "demonseed", x, z, radius: 1, life: SEED_TIME, interval: 99, color: HELL, onTick() {} });
+          after(world, f, SEED_TIME, () => hatch(world, f, tier, x, z));
+        },
       },
     },
     {
       id: "espreitadora",
       name: "Passo da Espreitadora",
-      description: "A Espreitadora leva Severino rapidamente na direção em que olha. Na chegada, causa um pequeno corte de sombra.",
+      description: "A Espreitadora leva Severino num instante na direção em que ele olha. Não causa dano.",
       icon: "ghost",
-      cooldown: 5,
+      cooldown: 4,
       ai: { type: "dash", range: 14, minRange: 4 },
       cast(world, f) {
         emit(world, { type: "burst", x: f.x, y: 1, z: f.z, radius: 1.5, color: SHADOW, kind: "blast" });
@@ -131,9 +210,8 @@ export const severino: CharacterDef = {
         f.z += Math.cos(f.yaw) * 7;
         clampToArena(f);
         emit(world, { type: "burst", x: f.x, y: 1, z: f.z, radius: 1.5, color: SHADOW, kind: "ring" });
-        setAnim(f, "slash2", 0.22);
-        f.busy = 0.15;
-        melee(world, f, { range: 2.8, arc: Math.PI, damage: 5, kb: 2, color: SHADOW });
+        setAnim(f, "cast", 0.2);
+        f.busy = 0.12;
       },
     },
     {
@@ -173,7 +251,7 @@ export const severino: CharacterDef = {
     {
       id: "invocacao",
       name: "Invocação Infernal",
-      description: "ULTIMATE ao acaso: um portal com um dragão que morde e cospe fogo, um mecha com laser ou uma horda de demônios.",
+      description: "ULTIMATE. Abre um portal de onde sai um dragão, que morde e depois cospe fogo no inimigo.",
       icon: "skull",
       cooldown: 2,
       ai: { type: "ranged", range: 14 },
@@ -182,12 +260,8 @@ export const severino: CharacterDef = {
         setAnim(f, "ult", 0.8);
         f.busy = 0.6;
         emit(world, { type: "burst", x: f.x, y: 0, z: f.z, radius: 4, color: HELL, kind: "ult" });
-        const roll = Math.floor(world.rng() * 3);
-        const names = ["Dragão!", "Mecha!", "Horda!"];
-        emit(world, { type: "text", fighterId: f.id, text: names[roll] ?? "", color: "#f87171" });
-        if (roll === 0) dragon(world, f);
-        else if (roll === 1) mecha(world, f);
-        else horde(world, f);
+        emit(world, { type: "text", fighterId: f.id, text: "Dragão!", color: "#f87171" });
+        dragon(world, f);
       },
     },
   ],

@@ -157,35 +157,44 @@
   }
 }
 
-/* Arena de Aurin: one dusk theme, purple night with a gold and coral glow. */
+/* Arena de Aurin: one dark theme. Black and ash grey, aged-yellow letters, ember red. */
 @theme inline {
-  --font-display: "Lilita One", "Arial Black", sans-serif;
-  --font-sans: "Nunito", system-ui, sans-serif;
+  --font-display: "Cinzel", "Times New Roman", serif;
+  --font-sans: "Spectral", Georgia, serif;
   --color-health: var(--health);
   --color-ult: var(--ult);
+  --color-ember: var(--ember);
+  --color-panel: var(--panel);
 }
 
 :root {
   color-scheme: dark;
-  --background: oklch(0.16 0.025 260);
-  --foreground: oklch(0.97 0.02 85);
-  --card: oklch(0.22 0.025 260);
-  --card-foreground: oklch(0.97 0.02 85);
-  --primary: oklch(0.83 0.16 78);
-  --primary-foreground: oklch(0.2 0.06 300);
-  --secondary: oklch(0.30 0.035 260);
-  --secondary-foreground: oklch(0.97 0.02 85);
-  --muted: oklch(0.27 0.025 260);
-  --muted-foreground: oklch(0.78 0.05 300);
-  --accent: oklch(0.68 0.2 18);
-  --accent-foreground: oklch(0.99 0.01 85);
-  --destructive: oklch(0.64 0.23 25);
-  --destructive-foreground: oklch(0.99 0.01 85);
-  --border: oklch(1 0 0 / 14%);
-  --input: oklch(1 0 0 / 18%);
-  --ring: oklch(0.83 0.16 78);
-  --health: oklch(0.76 0.2 148);
-  --ult: oklch(0.87 0.17 95);
+  --radius: 0.125rem;
+  --background: oklch(0.11 0.004 80);
+  --foreground: oklch(0.84 0.02 88);
+  --card: oklch(0.17 0.005 80);
+  --card-foreground: oklch(0.84 0.02 88);
+  --popover: var(--card);
+  --popover-foreground: var(--card-foreground);
+  --primary: oklch(0.8 0.105 88);
+  --primary-foreground: oklch(0.13 0.01 80);
+  --secondary: oklch(0.24 0.006 80);
+  --secondary-foreground: oklch(0.84 0.02 88);
+  --muted: oklch(0.2 0.005 80);
+  --muted-foreground: oklch(0.62 0.015 85);
+  --accent: oklch(0.5 0.12 32);
+  --accent-foreground: oklch(0.93 0.02 85);
+  --destructive: oklch(0.5 0.17 26);
+  --destructive-foreground: oklch(0.95 0.01 85);
+  --border: oklch(0.8 0.05 88 / 22%);
+  --input: oklch(0.8 0.05 88 / 22%);
+  --ring: oklch(0.8 0.105 88);
+  --health: oklch(0.43 0.15 26);
+  --ult: oklch(0.8 0.105 88);
+  --ember: oklch(0.62 0.15 45);
+  /* Translucent ash for every menu panel. */
+  --panel: oklch(0.2 0.005 80 / 62%);
+  --ink: oklch(0.05 0 0);
 }
 
 html,
@@ -194,8 +203,160 @@ body {
   font-family: var(--font-sans);
 }
 
+/* Black screen with a faint ember haze at the bottom. */
 .menu-sky {
-  background: linear-gradient(180deg, oklch(0.17 0.07 285) 0%, oklch(0.3 0.12 310) 45%, oklch(0.55 0.17 20) 80%, oklch(0.75 0.16 60) 100%);
+  background:
+    radial-gradient(ellipse 90% 45% at 50% 108%, oklch(0.32 0.07 45 / 38%) 0%, transparent 70%),
+    radial-gradient(ellipse at 50% 30%, oklch(0.17 0.005 80) 0%, oklch(0.07 0.003 80) 75%);
+}
+
+.title-ink {
+  letter-spacing: 0.06em;
+  text-shadow: 0 0 18px oklch(0.8 0.105 88 / 28%), 0 2px 0 var(--ink);
+}
+
+.panel {
+  border: 1px solid var(--border);
+  background: var(--panel);
+  backdrop-filter: blur(6px);
+}
+
+/* A menu line: plain letters, a thin rule, yellow when chosen. */
+.mode-button {
+  position: relative;
+  border: 0;
+  border-bottom: 1px solid oklch(0.8 0.05 88 / 14%);
+  background: transparent;
+  color: var(--foreground);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  transition: color 0.15s, background 0.15s, letter-spacing 0.15s;
+}
+.mode-button:hover,
+.mode-button:focus-visible {
+  color: var(--primary);
+  background: linear-gradient(90deg, transparent, oklch(0.8 0.105 88 / 12%), transparent);
+  letter-spacing: 0.24em;
+  outline: none;
+}
+.mode-button:active {
+  color: var(--primary);
+}
+.mode-chip {
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--foreground);
+  letter-spacing: 0.08em;
+}
+.mode-chip:hover,
+.mode-chip:focus-visible {
+  color: var(--primary);
+  border-color: var(--primary);
+}
+.setting-row {
+  border: 1px solid var(--border);
+  background: var(--panel);
+  width: 100%;
+}
+.character-preview {
+  position: relative;
+  height: 250px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--background);
+}
+.preview-caption {
+  position: absolute;
+  bottom: 8px;
+  left: 10px;
+  font-family: var(--font-display);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  color: var(--primary);
+  opacity: 0.8;
+  pointer-events: none;
+}
+.preview-control {
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--foreground);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  padding: 7px 12px;
+}
+.preview-control:hover,
+.preview-control:focus-visible {
+  color: var(--primary);
+  border-color: var(--primary);
+}
+@media (max-width: 600px) {
+  .character-preview {
+    height: 220px;
+  }
+}
+
+/* Roster portrait: a thin frame, muted until picked. */
+.portrait {
+  position: relative;
+  border: 1px solid oklch(0.8 0.05 88 / 25%);
+  background: oklch(0.14 0.004 80);
+  filter: saturate(0.55) brightness(0.85);
+  transition: filter 0.15s, border-color 0.15s;
+}
+.portrait:hover,
+.portrait:focus-visible {
+  filter: saturate(0.8) brightness(1);
+  outline: none;
+}
+.portrait[data-p1="true"] {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 1px var(--primary), 0 0 14px oklch(0.8 0.105 88 / 35%);
+  filter: none;
+}
+.portrait[data-p2="true"] {
+  border-color: var(--ember);
+  box-shadow: 0 0 0 1px var(--ember), 0 0 14px oklch(0.62 0.15 45 / 35%);
+  filter: none;
+}
+.portrait-tag {
+  position: absolute;
+  top: -1px;
+  font-family: var(--font-display);
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1;
+  padding: 2px 3px;
+  color: var(--primary-foreground);
+}
+
+/* A dark band across the screen with a few large letters. */
+.souls-band {
+  background: linear-gradient(180deg, transparent, oklch(0.04 0 0 / 82%) 22%, oklch(0.04 0 0 / 82%) 78%, transparent);
+  animation: band-in 0.9s ease-out both;
+}
+.souls-text {
+  font-family: var(--font-display);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  animation: letters-in 1.6s ease-out both;
+}
+@keyframes band-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes letters-in {
+  from {
+    opacity: 0;
+    letter-spacing: 0.08em;
+  }
+  to {
+    opacity: 1;
+    letter-spacing: 0.22em;
+  }
 }
 
 .dmg-number {
@@ -203,105 +364,109 @@ body {
   left: 0;
   top: 0;
   font-family: var(--font-display);
+  font-weight: 700;
   font-size: 20px;
   line-height: 1;
   white-space: nowrap;
-  text-shadow: 0 2px 0 oklch(0.1 0.04 300), 0 0 6px oklch(0.1 0.04 300);
+  text-shadow: 0 1px 0 var(--ink), 0 0 6px var(--ink);
   will-change: transform, opacity;
 }
 
 .pop {
-  animation: pop 0.35s cubic-bezier(0.2, 1.6, 0.4, 1) both;
-}
-
-@keyframes pop {
-  from {
-    transform: scale(0.4);
-    opacity: 0;
-  }
-  to {
-    transform: scale(1);
-    opacity: 1;
-  }
+  animation: letters-in 0.5s ease-out both;
 }
 
 .ult-ready {
-  animation: ult-ready 0.9s ease-in-out infinite;
+  animation: ult-ready 1.4s ease-in-out infinite;
 }
 
 @keyframes ult-ready {
   0%,
   100% {
-    box-shadow: 0 0 0 0 oklch(0.87 0.17 95 / 0.8);
+    box-shadow: 0 0 0 0 oklch(0.8 0.105 88 / 0.7);
   }
   50% {
-    box-shadow: 0 0 0 10px oklch(0.87 0.17 95 / 0);
+    box-shadow: 0 0 0 8px oklch(0.8 0.105 88 / 0);
   }
 }
 
+/* Versus screen. */
+.versus-card {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  animation: versus-in 0.9s ease-out both;
+}
+.versus-left {
+  left: 5%;
+  bottom: 24%;
+  align-items: flex-start;
+  text-align: left;
+}
+.versus-right {
+  right: 5%;
+  bottom: 24%;
+  align-items: flex-end;
+  text-align: right;
+  animation-delay: 0.2s;
+}
+.versus-card p {
+  text-shadow: 0 2px 6px var(--ink);
+}
+.versus-vs {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  translate: -50% -50%;
+  font-size: clamp(28px, 5vw, 56px);
+  line-height: 1;
+  letter-spacing: 0.3em;
+  color: var(--primary);
+  opacity: 0.85;
+  animation: versus-in 1s 0.4s ease-out both;
+}
+.versus-timer {
+  height: 1px;
+  width: min(260px, 60vw);
+  background: var(--primary);
+  transform-origin: center;
+  animation: versus-timer linear both;
+}
+@keyframes versus-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes versus-timer {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+@media (orientation: portrait) {
+  .versus-left {
+    top: 3%;
+    bottom: auto;
+  }
+  .versus-right {
+    bottom: 16%;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .pop,
-  .ult-ready {
+  .ult-ready,
+  .versus-card,
+  .versus-vs,
+  .souls-band,
+  .souls-text {
     animation: none;
   }
 }
-
-/* Anime: vivid sunset palette, thick ink borders and hard comic shadows. */
-:root {
-  --background: oklch(0.2 0.09 285);
-  --card: oklch(0.27 0.1 285);
-  --primary: oklch(0.82 0.18 70);
-  --primary-foreground: oklch(0.18 0.06 290);
-  --secondary: oklch(0.36 0.12 285);
-  --muted: oklch(0.32 0.08 285);
-  --muted-foreground: oklch(0.84 0.05 290);
-  --accent: oklch(0.7 0.22 15);
-  --ring: oklch(0.82 0.18 70);
-  --ink: oklch(0.13 0.06 290);
-}
-.menu-sky {
-  background:
-    repeating-conic-gradient(from 0deg at 50% 12%, oklch(1 0 0 / 5%) 0deg 5deg, transparent 5deg 14deg),
-    radial-gradient(ellipse at 50% 0%, oklch(0.78 0.18 55) 0%, oklch(0.56 0.22 5) 32%, oklch(0.3 0.16 295) 68%, oklch(0.2 0.09 285) 100%);
-}
-.title-ink {
-  font-style: italic;
-  text-shadow: 3px 3px 0 var(--ink), -1px -1px 0 var(--ink), 1px -1px 0 var(--ink), -1px 1px 0 var(--ink);
-}
-.menu-sky section {
-  border-radius: 14px;
-  border: 3px solid var(--ink);
-  background: oklch(0.27 0.1 285 / 94%);
-  box-shadow: 6px 6px 0 var(--ink);
-  backdrop-filter: none;
-}
-.mode-button {
-  border: 3px solid var(--ink);
-  border-radius: 14px;
-  background: linear-gradient(100deg, var(--primary), oklch(0.74 0.2 40));
-  color: var(--primary-foreground);
-  box-shadow: 6px 6px 0 var(--ink);
-  transform: skewX(-6deg);
-  transition: transform 0.12s, box-shadow 0.12s, filter 0.12s;
-}
-.mode-button:hover, .mode-button:focus-visible { filter: brightness(1.1); transform: skewX(-6deg) translate(-2px, -2px); box-shadow: 8px 8px 0 var(--ink); }
-.mode-button:active { transform: skewX(-6deg) translate(3px, 3px); box-shadow: 2px 2px 0 var(--ink); }
-.mode-chip { border: 2px solid var(--ink); border-radius: 10px; background: var(--secondary); color: var(--foreground); box-shadow: 3px 3px 0 var(--ink); }
-.setting-row { border: 2px solid var(--ink); border-radius: 10px; background: oklch(0.22 0.09 285); width: 100%; }
-.character-preview { position: relative; height: 250px; overflow: hidden; border: 3px solid var(--ink); border-radius: 12px; background: var(--background); }
-.preview-caption { position: absolute; bottom: 9px; left: 12px; font-size: 11px; font-weight: 900; letter-spacing: 0.14em; color: var(--primary); text-shadow: 1px 1px 0 var(--ink); pointer-events: none; }
-.preview-control { border: 2px solid var(--ink); border-radius: 10px; background: var(--secondary); color: var(--foreground); font-size: 12px; font-weight: 800; padding: 8px 12px; box-shadow: 3px 3px 0 var(--ink); }
-@media (max-width: 600px) { .character-preview { height: 220px; } }
-
-/* Versus screen. */
-.versus-card { position: absolute; display: flex; flex-direction: column; gap: 2px; animation: versus-in 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
-.versus-left { left: 5%; top: 8%; align-items: flex-start; text-align: left; }
-.versus-right { right: 5%; bottom: 22%; align-items: flex-end; text-align: right; animation-delay: 0.15s; }
-.versus-card p { text-shadow: 2px 2px 0 var(--ink); }
-.versus-vs { position: absolute; left: 50%; top: 46%; translate: -50% -50%; font-size: clamp(64px, 14vw, 150px); line-height: 1; color: var(--primary); animation: versus-pop 0.45s 0.35s cubic-bezier(0.2, 1.8, 0.4, 1) both; }
-.versus-timer { height: 6px; width: min(260px, 60vw); border-radius: 99px; border: 2px solid var(--ink); background: var(--primary); transform-origin: left; animation: versus-timer linear both; }
-@keyframes versus-in { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
-@keyframes versus-pop { from { opacity: 0; scale: 3; } to { opacity: 1; scale: 1; } }
-@keyframes versus-timer { from { transform: scaleX(1); } to { transform: scaleX(0); } }
-@media (prefers-reduced-motion: reduce) { .versus-card, .versus-vs { animation: none; } }
-@media (orientation: portrait) { .versus-left { top: 2%; } .versus-right { bottom: 15%; } }

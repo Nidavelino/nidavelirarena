@@ -1,10 +1,9 @@
-import { ArrowLeft, Lock, Swords } from "lucide-react";
-import { useState } from "react";
+import { ArrowLeft } from "lucide-react";
+import { useEffect, useState } from "react";
 import { ROSTER, type RosterEntry } from "../roster";
 import type { MatchConfig } from "../session";
 import type { Difficulty } from "../sim/ai";
 import { getCharacter } from "../sim/characters";
-import { hex } from "../colors";
 import { abilityIcon } from "./icons";
 import { CharacterPreview } from "../scene/CharacterPreview";
 
@@ -15,99 +14,112 @@ const DIFFICULTIES: { id: Difficulty; label: string }[] = [
 ];
 
 function BlockHead({ entry, size }: { entry: RosterEntry; size: number }) {
-  const eye = size * 0.16;
+  const eye = size * 0.14;
   return (
-    <div className="relative shrink-0 overflow-hidden rounded-md shadow-md" style={{ width: size, height: size, background: entry.skin, clipPath: "polygon(20% 0,80% 0,100% 25%,90% 78%,65% 100%,35% 100%,10% 78%,0 25%)" }}>
-      <div className="absolute inset-x-0 top-0" style={{ height: "30%", background: entry.hair }} />
-      <div className="absolute left-0 top-0" style={{ width: "14%", height: "62%", background: entry.hair }} />
-      <div className="absolute right-0 top-0" style={{ width: "14%", height: "62%", background: entry.hair }} />
-      <div className="absolute rounded-xs" style={{ left: "24%", top: "46%", width: eye, height: eye, background: entry.eyes }} />
-      <div className="absolute rounded-xs" style={{ right: "24%", top: "46%", width: eye, height: eye, background: entry.eyes }} />
-      <div className="absolute inset-x-0 bottom-0" style={{ height: "10%", background: entry.outfit }} />
+    <div className="relative shrink-0 overflow-hidden" style={{ width: size, height: size, background: entry.outfit }}>
+      <div className="absolute" style={{ left: "18%", right: "18%", top: "14%", bottom: "8%", background: entry.skin }} />
+      <div className="absolute inset-x-0 top-0" style={{ left: "12%", right: "12%", height: "34%", background: entry.hair }} />
+      <div className="absolute top-0" style={{ left: "12%", width: "12%", height: "66%", background: entry.hair }} />
+      <div className="absolute top-0" style={{ right: "12%", width: "12%", height: "66%", background: entry.hair }} />
+      <div className="absolute" style={{ left: "32%", top: "50%", width: eye, height: eye, background: entry.eyes }} />
+      <div className="absolute" style={{ right: "32%", top: "50%", width: eye, height: eye, background: entry.eyes }} />
     </div>
   );
 }
 
+/** True on screens wide enough for the two fighters to stand on each side of the roster. */
+function useWide(): boolean {
+  const [wide, setWide] = useState(() => window.matchMedia("(min-width: 1024px)").matches);
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const on = () => setWide(mq.matches);
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
+  return wide;
+}
+
+function NamePlate({ id, align }: { id: string; align: "left" | "right" }) {
+  const def = getCharacter(id);
+  return (
+    <div className={align === "right" ? "text-right" : "text-left"}>
+      <h2 className="title-ink truncate font-display text-3xl leading-none text-foreground sm:text-4xl">{def.name}</h2>
+      <p className="mt-1 truncate text-sm italic text-muted-foreground">{def.title}</p>
+    </div>
+  );
+}
+
+/** Character select: you on the left, the roster in the middle, your rival on the right. */
 export function Menu({ initial, onStart, onBack }: { initial: MatchConfig; onStart: (cfg: MatchConfig) => void; onBack: () => void }) {
   const [cue, setCue] = useState(0);
   const [paused, setPaused] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const [player, setPlayer] = useState(initial.player);
   const [enemy, setEnemy] = useState(initial.enemy);
+  const [picking, setPicking] = useState<"p1" | "p2">("p1");
   const [difficulty, setDifficulty] = useState<Difficulty>(initial.difficulty);
+  const wide = useWide();
   const def = getCharacter(player);
   const playable = ROSTER.filter((r) => r.playable);
+  const enemyEntry = ROSTER.find((r) => r.id === enemy);
+
+  const pick = (id: string) => {
+    if (picking === "p1") {
+      setPlayer(id);
+      setCue((n) => n + 1);
+      if (enemy === id) setEnemy(playable.find((o) => o.id !== id)?.id ?? id);
+    } else {
+      setEnemy(id);
+      if (player === id) setPlayer(playable.find((o) => o.id !== id)?.id ?? id);
+    }
+  };
+
+  const tab = (side: "p1" | "p2", label: string) => (
+    <button
+      type="button"
+      aria-pressed={picking === side}
+      onClick={() => setPicking(side)}
+      className={`flex-1 border-b px-2 py-2 font-display text-xs uppercase tracking-[0.2em] ${picking === side ? (side === "p1" ? "border-primary text-primary" : "border-ember text-ember") : "border-border text-muted-foreground"}`}
+    >
+      {label}
+    </button>
+  );
 
   return (
     <div className="menu-sky fixed inset-0 overflow-y-auto">
-      <div className="mx-auto flex min-h-full w-full max-w-5xl flex-col gap-5 px-4 py-6 sm:px-6 sm:py-10">
-        <header className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3">
-          <button type="button" onClick={onBack} className="mode-chip flex items-center gap-2 px-3 py-2 text-sm font-bold">
+      <div className="mx-auto flex min-h-full w-full max-w-6xl flex-col gap-4 px-4 py-5 sm:px-6">
+        <header className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3">
+          <button type="button" onClick={onBack} className="mode-chip flex items-center gap-2 px-3 py-2 text-sm">
             <ArrowLeft className="size-4" aria-hidden />
             Modos
           </button>
-          <div className="min-w-0">
-            <p className="text-xs font-bold uppercase tracking-[0.3em] text-accent">Modo 1x1</p>
-            <h1 className="title-ink truncate font-display text-3xl leading-none text-primary sm:text-5xl">Arena de Aurin</h1>
-          </div>
+          <h1 className="truncate text-center font-display text-lg uppercase tracking-[0.3em] text-muted-foreground sm:text-xl">Escolha de lutador</h1>
+          <span className="w-20" aria-hidden />
         </header>
 
-        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-          <section className="rounded-2xl border border-border bg-card/80 p-4 backdrop-blur-sm">
-            <h2 className="font-display text-xl text-foreground">Escolha seu lutador</h2>
-            <div className="mt-3 grid grid-cols-3 gap-2">
-              {ROSTER.map((r) => {
-                const selected = r.id === player;
-                return (
-                  <button
-                    key={r.id}
-                    type="button"
-                    disabled={!r.playable}
-                    aria-pressed={selected}
-                    onClick={() => {
-                      setPlayer(r.id);
-                      setCue(n => n + 1);
-                      if (enemy === r.id) setEnemy(playable.find((o) => o.id !== r.id)?.id ?? r.id);
-                    }}
-                    className={`relative flex flex-col items-center gap-1.5 rounded-xl border-2 p-2 text-center transition ${
-                      selected ? "border-primary bg-primary/15" : "border-transparent bg-muted/70"
-                    } ${r.playable ? "hover:border-primary/60" : "opacity-50"}`}
-                  >
-                    <BlockHead entry={r} size={52} />
-                    <span className="font-display text-sm leading-none text-foreground">{r.name}</span>
-                    <span className="text-[10px] leading-tight text-muted-foreground">{r.playable ? r.title : "Em breve"}</span>
-                    {!r.playable && <Lock className="absolute right-1.5 top-1.5 size-3.5 text-muted-foreground" aria-hidden />}
-                  </button>
-                );
-              })}
-            </div>
-          </section>
-
-          <section className="flex flex-col gap-4 rounded-2xl border border-border bg-card/80 p-4 backdrop-blur-sm">
-            <div>
-              <h2 className="font-display text-2xl leading-none" style={{ color: hex(def.color) }}>
-                {def.name}
-              </h2>
-              <p className="text-sm text-muted-foreground">
-                {def.title} · {def.maxHp} de vida
-              </p>
-            </div>
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:items-start">
+          {/* You. */}
+          <section aria-label="Seu lutador" className="order-2 flex min-w-0 flex-col gap-3 lg:order-1">
             <CharacterPreview id={player} cue={cue} paused={paused} />
-            <div className="flex flex-wrap gap-2">
-              <button type="button" className="preview-control" onClick={() => {setCue(n=>n+1);setPaused(false);}}>Demonstrar poder</button>
-              <button type="button" className="preview-control" onClick={() => setPaused(p=>!p)}>{paused ? "Retomar animação" : "Pausar animação"}</button>
+            <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3">
+              <NamePlate id={player} align="left" />
+              <span className="font-display text-xs uppercase tracking-widest text-muted-foreground">{def.maxHp} de vida</span>
             </div>
-            <ul className="flex flex-col gap-2">
+            <div className="flex flex-wrap gap-2">
+              <button type="button" className="preview-control" onClick={() => { setCue((n) => n + 1); setPaused(false); }}>Demonstrar poder</button>
+              <button type="button" className="preview-control" onClick={() => setPaused((p) => !p)}>{paused ? "Retomar animação" : "Pausar animação"}</button>
+            </div>
+            <ul className="panel flex flex-col divide-y divide-border">
               {def.abilities.map((a, i) => {
                 const Icon = abilityIcon(a.icon);
                 return (
-                  <li key={a.id} className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-3">
-                    <span className={`relative flex size-10 items-center justify-center rounded-lg ${i === 4 ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground"}`}>
-                      <Icon className="size-5" aria-hidden />
-                      <span className="absolute -left-1 -top-1 flex size-4 items-center justify-center rounded-full bg-background text-[10px] font-bold text-foreground">{i + 1}</span>
+                  <li key={a.id} className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-3 p-2.5">
+                    <span className={`relative flex size-9 items-center justify-center border ${i === 4 ? "border-primary text-primary" : "border-border text-foreground"}`}>
+                      <Icon className="size-4" aria-hidden />
+                      <span className="absolute -left-1.5 -top-1.5 flex size-4 items-center justify-center bg-background font-display text-[10px] text-muted-foreground">{i + 1}</span>
                     </span>
                     <div className="min-w-0">
-                      <p className="text-sm font-bold text-foreground">
-                        {a.name} {i < 4 && <span className="font-normal text-muted-foreground">· {a.cooldown}s</span>}
+                      <p className={`font-display text-sm tracking-wide ${i === 4 ? "text-primary" : "text-foreground"}`}>
+                        {a.name} {i < 4 && <span className="font-sans text-xs text-muted-foreground">· {a.cooldown}s</span>}
                       </p>
                       <p className="text-xs leading-snug text-muted-foreground">{a.description}</p>
                     </div>
@@ -115,57 +127,78 @@ export function Menu({ initial, onStart, onBack }: { initial: MatchConfig; onSta
                 );
               })}
             </ul>
+          </section>
 
-            <div className="grid gap-3">
-              <div>
-                <h3 className="mb-1.5 text-xs font-bold uppercase tracking-wider text-muted-foreground">Adversário</h3>
-                <div className="grid grid-cols-3 gap-1.5">
-                  {playable.map((r) => (
-                    <button
-                      key={r.id}
-                      type="button"
-                      aria-pressed={enemy === r.id}
-                      onClick={() => setEnemy(r.id)}
-                      className={`flex min-w-0 items-center gap-2 rounded-lg border-2 px-2 py-1.5 text-xs font-bold ${enemy === r.id ? "border-accent bg-accent/20 text-foreground" : "border-transparent bg-muted text-muted-foreground"}`}
-                    >
-                      <BlockHead entry={r} size={24} />
-                      <span className="truncate">{r.name}</span>
-                    </button>
-                  ))}
+          {/* The roster. */}
+          <section aria-label="Lutadores" className="order-1 mx-auto flex w-full max-w-md flex-col gap-3 lg:order-2 lg:w-44">
+            <div className="flex">
+              {tab("p1", "Você")}
+              {tab("p2", "Rival")}
+            </div>
+            <div className="grid grid-cols-5 gap-2 lg:grid-cols-2">
+              {ROSTER.map((r) => {
+                const p1 = r.id === player;
+                const p2 = r.id === enemy;
+                return (
+                  <button
+                    key={r.id}
+                    type="button"
+                    disabled={!r.playable}
+                    aria-pressed={picking === "p1" ? p1 : p2}
+                    aria-label={r.playable ? r.name : `${r.name} (em breve)`}
+                    title={r.name}
+                    data-p1={p1}
+                    data-p2={p2}
+                    onClick={() => pick(r.id)}
+                    className={`portrait flex aspect-square items-center justify-center ${r.playable ? "" : "opacity-40"}`}
+                  >
+                    <BlockHead entry={r} size={wide ? 68 : 48} />
+                    {p1 && <span className="portrait-tag left-0 bg-primary">P1</span>}
+                    {p2 && <span className="portrait-tag right-0 bg-ember">P2</span>}
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+
+          {/* Your rival. */}
+          <section aria-label="Rival" className="order-3 flex min-w-0 flex-col gap-3">
+            {wide ? (
+              <CharacterPreview id={enemy} cue={0} paused={paused} idle />
+            ) : (
+              enemyEntry && (
+                <div className="panel flex items-center justify-end gap-3 p-3">
+                  <NamePlate id={enemy} align="right" />
+                  <div className="portrait" data-p2="true"><BlockHead entry={enemyEntry} size={56} /></div>
                 </div>
-              </div>
-              <div>
-                <h3 className="mb-1.5 text-xs font-bold uppercase tracking-wider text-muted-foreground">Dificuldade do bot</h3>
-                <div className="flex gap-2">
-                  {DIFFICULTIES.map((d) => (
-                    <button
-                      key={d.id}
-                      type="button"
-                      aria-pressed={difficulty === d.id}
-                      onClick={() => setDifficulty(d.id)}
-                      className={`flex-1 rounded-lg border-2 px-2 py-1.5 text-sm font-bold ${difficulty === d.id ? "border-accent bg-accent/20 text-foreground" : "border-transparent bg-muted text-muted-foreground"}`}
-                    >
-                      {d.label}
-                    </button>
-                  ))}
-                </div>
+              )
+            )}
+            {wide && <NamePlate id={enemy} align="right" />}
+            <div className="panel flex flex-col gap-3 p-3">
+              <h3 className="font-display text-xs uppercase tracking-[0.2em] text-muted-foreground">Dificuldade</h3>
+              <div className="flex gap-2">
+                {DIFFICULTIES.map((d) => (
+                  <button
+                    key={d.id}
+                    type="button"
+                    aria-pressed={difficulty === d.id}
+                    onClick={() => setDifficulty(d.id)}
+                    className={`flex-1 border px-2 py-1.5 font-display text-sm tracking-wide ${difficulty === d.id ? "border-primary text-primary" : "border-border text-muted-foreground"}`}
+                  >
+                    {d.label}
+                  </button>
+                ))}
               </div>
             </div>
-
             <button
               type="button"
               onClick={() => onStart({ player, enemy, difficulty })}
-              className="mt-auto flex items-center justify-center gap-2 rounded-xl bg-primary px-6 py-4 font-display text-2xl text-primary-foreground shadow-lg transition hover:brightness-110 active:scale-[0.98]"
+              className="border border-primary bg-primary/10 px-6 py-4 font-display text-2xl uppercase tracking-[0.3em] text-primary transition hover:bg-primary/20 active:bg-primary/30"
             >
-              <Swords className="size-6" aria-hidden />
               Lutar
             </button>
           </section>
         </div>
-
-        <p className="text-center text-xs text-muted-foreground">
-          PC: WASD move · Espaço pula · clique ou J ataca · 1 a 5 habilidades · botão direito gira a câmera. Celular: controles na tela.
-        </p>
       </div>
     </div>
   );

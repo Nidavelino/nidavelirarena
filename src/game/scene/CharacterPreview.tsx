@@ -10,8 +10,8 @@ import { Fx } from "./fx";
 import { ToonPass } from "./ToonPass";
 import { renderBudget, useSettings } from "../settings";
 
-const SHOWCASE: Record<string, number> = { claire: 4, guts: 3, severino: 0, zahir: 0, darkkano: 2, john: 4, ember: 4, bruce: 4, draella: 4 };
-function PreviewStage({ id, cue, paused }: { id: string; cue: number; paused: boolean }) {
+const SHOWCASE: Record<string, number> = { claire: 4, guts: 4, wanheada: 4, severino: 0, zahir: 0, darkkano: 0, john: 4, ember: 4, bruce: 4, draella: 4 };
+function PreviewStage({ id, cue, paused, idle }: { id: string; cue: number; paused: boolean; idle: boolean }) {
   const { scene, gl } = useThree();
   const view = useRef<{ rig: Rig; world: World; fx: Fx; age: number; summons: Map<number,Rig> } | null>(null);
   useEffect(() => {
@@ -23,16 +23,19 @@ function PreviewStage({ id, cue, paused }: { id: string; cue: number; paused: bo
     enemy.x=0;enemy.z=4;enemy.isBot=false;enemy.hp=enemy.maxHp=100000;
     const rig = new Rig(getLook(id));const fx = new Fx(null);
     scene.add(rig.root,fx.group);
-    tryCast(world,f,SHOWCASE[id] ?? 4);
+    // A rival only stands in pose; your own fighter shows a power.
+    if (idle) { f.vars["versus"]=1; f.yaw=-0.75; enemy.x=0; enemy.z=40; }
+    else { tryCast(world,f,SHOWCASE[id] ?? 4); f.intent.hold=31; }
     view.current = {rig,world,fx,age:0,summons:new Map()};
     gl.domElement.dataset["previewCharacter"]=id;
     gl.domElement.dataset["previewCue"]=String(cue);
     return () => { for(const r of view.current?.summons.values() ?? []){scene.remove(r.root);r.dispose();} scene.remove(rig.root,fx.group);rig.dispose();fx.dispose();view.current=null;};
-  }, [id,cue,scene,gl]);
+  }, [id,cue,idle,scene,gl]);
   useFrame(({camera,size},delta)=>{
     const v=view.current;if(!v)return;
     const dt=paused?0:Math.min(delta,.05);v.age+=dt;
-    if(v.age<5) step(v.world,dt);
+    if(v.age<5 && !idle) step(v.world,dt);
+    else v.world.time+=dt;
     const f=v.world.fighters[0]!;
     v.rig.update(f,v.world.time,dt);
     for(const summon of v.world.fighters.filter(s=>s.summon)) {
@@ -47,25 +50,26 @@ function PreviewStage({ id, cue, paused }: { id: string; cue: number; paused: bo
     }
     v.world.events=[];
     v.fx.update(v.world,v.world.time,dt,camera,size.width,size.height);
-    camera.position.set(4+f.x*.5,3.4,6.5+f.z*.5);camera.lookAt(f.x*.5,1.4,f.z*.5);
+    if(idle){camera.position.set(-2.6,2.2,5.4);camera.lookAt(0,1.35,0);}
+    else{camera.position.set(4+f.x*.5,3.4,6.5+f.z*.5);camera.lookAt(f.x*.5,1.4,f.z*.5);}
     gl.domElement.dataset["previewReady"]="1";
   });
   return null;
 }
-export function CharacterPreview({ id, cue, paused }: { id:string; cue:number; paused:boolean }) {
+export function CharacterPreview({ id, cue, paused, idle = false }: { id:string; cue:number; paused:boolean; idle?: boolean }) {
   const settings = useSettings();
   const budget = renderBudget(settings);
-  return <div className="character-preview" role="img" aria-label={`Demonstração de ${getCharacter(id).name}`}>
+  return <div className="character-preview" role="img" aria-label={idle ? `${getCharacter(id).name} em pose` : `Demonstração de ${getCharacter(id).name}`}>
     <Canvas flat dpr={[1, budget.maxDpr]} gl={{antialias:false}} camera={{near:.5,far:80,fov:42}}>
-      <color attach="background" args={["#2b2470"]}/>
-      <hemisphereLight args={["#b4bcff","#ff9d6e",0.95]}/>
-      <directionalLight position={[3,6,5]} color="#ffe6c4" intensity={2.6}/>
-      <pointLight position={[-4,3,-2]} color={getCharacter(id).color} intensity={5}/>
-      <mesh rotation-x={-Math.PI/2} position={[0,-.04,0]}><circleGeometry args={[7,16]}/><meshBasicMaterial color="#4a3f9a"/></mesh>
-      <mesh rotation-x={-Math.PI/2} position={[0,.008,0]}><ringGeometry args={[2.1,2.15,48]}/><meshBasicMaterial color="#ffb347"/></mesh>
-      <PreviewStage id={id} cue={cue} paused={paused}/>
+      <color attach="background" args={["#0c0c0d"]}/>
+      <hemisphereLight args={["#8a94a6","#4c3c30",0.8]}/>
+      <directionalLight position={idle ? [-3,6,5] : [3,6,5]} color="#d6dcea" intensity={2.3}/>
+      <pointLight position={[idle ? 3 : -3,1.5,2.5]} color="#ff8b42" intensity={8} distance={12}/>
+      <mesh rotation-x={-Math.PI/2} position={[0,-.04,0]}><circleGeometry args={[7,16]}/><meshBasicMaterial color="#1a1918"/></mesh>
+      <mesh rotation-x={-Math.PI/2} position={[0,.008,0]}><ringGeometry args={[2.1,2.15,48]}/><meshBasicMaterial color="#6f6035"/></mesh>
+      <PreviewStage id={id} cue={cue} paused={paused} idle={idle}/>
       <ToonPass outline={settings.outlines} scale={budget.scale}/>
     </Canvas>
-    <span className="preview-caption">{paused ? "ANIMAÇÃO PAUSADA" : "DEMONSTRAÇÃO DE PODER"}</span>
+    {!idle && <span className="preview-caption">{paused ? "ANIMAÇÃO PAUSADA" : "DEMONSTRAÇÃO DE PODER"}</span>}
   </div>;
 }

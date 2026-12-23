@@ -132,7 +132,7 @@ export function Game() {
       />
       {!ready && (
         <div className="menu-sky absolute inset-0 flex items-center justify-center">
-          <p className="animate-pulse font-display text-3xl text-primary">Carregando a arena…</p>
+          <p className="animate-pulse font-display text-lg uppercase tracking-[0.3em] text-primary">Carregando</p>
         </div>
       )}
     </div>

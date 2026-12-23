@@ -34,7 +34,7 @@ function Stage({ session, layer, touch, onReady }: { session: GameSession; layer
     if (touch) arena.sun.shadow.mapSize.set(1024, 1024);
     const fx = new Fx(layer.current);
     scene.add(arena.group, fx.group);
-    scene.fog = new THREE.Fog(FOG_COLOR, 38, 230);
+    scene.fog = new THREE.Fog(FOG_COLOR, 24, 170);
     const v: View = { arena, fx, rigs: new Map() };
     view.current = v;
     return () => {
@@ -102,11 +102,11 @@ function Stage({ session, layer, touch, onReady }: { session: GameSession; layer
       if (e.type === "hit") {
         if (e.heavy) v.fx.ring(e.x, e.z, 1.4, 0xffe7b0, 0.28);
         v.fx.sparks(e.x, e.y, e.z, e.color, Math.min(26, 5 + Math.round(e.amount)), e.heavy ? 12 : 8, 0.5);
-        if (e.amount >= 0.5) v.fx.number(e.x, e.y, e.z, String(Math.max(1, Math.round(e.amount))), e.targetId === playerId ? "#ff6b6b" : "#ffe066", e.heavy);
+        if (e.amount >= 0.5) v.fx.number(e.x, e.y, e.z, String(Math.max(1, Math.round(e.amount))), e.targetId === playerId ? "#c8553d" : "#d9c27a", e.heavy);
       } else if (e.type === "heal") {
         const f = world.fighters.find((o) => o.id === e.targetId);
         if (f) {
-          v.fx.number(f.x, f.y + 1.6, f.z, `+${Math.round(e.amount)}`, "#4ade80", false);
+          v.fx.number(f.x, f.y + 1.6, f.z, `+${Math.round(e.amount)}`, "#9db886", false);
           v.fx.sparks(f.x, f.y + 1.2, f.z, 0x4ade80, 10, 4, 0.7, -6);
         }
       } else if (e.type === "slash") {
@@ -178,7 +178,7 @@ export default function GameCanvas({ session, layer, touch, onReady }: { session
       gl={{ antialias: false, powerPreference: "high-performance" }}
       camera={{ fov: FOV_WIDE, near: 0.5, far: 300, position: [0, 5, -18] }}
     >
-      <color attach="background" args={["#2a1f6e"]} />
+      <color attach="background" args={["#14161a"]} />
       <Stage session={session} layer={layer} touch={touch} onReady={onReady} />
       <ToonPass outline={settings.outlines} scale={budget.scale} />
     </Canvas>

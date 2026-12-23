@@ -1,14 +1,14 @@
 import type { CharacterDef } from "../types";
 import { addStatus, after, emit, explode, face, melee, setAnim, spawnProjectile, startDash } from "../world";
 
-const STORM = 0xff652d;
+const STORM = 0x4cc9ff;
 
 export const guts: CharacterDef = {
   id: "guts",
-  name: "Wanheada",
-  title: "A Capeituda",
+  name: "Guts",
+  title: "O Dragão do Leste",
   color: STORM,
-  maxHp: 130,
+  maxHp: 135,
   speed: 6.6,
   basic: { name: "Espadão", damage: 13, range: 3.4, arc: 1.2, cooldown: 0.62, hitDelay: 0.2, kb: 4, anim: "slash" },
   abilities: [
@@ -26,6 +26,7 @@ export const guts: CharacterDef = {
         f.rootT = 0.6;
         after(world, f, 0.42, () => {
           melee(world, f, { range: 4.1, arc: 1.0, damage: 28, kb: 14, kbUp: 6, heavy: true });
+          emit(world, { type: "burst", x: f.x + Math.sin(f.yaw) * 3, y: 0, z: f.z + Math.cos(f.yaw) * 3, radius: 2, color: STORM, kind: "bolt" });
         });
       },
     },
@@ -62,22 +63,22 @@ export const guts: CharacterDef = {
     },
     {
       id: "furia-draconica",
-      name: "Fúria Dracônica",
-      description: "O fogo de dragão envolve o espadão: 35% a mais de dano por 8 segundos.",
-      icon: "flame",
+      name: "Fúria do Dragão Elétrico",
+      description: "O raio do dragão envolve o espadão: 35% a mais de dano por 8 segundos.",
+      icon: "bolt",
       cooldown: 14,
       ai: { type: "buff", range: 12 },
       cast(world, f) {
         setAnim(f, "cast", 0.5);
         f.busy = 0.35;
-        addStatus(f, { kind: "dragonpower", label: "Fúria Dracônica", color: "#4cc9ff", t: 8, damage: 1.35 });
-        emit(world, { type: "burst", x: f.x, y: 0, z: f.z, radius: 3, color: STORM, kind: "blast" });
+        addStatus(f, { kind: "dragonpower", label: "Fúria do Dragão", color: "#4cc9ff", t: 8, damage: 1.35 });
+        emit(world, { type: "burst", x: f.x, y: 0, z: f.z, radius: 3, color: STORM, kind: "bolt" });
       },
     },
     {
       id: "esfera-draconica",
-      name: "Esfera de Sopro Dracônico",
-      description: "ULTIMATE. Dispara uma esfera de fogo dracônico que atravessa a arena, fere quem toca e explode no fim.",
+      name: "Esfera de Sopro Elétrico",
+      description: "ULTIMATE. Dispara uma esfera de raio dracônico que atravessa a arena, fere quem toca e explode no fim.",
       icon: "orb",
       cooldown: 2,
       ai: { type: "ranged", range: 26 },
@@ -89,7 +90,7 @@ export const guts: CharacterDef = {
         emit(world, { type: "burst", x: f.x, y: 0, z: f.z, radius: 4, color: STORM, kind: "ult" });
         after(world, f, 0.55, () => {
           spawnProjectile(world, f, {
-            kind: "dragonorb",
+            kind: "orb",
             speed: 13,
             radius: 2.3,
             damage: 7,
@@ -98,7 +99,7 @@ export const guts: CharacterDef = {
             pierce: true,
             tickInterval: 0.2,
             onExpire(w, p) {
-              explode(w, f, p.team, p.x, p.z, { radius: 6.5, damage: 26, kb: 14, kbUp: 7, color: STORM });
+              explode(w, f, p.team, p.x, p.z, { radius: 6.5, damage: 26, kb: 14, kbUp: 7, color: STORM, kind: "bolt" });
             },
           });
         });
