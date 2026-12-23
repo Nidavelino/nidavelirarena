@@ -271,7 +271,8 @@ it("a ultimate aleatória do Severino tem dragão, mecha e horda", () => {
       expect(world.fighters.filter((f) => f.summon).every((f) => f.allowed?.length === 0)).toBe(true);
     } else {
       expect(world.zones[0]?.kind).toBe(kind);
-      run(world, 0.9);
+      // The dragon bites at 0.45 s and spits on the second tick (just after 0.9 s).
+      run(world, 1.05);
       expect(world.projectiles.length).toBeGreaterThan(0);
     }
   }

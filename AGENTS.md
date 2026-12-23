@@ -35,3 +35,6 @@ use the editor.
 - Rules live in `src/game/sim` as plain TypeScript with no React or three.js; `src/game/scene` only draws that state and `src/game/ui` is the HUD. Why: the rules stay unit-testable (`bunx vitest run src/game`).
 - A character is data: one file in `src/game/sim/characters` (stats and five abilities built from the helpers in `sim/world.ts`), one look in `src/game/scene/looks`, both listed in their `index.ts`, and `playable: true` in `src/game/roster.ts`. New projectile or zone kinds register a view in `scene/fx.ts`; new poses go in the `switch` in `scene/rig.ts`. Why: characters are added one or two at a time without touching the engine.
 - The scene is built imperatively in three.js inside one R3F `useFrame` stepper (`scene/GameCanvas.tsx`); per-frame state never goes through React state. Why: a state setter in the loop re-renders 60 times a second.
+
+- Held abilities use `AbilityDef.charge` and the input hold bitmask; the simulation releases them, not UI timers. Why: keyboard, touch and bots use the same charge rules.
+- Summons use `spawnFighter` with a finite lifetime and allowed ability slots; only primary fighters decide rounds and timeout health. Why: clones cannot keep a defeated player in the match or survive a round reset.
