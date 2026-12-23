@@ -1,0 +1,150 @@
+import { Sfx } from "./audio";
+import { Input } from "./input";
+import { thinkBots, type Difficulty } from "./sim/ai";
+import { getCharacter } from "./sim/characters";
+import type { Fighter, GameEvent, World } from "./sim/types";
+import { createWorld, step } from "./sim/world";
+
+export interface MatchConfig {
+  player: string;
+  enemy: string;
+  difficulty: Difficulty;
+}
+
+// Camera feel.
+export const LOOK_SENS = 0.0042;
+export const KEY_TURN = 2.4;
+export const LOCK_TURN = 3.2;
+export const PITCH_MIN = -0.05;
+export const PITCH_MAX = 1.05;
+
+function wrap(a: number): number {
+  return Math.atan2(Math.sin(a), Math.cos(a));
+}
+
+/**
+ * One match: the world, the player's input and the camera angles. The scene
+ * draws it; the HUD reads it. Holds no three.js and no React.
+ */
+export class GameSession {
+  world: World;
+  input = new Input();
+  sfx: Sfx;
+  player: Fighter;
+  enemy: Fighter;
+  paused = false;
+  lockOn: boolean;
+  /** The camera looks along (sin yaw, cos yaw). */
+  camYaw = 0;
+  camPitch = 0.3;
+  shake = 0;
+  /** Events of the last step, for the scene to draw. */
+  frameEvents: GameEvent[] = [];
+  /** Last ability each team used, for the HUD. */
+  lastCast: { name: string; at: number }[] = [
+    { name: "", at: -9 },
+    { name: "", at: -9 },
+  ];
+  private lastCount = 4;
+
+  constructor(
+    public config: MatchConfig,
+    sfx: Sfx,
+    touch: boolean,
+  ) {
+    this.sfx = sfx;
+    this.lockOn = touch;
+    this.world = createWorld({
+      p1: getCharacter(config.player),
+      p2: getCharacter(config.enemy),
+      seed: Math.floor(Math.random() * 1e9),
+    });
+    const [p, e] = this.world.fighters;
+    if (!p || !e) throw new Error("World has no fighters");
+    this.player = p;
+    this.enemy = e;
+    this.input.onToggleLock = () => {
+      this.lockOn = !this.lockOn;
+    };
+    this.input.onTogglePause = () => {
+      if (this.world.phase !== "matchEnd") this.paused = !this.paused;
+    };
+  }
+
+  /** Advances the match one frame. */
+  tick(dt: number): void {
+    const input = this.input;
+    this.frameEvents = [];
+    const look = input.consumeLook();
+    if (this.paused) {
+      input.takeAbility();
+      return;
+    }
+    const world = this.world;
+    const p = this.player;
+
+    // Camera: hand first, then the lock-on easing toward the enemy.
+    input.sinceLook += dt;
+    this.camYaw -= look.dx * LOOK_SENS + input.turnKeys() * KEY_TURN * dt;
+    this.camPitch = Math.min(PITCH_MAX, Math.max(PITCH_MIN, this.camPitch + look.dy * LOOK_SENS));
+    if (input.turnKeys() !== 0) input.sinceLook = 0;
+    if (this.lockOn && !this.enemy.dead && input.sinceLook > 0.6) {
+      const want = Math.atan2(this.enemy.x - p.x, this.enemy.z - p.z);
+      const diff = wrap(want - this.camYaw);
+      this.camYaw += diff * (1 - Math.exp(-LOCK_TURN * dt));
+    }
+    this.camYaw = wrap(this.camYaw);
+
+    // Movement is relative to where the camera looks.
+    const { fwd, strafe } = input.axes();
+    const fx = Math.sin(this.camYaw);
+    const fz = Math.cos(this.camYaw);
+    p.intent.mx = fx * fwd - fz * strafe;
+    p.intent.mz = fz * fwd + fx * strafe;
+    p.intent.jump = input.jump();
+    p.intent.attack = input.attack();
+    p.intent.ability = input.takeAbility();
+
+    thinkBots(world, dt, this.config.difficulty);
+    step(world, dt);
+    p.intent.ability = -1;
+
+    this.shake = Math.max(0, this.shake - dt * 2.4);
+    this.frameEvents = world.events;
+    world.events = [];
+    this.playEvents();
+  }
+
+  private playEvents(): void {
+    const world = this.world;
+    for (const e of this.frameEvents) {
+      if (e.type === "hit") {
+        if (e.amount >= 3) this.sfx.hit(e.heavy);
+        const mine = e.targetId === this.player.id || e.sourceId === this.player.id;
+        if (mine) this.shake = Math.min(1, this.shake + (e.heavy ? 0.55 : 0.2));
+      } else if (e.type === "slash") this.sfx.swing();
+      else if (e.type === "heal") this.sfx.heal();
+      else if (e.type === "ko") this.sfx.ko();
+      else if (e.type === "burst") {
+        if (e.kind === "blast" || e.kind === "bolt") this.sfx.blast();
+        if (e.kind !== "ring") this.shake = Math.min(1, this.shake + 0.4);
+      } else if (e.type === "cast") {
+        const f = world.fighters.find((o) => o.id === e.fighterId);
+        if (f) {
+          const slot = this.lastCast[f.team];
+          if (slot) {
+            slot.name = e.name;
+            slot.at = world.time;
+          }
+        }
+        if (e.index === 4) this.sfx.ult();
+        else this.sfx.cast();
+      } else if (e.type === "phase" && e.phase === "fight") this.sfx.beep(true);
+    }
+    if (world.phase === "countdown") {
+      const n = Math.ceil(world.phaseT);
+      if (n !== this.lastCount && n >= 1 && n <= 3) this.sfx.beep(false);
+      this.lastCount = n;
+    } else this.lastCount = 4;
+  }
+}

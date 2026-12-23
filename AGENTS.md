@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Game
+
+- The game is built on three.js with the `3d-game` skill. Before any change to the game, its rendering or its performance, small fixes included, read that skill when it is in your skill list. Why: flicker, freezes and lag in a three.js scene have causes that the obvious fix misses.
+- Rules live in `src/game/sim` as plain TypeScript with no React or three.js; `src/game/scene` only draws that state and `src/game/ui` is the HUD. Why: the rules stay unit-testable (`bunx vitest run src/game`).
+- A character is data: one file in `src/game/sim/characters` (stats and five abilities built from the helpers in `sim/world.ts`), one look in `src/game/scene/looks`, both listed in their `index.ts`, and `playable: true` in `src/game/roster.ts`. New projectile or zone kinds register a view in `scene/fx.ts`; new poses go in the `switch` in `scene/rig.ts`. Why: characters are added one or two at a time without touching the engine.
+- The scene is built imperatively in three.js inside one R3F `useFrame` stepper (`scene/GameCanvas.tsx`); per-frame state never goes through React state. Why: a state setter in the loop re-renders 60 times a second.

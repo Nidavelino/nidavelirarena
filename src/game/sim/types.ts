@@ -1,0 +1,212 @@
+// Pure game rules: no React, no three.js. The scene only draws this state.
+
+export interface Status {
+  /** Stable key (one status per kind on a fighter). Used by looks and the HUD. */
+  kind: string;
+  label: string;
+  color: string;
+  t: number;
+  dur: number;
+  speed?: number;
+  damage?: number;
+  attackSpeed?: number;
+  lifesteal?: number;
+  stun?: boolean;
+  /** Damage over time, per second. */
+  dps?: number;
+  acc?: number;
+  srcId?: number;
+  /** While active, every hit the owner lands applies this poison. */
+  applyPoison?: { dps: number; t: number };
+}
+
+export interface Intent {
+  /** World-space move direction, length 0..1. */
+  mx: number;
+  mz: number;
+  jump: boolean;
+  attack: boolean;
+  /** Ability slot to cast this step, or -1. */
+  ability: number;
+}
+
+export interface Anim {
+  name: string;
+  t: number;
+  dur: number;
+}
+
+export interface Dash {
+  dx: number;
+  dz: number;
+  speed: number;
+  t: number;
+  damage: number;
+  kb: number;
+  radius: number;
+  hitIds: number[];
+}
+
+export type AiHint =
+  | { type: "melee"; range: number }
+  | { type: "ranged"; range: number; minRange?: number }
+  | { type: "dash"; range: number; minRange?: number }
+  | { type: "zone"; range: number }
+  | { type: "buff"; range: number; hpBelow?: number };
+
+export interface AbilityDef {
+  id: string;
+  name: string;
+  description: string;
+  /** Icon key, mapped to a drawing in the UI. */
+  icon: string;
+  cooldown: number;
+  ai: AiHint;
+  cast: (world: World, f: Fighter) => void;
+}
+
+export interface BasicAttackDef {
+  name: string;
+  damage: number;
+  range: number;
+  /** Half angle of the swing, radians. */
+  arc: number;
+  cooldown: number;
+  hitDelay: number;
+  kb: number;
+  anim: string;
+}
+
+export interface CharacterDef {
+  id: string;
+  name: string;
+  title: string;
+  /** Theme color (0xRRGGBB) for slashes, numbers and the HUD. */
+  color: number;
+  maxHp: number;
+  speed: number;
+  basic: BasicAttackDef;
+  /** Slots 1 to 5; the fifth is the ultimate, charged by dealing damage. */
+  abilities: [AbilityDef, AbilityDef, AbilityDef, AbilityDef, AbilityDef];
+}
+
+export interface AiState {
+  thinkT: number;
+  strafe: number;
+  mode: "approach" | "circle" | "retreat";
+  modeT: number;
+  attack: boolean;
+}
+
+export interface Fighter {
+  id: number;
+  def: CharacterDef;
+  team: number;
+  isBot: boolean;
+  x: number;
+  y: number;
+  z: number;
+  vx: number;
+  vy: number;
+  vz: number;
+  yaw: number;
+  spawn: { x: number; z: number; yaw: number };
+  hp: number;
+  maxHp: number;
+  /** 0..100 */
+  ult: number;
+  cds: number[];
+  basicCd: number;
+  /** Cannot start another action while > 0. */
+  busy: number;
+  /** Moves at a crawl while > 0. */
+  rootT: number;
+  anim: Anim;
+  statuses: Status[];
+  dash: Dash | null;
+  hitFlash: number;
+  dead: boolean;
+  grounded: boolean;
+  /** Planar speed this step, for the walk animation. */
+  speedNow: number;
+  intent: Intent;
+  ai: AiState;
+}
+
+export interface Projectile {
+  id: number;
+  kind: string;
+  ownerId: number;
+  team: number;
+  x: number;
+  y: number;
+  z: number;
+  vx: number;
+  vz: number;
+  radius: number;
+  damage: number;
+  kb: number;
+  life: number;
+  pierce: boolean;
+  /** > 0: damages everyone inside every interval instead of once. */
+  tickInterval: number;
+  tickAcc: number;
+  hitIds: number[];
+  color: number;
+  onExpire?: (world: World, p: Projectile) => void;
+}
+
+export interface Zone {
+  id: number;
+  kind: string;
+  ownerId: number;
+  team: number;
+  x: number;
+  z: number;
+  radius: number;
+  life: number;
+  dur: number;
+  interval: number;
+  acc: number;
+  color: number;
+  onTick: (world: World, zone: Zone, inside: Fighter[]) => void;
+}
+
+export interface Timer {
+  t: number;
+  ownerId: number;
+  fn: () => void;
+}
+
+export type GameEvent =
+  | { type: "hit"; x: number; y: number; z: number; amount: number; targetId: number; sourceId: number; heavy: boolean; color: number }
+  | { type: "heal"; targetId: number; amount: number }
+  | { type: "slash"; fighterId: number; range: number; arc: number; color: number }
+  | { type: "cast"; fighterId: number; index: number; name: string }
+  | { type: "burst"; x: number; y: number; z: number; radius: number; color: number; kind: string }
+  | { type: "text"; fighterId: number; text: string; color: string }
+  | { type: "ko"; fighterId: number }
+  | { type: "phase"; phase: Phase };
+
+export type Phase = "countdown" | "fight" | "roundEnd" | "matchEnd";
+
+export interface World {
+  time: number;
+  phase: Phase;
+  phaseT: number;
+  round: number;
+  roundTime: number;
+  wins: [number, number];
+  winsNeeded: number;
+  /** Team that won the last round, -1 for a draw. */
+  roundWinner: number;
+  /** Team that won the match, or -1. */
+  matchWinner: number;
+  fighters: Fighter[];
+  projectiles: Projectile[];
+  zones: Zone[];
+  timers: Timer[];
+  events: GameEvent[];
+  nextId: number;
+  rng: () => number;
+}

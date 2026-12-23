@@ -1,0 +1,332 @@
+import * as THREE from "three";
+import { hex } from "../colors";
+import type { Fighter } from "../sim/types";
+
+/** Draws on a canvas and returns it as a color texture. */
+export function canvasTexture(size: number, draw: (ctx: CanvasRenderingContext2D, s: number) => void): THREE.CanvasTexture {
+  const c = document.createElement("canvas");
+  c.width = c.height = size;
+  const ctx = c.getContext("2d");
+  if (ctx) draw(ctx, size);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  return tex;
+}
+
+export { hex };
+
+export function plastic(color: number, extra: THREE.MeshStandardMaterialParameters = {}): THREE.MeshStandardMaterial {
+  return new THREE.MeshStandardMaterial({ color, roughness: 0.55, metalness: 0.05, ...extra });
+}
+
+export function box(w: number, h: number, d: number, material: THREE.Material | THREE.Material[], x = 0, y = 0, z = 0): THREE.Mesh {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
+  m.position.set(x, y, z);
+  m.castShadow = true;
+  m.receiveShadow = true;
+  return m;
+}
+
+export interface LookDef {
+  /** Overall height multiplier. */
+  scale: number;
+  skin: number;
+  torso: number;
+  arms: number;
+  legs: number;
+  /** Paints the face on the front of the head (background already skin). */
+  face: (ctx: CanvasRenderingContext2D, s: number) => void;
+  /** Paints the front of the torso (background already torso color). */
+  chest?: (ctx: CanvasRenderingContext2D, s: number) => void;
+  /** Paints every side of the arms (background already arm color). */
+  sleeve?: (ctx: CanvasRenderingContext2D, s: number) => void;
+  /** Adds hair, clothes and weapons to the rig. May return a per-frame update. */
+  build: (rig: Rig) => ((f: Fighter, time: number, dt: number) => void) | void;
+}
+
+const ease = (p: number) => 1 - (1 - p) * (1 - p);
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+
+/**
+ * A Roblox-style block figure: head, torso, two arms, two legs, each on a
+ * pivot. Faces +Z; its right hand is on -X. Looks attach parts to the pivots.
+ */
+export class Rig {
+  root = new THREE.Group();
+  body = new THREE.Group();
+  torso: THREE.Mesh;
+  head = new THREE.Group();
+  armL = new THREE.Group();
+  armR = new THREE.Group();
+  legL = new THREE.Group();
+  legR = new THREE.Group();
+  handL = new THREE.Group();
+  handR = new THREE.Group();
+  ring: THREE.Mesh;
+  skinMats: THREE.MeshStandardMaterial[] = [];
+  flashMats: THREE.MeshStandardMaterial[] = [];
+  baseScale: number;
+  /** Extra size multiplier a look may drive (a transformation). */
+  grow = 1;
+  private phase = 0;
+  private spin = 0;
+  private koT = 0;
+  private onUpdate: ((f: Fighter, time: number, dt: number) => void) | void;
+  private pose = { ax: 0, az: 0, bx: 0, bz: 0, lx: 0, rx: 0, lean: 0, twist: 0, lift: 0, headX: 0 };
+
+  constructor(look: LookDef) {
+    this.baseScale = look.scale;
+    const skin = plastic(look.skin);
+    this.skinMats.push(skin);
+
+    const faceTex = canvasTexture(128, (ctx, s) => {
+      ctx.fillStyle = hex(look.skin);
+      ctx.fillRect(0, 0, s, s);
+      look.face(ctx, s);
+    });
+    const faceMat = plastic(0xffffff, { map: faceTex });
+    const headMesh = box(0.62, 0.62, 0.62, [skin, skin, skin, skin, faceMat, skin], 0, 0.31, 0);
+    this.head.position.set(0, 2.0, 0);
+    this.head.add(headMesh);
+
+    const torsoMat = plastic(look.torso);
+    let chestMat: THREE.MeshStandardMaterial = torsoMat;
+    if (look.chest) {
+      const paint = look.chest;
+      chestMat = plastic(0xffffff, {
+        map: canvasTexture(128, (ctx, s) => {
+          ctx.fillStyle = hex(look.torso);
+          ctx.fillRect(0, 0, s, s);
+          paint(ctx, s);
+        }),
+      });
+    }
+    this.torso = box(1, 1, 0.5, [torsoMat, torsoMat, torsoMat, torsoMat, chestMat, torsoMat], 0, 1.5, 0);
+
+    let armMat = plastic(look.arms);
+    if (look.sleeve) {
+      const paint = look.sleeve;
+      armMat = plastic(0xffffff, {
+        map: canvasTexture(128, (ctx, s) => {
+          ctx.fillStyle = hex(look.arms);
+          ctx.fillRect(0, 0, s, s);
+          paint(ctx, s);
+        }),
+      });
+    }
+    if (look.arms === look.skin) this.skinMats.push(armMat);
+    const legMat = plastic(look.legs);
+
+    this.armR.position.set(-0.75, 2.0, 0);
+    this.armR.add(box(0.5, 1, 0.5, armMat, 0, -0.5, 0));
+    this.handR.position.set(0, -0.95, 0);
+    this.armR.add(this.handR);
+
+    this.armL.position.set(0.75, 2.0, 0);
+    this.armL.add(box(0.5, 1, 0.5, armMat, 0, -0.5, 0));
+    this.handL.position.set(0, -0.95, 0);
+    this.armL.add(this.handL);
+
+    this.legR.position.set(-0.25, 1.0, 0);
+    this.legR.add(box(0.5, 1, 0.5, legMat, 0, -0.5, 0));
+    this.legL.position.set(0.25, 1.0, 0);
+    this.legL.add(box(0.5, 1, 0.5, legMat, 0, -0.5, 0));
+
+    this.body.add(this.torso, this.head, this.armL, this.armR, this.legL, this.legR);
+    this.root.add(this.body);
+
+    this.ring = new THREE.Mesh(
+      new THREE.RingGeometry(0.85, 1.05, 32),
+      new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85, depthWrite: false, toneMapped: false }),
+    );
+    this.ring.rotation.x = -Math.PI / 2;
+    this.ring.position.y = 0.07;
+    this.ring.visible = false;
+    this.root.add(this.ring);
+
+    this.flashMats.push(skin, faceMat, torsoMat, chestMat, armMat, legMat);
+    // Only the six body blocks cast shadows; hair, armor and weapons would
+    // double the draw calls of the shadow pass for no visible gain.
+    const core = new Set<THREE.Object3D>();
+    this.body.traverse((o) => core.add(o));
+    this.onUpdate = look.build(this);
+    this.body.traverse((o) => {
+      if (!core.has(o)) o.castShadow = false;
+    });
+    this.root.scale.setScalar(this.baseScale);
+  }
+
+  update(f: Fighter, time: number, dt: number): void {
+    const root = this.root;
+    root.position.set(f.x, f.y, f.z);
+    root.rotation.y = f.yaw;
+    root.scale.setScalar(this.baseScale * this.grow);
+
+    const p = this.pose;
+    const moving = clamp01(f.speedNow / 6);
+    this.phase += dt * (4 + f.speedNow * 1.25);
+    const swing = Math.sin(this.phase) * moving * 0.95;
+    const breathe = Math.sin(time * 2.2 + f.id) * 0.04;
+
+    // Target pose: walk cycle first, then the action on top.
+    let ax = -swing * 0.7 + breathe; // left arm
+    let bx = swing * 0.7 - breathe; // right arm
+    let az = 0.06;
+    let bz = -0.06;
+    let lx = swing;
+    let rx = -swing;
+    let lean = moving * 0.12;
+    let twist = 0;
+    let lift = Math.abs(Math.sin(this.phase)) * moving * 0.06;
+    let headX = 0;
+    let spin = 0;
+
+    if (!f.grounded) {
+      lx = 0.35;
+      rx = -0.5;
+      ax = -0.6;
+      bx = -0.6;
+      az = 0.5;
+      bz = -0.5;
+    }
+
+    const a = f.anim;
+    const t = clamp01(a.t / a.dur);
+    switch (a.name) {
+      case "slash":
+        bx = lerp(-2.8, 0.55, ease(clamp01(t * 1.7)));
+        twist = lerp(0.45, -0.45, clamp01(t * 1.7));
+        lean = 0.18;
+        break;
+      case "slash2":
+        bx = -1.35;
+        bz = lerp(-1.3, 0.9, ease(clamp01(t * 1.6)));
+        twist = lerp(0.9, -0.9, ease(clamp01(t * 1.6)));
+        lean = 0.2;
+        break;
+      case "heavy":
+        if (t < 0.55) {
+          const w = ease(t / 0.55);
+          bx = lerp(0, -3.0, w);
+          ax = lerp(0, -2.6, w);
+          az = -0.35;
+          lean = -0.3 * w;
+        } else {
+          const w = ease(clamp01((t - 0.55) / 0.2));
+          bx = lerp(-3.0, 0.7, w);
+          ax = lerp(-2.6, 0.4, w);
+          az = -0.35;
+          lean = lerp(-0.3, 0.5, w);
+        }
+        break;
+      case "spin":
+        spin = ease(t) * Math.PI * 4;
+        bx = -0.45;
+        bz = -1.2;
+        ax = -0.3;
+        az = 1.2;
+        lean = 0.1;
+        break;
+      case "dash":
+        lean = 0.6;
+        bx = -1.25;
+        ax = 0.7;
+        lx = 0.7;
+        rx = -0.5;
+        break;
+      case "cast":
+        ax = -2.7;
+        az = 0.25;
+        lean = -0.12;
+        headX = -0.2;
+        break;
+      case "throw":
+        bx = lerp(-2.9, -0.5, ease(clamp01(t * 1.8)));
+        twist = lerp(0.5, -0.4, clamp01(t * 1.8));
+        break;
+      case "inject":
+        bx = -1.15;
+        bz = 0.95;
+        ax = -0.9;
+        az = -0.2;
+        headX = 0.25;
+        break;
+      case "ult":
+        ax = -2.8;
+        bx = -2.8;
+        az = 0.55;
+        bz = -0.55;
+        lean = -0.3;
+        headX = -0.35;
+        lift = 0.25 * Math.sin(t * Math.PI);
+        break;
+      default:
+        break;
+    }
+
+    if (f.statuses.some((s) => s.stun === true)) {
+      ax = 0.15;
+      bx = 0.15;
+      lean = 0.22;
+      headX = 0.35 + Math.sin(time * 14) * 0.08;
+      lx = 0;
+      rx = 0;
+    }
+
+    const k = 1 - Math.exp(-26 * dt);
+    p.ax = lerp(p.ax, ax, k);
+    p.bx = lerp(p.bx, bx, k);
+    p.az = lerp(p.az, az, k);
+    p.bz = lerp(p.bz, bz, k);
+    p.lx = lerp(p.lx, lx, k);
+    p.rx = lerp(p.rx, rx, k);
+    p.lean = lerp(p.lean, lean, k);
+    p.twist = lerp(p.twist, twist, k);
+    p.lift = lerp(p.lift, lift, k);
+    p.headX = lerp(p.headX, headX, k);
+    this.spin = spin;
+
+    this.armL.rotation.set(p.ax, 0, p.az);
+    this.armR.rotation.set(p.bx, 0, p.bz);
+    this.legL.rotation.x = p.lx;
+    this.legR.rotation.x = p.rx;
+    this.head.rotation.x = p.headX;
+
+    // Knocked out: fall on the back.
+    this.koT = f.dead ? Math.min(1, this.koT + dt * 2.6) : 0;
+    const fall = ease(this.koT);
+    this.body.rotation.set(p.lean * (1 - fall) - fall * 1.5, p.twist + this.spin, 0);
+    this.body.position.y = p.lift * (1 - fall) + fall * 0.3;
+
+    // White flash when hit.
+    const flash = f.hitFlash * 0.9;
+    for (const m of this.flashMats) m.emissive.setScalar(flash);
+
+    const top = f.statuses[0];
+    this.ring.visible = top !== undefined;
+    if (top) {
+      (this.ring.material as THREE.MeshBasicMaterial).color.set(top.color);
+      this.ring.rotation.z = time * 1.5;
+      const pulse = 1 + Math.sin(time * 6) * 0.06;
+      this.ring.scale.setScalar(pulse / this.grow);
+    }
+
+    if (this.onUpdate) this.onUpdate(f, time, dt);
+  }
+
+  dispose(): void {
+    this.root.traverse((o) => {
+      const mesh = o as THREE.Mesh;
+      if (!mesh.isMesh) return;
+      mesh.geometry.dispose();
+      const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+      for (const m of mats) {
+        const map = (m as THREE.MeshStandardMaterial).map;
+        if (map) map.dispose();
+        m.dispose();
+      }
+    });
+  }
+}
