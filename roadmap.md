@@ -7,4 +7,4 @@ Detalhes das etapas: memória `feature/atualizacao-etapas.md`. Estilo: memória 
 - [x] Etapa 2: ajustes nos personagens (sem mexer no Bruce nem na Draella), Guts de volta e Wanheada reformulada.
 - [x] Etapa 4: modo Arcade com a torre Arcanium, chefes Brunj, Misty e Lúcifer, desafiante misterioso e Kryde desbloqueável.
 - [ ] Etapa 3 (o que falta): Yukio, Valefor e Inosuke (aguarda o usuário pedir; o Kryde já existe).
-- [ ] Modo Online: aguarda o usuário decidir entre salas por código ou fila rápida, e se terá ranking.
+- [ ] Modo Online: salas privadas por código, contas de jogadores e ranking de vitórias (escolhas confirmadas; implementação pendente).
