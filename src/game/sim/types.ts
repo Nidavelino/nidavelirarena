@@ -30,6 +30,8 @@ export interface Status {
   drain?: number;
   /** While active the fighter cannot use abilities. */
   silence?: boolean;
+  /** While active, the next hit from an enemy is cancelled and this runs instead. */
+  counter?: (world: World, f: Fighter, src: Fighter) => void;
   /** Runs when the status runs out on a living fighter. */
   onEnd?: (world: World, f: Fighter) => void;
 }
@@ -111,6 +113,12 @@ export interface CharacterDef {
   basic: BasicAttackDef;
   /** Slots 1 to 5; the fifth is the ultimate, charged by dealing damage. */
   abilities: [AbilityDef, AbilityDef, AbilityDef, AbilityDef, AbilityDef];
+  /** Bots hold this distance instead of closing to melee. */
+  keepRange?: number;
+  /** Life bars shown in the HUD (a boss with a second phase). */
+  lives?: number;
+  /** Runs when the last hit point is gone; return true to stay in the fight. */
+  onLastHit?: (world: World, f: Fighter) => boolean;
   /** Runs when the fighter enters and at every round start. */
   onSpawn?: (world: World, f: Fighter) => void;
 }
@@ -232,6 +240,8 @@ export interface World {
   phaseT: number;
   round: number;
   roundTime: number;
+  /** Seconds a round lasts. */
+  roundLength: number;
   wins: [number, number];
   winsNeeded: number;
   /** Team that won the last round, -1 for a draw. */

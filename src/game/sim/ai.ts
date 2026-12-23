@@ -3,7 +3,7 @@ import { canCast, hasStatus, isStunned, nearestEnemy } from "./world";
 
 export type Difficulty = "facil" | "normal" | "dificil";
 
-interface Tuning {
+export interface Tuning {
   /** Seconds between decisions. */
   react: number;
   /** Chance to use a ready ability at each decision. */
@@ -38,8 +38,8 @@ function pickAbility(world: World, f: Fighter, dist: number): number {
 }
 
 /** Writes each bot's intent for this step. Call before `step`. */
-export function thinkBots(world: World, dt: number, difficulty: Difficulty): void {
-  const tune = AI_TUNING[difficulty];
+export function thinkBots(world: World, dt: number, difficulty: Difficulty | Tuning): void {
+  const tune = typeof difficulty === "string" ? AI_TUNING[difficulty] : difficulty;
   for (const f of world.fighters) {
     if (!f.isBot) continue;
     const it = f.intent;
@@ -58,7 +58,9 @@ export function thinkBots(world: World, dt: number, difficulty: Difficulty): voi
     const nx = dx / dist;
     const nz = dz / dist;
     const ai = f.ai;
-    const reach = f.def.basic.range * 0.85;
+    const hit = f.def.basic.range * 0.85;
+    // A ranged bot holds its distance; the others close to melee.
+    const reach = f.def.keepRange ?? hit;
 
     ai.thinkT -= dt;
     ai.modeT -= dt;
@@ -66,7 +68,7 @@ export function thinkBots(world: World, dt: number, difficulty: Difficulty): voi
       ai.thinkT = tune.react * (0.7 + world.rng() * 0.6);
       ai.attack = false;
       if (world.rng() < tune.skill) it.ability = pickAbility(world, f, dist);
-      if (it.ability < 0 && dist <= reach + 0.4 && world.rng() < tune.attack) ai.attack = true;
+      if (it.ability < 0 && f.def.basic.damage > 0 && dist <= hit + 0.4 && world.rng() < tune.attack) ai.attack = true;
 
       if (ai.modeT <= 0) {
         const hurt = f.hp / f.maxHp < 0.35 && !hasStatus(f, "wolf");
@@ -101,6 +103,9 @@ export function thinkBots(world: World, dt: number, difficulty: Difficulty): voi
     } else if (dist > reach * 0.8) {
       it.mx = nx + sx * 0.15;
       it.mz = nz + sz * 0.15;
+    } else if (f.def.keepRange !== undefined && dist < reach * 0.5) {
+      it.mx = -nx * 0.9 + sx * 0.5;
+      it.mz = -nz * 0.9 + sz * 0.5;
     } else {
       it.mx = 0;
       it.mz = 0;

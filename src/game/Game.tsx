@@ -1,14 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { CHALLENGER, challengerMatch, createRun, floorMatch, type ArcadeRun } from "./arcade";
 import { Sfx } from "./audio";
 import GameCanvas from "./scene/GameCanvas";
 import { CHARACTERS } from "./sim/characters";
 import { GameSession, type MatchConfig } from "./session";
-import { Hud } from "./ui/Hud";
+import { ArcadeResult, ChallengerAlert, TowerSelect } from "./ui/Arcade";
+import { Hud, type ArcadeHud } from "./ui/Hud";
 import { Home } from "./ui/Home";
 import { GraphicsGuard } from "./ui/GraphicsGuard";
 import { Menu } from "./ui/Menu";
 import { VersusScreen } from "./scene/VersusScreen";
 import { setSettings, useSettings } from "./settings";
+import { getUnlocks, unlock } from "./unlocks";
 
 const TOUCH_LOOK = 1.7;
 
@@ -18,7 +21,10 @@ function Match() {
   const [config, setConfig] = useState<MatchConfig>({ player: "claire", enemy: "guts", difficulty: "normal" });
   const [session, setSession] = useState<GameSession | null>(null);
   const [ready, setReady] = useState(false);
-  const [screen, setScreen] = useState<"home" | "select" | "versus">("home");
+  const [screen, setScreen] = useState<"home" | "select" | "versus" | "arcade-select" | "tower" | "alert" | "result">("home");
+  /** The tower climb in progress, if any. */
+  const [run, setRun] = useState<ArcadeRun | null>(null);
+  const [result, setResult] = useState<"tower" | "unlock">("tower");
   const settings = useSettings();
   const muted = !settings.sound;
   const [touch, setTouch] = useState(() => window.matchMedia("(pointer: coarse)").matches);
@@ -67,6 +73,22 @@ function Match() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Development only: /?arcade=claire,9 opens a tower floor (0 to 9); /?arcade=claire,kryde the challenger.
+  useEffect(() => {
+    if (!import.meta.env.DEV) return;
+    const [player, floor] = (new URLSearchParams(window.location.search).get("arcade") ?? "").split(",");
+    if (!player || !(player in CHARACTERS)) return;
+    if (floor === CHALLENGER) {
+      start(challengerMatch(player));
+      return;
+    }
+    const climb = { ...createRun(player), stage: Math.min(9, Math.max(0, Number(floor) || 0)) };
+    setRun(climb);
+    start(floorMatch(climb));
+    // Only on first load.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const onReady = useCallback(() => setReady(true), []);
 
   useEffect(() => {
@@ -81,11 +103,86 @@ function Match() {
     setScreen("versus");
   };
 
+  const leaveArcade = () => {
+    setRun(null);
+    setSession(null);
+    setScreen("home");
+  };
+
+  // After a tower fight is won: the next floor, the challenger, or the end.
+  const arcadeWin = () => {
+    const kind = config.arcade?.kind;
+    if (kind === "challenger") {
+      setResult("unlock");
+      setSession(null);
+      setScreen("result");
+    } else if (kind === "final" || !run) {
+      setSession(null);
+      if (getUnlocks().includes(CHALLENGER)) {
+        setResult("tower");
+        setScreen("result");
+      } else setScreen("alert");
+    } else {
+      const next = { ...run, stage: run.stage + 1 };
+      setRun(next);
+      versus(floorMatch(next));
+    }
+  };
+
   if (!session) {
-    if (screen === "home") return <Home onDuel={() => setScreen("select")} />;
+    if (screen === "home") return <Home onDuel={() => setScreen("select")} onArcade={() => setScreen("arcade-select")} />;
     if (screen === "versus") return <VersusScreen config={config} onDone={() => start(config)} />;
+    if (screen === "arcade-select") {
+      return (
+        <Menu
+          mode="arcade"
+          initial={config}
+          onStart={(cfg) => {
+            setConfig(cfg);
+            setScreen("tower");
+          }}
+          onBack={() => setScreen("home")}
+        />
+      );
+    }
+    if (screen === "tower") {
+      return (
+        <TowerSelect
+          onPick={() => {
+            const climb = createRun(config.player);
+            setRun(climb);
+            versus(floorMatch(climb));
+          }}
+          onBack={() => setScreen("arcade-select")}
+        />
+      );
+    }
+    if (screen === "alert") {
+      return (
+        <ChallengerAlert
+          onFight={() => versus(challengerMatch(config.player))}
+          onLeave={() => {
+            setResult("tower");
+            setScreen("result");
+          }}
+        />
+      );
+    }
+    if (screen === "result") return <ArcadeResult kind={result} onDone={leaveArcade} />;
     return <Menu initial={config} onStart={versus} onBack={() => setScreen("home")} />;
   }
+  const kind = config.arcade?.kind;
+  const arcade: ArcadeHud | undefined = config.arcade
+    ? {
+        short: config.arcade.short,
+        winTitle: kind === "final" ? "Torre conquistada" : kind === "challenger" ? "Desafiante derrotado" : "Vitória alcançada",
+        winLabel: kind === "floor" ? "Próxima luta" : "Continuar",
+        onWin: arcadeWin,
+        onRetry: () => versus(config),
+        onQuit: leaveArcade,
+        ...(kind === "challenger" ? { onVictory: () => unlock(CHALLENGER) } : {}),
+      }
+    : undefined;
   const input = session.input;
 
   return (
@@ -130,6 +227,7 @@ function Match() {
           setSession(null);
           setScreen("select");
         }}
+        {...(arcade ? { arcade } : {})}
       />
       {!ready && (
         <div className="menu-sky absolute inset-0 flex items-center justify-center">

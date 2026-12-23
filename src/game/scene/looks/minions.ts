@@ -165,3 +165,32 @@ export const totodileLook: LookDef = {
     };
   },
 };
+
+/** Misty's ship: a small hull of light that hovers and shoots. */
+export const naveLook: LookDef = {
+  ...blank,
+  scale: 1,
+  build(rig) {
+    const g = creature(rig);
+    const hull = plastic(0xe7e5e4, { metalness: 0.7 });
+    const dark = plastic(0x27272a);
+    const light = glow(0xfef08a);
+    const ship = new THREE.Group();
+    ship.position.y = 1.1;
+    ship.add(box(0.9, 0.42, 2.2, hull), box(0.5, 0.3, 0.9, dark, 0, 0.3, 0.2), box(0.3, 0.1, 0.5, light, 0, 0.42, 0.45));
+    const nose = new THREE.Mesh(new THREE.ConeGeometry(0.4, 0.9, 4), hull);
+    nose.rotation.x = Math.PI / 2; nose.rotation.z = Math.PI / 4; nose.position.z = 1.5; ship.add(nose);
+    for (const side of [-1, 1]) {
+      const wing = box(1.3, 0.08, 0.9, hull, side * 1.0, -0.05, -0.3);
+      wing.rotation.z = side * -0.18; ship.add(wing);
+      ship.add(box(0.12, 0.12, 0.9, dark, side * 1.55, -0.16, 0.1), box(0.08, 0.08, 0.1, light, side * 1.55, -0.16, 0.6));
+      ship.add(box(0.28, 0.28, 0.2, light, side * 0.3, 0, -1.15));
+    }
+    g.add(ship);
+    return (f, time) => {
+      ship.position.y = 1.1 + Math.sin(time * 3 + f.id) * 0.12;
+      ship.rotation.z = Math.sin(time * 2) * 0.08 + Math.min(0.3, f.speedNow * 0.03) * Math.sin(time * 1.3);
+      light.emissiveIntensity = 1.4 + Math.sin(time * 16) * 0.5;
+    };
+  },
+};

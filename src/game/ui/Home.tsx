@@ -46,7 +46,7 @@ const MODES: { id: Panel | "duel"; label: string }[] = [
 ];
 
 /** First screen: a black screen, the title and four words. */
-export function Home({ onDuel }: { onDuel: () => void }) {
+export function Home({ onDuel, onArcade }: { onDuel: () => void; onArcade: () => void }) {
   const [panel, setPanel] = useState<Panel>("modes");
   return (
     <div className="menu-sky fixed inset-0 overflow-y-auto">
@@ -59,7 +59,7 @@ export function Home({ onDuel }: { onDuel: () => void }) {
         {panel === "modes" ? (
           <nav aria-label="Modos de jogo" className="flex flex-col">
             {MODES.map((m) => (
-              <button key={m.id} type="button" onClick={() => (m.id === "duel" ? onDuel() : setPanel(m.id))} className="mode-button px-4 py-4 text-center font-display text-xl">
+              <button key={m.id} type="button" onClick={() => (m.id === "duel" ? onDuel() : m.id === "arcade" ? onArcade() : setPanel(m.id))} className="mode-button px-4 py-4 text-center font-display text-xl">
                 {m.label}
               </button>
             ))}
@@ -71,10 +71,9 @@ export function Home({ onDuel }: { onDuel: () => void }) {
                 <ArrowLeft className="size-4" aria-hidden />
                 Voltar
               </button>
-              <h2 className="truncate font-display text-2xl uppercase tracking-widest text-primary">{panel === "arcade" ? "Arcade" : panel === "online" ? "Online" : "Configurações"}</h2>
+              <h2 className="truncate font-display text-2xl uppercase tracking-widest text-primary">{panel === "online" ? "Online" : "Configurações"}</h2>
             </div>
             {panel === "settings" && <SettingsPanel />}
-            {panel === "arcade" && <p className="text-sm text-muted-foreground">As torres ainda estão seladas. Em breve.</p>}
             {panel === "online" && <p className="text-sm text-muted-foreground">Em breve.</p>}
           </section>
         )}

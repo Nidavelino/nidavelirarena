@@ -470,3 +470,40 @@ body {
     animation: none;
   }
 }
+
+/* Arcade: tower cards and the challenger alert. */
+.tower-card {
+  transition: border-color 0.15s, transform 0.15s;
+}
+.tower-card:not(:disabled):hover,
+.tower-card:not(:disabled):focus-visible {
+  border-color: var(--primary);
+  transform: translateY(-3px);
+  outline: none;
+}
+.alert-band {
+  background: var(--primary);
+  animation: alert-flash 0.7s steps(2, jump-none) infinite;
+}
+.challenger-shadow {
+  background: radial-gradient(circle at 50% 40%, oklch(0.2 0.005 80), var(--ink) 70%);
+  box-shadow: 0 0 40px oklch(0.8 0.105 88 / 25%);
+  animation: versus-in 0.9s ease-out both;
+}
+@keyframes alert-flash {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.35;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .alert-band,
+  .challenger-shadow {
+    animation: none;
+  }
+  .tower-card {
+    transition: none;
+  }
+}

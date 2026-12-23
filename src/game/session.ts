@@ -1,6 +1,6 @@
 import { Sfx } from "./audio";
 import { Input } from "./input";
-import { thinkBots, type Difficulty } from "./sim/ai";
+import { thinkBots, type Difficulty, type Tuning } from "./sim/ai";
 import { getCharacter } from "./sim/characters";
 import type { Fighter, GameEvent, World } from "./sim/types";
 import { createWorld, step } from "./sim/world";
@@ -9,6 +9,14 @@ export interface MatchConfig {
   player: string;
   enemy: string;
   difficulty: Difficulty;
+  /** Bot skill for this fight; overrides `difficulty` (arcade floors). */
+  tuning?: Tuning;
+  /** Rounds to win the match; 2 when omitted. */
+  winsNeeded?: number;
+  /** Seconds per round. */
+  roundTime?: number;
+  /** Set on tower fights. */
+  arcade?: { label: string; short: string; kind: "floor" | "final" | "challenger" };
 }
 
 // Camera feel.
@@ -59,6 +67,8 @@ export class GameSession {
       p1: getCharacter(config.player),
       p2: getCharacter(config.enemy),
       seed: Math.floor(Math.random() * 1e9),
+      ...(config.winsNeeded !== undefined ? { winsNeeded: config.winsNeeded } : {}),
+      ...(config.roundTime !== undefined ? { roundTime: config.roundTime } : {}),
     });
     const [p, e] = this.world.fighters;
     if (!p || !e) throw new Error("World has no fighters");
@@ -109,7 +119,7 @@ export class GameSession {
 
     const combatDt = this.hitStop > 0 ? dt * 0.16 : dt;
     this.hitStop = Math.max(0, this.hitStop - dt);
-    thinkBots(world, combatDt, this.config.difficulty);
+    thinkBots(world, combatDt, this.config.tuning ?? this.config.difficulty);
     step(world, combatDt);
     p.intent.ability = -1;
 

@@ -83,6 +83,10 @@ const VERSUS_POSE: Record<string, Stance> = {
   ember: { bx: -2.9, bz: -0.2, ax: -0.8, az: 0.3, lean: -0.15, headX: -0.2 },
   bruce: { ax: -1.2, az: -0.7, bx: -1.2, bz: 0.7, headX: -0.05 },
   draella: { ax: -1.5, az: -0.1, bx: -1.4, bz: 0.9, twist: 0.6 },
+  kryde: { bx: -1.3, bz: 0.2, ax: -0.2, az: 0.25, twist: 0.4, headX: 0.12 },
+  brunj: { bx: -2.5, bz: -0.5, ax: -0.4, az: 0.7, lean: -0.12, twist: 0.25 },
+  misty: { ax: -1.5, az: -0.1, bx: -1.3, bz: 0.8, twist: -0.55, headX: -0.1 },
+  lucifer: { ax: -0.9, az: 1.1, bx: -0.9, bz: -1.1, headX: -0.25, lean: -0.15 },
 };
 
 const ease = (p: number) => 1 - (1 - p) * (1 - p);
@@ -248,6 +252,10 @@ export class Rig {
       case "ember": ax = -0.9; bx = -0.9; lean += 0.08; break;
       case "bruce": bx = -0.6; ax = -0.6; headX = -0.05; break;
       case "draella": ax = -0.7; az = -0.2; twist = 0.15; break;
+      case "kryde": bx = -0.5; az = 0.15; headX = 0.08; break;
+      case "brunj": bx = -0.9 + swing * 0.25; bz = -0.35; lean += 0.08; break;
+      case "misty": ax = -0.7; az = -0.2; twist = -0.15; break;
+      case "lucifer": az = 0.3; bz = -0.3; headX = -0.12; lean -= 0.05; break;
     }
 
     if (!f.grounded) {

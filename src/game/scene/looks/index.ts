@@ -3,7 +3,9 @@ import { claireLook } from "./claire";
 import { gutsLook } from "./guts";
 import { severinoLook } from "./severino";
 import { wanheadaLook } from "./wanheada";
-import { bocasLook, diaboLook, houndLook, totodileLook } from "./minions";
+import { bocasLook, diaboLook, houndLook, naveLook, totodileLook } from "./minions";
+import { brunjLook, luciferLook, mistyLook } from "./bosses";
+import { krydeLook } from "./kryde";
 import { zahirLook } from "./zahir";
 import { darkkanoLook } from "./darkkano";
 import { johnLook } from "./john";
@@ -27,6 +29,11 @@ export const LOOKS: Record<string, LookDef> = {
   ember: emberLook,
   bruce: bruceLook,
   draella: draellaLook,
+  kryde: krydeLook,
+  brunj: brunjLook,
+  misty: mistyLook,
+  lucifer: luciferLook,
+  nave: naveLook,
 };
 
 export function getLook(id: string): LookDef {

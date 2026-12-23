@@ -45,3 +45,7 @@ use the editor.
 - The look of the whole image (how muted, how dark, the vignette) is graded in the `ToonPass` shader, which keeps colors brighter than white vivid; arena and character materials stay lit normally. Why: one place restyles every screen, and spell effects stay readable against a muted world.
 - Menu and HUD colors and fonts come only from the tokens in `src/styles.css`. Why: a change of visual direction is a token change, not a hunt through components.
 - Device preferences (sound, outlines, shake, image quality) live in `src/game/settings.ts` and are read through `useSettings`/`getSettings`. Why: the menu, the preview, the versus screen and the fight share them without prop drilling.
+
+- Tower bosses are ordinary `CharacterDef`s listed in `BOSSES` (`sim/characters/index.ts`) with their versus text in `BOSS_ENTRIES`; they never enter `ROSTER`. Why: bosses reuse the whole fight engine and stay out of the character select.
+- A tower is data in `src/game/arcade.ts` (the ladder, each floor's bot tuning, the `MatchConfig.arcade` label); `Game.tsx` only moves between screens and the HUD reads `ArcadeHud`. Why: a new tower is added without touching the fight.
+- A fighter won in a tower is `locked` in the roster and opened through `src/game/unlocks.ts`. Why: the select, the alert and the fight agree on who is available.

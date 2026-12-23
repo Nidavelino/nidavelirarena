@@ -37,6 +37,8 @@ export interface WorldConfig {
   p2: CharacterDef;
   seed?: number;
   winsNeeded?: number;
+  /** Seconds per round; ROUND_TIME when omitted. */
+  roundTime?: number;
 }
 
 function makeFighter(world: World, def: CharacterDef, team: number, isBot: boolean, x: number, z: number, yaw: number): Fighter {
@@ -105,7 +107,8 @@ export function createWorld(cfg: WorldConfig): World {
     phase: "countdown",
     phaseT: COUNTDOWN,
     round: 1,
-    roundTime: ROUND_TIME,
+    roundTime: cfg.roundTime ?? ROUND_TIME,
+    roundLength: cfg.roundTime ?? ROUND_TIME,
     wins: [0, 0],
     winsNeeded: cfg.winsNeeded ?? 2,
     roundWinner: -1,
@@ -134,6 +137,7 @@ function resetRound(world: World): void {
     f.y = 0;
     f.yaw = f.spawn.yaw;
     f.vx = f.vy = f.vz = 0;
+    f.maxHp = f.def.maxHp;
     f.hp = f.maxHp;
     f.cds = [0, 0, 0, 0, 0];
     f.basicCd = 0;
@@ -149,7 +153,7 @@ function resetRound(world: World): void {
     f.def.onSpawn?.(world, f);
   }
   world.round += 1;
-  world.roundTime = ROUND_TIME;
+  world.roundTime = world.roundLength;
   world.phase = "countdown";
   world.phaseT = COUNTDOWN;
   emit(world, { type: "phase", phase: "countdown" });
@@ -293,6 +297,14 @@ export interface DamageOpts {
 /** The one place hit points go down. Returns the damage actually dealt. */
 export function damage(world: World, src: Fighter | null, target: Fighter, amount: number, opts: DamageOpts = {}): number {
   if (target.dead || world.phase !== "fight") return 0;
+  if (src && src !== target && src.team !== target.team && !opts.raw) {
+    const guard = target.statuses.find((s) => s.counter !== undefined);
+    if (guard?.counter) {
+      target.statuses = target.statuses.filter((s) => s !== guard);
+      guard.counter(world, target, src);
+      return 0;
+    }
+  }
   const m = src ? mods(src) : null;
   const scaled = amount * (m && !opts.raw ? m.damage : 1) * mods(target).resist;
   const dealt = Math.min(target.hp, scaled);
@@ -355,7 +367,7 @@ export function damage(world: World, src: Fighter | null, target: Fighter, amoun
     color: opts.color ?? src?.def.color ?? 0xffffff,
   });
 
-  if (target.hp <= 0.0001) {
+  if (target.hp <= 0.0001 && !target.def.onLastHit?.(world, target)) {
     target.hp = 0;
     target.dead = true;
     target.dash = null;

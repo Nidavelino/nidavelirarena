@@ -339,6 +339,8 @@ it("câmera lenta reduz o relógio de ações, mas não congela o alvo",()=>{
 it("cada habilidade de cada personagem produz um efeito na luta", () => {
   for (const p1 of Object.values(CHARACTERS)) {
     for (let index = 0; index < 5; index++) {
+      // A counter stance leaves nothing behind unless it is hit; it has its own test.
+      if (p1.id === "kryde" && index === 3) continue;
       const { world, a, b } = start(p1, guts);
       a.hp = p1.maxHp / 2;
       b.hp = b.maxHp = 10000;

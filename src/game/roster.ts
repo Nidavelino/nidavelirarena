@@ -6,6 +6,8 @@ export interface RosterEntry {
   /** What they say on the versus screen. */
   quote: string;
   playable: boolean;
+  /** Hidden in the select until won in a tower (see unlocks.ts). */
+  locked?: boolean;
   skin: string;
   hair: string;
   eyes: string;
@@ -22,5 +24,17 @@ export const ROSTER: RosterEntry[] = [
   { id: "john", name: "John", title: "O Avatar", quote: "Os quatro elementos respondem a mim.", playable: true, skin: "#f1d9c5", hair: "#15151a", eyes: "#3b82f6", outfit: "#2f5f8f" },
   { id: "ember", name: "Ember", title: "Prodígio do Fogo", quote: "Eu vou queimar mais forte que todos!", playable: true, skin: "#f1d9c5", hair: "#15151a", eyes: "#22c55e", outfit: "#c2410c" },
   { id: "bruce", name: "Bruce", title: "O Veterano", quote: "Já enterrei gente melhor que você.", playable: true, skin: "#eccfb6", hair: "#6b4226", eyes: "#3f2a1a", outfit: "#4b5563" },
+  { id: "kryde", name: "Kryde", title: "\"Ghost\", Senhor do Tempo", quote: "Você já perdeu. Só não chegou lá ainda.", playable: true, locked: true, skin: "#e6cdb8", hair: "#0d0d10", eyes: "#c9a66b", outfit: "#1f1b1a" },
   { id: "draella", name: "Draella", title: "A Arqueira Perdida", quote: "Minhas flechas nunca erram o caminho.", playable: true, skin: "#f3dcc8", hair: "#c2410c", eyes: "#166534", outfit: "#3f5a36" },
 ];
+
+/** Tower bosses: never in the select, but they pose on the versus screen. */
+export const BOSS_ENTRIES: RosterEntry[] = [
+  { id: "brunj", name: "Brunj", title: "O Pirata do Luar", quote: "Todo tesouro tem um preço. O seu é o pescoço.", playable: false, skin: "#4f8f3d", hair: "#1c1917", eyes: "#fde68a", outfit: "#6b2222" },
+  { id: "misty", name: "Misty", title: "A Arqueira da Luz", quote: "Você nem vai ver de onde veio.", playable: false, skin: "#f1e2d6", hair: "#0b0b10", eyes: "#0a0a0a", outfit: "#2b2a3a" },
+  { id: "lucifer", name: "Lúcifer", title: "O Anjo Caído", quote: "Ajoelhe-se diante da primeira luz.", playable: false, skin: "#f1ddcc", hair: "#dc143c", eyes: "#fbbf24", outfit: "#f4f1ea" },
+];
+
+export function entryOf(id: string): RosterEntry | undefined {
+  return ROSTER.find((r) => r.id === id) ?? BOSS_ENTRIES.find((r) => r.id === id);
+}

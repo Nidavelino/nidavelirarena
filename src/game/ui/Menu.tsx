@@ -6,6 +6,7 @@ import type { Difficulty } from "../sim/ai";
 import { getCharacter } from "../sim/characters";
 import { abilityIcon } from "./icons";
 import { CharacterPreview } from "../scene/CharacterPreview";
+import { useUnlocks } from "../unlocks";
 
 const DIFFICULTIES: { id: Difficulty; label: string }[] = [
   { id: "facil", label: "Fácil" },
@@ -49,17 +50,21 @@ function NamePlate({ id, align }: { id: string; align: "left" | "right" }) {
   );
 }
 
-/** Character select: you on the left, the roster in the middle, your rival on the right. */
-export function Menu({ initial, onStart, onBack }: { initial: MatchConfig; onStart: (cfg: MatchConfig) => void; onBack: () => void }) {
+/** Character select: you on the left, the roster in the middle, your rival on the right. In arcade there is no rival to pick. */
+export function Menu({ initial, onStart, onBack, mode = "duel" }: { initial: MatchConfig; onStart: (cfg: MatchConfig) => void; onBack: () => void; mode?: "duel" | "arcade" }) {
+  const unlocked = useUnlocks();
+  const open = (r: RosterEntry) => r.playable && (r.locked !== true || unlocked.includes(r.id));
+  const playable = ROSTER.filter(open);
+  const valid = (id: string, not?: string) => (playable.some((r) => r.id === id) && id !== not ? id : (playable.find((r) => r.id !== not)?.id ?? id));
+  const arcade = mode === "arcade";
   const [cue, setCue] = useState(0);
   const [paused, setPaused] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-  const [player, setPlayer] = useState(initial.player);
-  const [enemy, setEnemy] = useState(initial.enemy);
+  const [player, setPlayer] = useState(() => valid(initial.player));
+  const [enemy, setEnemy] = useState(() => valid(initial.enemy, valid(initial.player)));
   const [picking, setPicking] = useState<"p1" | "p2">("p1");
   const [difficulty, setDifficulty] = useState<Difficulty>(initial.difficulty);
   const wide = useWide();
   const def = getCharacter(player);
-  const playable = ROSTER.filter((r) => r.playable);
   const enemyEntry = ROSTER.find((r) => r.id === enemy);
 
   const pick = (id: string) => {
@@ -92,7 +97,7 @@ export function Menu({ initial, onStart, onBack }: { initial: MatchConfig; onSta
             <ArrowLeft className="size-4" aria-hidden />
             Modos
           </button>
-          <h1 className="truncate text-center font-display text-lg uppercase tracking-[0.3em] text-muted-foreground sm:text-xl">Escolha de lutador</h1>
+          <h1 className="truncate text-center font-display text-lg uppercase tracking-[0.3em] text-muted-foreground sm:text-xl">{arcade ? "Arcade" : "Escolha de lutador"}</h1>
           <span className="w-20" aria-hidden />
         </header>
 
@@ -131,28 +136,34 @@ export function Menu({ initial, onStart, onBack }: { initial: MatchConfig; onSta
 
           {/* The roster. */}
           <section aria-label="Lutadores" className="order-1 mx-auto flex w-full max-w-md flex-col gap-3 lg:order-2 lg:w-44">
-            <div className="flex">
-              {tab("p1", "Você")}
-              {tab("p2", "Rival")}
-            </div>
+            {arcade ? (
+              <p className="border-b border-primary px-2 py-2 text-center font-display text-xs uppercase tracking-[0.2em] text-primary">Seu lutador</p>
+            ) : (
+              <div className="flex">
+                {tab("p1", "Você")}
+                {tab("p2", "Rival")}
+              </div>
+            )}
             <div className="grid grid-cols-5 gap-2 lg:grid-cols-2">
               {ROSTER.map((r) => {
                 const p1 = r.id === player;
-                const p2 = r.id === enemy;
+                const p2 = !arcade && r.id === enemy;
+                const can = open(r);
+                const secret = r.locked === true && !can;
                 return (
                   <button
                     key={r.id}
                     type="button"
-                    disabled={!r.playable}
+                    disabled={!can}
                     aria-pressed={picking === "p1" ? p1 : p2}
-                    aria-label={r.playable ? r.name : `${r.name} (em breve)`}
-                    title={r.name}
+                    aria-label={secret ? "Lutador bloqueado" : can ? r.name : `${r.name} (em breve)`}
+                    title={secret ? "Bloqueado" : r.name}
                     data-p1={p1}
                     data-p2={p2}
                     onClick={() => pick(r.id)}
-                    className={`portrait flex aspect-square items-center justify-center ${r.playable ? "" : "opacity-40"}`}
+                    className={`portrait flex aspect-square items-center justify-center ${can ? "" : "opacity-50"}`}
                   >
-                    <BlockHead entry={r} size={wide ? 68 : 48} />
+                    {secret ? <span className="font-display text-2xl text-muted-foreground" aria-hidden>?</span> : <BlockHead entry={r} size={wide ? 68 : 48} />}
                     {p1 && <span className="portrait-tag left-0 bg-primary">P1</span>}
                     {p2 && <span className="portrait-tag right-0 bg-ember">P2</span>}
                   </button>
@@ -162,8 +173,13 @@ export function Menu({ initial, onStart, onBack }: { initial: MatchConfig; onSta
           </section>
 
           {/* Your rival. */}
-          <section aria-label="Rival" className="order-3 flex min-w-0 flex-col gap-3">
-            {wide ? (
+          <section aria-label={arcade ? "Torres" : "Rival"} className="order-3 flex min-w-0 flex-col gap-3">
+            {arcade ? (
+              <div className="panel flex flex-col gap-2 p-4">
+                <h3 className="font-display text-xs uppercase tracking-[0.2em] text-muted-foreground">Modo Arcade</h3>
+                <p className="text-sm leading-snug text-foreground/90">Suba uma torre com um só lutador. Cada luta é uma rodada, e a vida volta cheia depois de cada vitória.</p>
+              </div>
+            ) : wide ? (
               <CharacterPreview id={enemy} cue={0} paused={paused} idle />
             ) : (
               enemyEntry && (
@@ -173,8 +189,8 @@ export function Menu({ initial, onStart, onBack }: { initial: MatchConfig; onSta
                 </div>
               )
             )}
-            {wide && <NamePlate id={enemy} align="right" />}
-            <div className="panel flex flex-col gap-3 p-3">
+            {wide && !arcade && <NamePlate id={enemy} align="right" />}
+            {!arcade && <div className="panel flex flex-col gap-3 p-3">
               <h3 className="font-display text-xs uppercase tracking-[0.2em] text-muted-foreground">Dificuldade</h3>
               <div className="flex gap-2">
                 {DIFFICULTIES.map((d) => (
@@ -189,13 +205,13 @@ export function Menu({ initial, onStart, onBack }: { initial: MatchConfig; onSta
                   </button>
                 ))}
               </div>
-            </div>
+            </div>}
             <button
               type="button"
               onClick={() => onStart({ player, enemy, difficulty })}
-              className="border border-primary bg-primary/10 px-6 py-4 font-display text-2xl uppercase tracking-[0.3em] text-primary transition hover:bg-primary/20 active:bg-primary/30"
+              className="border border-primary bg-primary/10 px-6 py-4 font-display text-xl uppercase tracking-[0.25em] text-primary transition sm:text-2xl hover:bg-primary/20 active:bg-primary/30"
             >
-              Lutar
+              {arcade ? "Escolher torre" : "Lutar"}
             </button>
           </section>
         </div>

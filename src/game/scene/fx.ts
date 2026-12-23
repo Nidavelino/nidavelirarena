@@ -284,6 +284,28 @@ export class Fx {
       g.add(this.part(this.solid(0x12001f, 1), p.radius * 2, 1.7, 0.25), this.part(this.solid(0x9333ea, 1.2), p.radius * 2.1, 1.8, 0.08, 0, 0, -0.15));
       return { object: g, update: (pr, _t, fx) => fx.sparks(pr.x, pr.y, pr.z, 0x9333ea, 2, 5, 0.4) };
     },
+    lightarrow: this.shot(0xfff3b0, 0.1, 0.1, 1.6, 1),
+    lightlance: this.shot(0xfff3b0, 0.3, 0.3, 3.2, 2),
+    moonwave: (p) => {
+      // A crescent of moonlight standing on its edge.
+      const g = new THREE.Group();
+      g.add(this.part(this.solid(0x60a5fa, 2.2), p.radius * 2, 1.9, 0.14), this.part(this.solid(0xdbeafe, 2.6), p.radius * 1.5, 1.5, 0.1, 0, 0, 0.12), this.part(this.glow(0x60a5fa), p.radius * 2.4, 2.3, 0.3, 0, 0, -0.2));
+      return { object: g, update: (pr, _t, fx) => fx.sparks(pr.x, pr.y, pr.z, 0x93c5fd, 2, 5, 0.4) };
+    },
+    sandorb: (p) => {
+      const g = new THREE.Group();
+      const core = new THREE.Mesh(this.geo.sphere, this.solid(0x120e0b, 1));
+      core.scale.setScalar(p.radius * 0.75);
+      const shell = new THREE.Mesh(this.geo.sphere, this.glow(0xc9a66b));
+      shell.scale.setScalar(p.radius * 1.15);
+      g.add(core, shell);
+      return { object: g, update: (pr, time, fx) => { shell.scale.setScalar(pr.radius * (1.1 + Math.sin(time * 9) * 0.12)); fx.sparks(pr.x, pr.y, pr.z, 0xc9a66b, 2, 3, 0.5); } };
+    },
+    sandbeam: () => {
+      const g = new THREE.Group();
+      g.add(this.part(this.solid(0x120e0b, 1), 0.34, 0.34, 4.5), this.part(this.solid(0xc9a66b, 2.2), 0.1, 0.1, 4.8), this.part(this.glow(0xc9a66b), 0.6, 0.6, 4.2));
+      return { object: g, update: (pr, _t, fx) => fx.sparks(pr.x, pr.y, pr.z, 0xc9a66b, 3, 4, 0.4) };
+    },
     orb: (p) => {
       const g = new THREE.Group();
       const core = new THREE.Mesh(this.geo.sphere, this.shared.orbCore);
@@ -526,6 +548,124 @@ export class Fx {
           hoop.rotation.z = time * 2;
           head.position.z = 1.4 * k + Math.sin(time * 5) * 0.15;
           jaw.rotation.x = 0.3 + Math.sin(time * 9) * 0.25;
+        },
+      };
+    },
+    meteor: (z) => {
+      // A ring on the ground that closes as the rock comes down from the sky.
+      const g = new THREE.Group();
+      const mark = new THREE.Mesh(this.geo.hoop, this.glow(0xff7a1a));
+      mark.rotation.x = -Math.PI / 2; mark.position.y = 0.1; mark.scale.setScalar(z.radius);
+      const aim = new THREE.Mesh(this.geo.hoop, this.solid(0xff7a1a, 2.2));
+      aim.rotation.x = -Math.PI / 2; aim.position.y = 0.12;
+      const rock = new THREE.Group();
+      rock.add(this.part(this.solid(0x2a1a12, 1), 1.5, 1.5, 1.5), this.part(this.solid(0xff7a1a, 2.4), 1.0, 1.0, 1.0, 0.3, 0.3, 0.3), this.part(this.glow(0xffc233), 1.1, 5, 1.1, 0, 3.4, 0));
+      g.add(mark, aim, rock);
+      return {
+        object: g,
+        update: (zn, time) => {
+          const k = Math.min(1, (zn.dur - zn.life) / zn.interval);
+          aim.scale.setScalar(Math.max(0.05, zn.radius * (1 - k)));
+          rock.visible = k < 1;
+          rock.position.set((1 - k) * 6, 0.8 + (1 - k) * 34, 0);
+          rock.rotation.set(time * 3, time * 2, 0);
+          mark.rotation.z = time;
+        },
+      };
+    },
+    rift: () => {
+      // An upright tear in the air with a blade of moonlight coming through.
+      const g = new THREE.Group();
+      const inner = new THREE.Group();
+      inner.position.y = 1.6;
+      const hoop = new THREE.Mesh(this.geo.hoop, this.glow(0x60a5fa));
+      hoop.scale.set(1.1, 1.9, 1);
+      const hole = new THREE.Mesh(this.geo.disc, this.solid(0x030712, 1));
+      hole.scale.set(0.9, 1.6, 1); hole.position.z = -0.04;
+      const sword = this.part(this.solid(0x93c5fd, 2.4), 0.12, 0.4, 2.2, 0, 0, 0.6);
+      inner.add(hoop, hole, sword);
+      g.add(inner);
+      return {
+        object: g,
+        update: (zn, time) => {
+          const k = Math.min(1, zn.life / 0.25, (zn.dur - zn.life) / 0.2);
+          inner.scale.setScalar(0.01 + k);
+          hoop.rotation.z = Math.sin(time * 6) * 0.1;
+          sword.position.z = -1 + Math.min(1, (zn.dur - zn.life) / 0.5) * 2.2;
+        },
+      };
+    },
+    riftmark: (z) => {
+      const g = new THREE.Group();
+      const outer = new THREE.Mesh(this.geo.hoop, this.glow(0x60a5fa));
+      outer.rotation.x = -Math.PI / 2; outer.position.y = 0.1; outer.scale.setScalar(z.radius);
+      const hole = new THREE.Mesh(this.geo.disc, this.solid(0x030712, 1));
+      hole.rotation.x = -Math.PI / 2; hole.position.y = 0.09;
+      const inner = new THREE.Mesh(this.geo.hoop, this.solid(0x93c5fd, 2.2));
+      inner.rotation.x = -Math.PI / 2; inner.position.y = 0.13;
+      g.add(outer, hole, inner);
+      return {
+        object: g,
+        update: (zn, time) => {
+          const k = 1 - zn.life / zn.dur;
+          hole.scale.setScalar(Math.max(0.05, zn.radius * 0.8 * k));
+          inner.scale.setScalar(Math.max(0.05, zn.radius * (1 - k)));
+          outer.rotation.z = time * 1.5;
+        },
+      };
+    },
+    skyportal: (z) => {
+      // A great portal high above; only a faint ring shows where it rains.
+      const g = new THREE.Group();
+      const edge = new THREE.Mesh(this.geo.hoop, this.glow(0x60a5fa));
+      edge.rotation.x = -Math.PI / 2; edge.position.y = 0.08; edge.scale.setScalar(z.radius);
+      const sky = new THREE.Group();
+      sky.position.y = 30;
+      const rim = new THREE.Mesh(this.geo.hoop, this.solid(0x60a5fa, 2.4));
+      rim.rotation.x = Math.PI / 2; rim.scale.setScalar(z.radius * 1.25);
+      const hole = new THREE.Mesh(this.geo.disc, this.solid(0x030712, 1));
+      hole.rotation.x = Math.PI / 2; hole.position.y = 0.2; hole.scale.setScalar(z.radius * 1.05);
+      const core = new THREE.Mesh(this.geo.disc, this.solid(0xff7a1a, 1.6));
+      core.rotation.x = Math.PI / 2; core.position.y = 0.1; core.scale.setScalar(z.radius * 0.4);
+      sky.add(rim, hole, core);
+      g.add(edge, sky);
+      return {
+        object: g,
+        update: (zn, time) => {
+          const k = Math.min(1, zn.life / 0.6, (zn.dur - zn.life) / 0.6);
+          sky.scale.setScalar(0.01 + k);
+          rim.rotation.z = time * 0.8;
+          edge.rotation.z = -time * 0.4;
+          core.scale.setScalar(zn.radius * (0.35 + Math.sin(time * 4) * 0.06));
+        },
+      };
+    },
+    firepillar: (z) => {
+      // A mark that glows, then a column of fire.
+      const g = new THREE.Group();
+      const mark = new THREE.Mesh(this.geo.hoop, this.glow(0xff652d));
+      mark.rotation.x = -Math.PI / 2; mark.position.y = 0.1; mark.scale.setScalar(z.radius);
+      const fill = new THREE.Mesh(this.geo.disc, this.solid(0xff652d, 1.6));
+      fill.rotation.x = -Math.PI / 2; fill.position.y = 0.11;
+      const column = new THREE.Group();
+      const outer = new THREE.Mesh(this.geo.funnel, this.flame(0xff7a1a));
+      outer.scale.set(z.radius * 0.8, 9, z.radius * 0.8); outer.position.y = 4.5;
+      const inner = new THREE.Mesh(this.geo.funnel, this.flame(0xffc233));
+      inner.scale.set(z.radius * 0.45, 10, z.radius * 0.45); inner.position.y = 5;
+      column.add(outer, inner);
+      g.add(mark, fill, column);
+      return {
+        object: g,
+        update: (zn, time) => {
+          const age = zn.dur - zn.life;
+          const k = Math.min(1, age / zn.interval);
+          fill.scale.setScalar(Math.max(0.05, zn.radius * k));
+          fill.visible = k < 1;
+          column.visible = k >= 1;
+          column.scale.set(1, Math.max(0.05, Math.min(1, (age - zn.interval) / 0.12)) * Math.min(1, zn.life / 0.2 + 0.05), 1);
+          outer.rotation.y = time * 8;
+          inner.rotation.y = -time * 11;
+          mark.rotation.z = time * 2;
         },
       };
     },

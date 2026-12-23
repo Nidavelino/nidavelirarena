@@ -15,6 +15,9 @@ interface FighterSnap {
   hp: number;
   maxHp: number;
   ult: number;
+  /** Life bars in all, and how many are left counting this one. */
+  lives: number;
+  livesLeft: number;
   statuses: { kind: string; label: string; color: string; t: number }[];
 }
 
@@ -22,6 +25,7 @@ interface Snap {
   phase: Phase;
   phaseT: number;
   roundTime: number;
+  roundLength: number;
   round: number;
   wins: [number, number];
   winsNeeded: number;
@@ -46,6 +50,8 @@ function snapFighter(f: Fighter): FighterSnap {
     hp: f.hp,
     maxHp: f.maxHp,
     ult: f.ult,
+    lives: f.def.lives ?? 1,
+    livesLeft: f.vars["phase"] === 2 ? 1 : (f.def.lives ?? 1),
     statuses: f.statuses.map((s) => ({ kind: s.kind, label: s.label, color: s.color, t: s.t })),
   };
 }
@@ -64,6 +70,7 @@ function snapshot(s: GameSession): Snap {
     phase: w.phase,
     phaseT: w.phaseT,
     roundTime: w.roundTime,
+    roundLength: w.roundLength,
     round: w.round,
     wins: [w.wins[0], w.wins[1]],
     winsNeeded: w.winsNeeded,
@@ -91,6 +98,13 @@ function Bar({ f, wins, winsNeeded, flip, testId }: { f: FighterSnap; wins: numb
             <span key={i} className={`size-2 rotate-45 border border-primary/70 ${i < wins ? "bg-primary" : "bg-transparent"}`} />
           ))}
         </span>
+        {f.lives > 1 && (
+          <span className="flex gap-1" aria-label={`Barras de vida: ${f.livesLeft} de ${f.lives}`} data-testid={`${testId}-lives`}>
+            {Array.from({ length: f.lives }, (_, i) => (
+              <span key={i} className={`h-1.5 w-4 border border-health ${i < f.livesLeft ? "bg-health" : "bg-transparent"}`} />
+            ))}
+          </span>
+        )}
         <span className="ml-auto text-[11px] leading-none text-muted-foreground" style={flip ? { marginLeft: 0, marginRight: "auto" } : undefined}>{Math.ceil(f.hp)}</span>
       </div>
       <div
@@ -292,7 +306,20 @@ function TouchControls({ session, snap }: { session: GameSession; snap: Snap }) 
   );
 }
 
-export function Hud({ session, touch, muted, onMute, onRematch, onMenu }: { session: GameSession; touch: boolean; muted: boolean; onMute: () => void; onRematch: () => void; onMenu: () => void }) {
+/** What the end of a tower fight offers instead of a rematch. */
+export interface ArcadeHud {
+  /** Shown where the round number goes. */
+  short: string;
+  winTitle: string;
+  winLabel: string;
+  onWin: () => void;
+  onRetry: () => void;
+  onQuit: () => void;
+  /** Runs once, the moment the fight is won. */
+  onVictory?: () => void;
+}
+
+export function Hud({ session, touch, muted, onMute, onRematch, onMenu, arcade }: { session: GameSession; touch: boolean; muted: boolean; onMute: () => void; onRematch: () => void; onMenu: () => void; arcade?: ArcadeHud }) {
   const [snap, setSnap] = useState(() => snapshot(session));
   useEffect(() => {
     setSnap(snapshot(session));
@@ -301,6 +328,12 @@ export function Hud({ session, touch, muted, onMute, onRematch, onMenu }: { sess
   }, [session]);
 
   const won = snap.matchWinner === 0;
+  const victory = useRef(arcade?.onVictory);
+  victory.current = arcade?.onVictory;
+  const finished = snap.phase === "matchEnd" && won;
+  useEffect(() => {
+    if (finished) victory.current?.();
+  }, [finished]);
   const count = Math.ceil(snap.phaseT);
   const small = "pointer-events-auto flex size-9 items-center justify-center rounded-full border border-foreground/25 bg-background/50 text-foreground/80";
   const roundText = snap.roundWinner === -1 ? "Empate" : snap.roundWinner === 0 ? "Inimigo abatido" : "Você morreu";
@@ -311,7 +344,7 @@ export function Hud({ session, touch, muted, onMute, onRematch, onMenu }: { sess
       <div className="flex items-start gap-2 px-3 pt-[calc(env(safe-area-inset-top)+0.6rem)] sm:gap-4 sm:px-6">
         <Bar f={snap.p} wins={snap.wins[0]} winsNeeded={snap.winsNeeded} flip={false} testId="hp-player" />
         <div className="flex shrink-0 flex-col items-center">
-          <span className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Rodada {snap.round}</span>
+          <span className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">{arcade ? arcade.short : `Rodada ${snap.round}`}</span>
           <span className="font-display text-2xl leading-none text-primary sm:text-3xl">{Math.ceil(snap.roundTime)}</span>
         </div>
         <Bar f={snap.e} wins={snap.wins[1]} winsNeeded={snap.winsNeeded} flip testId="hp-enemy" />
@@ -341,11 +374,11 @@ export function Hud({ session, touch, muted, onMute, onRematch, onMenu }: { sess
       {snap.phase === "countdown" && (
         <div className="absolute inset-x-0 top-[16%] text-center">
           <p key={count} className="pop souls-text text-5xl text-primary sm:text-7xl">
-            {count > 3 ? `Rodada ${snap.round}` : count}
+            {count > 3 ? (arcade ? arcade.short : `Rodada ${snap.round}`) : count}
           </p>
         </div>
       )}
-      {snap.phase === "fight" && snap.roundTime > 88.8 && (
+      {snap.phase === "fight" && snap.roundTime > snap.roundLength - 1.2 && (
         <div className="absolute inset-x-0 top-[16%] text-center">
           <p className="pop souls-text text-5xl text-primary sm:text-7xl">Lute</p>
         </div>
@@ -386,17 +419,25 @@ export function Hud({ session, touch, muted, onMute, onRematch, onMenu }: { sess
           <div className="souls-band w-full px-4 py-10 text-center">
             {snap.phase === "matchEnd" ? (
               <>
-                <h2 className={`souls-text text-4xl sm:text-6xl ${won ? "text-primary" : "text-destructive"}`}>{won ? "Vitória alcançada" : "Você morreu"}</h2>
+                <h2 className={`souls-text text-4xl sm:text-6xl ${won ? "text-primary" : "text-destructive"}`}>{won ? (arcade?.winTitle ?? "Vitória alcançada") : "Você morreu"}</h2>
                 <p className="mt-3 text-sm italic text-muted-foreground">
                   {snap.p.name} {snap.wins[0]} × {snap.wins[1]} {snap.e.name}
                 </p>
                 <div className="mx-auto mt-6 flex w-full max-w-xs flex-col gap-2">
-                  <button type="button" onClick={onRematch} className={line}>
-                    Revanche
-                  </button>
-                  <button type="button" onClick={onMenu} className={line}>
-                    Trocar personagem
-                  </button>
+                  {arcade && won ? (
+                    <button type="button" onClick={arcade.onWin} className={line}>
+                      {arcade.winLabel}
+                    </button>
+                  ) : (
+                    <>
+                      <button type="button" onClick={arcade ? arcade.onRetry : onRematch} className={line}>
+                        {arcade ? "Tentar de novo" : "Revanche"}
+                      </button>
+                      <button type="button" onClick={arcade ? arcade.onQuit : onMenu} className={line}>
+                        {arcade ? "Abandonar a torre" : "Trocar personagem"}
+                      </button>
+                    </>
+                  )}
                 </div>
               </>
             ) : (
@@ -406,8 +447,8 @@ export function Hud({ session, touch, muted, onMute, onRematch, onMenu }: { sess
                   <button type="button" onClick={() => (session.paused = false)} className={line}>
                     Continuar
                   </button>
-                  <button type="button" onClick={onMenu} className={line}>
-                    Sair da luta
+                  <button type="button" onClick={arcade ? arcade.onQuit : onMenu} className={line}>
+                    {arcade ? "Abandonar a torre" : "Sair da luta"}
                   </button>
                 </div>
               </>
