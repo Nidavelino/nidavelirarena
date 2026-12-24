@@ -1,9 +1,10 @@
 import { box, plastic, type LookDef } from "../rig";
-import { belt, boots, costume, eyes, glow, hair } from "./helpers";
+import { belt, blade, boots, costume, eyes, glow, hair } from "./helpers";
+
 
 export const emberLook: LookDef = {
   frame: "slender",
-  scale: 0.84,
+  scale: 0.9,
   skin: 0xf1d9c5,
   torso: 0x16161b,
   arms: 0xf1d9c5,
@@ -103,17 +104,8 @@ export const emberLook: LookDef = {
     // Brilho de fogo nas mãos
     const fire = glow(0xf97316);
     for (const hand of [rig.handL, rig.handR]) hand.add(box(0.46, 0.22, 0.46, fire, 0, 0.06, 0));
-
-    /// Espada Preta fixa na mão direita (visível o tempo todo)
-    const bladeMat = plastic(0x0f0f14);
-    const edgeGlow = glow(0x3f3f46);
-    const hiltMat = plastic(0x271a14);
-
-    const swordPommel = box(0.14, 0.14, 0.1, steel, 0, 0.02, -0.22);
-    const swordHandle = box(0.1, 0.1, 0.48, hiltMat, 0, 0.02, 0.05);
-    const swordGuard = box(0.46, 0.14, 0.1, steel, 0, 0.02, 0.3);
-    const swordBlade = box(0.14, 0.06, 1.85, bladeMat, 0, 0.02, 1.26);
-    const swordTip = box(0.1, 0.05, 0.28, edgeGlow, 0, 0.02, 2.3);
+// Espada Preta na mão direita (mesma pegada do Darkkano)
+rig.handR.add(blade(0x0f0f14, 2.0, 0.13));
 
     rig.handR.add(swordPommel, swordHandle, swordGuard, swordBlade, swordTip);
 
@@ -134,7 +126,8 @@ export const emberLook: LookDef = {
       for (const j of jets) {
         j.visible = fly;
         j.scale.y = 0.7 + Math.sin(time * 22) * 0.25;
-      }
-    };
+    edgeGlow.emissiveIntensity = 0.25 + level * 0.65 + charging * 0.9;
+edgeGlow.emissive.setHex(level > 0 || charging > 0 ? 0xf97316 : 0x3f3f46);
+
   },
 };
