@@ -1,4 +1,4 @@
-import { box, metal, plastic, type LookDef } from "../rig";
+import { box, plastic, type LookDef } from "../rig";
 import { belt, boots, costume, eyes, glow, hair } from "./helpers";
 
 export const emberLook: LookDef = {
