@@ -1,5 +1,19 @@
 import type { CharacterDef, Fighter, World } from "../types";
-import { addStatus, after, burn, damage, emit, enemiesOf, explode, face, setAnim, spawnProjectile, spawnZone, startDash, tierOf } from "../world";
+import {
+  addStatus,
+  after,
+  burn,
+  damage,
+  emit,
+  enemiesOf,
+  explode,
+  face,
+  setAnim,
+  spawnProjectile,
+  spawnZone,
+  startDash,
+  tierOf,
+} from "../world";
 
 const FIRE = 0xf97316;
 /** Seconds of holding for the strongest Superaquecimento. */
@@ -31,8 +45,14 @@ export const ember: CharacterDef = {
   color: FIRE,
   maxHp: 95,
   speed: 7.8,
-  defense: { kind: "dodge", name: "Desvio de Fogo", description: "Um jato de fogo o joga para o lado, fora do golpe.", anim: "dash", color: 0xf97316 },
-  basic: { name: "Punho de Fogo", damage: 9, range: 2.7, arc: 1.2, cooldown: 0.42, hitDelay: 0.12, kb: 3, anim: "slash" },
+  defense: {
+    kind: "dodge",
+    name: "Desvio de Fogo",
+    description: "Um jato de fogo o joga para o lado, fora do golpe.",
+    anim: "dash",
+    color: 0xf97316,
+  },
+  basic: { name: "Espada", damage: 9, range: 3.1, arc: 1.4, cooldown: 0.42, hitDelay: 0.12, kb: 3, anim: "slash" },
   abilities: [
     {
       id: "bola-de-fogo",
@@ -53,7 +73,8 @@ export const ember: CharacterDef = {
             damage: 9,
             life: 1,
             height: 1.3 - f.y,
-            onExpire: (w, p) => explode(w, f, p.team, p.x, p.z, { radius: 3.2, damage: 9, kb: 6, color: FIRE, kind: "ring" }),
+            onExpire: (w, p) =>
+              explode(w, f, p.team, p.x, p.z, { radius: 3.2, damage: 9, kb: 6, color: FIRE, kind: "ring" }),
           });
         });
       },
@@ -94,7 +115,8 @@ export const ember: CharacterDef = {
     {
       id: "superaquecimento",
       name: "Superaquecimento",
-      description: "Segure para o corpo ferver: quanto mais tempo carregando, maior o bônus de dano (de 25% a 75%) e mais ele dura.",
+      description:
+        "Segure para o corpo ferver: quanto mais tempo carregando, maior o bônus de dano (de 25% a 75%) e mais ele dura.",
       icon: "thermometer",
       cooldown: 14,
       ai: { type: "buff", range: 12 },
@@ -106,8 +128,23 @@ export const ember: CharacterDef = {
         tiers: ["Morno", "Quente", "Fervendo"],
         release(world, f, p) {
           setAnim(f, "ult", 0.4);
-          addStatus(f, { kind: "overheat", label: "Superaquecimento", color: "#fb923c", t: 5 + 4 * p, damage: overheatBonus(p), stacks: 1 + tierOf(p, 3) });
-          emit(world, { type: "burst", x: f.x, y: 0, z: f.z, radius: 3 + 3 * p, color: FIRE, kind: p > 0.66 ? "blast" : "ring" });
+          addStatus(f, {
+            kind: "overheat",
+            label: "Superaquecimento",
+            color: "#fb923c",
+            t: 5 + 4 * p,
+            damage: overheatBonus(p),
+            stacks: 1 + tierOf(p, 3),
+          });
+          emit(world, {
+            type: "burst",
+            x: f.x,
+            y: 0,
+            z: f.z,
+            radius: 3 + 3 * p,
+            color: FIRE,
+            kind: p > 0.66 ? "blast" : "ring",
+          });
         },
       },
     },
