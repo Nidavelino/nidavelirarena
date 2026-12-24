@@ -115,8 +115,6 @@ export const emberLook: LookDef = {
       const level = f.statuses.find((s) => s.kind === "overheat")?.stacks ?? 0;
       const charging = f.charging?.index === 3 ? f.charging.t : 0;
       fire.emissiveIntensity = 1.2 + level * 1.1 + charging * 1.6 + Math.sin(time * 14) * 0.35;
-      edgeGlow.emissiveIntensity = 0.25 + level * 0.65 + charging * 0.9;
-      edgeGlow.emissive.setHex(level > 0 || charging > 0 ? 0xf97316 : 0x3f3f46);
       const hot = level > 0 || charging > 0 ? Math.min(1, level / 3 + charging / 2) : 0;
       for (const m of rig.skinMats) m.emissive.setRGB(hot * 0.5, hot * 0.14, 0);
       const fly = f.statuses.some((s) => s.kind === "voo");
