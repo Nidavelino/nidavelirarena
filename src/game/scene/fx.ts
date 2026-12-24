@@ -72,10 +72,24 @@ export class Fx {
     orbShell: Object.assign(additive(new THREE.Color(0.25, 0.8, 1.4)), { opacity: 0.4 }),
     mistDisc: new THREE.MeshBasicMaterial({ color: 0xb01238, transparent: true, opacity: 0.4, depthWrite: false }),
     mistPuff: new THREE.MeshBasicMaterial({ color: 0xffb3c4, transparent: true, opacity: 0.09, depthWrite: false }),
-    shard: new THREE.MeshStandardMaterial({ color: 0x7a1030, emissive: 0xff2d55, emissiveIntensity: 1.4, roughness: 0.2, transparent: true, opacity: 0.9 }),
+    shard: new THREE.MeshStandardMaterial({
+      color: 0x7a1030,
+      emissive: 0xff2d55,
+      emissiveIntensity: 1.4,
+      roughness: 0.2,
+      transparent: true,
+      opacity: 0.9,
+    }),
     generic: new THREE.MeshBasicMaterial({ color: new THREE.Color(2.5, 2.5, 2.5), toneMapped: false }),
     metal: new THREE.MeshStandardMaterial({ color: 0x9ca3af, metalness: 0.8, roughness: 0.3 }),
-    ice: new THREE.MeshStandardMaterial({ color: 0xbfefff, emissive: 0x38bdf8, emissiveIntensity: 0.5, roughness: 0.15, transparent: true, opacity: 0.85 }),
+    ice: new THREE.MeshStandardMaterial({
+      color: 0xbfefff,
+      emissive: 0x38bdf8,
+      emissiveIntensity: 0.5,
+      roughness: 0.15,
+      transparent: true,
+      opacity: 0.85,
+    }),
     hide: new THREE.MeshStandardMaterial({ color: 0x5a1010, roughness: 0.6 }),
   };
   private mats = new Map<string, THREE.MeshBasicMaterial>();
@@ -150,12 +164,27 @@ export class Fx {
       const body = this.solid(color, 1.1);
       const pale = this.solid(0xe2e8f0, 1.2);
       if (shape === "shark") {
-        g.add(this.part(body, 0.7, 0.7, 2.4), this.part(body, 0.1, 0.6, 0.6, 0, 0.6, 0), this.part(body, 0.1, 0.8, 0.4, 0, 0.1, -1.4), this.part(pale, 0.6, 0.12, 0.7, 0, -0.3, 0.9));
+        g.add(
+          this.part(body, 0.7, 0.7, 2.4),
+          this.part(body, 0.1, 0.6, 0.6, 0, 0.6, 0),
+          this.part(body, 0.1, 0.8, 0.4, 0, 0.1, -1.4),
+          this.part(pale, 0.6, 0.12, 0.7, 0, -0.3, 0.9),
+        );
       } else if (shape === "jelly") {
         g.add(this.part(body, 1.4, 0.9, 1.4, 0, 0.3, 0));
-        for (const [x, z] of [[-0.4, -0.4], [0.4, -0.4], [-0.4, 0.4], [0.4, 0.4]] as const) g.add(this.part(this.glow(color), 0.14, 1.1, 0.14, x, -0.7, z));
+        for (const [x, z] of [
+          [-0.4, -0.4],
+          [0.4, -0.4],
+          [-0.4, 0.4],
+          [0.4, 0.4],
+        ] as const)
+          g.add(this.part(this.glow(color), 0.14, 1.1, 0.14, x, -0.7, z));
       } else {
-        g.add(this.part(body, 1.3, 1.1, 2.6), this.part(body, 1.7, 0.15, 0.6, 0, 0.1, -1.6), this.part(pale, 1.1, 0.3, 2.2, 0, -0.5, 0.1));
+        g.add(
+          this.part(body, 1.3, 1.1, 2.6),
+          this.part(body, 1.7, 0.15, 0.6, 0, 0.1, -1.6),
+          this.part(pale, 1.1, 0.3, 2.2, 0, -0.5, 0.1),
+        );
       }
       g.scale.setScalar(p.radius);
       return {
@@ -195,8 +224,13 @@ export class Fx {
       const blood = this.solid(0xb3122e, 1.3);
       const dark = this.solid(0x5a0a18, 1);
       const bright = this.solid(0xff2d55, 2.6);
-      g.add(this.part(dark, 1.5, 1.5, 0.5, 0, 0, -0.25), this.part(blood, 1.0, 1.0, 0.9, 0, 0, 0.2), this.part(blood, 0.6, 0.45, 0.6, 0, -0.05, 0.85));
-      for (const x of [-0.26, 0.26]) g.add(this.part(bright, 0.16, 0.12, 0.06, x, 0.2, 0.67), this.part(dark, 0.3, 0.3, 0.2, x * 1.9, 0.62, -0.1));
+      g.add(
+        this.part(dark, 1.5, 1.5, 0.5, 0, 0, -0.25),
+        this.part(blood, 1.0, 1.0, 0.9, 0, 0, 0.2),
+        this.part(blood, 0.6, 0.45, 0.6, 0, -0.05, 0.85),
+      );
+      for (const x of [-0.26, 0.26])
+        g.add(this.part(bright, 0.16, 0.12, 0.06, x, 0.2, 0.67), this.part(dark, 0.3, 0.3, 0.2, x * 1.9, 0.62, -0.1));
       const jaw = new THREE.Group();
       jaw.position.set(0, -0.3, 0.5);
       jaw.add(this.part(blood, 0.55, 0.14, 0.7, 0, 0, 0.3));
@@ -278,20 +312,52 @@ export class Fx {
     },
     wave: (p) => {
       const g = new THREE.Group();
-      g.add(this.part(this.haze(0x3b82f6, 0.55), p.radius * 2, 1.6, 0.9, 0, -0.5, 0), this.part(this.solid(0xdbeafe, 1.6), p.radius * 2, 0.2, 0.5, 0, 0.35, 0.1));
+      g.add(
+        this.part(this.haze(0x3b82f6, 0.55), p.radius * 2, 1.6, 0.9, 0, -0.5, 0),
+        this.part(this.solid(0xdbeafe, 1.6), p.radius * 2, 0.2, 0.5, 0, 0.35, 0.1),
+      );
       return { object: g, update: (pr, _t, fx) => fx.sparks(pr.x, 0.4, pr.z, 0x7dd3fc, 3, 6, 0.4) };
     },
     blackwave: (p) => {
       const g = new THREE.Group();
-      g.add(this.part(this.solid(0x12001f, 1), p.radius * 2, 1.7, 0.25), this.part(this.solid(0x9333ea, 1.2), p.radius * 2.1, 1.8, 0.08, 0, 0, -0.15));
+      g.add(
+        this.part(this.solid(0x12001f, 1), p.radius * 2, 1.7, 0.25),
+        this.part(this.solid(0x9333ea, 1.2), p.radius * 2.1, 1.8, 0.08, 0, 0, -0.15),
+      );
       return { object: g, update: (pr, _t, fx) => fx.sparks(pr.x, pr.y, pr.z, 0x9333ea, 2, 5, 0.4) };
     },
-    lightarrow: this.shot(0xfff3b0, 0.1, 0.1, 1.6, 1),
-    lightlance: this.shot(0xfff3b0, 0.3, 0.3, 3.2, 2),
+    lightarrow: () => {
+      const g = new THREE.Group();
+      g.add(
+        this.part(this.solid(0xffffff, 2.2), 0.1, 0.1, 1.8),
+        this.part(this.glow(0xfff3b0), 0.24, 0.24, 1.6, 0, 0, -0.1),
+      );
+      return {
+        object: g,
+        update: (pr, _t, fx) => fx.sparks(pr.x, pr.y, pr.z, 0xfff3b0, 2, 5, 0.35),
+      };
+    },
+    lightlance: () => {
+      const g = new THREE.Group();
+      g.add(
+        this.part(this.solid(0xffffff, 2.6), 0.18, 0.18, 3.8),
+        this.part(this.solid(0xfff3b0, 2.0), 0.32, 0.32, 3.4, 0, 0, -0.1),
+        this.part(this.glow(0xfde047), 0.56, 0.56, 3.0, 0, 0, -0.2),
+      );
+      return {
+        object: g,
+        update: (pr, _t, fx) => fx.sparks(pr.x, pr.y, pr.z, 0xfef08a, 4, 6, 0.35),
+      };
+    },
+
     moonwave: (p) => {
       // A crescent of moonlight standing on its edge.
       const g = new THREE.Group();
-      g.add(this.part(this.solid(0x60a5fa, 2.2), p.radius * 2, 1.9, 0.14), this.part(this.solid(0xdbeafe, 2.6), p.radius * 1.5, 1.5, 0.1, 0, 0, 0.12), this.part(this.glow(0x60a5fa), p.radius * 2.4, 2.3, 0.3, 0, 0, -0.2));
+      g.add(
+        this.part(this.solid(0x60a5fa, 2.2), p.radius * 2, 1.9, 0.14),
+        this.part(this.solid(0xdbeafe, 2.6), p.radius * 1.5, 1.5, 0.1, 0, 0, 0.12),
+        this.part(this.glow(0x60a5fa), p.radius * 2.4, 2.3, 0.3, 0, 0, -0.2),
+      );
       return { object: g, update: (pr, _t, fx) => fx.sparks(pr.x, pr.y, pr.z, 0x93c5fd, 2, 5, 0.4) };
     },
     sandorb: (p) => {
@@ -301,11 +367,21 @@ export class Fx {
       const shell = new THREE.Mesh(this.geo.sphere, this.glow(0xc9a66b));
       shell.scale.setScalar(p.radius * 1.15);
       g.add(core, shell);
-      return { object: g, update: (pr, time, fx) => { shell.scale.setScalar(pr.radius * (1.1 + Math.sin(time * 9) * 0.12)); fx.sparks(pr.x, pr.y, pr.z, 0xc9a66b, 2, 3, 0.5); } };
+      return {
+        object: g,
+        update: (pr, time, fx) => {
+          shell.scale.setScalar(pr.radius * (1.1 + Math.sin(time * 9) * 0.12));
+          fx.sparks(pr.x, pr.y, pr.z, 0xc9a66b, 2, 3, 0.5);
+        },
+      };
     },
     sandbeam: () => {
       const g = new THREE.Group();
-      g.add(this.part(this.solid(0x120e0b, 1), 0.34, 0.34, 4.5), this.part(this.solid(0xc9a66b, 2.2), 0.1, 0.1, 4.8), this.part(this.glow(0xc9a66b), 0.6, 0.6, 4.2));
+      g.add(
+        this.part(this.solid(0x120e0b, 1), 0.34, 0.34, 4.5),
+        this.part(this.solid(0xc9a66b, 2.2), 0.1, 0.1, 4.8),
+        this.part(this.glow(0xc9a66b), 0.6, 0.6, 4.2),
+      );
       return { object: g, update: (pr, _t, fx) => fx.sparks(pr.x, pr.y, pr.z, 0xc9a66b, 3, 4, 0.4) };
     },
     orb: (p) => {
@@ -337,30 +413,52 @@ export class Fx {
     demonseed: (z) => {
       const g = new THREE.Group();
       const ring = new THREE.Mesh(this.geo.hoop, this.glow(0xef4444));
-      ring.rotation.x = -Math.PI / 2; ring.position.y = 0.09;g.add(ring);
-      const crystal = this.part(this.solid(0x991b1b, 1), .35, .55, .35, 0, .2, 0);g.add(crystal);
-      return { object: g, update: (zn,time) => { crystal.rotation.y=time*2;crystal.scale.y=.55+(1-zn.life/zn.dur)*.9; ring.rotation.z=time; } };
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.y = 0.09;
+      g.add(ring);
+      const crystal = this.part(this.solid(0x991b1b, 1), 0.35, 0.55, 0.35, 0, 0.2, 0);
+      g.add(crystal);
+      return {
+        object: g,
+        update: (zn, time) => {
+          crystal.rotation.y = time * 2;
+          crystal.scale.y = 0.55 + (1 - zn.life / zn.dur) * 0.9;
+          ring.rotation.z = time;
+        },
+      };
     },
     icerain: (z) => {
       const g = new THREE.Group();
       const mat = this.glow(0x9be7ff);
-      const ring = new THREE.Mesh(this.geo.hoop, mat); ring.rotation.x=-Math.PI/2;ring.position.y=.1;ring.scale.setScalar(z.radius);g.add(ring);
-      const arrows = new THREE.InstancedMesh(this.geo.box, this.solid(0x9be7ff,1.3), 24);
-      arrows.frustumCulled = false; arrows.instanceMatrix.setUsage(THREE.DynamicDrawUsage); g.add(arrows);
+      const ring = new THREE.Mesh(this.geo.hoop, mat);
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.y = 0.1;
+      ring.scale.setScalar(z.radius);
+      g.add(ring);
+      const arrows = new THREE.InstancedMesh(this.geo.box, this.solid(0x9be7ff, 1.3), 24);
+      arrows.frustumCulled = false;
+      arrows.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      g.add(arrows);
       const matrix = new THREE.Matrix4();
-      const rotation = new THREE.Quaternion().setFromEuler(new THREE.Euler(0,0,-.12));
-      const position = new THREE.Vector3(); const scale = new THREE.Vector3(.11,1.3,.11);
-      return { object:g,update:(zn,time)=>{
-        const age=zn.dur-zn.life;
-        mat.opacity=.5+Math.sin(time*7)*.15;
-        arrows.visible=age>.6;
-        for(let i=0;i<24;i++) {
-          const a=i*2.399,r=zn.radius*Math.sqrt((i+.5)/24)*.92;
-          position.set(Math.sin(a)*r,7-((age*6+i*.37)%7),Math.cos(a)*r);
-          matrix.compose(position,rotation,scale);arrows.setMatrixAt(i,matrix);
-        }
-        arrows.instanceMatrix.needsUpdate=true;
-      }};
+      const rotation = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, -0.12));
+      const position = new THREE.Vector3();
+      const scale = new THREE.Vector3(0.11, 1.3, 0.11);
+      return {
+        object: g,
+        update: (zn, time) => {
+          const age = zn.dur - zn.life;
+          mat.opacity = 0.5 + Math.sin(time * 7) * 0.15;
+          arrows.visible = age > 0.6;
+          for (let i = 0; i < 24; i++) {
+            const a = i * 2.399,
+              r = zn.radius * Math.sqrt((i + 0.5) / 24) * 0.92;
+            position.set(Math.sin(a) * r, 7 - ((age * 6 + i * 0.37) % 7), Math.cos(a) * r);
+            matrix.compose(position, rotation, scale);
+            arrows.setMatrixAt(i, matrix);
+          }
+          arrows.instanceMatrix.needsUpdate = true;
+        },
+      };
     },
     mist: (z) => {
       const g = new THREE.Group();
@@ -417,7 +515,15 @@ export class Fx {
       for (let i = 0; i < 12; i++) {
         const a = (i / 12) * Math.PI * 2;
         const d = i % 3 === 0 ? 0.15 : 0.62;
-        const puff = this.part(mat, 3.4, 1.8, 3.4, Math.sin(a) * z.radius * d, 1 + (i % 3) * 0.6, Math.cos(a) * z.radius * d);
+        const puff = this.part(
+          mat,
+          3.4,
+          1.8,
+          3.4,
+          Math.sin(a) * z.radius * d,
+          1 + (i % 3) * 0.6,
+          Math.cos(a) * z.radius * d,
+        );
         g.add(puff);
         puffs.push(puff);
       }
@@ -445,7 +551,15 @@ export class Fx {
       for (let i = 0; i < 10; i++) {
         const a = i * 2.4;
         const d = z.radius * (0.2 + ((i * 37) % 70) / 100);
-        const flame = this.part(this.solid(i % 2 ? 0xff7a1a : 0xffc233, 2.2), 0.3, 1, 0.3, Math.sin(a) * d, 0.5, Math.cos(a) * d);
+        const flame = this.part(
+          this.solid(i % 2 ? 0xff7a1a : 0xffc233, 2.2),
+          0.3,
+          1,
+          0.3,
+          Math.sin(a) * d,
+          0.5,
+          Math.cos(a) * d,
+        );
         g.add(flame);
         flames.push(flame);
       }
@@ -491,7 +605,10 @@ export class Fx {
     ladder: () => {
       const g = new THREE.Group();
       const inner = new THREE.Group();
-      inner.add(this.part(this.shared.metal, 0.12, 5, 0.12, -0.5, 2.5, 0), this.part(this.shared.metal, 0.12, 5, 0.12, 0.5, 2.5, 0));
+      inner.add(
+        this.part(this.shared.metal, 0.12, 5, 0.12, -0.5, 2.5, 0),
+        this.part(this.shared.metal, 0.12, 5, 0.12, 0.5, 2.5, 0),
+      );
       for (let i = 0; i < 7; i++) inner.add(this.part(this.shared.metal, 1, 0.1, 0.1, 0, 0.5 + i * 0.65, 0));
       g.add(inner);
       return {
@@ -536,9 +653,13 @@ export class Fx {
       const hide = this.shared.hide;
       const jaw = this.part(hide, 1.2, 0.3, 1.5, 0, -0.6, 0.1);
       head.add(this.part(hide, 1.3, 1, 1.7), jaw);
-      head.add(this.part(this.solid(0xffe066, 3), 0.2, 0.16, 0.1, -0.4, 0.2, 0.86), this.part(this.solid(0xffe066, 3), 0.2, 0.16, 0.1, 0.4, 0.2, 0.86));
+      head.add(
+        this.part(this.solid(0xffe066, 3), 0.2, 0.16, 0.1, -0.4, 0.2, 0.86),
+        this.part(this.solid(0xffe066, 3), 0.2, 0.16, 0.1, 0.4, 0.2, 0.86),
+      );
       head.add(this.part(hide, 0.18, 0.7, 0.18, -0.5, 0.8, -0.5), this.part(hide, 0.18, 0.7, 0.18, 0.5, 0.8, -0.5));
-      for (let i = 0; i < 4; i++) head.add(this.part(this.solid(0xf5f5f4, 1.1), 0.12, 0.22, 0.12, -0.42 + i * 0.28, -0.38, 0.75));
+      for (let i = 0; i < 4; i++)
+        head.add(this.part(this.solid(0xf5f5f4, 1.1), 0.12, 0.22, 0.12, -0.42 + i * 0.28, -0.38, 0.75));
       head.position.set(0, 2.2, 0);
       inner.add(hoop, hole, head);
       g.add(inner);
@@ -557,11 +678,18 @@ export class Fx {
       // A ring on the ground that closes as the rock comes down from the sky.
       const g = new THREE.Group();
       const mark = new THREE.Mesh(this.geo.hoop, this.glow(0xff7a1a));
-      mark.rotation.x = -Math.PI / 2; mark.position.y = 0.1; mark.scale.setScalar(z.radius);
+      mark.rotation.x = -Math.PI / 2;
+      mark.position.y = 0.1;
+      mark.scale.setScalar(z.radius);
       const aim = new THREE.Mesh(this.geo.hoop, this.solid(0xff7a1a, 2.2));
-      aim.rotation.x = -Math.PI / 2; aim.position.y = 0.12;
+      aim.rotation.x = -Math.PI / 2;
+      aim.position.y = 0.12;
       const rock = new THREE.Group();
-      rock.add(this.part(this.solid(0x2a1a12, 1), 1.5, 1.5, 1.5), this.part(this.solid(0xff7a1a, 2.4), 1.0, 1.0, 1.0, 0.3, 0.3, 0.3), this.part(this.glow(0xffc233), 1.1, 5, 1.1, 0, 3.4, 0));
+      rock.add(
+        this.part(this.solid(0x2a1a12, 1), 1.5, 1.5, 1.5),
+        this.part(this.solid(0xff7a1a, 2.4), 1.0, 1.0, 1.0, 0.3, 0.3, 0.3),
+        this.part(this.glow(0xffc233), 1.1, 5, 1.1, 0, 3.4, 0),
+      );
       g.add(mark, aim, rock);
       return {
         object: g,
@@ -579,14 +707,24 @@ export class Fx {
       // A golden target on the ground, then a great arrow straight down from the sky.
       const g = new THREE.Group();
       const mark = new THREE.Mesh(this.geo.hoop, this.glow(0xfbbf24));
-      mark.rotation.x = -Math.PI / 2; mark.position.y = 0.1; mark.scale.setScalar(z.radius);
+      mark.rotation.x = -Math.PI / 2;
+      mark.position.y = 0.1;
+      mark.scale.setScalar(z.radius);
       const aim = new THREE.Mesh(this.geo.hoop, this.solid(0xfbbf24, 2.4));
-      aim.rotation.x = -Math.PI / 2; aim.position.y = 0.12;
+      aim.rotation.x = -Math.PI / 2;
+      aim.position.y = 0.12;
       const cross = new THREE.Group();
-      cross.add(this.part(this.solid(0xfbbf24, 2), 0.08, 0.02, 1.6, 0, 0.11, 0), this.part(this.solid(0xfbbf24, 2), 1.6, 0.02, 0.08, 0, 0.11, 0));
+      cross.add(
+        this.part(this.solid(0xfbbf24, 2), 0.08, 0.02, 1.6, 0, 0.11, 0),
+        this.part(this.solid(0xfbbf24, 2), 1.6, 0.02, 0.08, 0, 0.11, 0),
+      );
       cross.scale.setScalar(z.radius * 0.6);
       const arrow = new THREE.Group();
-      arrow.add(this.part(this.solid(0xfde68a, 2.6), 0.22, 6, 0.22, 0, 3, 0), this.part(this.solid(0xfbbf24, 2.2), 0.7, 0.9, 0.7, 0, 0.2, 0), this.part(this.glow(0xfbbf24), 0.9, 9, 0.9, 0, 5, 0));
+      arrow.add(
+        this.part(this.solid(0xfde68a, 2.6), 0.22, 6, 0.22, 0, 3, 0),
+        this.part(this.solid(0xfbbf24, 2.2), 0.7, 0.9, 0.7, 0, 0.2, 0),
+        this.part(this.glow(0xfbbf24), 0.9, 9, 0.9, 0, 5, 0),
+      );
       for (const r of [0, Math.PI / 2]) {
         const fin = this.part(this.solid(0xffffff, 2), 0.9, 1.1, 0.06, 0, 5.8, 0);
         fin.rotation.y = r;
@@ -615,7 +753,8 @@ export class Fx {
       const hoop = new THREE.Mesh(this.geo.hoop, this.glow(0x60a5fa));
       hoop.scale.set(1.1, 1.9, 1);
       const hole = new THREE.Mesh(this.geo.disc, this.solid(0x030712, 1));
-      hole.scale.set(0.9, 1.6, 1); hole.position.z = -0.04;
+      hole.scale.set(0.9, 1.6, 1);
+      hole.position.z = -0.04;
       const sword = this.part(this.solid(0x93c5fd, 2.4), 0.12, 0.4, 2.2, 0, 0, 0.6);
       inner.add(hoop, hole, sword);
       g.add(inner);
@@ -632,11 +771,15 @@ export class Fx {
     riftmark: (z) => {
       const g = new THREE.Group();
       const outer = new THREE.Mesh(this.geo.hoop, this.glow(0x60a5fa));
-      outer.rotation.x = -Math.PI / 2; outer.position.y = 0.1; outer.scale.setScalar(z.radius);
+      outer.rotation.x = -Math.PI / 2;
+      outer.position.y = 0.1;
+      outer.scale.setScalar(z.radius);
       const hole = new THREE.Mesh(this.geo.disc, this.solid(0x030712, 1));
-      hole.rotation.x = -Math.PI / 2; hole.position.y = 0.09;
+      hole.rotation.x = -Math.PI / 2;
+      hole.position.y = 0.09;
       const inner = new THREE.Mesh(this.geo.hoop, this.solid(0x93c5fd, 2.2));
-      inner.rotation.x = -Math.PI / 2; inner.position.y = 0.13;
+      inner.rotation.x = -Math.PI / 2;
+      inner.position.y = 0.13;
       g.add(outer, hole, inner);
       return {
         object: g,
@@ -652,15 +795,22 @@ export class Fx {
       // A great portal high above; only a faint ring shows where it rains.
       const g = new THREE.Group();
       const edge = new THREE.Mesh(this.geo.hoop, this.glow(0x60a5fa));
-      edge.rotation.x = -Math.PI / 2; edge.position.y = 0.08; edge.scale.setScalar(z.radius);
+      edge.rotation.x = -Math.PI / 2;
+      edge.position.y = 0.08;
+      edge.scale.setScalar(z.radius);
       const sky = new THREE.Group();
       sky.position.y = 30;
       const rim = new THREE.Mesh(this.geo.hoop, this.solid(0x60a5fa, 2.4));
-      rim.rotation.x = Math.PI / 2; rim.scale.setScalar(z.radius * 1.25);
+      rim.rotation.x = Math.PI / 2;
+      rim.scale.setScalar(z.radius * 1.25);
       const hole = new THREE.Mesh(this.geo.disc, this.solid(0x030712, 1));
-      hole.rotation.x = Math.PI / 2; hole.position.y = 0.2; hole.scale.setScalar(z.radius * 1.05);
+      hole.rotation.x = Math.PI / 2;
+      hole.position.y = 0.2;
+      hole.scale.setScalar(z.radius * 1.05);
       const core = new THREE.Mesh(this.geo.disc, this.solid(0xff7a1a, 1.6));
-      core.rotation.x = Math.PI / 2; core.position.y = 0.1; core.scale.setScalar(z.radius * 0.4);
+      core.rotation.x = Math.PI / 2;
+      core.position.y = 0.1;
+      core.scale.setScalar(z.radius * 0.4);
       sky.add(rim, hole, core);
       g.add(edge, sky);
       return {
@@ -678,14 +828,19 @@ export class Fx {
       // A mark that glows, then a column of fire.
       const g = new THREE.Group();
       const mark = new THREE.Mesh(this.geo.hoop, this.glow(0xff652d));
-      mark.rotation.x = -Math.PI / 2; mark.position.y = 0.1; mark.scale.setScalar(z.radius);
+      mark.rotation.x = -Math.PI / 2;
+      mark.position.y = 0.1;
+      mark.scale.setScalar(z.radius);
       const fill = new THREE.Mesh(this.geo.disc, this.solid(0xff652d, 1.6));
-      fill.rotation.x = -Math.PI / 2; fill.position.y = 0.11;
+      fill.rotation.x = -Math.PI / 2;
+      fill.position.y = 0.11;
       const column = new THREE.Group();
       const outer = new THREE.Mesh(this.geo.funnel, this.flame(0xff7a1a));
-      outer.scale.set(z.radius * 0.8, 9, z.radius * 0.8); outer.position.y = 4.5;
+      outer.scale.set(z.radius * 0.8, 9, z.radius * 0.8);
+      outer.position.y = 4.5;
       const inner = new THREE.Mesh(this.geo.funnel, this.flame(0xffc233));
-      inner.scale.set(z.radius * 0.45, 10, z.radius * 0.45); inner.position.y = 5;
+      inner.scale.set(z.radius * 0.45, 10, z.radius * 0.45);
+      inner.position.y = 5;
       column.add(outer, inner);
       g.add(mark, fill, column);
       return {
@@ -696,7 +851,11 @@ export class Fx {
           fill.scale.setScalar(Math.max(0.05, zn.radius * k));
           fill.visible = k < 1;
           column.visible = k >= 1;
-          column.scale.set(1, Math.max(0.05, Math.min(1, (age - zn.interval) / 0.12)) * Math.min(1, zn.life / 0.2 + 0.05), 1);
+          column.scale.set(
+            1,
+            Math.max(0.05, Math.min(1, (age - zn.interval) / 0.12)) * Math.min(1, zn.life / 0.2 + 0.05),
+            1,
+          );
           outer.rotation.y = time * 8;
           inner.rotation.y = -time * 11;
           mark.rotation.z = time * 2;
@@ -741,7 +900,15 @@ export class Fx {
       const flames: THREE.Mesh[] = [];
       for (let i = 0; i < 5; i++) {
         const a = (i / 5) * Math.PI * 2;
-        const flame = this.part(i % 2 ? this.solid(0x9333ea, 1.6) : this.solid(0x15091c, 1), 0.16, 0.5, 0.16, Math.sin(a) * z.radius * 0.45, 0.25, Math.cos(a) * z.radius * 0.45);
+        const flame = this.part(
+          i % 2 ? this.solid(0x9333ea, 1.6) : this.solid(0x15091c, 1),
+          0.16,
+          0.5,
+          0.16,
+          Math.sin(a) * z.radius * 0.45,
+          0.25,
+          Math.cos(a) * z.radius * 0.45,
+        );
         g.add(flame);
         flames.push(flame);
       }
@@ -768,7 +935,15 @@ export class Fx {
       for (let i = 0; i < 9; i++) {
         const a = (i / 9) * Math.PI * 2;
         const r = i === 0 ? 0 : 0.55;
-        const strand = this.part(i % 2 === 0 ? sheen : hairMat, i % 2 === 0 ? 0.16 : 0.5, 4.5, i % 2 === 0 ? 0.16 : 0.5, Math.sin(a) * r * (i % 2 === 0 ? 1.25 : 1), 2.25, Math.cos(a) * r * (i % 2 === 0 ? 1.25 : 1));
+        const strand = this.part(
+          i % 2 === 0 ? sheen : hairMat,
+          i % 2 === 0 ? 0.16 : 0.5,
+          4.5,
+          i % 2 === 0 ? 0.16 : 0.5,
+          Math.sin(a) * r * (i % 2 === 0 ? 1.25 : 1),
+          2.25,
+          Math.cos(a) * r * (i % 2 === 0 ? 1.25 : 1),
+        );
         strand.rotation.y = a;
         g.add(strand);
         strands.push(strand);
@@ -818,9 +993,43 @@ export class Fx {
       m.scale.setScalar(0.01);
       m.position.y = 0.5 + this.group.children.indexOf(m) * 0.05;
     }
-    const dummyP: Projectile = { id: -1, kind: "", ownerId: -1, team: 0, x: 0, y: 0, z: 0, vx: 0, vz: 1, radius: 1, damage: 0, kb: 0, life: 1, pierce: false, tickInterval: 0, tickAcc: 0, hitIds: [], color: 0xffffff };
+    const dummyP: Projectile = {
+      id: -1,
+      kind: "",
+      ownerId: -1,
+      team: 0,
+      x: 0,
+      y: 0,
+      z: 0,
+      vx: 0,
+      vz: 1,
+      radius: 1,
+      damage: 0,
+      kb: 0,
+      life: 1,
+      pierce: false,
+      tickInterval: 0,
+      tickAcc: 0,
+      hitIds: [],
+      color: 0xffffff,
+    };
     for (const build of Object.values(this.projectileViews)) this.warm.add(build(dummyP).object);
-    const dummyZ: Zone = { id: -1, kind: "", ownerId: -1, team: 0, x: 0, z: 0, yaw: 0, radius: 1, life: 1, dur: 1, interval: 1, acc: 0, color: 0xffffff, onTick: () => {} };
+    const dummyZ: Zone = {
+      id: -1,
+      kind: "",
+      ownerId: -1,
+      team: 0,
+      x: 0,
+      z: 0,
+      yaw: 0,
+      radius: 1,
+      life: 1,
+      dur: 1,
+      interval: 1,
+      acc: 0,
+      color: 0xffffff,
+      onTick: () => {},
+    };
     for (const build of Object.values(this.zoneViews)) this.warm.add(build(dummyZ).object);
     this.warm.add(new THREE.Mesh(this.geo.sphere, this.shared.generic));
     this.warm.scale.setScalar(0.02);
@@ -850,7 +1059,15 @@ export class Fx {
     return pool.find((m) => !this.pulses.some((p) => p.mesh === m)) ?? pool[0];
   }
 
-  private pulse(mesh: THREE.Mesh | undefined, kind: Pulse["kind"], color: number, dur: number, from: number, to: number, gain = 2): THREE.Mesh | undefined {
+  private pulse(
+    mesh: THREE.Mesh | undefined,
+    kind: Pulse["kind"],
+    color: number,
+    dur: number,
+    from: number,
+    to: number,
+    gain = 2,
+  ): THREE.Mesh | undefined {
     if (!mesh) return undefined;
     this.pulses = this.pulses.filter((p) => p.mesh !== mesh);
     (mesh.material as THREE.MeshBasicMaterial).color.copy(hot(color, gain));
@@ -861,7 +1078,14 @@ export class Fx {
 
   slash(x: number, y: number, z: number, yaw: number, range: number, arc: number, color: number): void {
     const full = arc >= 3;
-    const mesh = this.pulse(this.take(full ? this.fullArcs : this.arcs), "arc", color, full ? 0.32 : 0.22, range * 0.7, range * 1.08);
+    const mesh = this.pulse(
+      this.take(full ? this.fullArcs : this.arcs),
+      "arc",
+      color,
+      full ? 0.32 : 0.22,
+      range * 0.7,
+      range * 1.08,
+    );
     if (!mesh) return;
     mesh.position.set(x, y + 1.1, z);
     mesh.rotation.set(-Math.PI / 2, 0, 0);
@@ -889,7 +1113,16 @@ export class Fx {
     this.sparks(x, 1.2, z, color, 30, 11, 0.6);
   }
 
-  sparks(x: number, y: number, z: number, color: number, count: number, speed: number, life: number, gravity = 18): void {
+  sparks(
+    x: number,
+    y: number,
+    z: number,
+    color: number,
+    count: number,
+    speed: number,
+    life: number,
+    gravity = 18,
+  ): void {
     const c = hot(color, 2.4);
     for (let i = 0; i < count; i++) {
       const k = this.cursor;
@@ -1060,9 +1293,15 @@ export class Fx {
   }
 
   clear(): void {
-    for (const view of this.projectiles.values()) { this.group.remove(view.object); this.release(view.object); }
+    for (const view of this.projectiles.values()) {
+      this.group.remove(view.object);
+      this.release(view.object);
+    }
     this.projectiles.clear();
-    for (const view of this.zones.values()) { this.group.remove(view.object); this.release(view.object); }
+    for (const view of this.zones.values()) {
+      this.group.remove(view.object);
+      this.release(view.object);
+    }
     this.zones.clear();
   }
 
