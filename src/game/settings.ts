@@ -3,13 +3,22 @@ import { useSyncExternalStore } from "react";
 /** Device preferences, kept in this browser only. */
 export interface Settings {
   sound: boolean;
+  music: boolean;
+  musicVolume: number;
   quality: "alta" | "economica";
   outlines: boolean;
   shake: boolean;
 }
 
 const KEY = "aurin-settings";
-const DEFAULTS: Settings = { sound: true, quality: "alta", outlines: true, shake: true };
+const DEFAULTS: Settings = {
+  sound: true,
+  music: true,
+  musicVolume: 0.35,
+  quality: "alta",
+  outlines: true,
+  shake: true,
+};
 let current: Settings | null = null;
 const listeners = new Set<() => void>();
 
@@ -20,8 +29,11 @@ export function getSettings(): Settings {
       const raw = window.localStorage.getItem(KEY);
       if (raw) {
         const v = JSON.parse(raw) as Partial<Settings>;
+        const vol = typeof v.musicVolume === "number" ? Math.min(1, Math.max(0, v.musicVolume)) : 0.35;
         current = {
           sound: v.sound !== false,
+          music: v.music !== false,
+          musicVolume: vol,
           quality: v.quality === "economica" ? "economica" : "alta",
           outlines: v.outlines !== false,
           shake: v.shake !== false,
