@@ -65,7 +65,7 @@ export function hair(rig: Rig, color: number, length = 0.55, style: boolean | Ha
   const strands = ponytail ? 3 : long ? 7 : 5;
   const segments = long ? 5 : 3;
   for (let i = 0; i < strands; i++) {
-    const u = strands === 1 ? 0 : i / (strands - 1) - 0.5;
+    const u = i / (strands - 1) - 0.5;
     // The strands wrap around the back of the head instead of hanging in one flat row.
     const x = u * (ponytail ? 0.14 : 0.6);
     const z = ponytail ? -0.31 : -0.27 + Math.abs(u) * 0.22;

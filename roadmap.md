@@ -6,5 +6,9 @@ Detalhes das etapas: memória `feature/atualizacao-etapas.md`. Estilo: memória 
 - [x] Estética sombria (Dark Souls): paleta e menus, tela inicial, seleção no layout da referência, HUD, mensagens, arena e cores mutadas.
 - [x] Etapa 2: ajustes nos personagens (sem mexer no Bruce nem na Draella), Guts de volta e Wanheada reformulada.
 - [x] Etapa 4: modo Arcade com a torre Arcanium, chefes Brunj, Misty e Lúcifer, desafiante misterioso e Kryde desbloqueável.
-- [ ] Etapa 3 (o que falta): Yukio, Valefor e Inosuke (aguarda o usuário pedir; o Kryde já existe).
+- [x] Etapa 3: Yukio, Valefor e Inosuke; defesa/esquiva de cada lutador; arenas dos chefes.
+- [x] Bloco 1: erro de compilação corrigido, Misty com 130 de vida, Lúcifer com 100 por fase.
+- [ ] Bloco 2: novo visual do Ember (imagem enviada) e espada preta no ataque básico (aguarda o usuário pedir).
+- [ ] Bloco 3: chefe Glando, mestre do gelo (aguarda a lista de torres do usuário).
+- [ ] Bloco 4: chefes desbloqueáveis após o Lúcifer e códigos secretos (aguarda o usuário pedir).
 - [ ] Modo Online: salas privadas por código, contas de jogadores e ranking de vitórias (escolhas confirmadas; implementação pendente).

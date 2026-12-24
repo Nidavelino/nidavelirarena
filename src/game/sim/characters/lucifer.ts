@@ -5,7 +5,7 @@ const CRIMSON = 0xdc143c;
 const LIGHT = 0xfff3b0;
 const FIRE = 0xff652d;
 /** Hit points of the second life bar. */
-export const SECOND_BAR = 240;
+export const SECOND_BAR = 100;
 /** Seconds between a pillar's mark and its eruption. */
 export const PILLAR_DELAY = 0.9;
 
@@ -39,7 +39,7 @@ export const lucifer: CharacterDef = {
   name: "Lúcifer",
   title: "O Anjo Caído",
   color: CRIMSON,
-  maxHp: 200,
+  maxHp: 100,
   speed: 7.6,
   lives: 2,
   defense: { kind: "block", name: "Asas do Caído", description: "Fecha as asas à frente do corpo e barra a maior parte do dano.", anim: "guard", color: 0xdc143c },

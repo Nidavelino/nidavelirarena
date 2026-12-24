@@ -56,7 +56,7 @@ export const misty: CharacterDef = {
   name: "Misty",
   title: "A Arqueira Dourada",
   color: LIGHT,
-  maxHp: 170,
+  maxHp: 130,
   speed: 9.6,
   keepRange: 11,
   defense: { kind: "block", name: "Escudo Dourado", description: "Ergue um escudo de luz dourada que barra a maior parte do dano.", anim: "guard", color: 0xfde68a },

@@ -67,6 +67,12 @@ describe("torre Arcanium", () => {
 });
 
 describe("chefes", () => {
+  it("Misty tem 130 de vida e Lúcifer tem 100 em cada fase", () => {
+    expect(misty.maxHp).toBe(130);
+    expect(lucifer.maxHp).toBe(100);
+    expect(SECOND_BAR).toBe(100);
+  });
+
   it("Lúcifer tem duas barras de vida e volta mais forte na segunda", () => {
     const { world, a, b } = start(claire, lucifer);
     damage(world, a, b, 9999);
