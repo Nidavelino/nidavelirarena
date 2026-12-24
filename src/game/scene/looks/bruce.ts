@@ -2,7 +2,7 @@ import { box, plastic, type LookDef } from "../rig";
 import { belt, boots, costume, eyes, hair } from "./helpers";
 
 export const bruceLook: LookDef = {
-  frame: "broad",
+  frame: "strong",
   scale: 0.94,
   skin: 0xe6c3a5,
   torso: 0x1e293b,
