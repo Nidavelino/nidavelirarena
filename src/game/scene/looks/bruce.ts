@@ -1,4 +1,4 @@
-import { box, metal, plastic, type LookDef } from "../rig";
+import { box, plastic, type LookDef } from "../rig";
 import { belt, boots, costume, eyes, glow, hair } from "./helpers";
 
 export const emberLook: LookDef = {
@@ -73,7 +73,7 @@ export const emberLook: LookDef = {
 
     // Correia cruzada 3D e cinto
     const leather = plastic(0x3b2416);
-    const steel = metal(0x8e95a2);
+    const steel = plastic(0x8e95a2);
     const strap = box(0.16, 1.15, 0.56, leather, 0, 0.1, 0);
     strap.rotation.z = 0.68;
     rig.torso.add(strap);
@@ -105,7 +105,7 @@ export const emberLook: LookDef = {
     for (const hand of [rig.handL, rig.handR]) hand.add(box(0.46, 0.22, 0.46, fire, 0, 0.06, 0));
 
     // Espada Preta na mão direita
-    const bladeMat = metal(0x0f0f14);
+    const bladeMat = plastic(0x0f0f14);
     const edgeGlow = glow(0x3f3f46);
     const hiltMat = plastic(0x271a14);
     const swordHandle = box(0.1, 0.42, 0.1, hiltMat, 0, 0.02, 0.12);
