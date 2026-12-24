@@ -154,11 +154,11 @@ export const ROSTER: RosterEntry[] = [
     title: "Luz e Sombra",
     quote: "Toda luz projeta uma sombra.",
     playable: true,
-    skin: "#3b241c",
-    hair: "#dc2626",
-    eyes: "#ef4444",
-    outfit: "#1c1917",
-  },
+        skin: "#9c6b43",
+    hair: "#d8d8de",
+    eyes: "#f8fafc",
+    outfit: "#6b1a1f",
+
   {
     id: "inosuke",
     name: "Inosuke",
