@@ -55,7 +55,6 @@ function SettingsPanel() {
       />
       <div className="setting-row p-3">
         <p className="font-display tracking-wider text-foreground">Qualidade da imagem</p>
-        <p className="text-xs text-muted-foreground">Use Econômica se o jogo travar no seu aparelho.</p>
         <div className="mt-2 grid grid-cols-2 gap-2">
           {(["alta", "economica"] as const).map((q) => (
             <button
@@ -86,59 +85,57 @@ const MODES: { id: Panel | "duel" | "debug"; label: string }[] = [
 export function Home({ onDuel, onArcade, onDebug }: { onDuel: () => void; onArcade: () => void; onDebug: () => void }) {
   const [panel, setPanel] = useState<Panel>("modes");
   return (
-    <div className="menu-sky fixed inset-0 overflow-y-auto">
-      <div className="mx-auto flex min-h-full w-full max-w-md flex-col justify-center gap-12 px-6 py-10">
-        <header className="text-center">
-          <h1 className="title-ink font-display text-5xl font-semibold uppercase leading-tight text-primary sm:text-6xl">
-            Arena de Aurin
-          </h1>
-          <div
-            className="mx-auto mt-4 h-px w-40 bg-linear-to-r from-transparent via-primary/60 to-transparent"
-            aria-hidden
-          />
-        </header>
+    <div className="mx-auto flex min-h-full w-full max-w-md flex-col justify-center gap-12 px-6 py-10">
+      <header className="text-center">
+        <h1 className="title-ink font-display text-5xl font-semibold uppercase leading-tight text-primary sm:text-6xl">
+          Arena de Aurin
+        </h1>
+        <div
+          className="mx-auto mt-4 h-px w-40 bg-linear-to-r from-transparent via-primary/60 to-transparent"
+          aria-hidden
+        />
+      </header>
 
-        {panel === "modes" ? (
-          <nav aria-label="Modos de jogo" className="flex flex-col">
-            {MODES.map((m) => (
-              <button
-                key={m.id}
-                type="button"
-                onClick={() =>
-                  m.id === "duel"
-                    ? onDuel()
-                    : m.id === "arcade"
-                      ? onArcade()
-                      : m.id === "debug"
-                        ? onDebug()
-                        : setPanel(m.id)
-                }
-                className="mode-button px-4 py-4 text-center font-display text-xl"
-              >
-                {m.label}
-              </button>
-            ))}
-          </nav>
-        ) : (
-          <section className="panel flex flex-col gap-4 p-4">
-            <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3">
-              <button
-                type="button"
-                onClick={() => setPanel("modes")}
-                className="mode-chip flex items-center gap-2 px-3 py-2 text-sm"
-              >
-                <ArrowLeft className="size-4" aria-hidden />
-                Voltar
-              </button>
-              <h2 className="truncate font-display text-2xl uppercase tracking-widest text-primary">
-                {panel === "online" ? "Online" : "Configurações"}
-              </h2>
-            </div>
-            {panel === "settings" && <SettingsPanel />}
-            {panel === "online" && <p className="text-sm text-muted-foreground">Em breve.</p>}
-          </section>
-        )}
-      </div>
+      {panel === "modes" ? (
+        <nav aria-label="Modos de jogo" className="flex flex-col">
+          {MODES.map((m) => (
+            <button
+              key={m.id}
+              type="button"
+              onClick={() =>
+                m.id === "duel"
+                  ? onDuel()
+                  : m.id === "arcade"
+                    ? onArcade()
+                    : m.id === "debug"
+                      ? onDebug()
+                      : setPanel(m.id)
+              }
+              className="mode-button px-4 py-4 text-center font-display text-xl"
+            >
+              {m.label}
+            </button>
+          ))}
+        </nav>
+      ) : (
+        <section className="panel flex flex-col gap-4 p-4">
+          <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setPanel("modes")}
+              className="mode-chip flex items-center gap-2 px-3 py-2 text-sm"
+            >
+              <ArrowLeft className="size-4" aria-hidden />
+              Voltar
+            </button>
+            <h2 className="truncate font-display text-2xl uppercase tracking-widest text-primary">
+              {panel === "online" ? "Online" : "Configurações"}
+            </h2>
+          </div>
+          {panel === "settings" && <SettingsPanel />}
+          {panel === "online" && <p className="text-center text-sm text-muted-foreground">Em breve.</p>}
+        </section>
+      )}
     </div>
   );
 }
