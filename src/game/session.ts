@@ -19,6 +19,8 @@ export interface MatchConfig {
   arena?: string;
   /** Set on tower fights. */
   arcade?: { label: string; short: string; kind: "floor" | "final" | "challenger" };
+  /** Empty arena: passive target, infinite HP, instant cooldowns and full ult. */
+  debug?: boolean;
 }
 
 // Camera feel.
