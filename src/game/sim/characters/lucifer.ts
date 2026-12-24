@@ -1,11 +1,23 @@
 import type { CharacterDef, Fighter, World } from "../types";
-import { addStatus, after, clampToArena, emit, explode, face, nearestEnemy, setAnim, spawnProjectile, spawnZone, startDash } from "../world";
+import {
+  addStatus,
+  after,
+  clampToArena,
+  emit,
+  explode,
+  face,
+  nearestEnemy,
+  setAnim,
+  spawnProjectile,
+  spawnZone,
+  startDash,
+} from "../world";
 
 const CRIMSON = 0xdc143c;
 const LIGHT = 0xfff3b0;
 const FIRE = 0xff652d;
 /** Hit points of the second life bar. */
-export const SECOND_BAR = 100;
+export const SECOND_BAR = 200;
 /** Seconds between a pillar's mark and its eruption. */
 export const PILLAR_DELAY = 0.9;
 
@@ -39,11 +51,26 @@ export const lucifer: CharacterDef = {
   name: "Lúcifer",
   title: "O Anjo Caído",
   color: CRIMSON,
-  maxHp: 100,
+  maxHp: 160,
   speed: 7.6,
   lives: 2,
-  defense: { kind: "block", name: "Asas do Caído", description: "Fecha as asas à frente do corpo e barra a maior parte do dano.", anim: "guard", color: 0xdc143c },
-  basic: { name: "Lâmina de Luz", damage: 14, range: 3.6, arc: 1.1, cooldown: 0.6, hitDelay: 0.18, kb: 6, anim: "slash" },
+  defense: {
+    kind: "block",
+    name: "Asas do Caído",
+    description: "Fecha as asas à frente do corpo e barra a maior parte do dano.",
+    anim: "guard",
+    color: 0xdc143c,
+  },
+  basic: {
+    name: "Lâmina de Luz",
+    damage: 14,
+    range: 3.6,
+    arc: 1.1,
+    cooldown: 0.6,
+    hitDelay: 0.18,
+    kb: 6,
+    anim: "slash",
+  },
   onLastHit(world, f) {
     if (risen(f)) return false;
     // The second bar: the shirt tears and he comes back stronger.
@@ -76,7 +103,18 @@ export const lucifer: CharacterDef = {
         f.busy = 0.4;
         after(world, f, 0.2, () => {
           const angles = risen(f) ? [-0.36, -0.18, 0, 0.18, 0.36] : [-0.2, 0, 0.2];
-          for (const angle of angles) spawnProjectile(world, f, { kind: "lightarrow", angle, speed: 34, radius: 0.45, damage: 10, kb: 3, life: 0.9, height: 1.4, color: LIGHT });
+          for (const angle of angles)
+            spawnProjectile(world, f, {
+              kind: "lightarrow",
+              angle,
+              speed: 34,
+              radius: 0.45,
+              damage: 10,
+              kb: 3,
+              life: 0.9,
+              height: 1.4,
+              color: LIGHT,
+            });
         });
       },
     },
@@ -140,7 +178,9 @@ export const lucifer: CharacterDef = {
             const x = e.x;
             const z = e.z;
             emit(world, { type: "burst", x, y: 0, z, radius: 1.9, color: LIGHT, kind: "ring" });
-            after(world, f, 0.45, () => explode(world, f, f.team, x, z, { radius: 2, damage: 8, kb: 3, color: LIGHT, kind: "bolt" }));
+            after(world, f, 0.45, () =>
+              explode(world, f, f.team, x, z, { radius: 2, damage: 8, kb: 3, color: LIGHT, kind: "bolt" }),
+            );
           });
         }
       },
@@ -167,7 +207,9 @@ export const lucifer: CharacterDef = {
             pillar(world, f, e.x + Math.sin(a) * d, e.z + Math.cos(a) * d, 12);
           });
         }
-        after(world, f, 3.2, () => explode(world, f, f.team, f.x, f.z, { radius: 6.5, damage: 20, kb: 14, kbUp: 8, color: CRIMSON }));
+        after(world, f, 3.2, () =>
+          explode(world, f, f.team, f.x, f.z, { radius: 6.5, damage: 20, kb: 14, kbUp: 8, color: CRIMSON }),
+        );
       },
     },
   ],
