@@ -5,6 +5,7 @@ export interface Settings {
   sound: boolean;
   music: boolean;
   musicVolume: number;
+  customMusicUrl: string;
   quality: "alta" | "economica";
   outlines: boolean;
   shake: boolean;
@@ -15,6 +16,7 @@ const DEFAULTS: Settings = {
   sound: true,
   music: true,
   musicVolume: 0.35,
+  customMusicUrl: "",
   quality: "alta",
   outlines: true,
   shake: true,
@@ -34,6 +36,7 @@ export function getSettings(): Settings {
           sound: v.sound !== false,
           music: v.music !== false,
           musicVolume: vol,
+          customMusicUrl: typeof v.customMusicUrl === "string" ? v.customMusicUrl : "",
           quality: v.quality === "economica" ? "economica" : "alta",
           outlines: v.outlines !== false,
           shake: v.shake !== false,
