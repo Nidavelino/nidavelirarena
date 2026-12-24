@@ -110,7 +110,7 @@ export function extractYouTubeId(input: string): string | null {
   if (!s) return null;
   if (/^[a-zA-Z0-9_-]{11}$/.test(s)) return s;
   const m = s.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([a-zA-Z0-9_-]{11})/);
-  return m?.[1] ?? null;
+  return m ? m[1] : null;
 }
 
 /**
