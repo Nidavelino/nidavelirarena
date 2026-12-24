@@ -21,7 +21,9 @@ function Match() {
   const [config, setConfig] = useState<MatchConfig>({ player: "claire", enemy: "guts", difficulty: "normal" });
   const [session, setSession] = useState<GameSession | null>(null);
   const [ready, setReady] = useState(false);
-  const [screen, setScreen] = useState<"home" | "select" | "versus" | "arcade-select" | "tower" | "alert" | "result">("home");
+  const [screen, setScreen] = useState<
+    "home" | "select" | "debug-select" | "versus" | "arcade-select" | "tower" | "alert" | "result"
+  >("home");
   /** The tower climb in progress, if any. */
   const [run, setRun] = useState<ArcadeRun | null>(null);
   const [result, setResult] = useState<"tower" | "unlock">("tower");
@@ -89,6 +91,23 @@ function Match() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Debug shortcut: /?debug=valefor or /?debug=valefor,claire opens the empty arena directly.
+  useEffect(() => {
+    const [player, enemy] = (new URLSearchParams(window.location.search).get("debug") ?? "").split(",");
+    if (!player || !(player in CHARACTERS)) return;
+    start({
+      player,
+      enemy: enemy && enemy in CHARACTERS ? enemy : player === "claire" ? "guts" : "claire",
+      difficulty: "normal",
+      arena: "debug",
+      debug: true,
+      roundTime: 999,
+      winsNeeded: 99,
+    });
+    // Only on first load.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const onReady = useCallback(() => setReady(true), []);
 
   useEffect(() => {
@@ -130,7 +149,24 @@ function Match() {
   };
 
   if (!session) {
-    if (screen === "home") return <Home onDuel={() => setScreen("select")} onArcade={() => setScreen("arcade-select")} />;
+    if (screen === "home") {
+      return (
+        <Home
+          onDuel={() => setScreen("select")}
+          onArcade={() => setScreen("arcade-select")}
+          onDebug={() => setScreen("debug-select")}
+        />
+      );
+    }
+    if (screen === "debug-select") {
+      return (
+        <Menu
+          initial={config}
+          onStart={(cfg) => start({ ...cfg, arena: "debug", debug: true, roundTime: 999, winsNeeded: 99 })}
+          onBack={() => setScreen("home")}
+        />
+      );
+    }
     if (screen === "versus") return <VersusScreen config={config} onDone={() => start(config)} />;
     if (screen === "arcade-select") {
       return (
@@ -175,7 +211,8 @@ function Match() {
   const arcade: ArcadeHud | undefined = config.arcade
     ? {
         short: config.arcade.short,
-        winTitle: kind === "final" ? "Torre conquistada" : kind === "challenger" ? "Desafiante derrotado" : "Vitória alcançada",
+        winTitle:
+          kind === "final" ? "Torre conquistada" : kind === "challenger" ? "Desafiante derrotado" : "Vitória alcançada",
         winLabel: kind === "floor" ? "Próxima luta" : "Continuar",
         onWin: arcadeWin,
         onRetry: () => versus(config),
