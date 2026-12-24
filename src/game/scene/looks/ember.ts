@@ -104,19 +104,18 @@ export const emberLook: LookDef = {
     const fire = glow(0xf97316);
     for (const hand of [rig.handL, rig.handR]) hand.add(box(0.46, 0.22, 0.46, fire, 0, 0.06, 0));
 
-    // Espada Preta na mão direita
+    /// Espada Preta fixa na mão direita (visível o tempo todo)
     const bladeMat = plastic(0x0f0f14);
     const edgeGlow = glow(0x3f3f46);
     const hiltMat = plastic(0x271a14);
-    const swordHandle = box(0.1, 0.42, 0.1, hiltMat, 0, 0.02, 0.12);
-    const swordGuard = box(0.44, 0.1, 0.14, steel, 0, 0.2, 0.12);
-    const swordBlade = box(0.14, 1.85, 0.06, bladeMat, 0, 1.12, 0.12);
-    const swordTip = box(0.1, 0.28, 0.05, edgeGlow, 0, 2.08, 0.12);
-    swordHandle.rotation.x = Math.PI / 2;
-    swordGuard.rotation.x = Math.PI / 2;
-    swordBlade.rotation.x = Math.PI / 2;
-    swordTip.rotation.x = Math.PI / 2;
-    rig.handR.add(swordHandle, swordGuard, swordBlade, swordTip);
+
+    const swordPommel = box(0.14, 0.14, 0.1, steel, 0, 0.02, -0.22);
+    const swordHandle = box(0.1, 0.1, 0.48, hiltMat, 0, 0.02, 0.05);
+    const swordGuard = box(0.46, 0.14, 0.1, steel, 0, 0.02, 0.3);
+    const swordBlade = box(0.14, 0.06, 1.85, bladeMat, 0, 0.02, 1.26);
+    const swordTip = box(0.1, 0.05, 0.28, edgeGlow, 0, 0.02, 2.3);
+
+    rig.handR.add(swordPommel, swordHandle, swordGuard, swordBlade, swordTip);
 
     // Jatos do Voo de Fogo
     const jets = [box(0.22, 0.75, 0.22, fire, -0.25, -0.15, 0), box(0.22, 0.75, 0.22, fire, 0.25, -0.15, 0)];
