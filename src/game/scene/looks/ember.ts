@@ -1,7 +1,6 @@
 import { box, plastic, type LookDef } from "../rig";
 import { belt, blade, boots, costume, eyes, glow, hair } from "./helpers";
 
-
 export const emberLook: LookDef = {
   frame: "slender",
   scale: 0.9,
@@ -104,10 +103,8 @@ export const emberLook: LookDef = {
     // Brilho de fogo nas mãos
     const fire = glow(0xf97316);
     for (const hand of [rig.handL, rig.handR]) hand.add(box(0.46, 0.22, 0.46, fire, 0, 0.06, 0));
-// Espada Preta na mão direita (mesma pegada do Darkkano)
-rig.handR.add(blade(0x0f0f14, 2.0, 0.13));
-
-    rig.handR.add(swordPommel, swordHandle, swordGuard, swordBlade, swordTip);
+    // Espada Preta na mão direita (mesma pegada do Darkkano)
+    rig.handR.add(blade(0x0f0f14, 2.0, 0.13));
 
     // Jatos do Voo de Fogo
     const jets = [box(0.22, 0.75, 0.22, fire, -0.25, -0.15, 0), box(0.22, 0.75, 0.22, fire, 0.25, -0.15, 0)];
@@ -125,9 +122,7 @@ rig.handR.add(blade(0x0f0f14, 2.0, 0.13));
       const fly = f.statuses.some((s) => s.kind === "voo");
       for (const j of jets) {
         j.visible = fly;
-        j.scale.y = 0.7 + Math.sin(time * 22) * 0.25;
-    edgeGlow.emissiveIntensity = 0.25 + level * 0.65 + charging * 0.9;
-edgeGlow.emissive.setHex(level > 0 || charging > 0 ? 0xf97316 : 0x3f3f46);
-
+      }
+    };
   },
 };
