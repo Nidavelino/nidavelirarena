@@ -375,6 +375,24 @@ export class Fx {
         },
       };
     },
+    shadoworb: (p) => {
+      const g = new THREE.Group();
+      const core = new THREE.Mesh(this.geo.sphere, this.solid(0x09030f, 1));
+      core.scale.setScalar(p.radius * 0.78);
+      const aura = new THREE.Mesh(this.geo.sphere, this.haze(0x3b0764, 0.55));
+      aura.scale.setScalar(p.radius * 1.18);
+      const rim = new THREE.Mesh(this.geo.sphere, this.haze(0x7c3aed, 0.28));
+      rim.scale.setScalar(p.radius * 1.32);
+      g.add(core, aura, rim);
+      return {
+        object: g,
+        update: (pr, time, fx) => {
+          aura.scale.setScalar(pr.radius * (1.14 + Math.sin(time * 9) * 0.08));
+          fx.sparks(pr.x, pr.y, pr.z, 0x581c87, 2, 3, 0.45);
+        },
+      };
+    },
+
     sandbeam: () => {
       const g = new THREE.Group();
       g.add(
