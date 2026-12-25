@@ -983,6 +983,7 @@ function stepProjectiles(world: World, dt: number): void {
 
     if (p.tickInterval > 0) {
       p.x += p.vx * dt;
+      p.y += (p.vy ?? 0) * dt;
       p.z += p.vz * dt;
       p.tickAcc += dt;
       while (p.tickAcc >= p.tickInterval) {
@@ -992,6 +993,13 @@ function stepProjectiles(world: World, dt: number): void {
         }
       }
     } else {
+      const hops = Math.max(1, Math.ceil((Math.hypot(p.vx, p.vy ?? 0, p.vz) * dt) / Math.max(0.3, p.radius)));
+      let stopped = false;
+      for (let h = 0; h < hops && !stopped; h++) {
+        p.x += (p.vx * dt) / hops;
+        p.y += ((p.vy ?? 0) * dt) / hops;
+        p.z += (p.vz * dt) / hops;
+
       // Fast shots move in short hops so they cannot skip over a fighter.
       const hops = Math.max(1, Math.ceil((Math.hypot(p.vx, p.vz) * dt) / Math.max(0.3, p.radius)));
       let stopped = false;
