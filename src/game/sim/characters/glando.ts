@@ -47,7 +47,7 @@ export const glando: CharacterDef = {
   },
   basic: {
     name: "Corte Gélido",
-    damage: 11,
+    damage: 9,
     range: 3.1,
     arc: 1.4,
     cooldown: 0.46,
