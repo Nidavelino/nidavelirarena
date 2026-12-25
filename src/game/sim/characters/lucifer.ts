@@ -63,7 +63,7 @@ export const lucifer: CharacterDef = {
   },
   basic: {
     name: "Lâmina de Luz",
-    damage: 14,
+    damage: 12,
     range: 3.6,
     arc: 1.1,
     cooldown: 0.6,

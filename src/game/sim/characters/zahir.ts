@@ -1,12 +1,36 @@
 import type { AbilityDef, CharacterDef } from "../types";
-import { addStatus, after, damage, emit, enemiesOf, face, heal, melee, setAnim, spawnFighter, spawnProjectile, spawnZone, startDash, stun, tierOf } from "../world";
+import {
+  addStatus,
+  after,
+  damage,
+  emit,
+  enemiesOf,
+  face,
+  heal,
+  melee,
+  setAnim,
+  spawnFighter,
+  spawnProjectile,
+  spawnZone,
+  startDash,
+  stun,
+  tierOf,
+} from "../world";
 
 const SEA = 0x22d3ee;
 const BEASTS = ["Tubarão", "Água-viva", "Totodile", "Baleia"];
 export const WORD_STUN = 2;
 export const SMOKE_HEAL = 12;
 
-const none: AbilityDef = { id: "nada", name: "", description: "", icon: "", cooldown: 99, ai: { type: "melee", range: 0 }, cast() {} };
+const none: AbilityDef = {
+  id: "nada",
+  name: "",
+  description: "",
+  icon: "",
+  cooldown: 99,
+  ai: { type: "melee", range: 0 },
+  cast() {},
+};
 
 /** Zahir's green crocodile: walks, bites and dashes beside him. */
 export const totodile: CharacterDef = {
@@ -14,7 +38,7 @@ export const totodile: CharacterDef = {
   name: "Totodile",
   title: "Fera Marinha",
   color: 0x22c55e,
-  maxHp: 40,
+  maxHp: 30,
   speed: 8.6,
   basic: { name: "Mordida", damage: 9, range: 2.5, arc: 1.2, cooldown: 0.65, hitDelay: 0.18, kb: 3, anim: "slash" },
   abilities: [
@@ -46,13 +70,20 @@ export const zahir: CharacterDef = {
   color: SEA,
   maxHp: 110,
   speed: 7.4,
-  defense: { kind: "dodge", name: "Manobra de Prancha", description: "Desliza na prancha de surf para fora do golpe.", anim: "surf", color: 0x17a9bb },
+  defense: {
+    kind: "dodge",
+    name: "Manobra de Prancha",
+    description: "Desliza na prancha de surf para fora do golpe.",
+    anim: "surf",
+    color: 0x17a9bb,
+  },
   basic: { name: "Adagas", damage: 9, range: 2.8, arc: 1.2, cooldown: 0.4, hitDelay: 0.11, kb: 3, anim: "slash" },
   abilities: [
     {
       id: "fera-marinha",
       name: "Fera Marinha",
-      description: "Invoca uma fera do mar. Quanto mais segurar, mais forte: tubarão muito rápido, água-viva que atordoa, o crocodilo Totodile que luta ao seu lado, e por fim a grande baleia.",
+      description:
+        "Invoca uma fera do mar. Quanto mais segurar, mais forte: tubarão muito rápido, água-viva que atordoa, o crocodilo Totodile que luta ao seu lado, e por fim a grande baleia.",
       icon: "fish",
       cooldown: 6,
       ai: { type: "ranged", range: 18, minRange: 3 },
@@ -69,7 +100,15 @@ export const zahir: CharacterDef = {
           const tier = tierOf(p, 4);
           emit(world, { type: "text", fighterId: f.id, text: `${BEASTS[tier] ?? ""}!`, color: "#7dd3fc" });
           if (tier === 0) {
-            spawnProjectile(world, f, { kind: "shark", speed: 44, radius: 0.9, damage: 14, kb: 7, life: 0.7, color: 0x94a3b8 });
+            spawnProjectile(world, f, {
+              kind: "shark",
+              speed: 44,
+              radius: 0.9,
+              damage: 14,
+              kb: 7,
+              life: 0.7,
+              color: 0x94a3b8,
+            });
           } else if (tier === 1) {
             spawnProjectile(world, f, {
               kind: "jelly",
@@ -81,10 +120,30 @@ export const zahir: CharacterDef = {
               onHit: (_w, _p, target) => stun(target, 1.2, "Choque"),
             });
           } else if (tier === 2) {
-            spawnFighter(world, totodile, f.team, f.x + Math.sin(f.yaw) * 2, f.z + Math.cos(f.yaw) * 2, f.yaw, { life: 9, allowed: [0] });
-            emit(world, { type: "burst", x: f.x + Math.sin(f.yaw) * 2, y: 0.5, z: f.z + Math.cos(f.yaw) * 2, radius: 2, color: SEA, kind: "ring" });
+            spawnFighter(world, totodile, f.team, f.x + Math.sin(f.yaw) * 2, f.z + Math.cos(f.yaw) * 2, f.yaw, {
+              life: 9,
+              allowed: [0],
+            });
+            emit(world, {
+              type: "burst",
+              x: f.x + Math.sin(f.yaw) * 2,
+              y: 0.5,
+              z: f.z + Math.cos(f.yaw) * 2,
+              radius: 2,
+              color: SEA,
+              kind: "ring",
+            });
           } else {
-            spawnProjectile(world, f, { kind: "whale", speed: 12, radius: 2.7, damage: 28, kb: 16, life: 1.9, pierce: true, color: 0x3b82f6 });
+            spawnProjectile(world, f, {
+              kind: "whale",
+              speed: 12,
+              radius: 2.7,
+              damage: 28,
+              kb: 16,
+              life: 1.9,
+              pierce: true,
+              color: 0x3b82f6,
+            });
           }
         },
       },
@@ -124,7 +183,8 @@ export const zahir: CharacterDef = {
     {
       id: "fumaca",
       name: "Cortina de Fumaça",
-      description: "Enche o lugar de fumaça: inimigos dentro ficam lentos e batem mais fraco; Zahir fica mais rápido e recupera um pouco de vida.",
+      description:
+        "Enche o lugar de fumaça: inimigos dentro ficam lentos e batem mais fraco; Zahir fica mais rápido e recupera um pouco de vida.",
       icon: "cloud",
       cooldown: 13,
       ai: { type: "zone", range: 6 },
@@ -138,11 +198,12 @@ export const zahir: CharacterDef = {
           x: f.x,
           z: f.z,
           radius: 6.5,
-          life: 6,
+          life: 7,
           interval: 0.4,
           color: 0xd4d4d8,
           onTick(_w, _z, inside) {
-            for (const e of inside) addStatus(e, { kind: "cego", label: "Na fumaça", color: "#d4d4d8", t: 0.8, speed: 0.7, damage: 0.6 });
+            for (const e of inside)
+              addStatus(e, { kind: "cego", label: "Na fumaça", color: "#d4d4d8", t: 0.8, speed: 0.7, damage: 0.6 });
           },
         });
       },

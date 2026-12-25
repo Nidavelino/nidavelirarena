@@ -92,7 +92,7 @@ export const glando: CharacterDef = {
         face(world, f, 16);
         setAnim(f, "dash", 0.4);
         f.busy = 0.36;
-        startDash(f, { speed: 29, time: 0.32, damage: 14, kb: 7, radius: 1.8 });
+        startDash(f, { speed: 29, time: 0.32, damage: 13, kb: 7, radius: 1.8 });
         icePatch(world, f, f.x + Math.sin(f.yaw) * 3, f.z + Math.cos(f.yaw) * 3, 2.5, 3.5, 4);
       },
     },

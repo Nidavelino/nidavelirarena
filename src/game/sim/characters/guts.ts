@@ -10,7 +10,14 @@ export const guts: CharacterDef = {
   color: STORM,
   maxHp: 135,
   speed: 6.6,
-  defense: { kind: "block", name: "Guarda do Espadão", description: "Segure para se proteger atrás do espadão: quase todo o dano é barrado e nada o empurra.", anim: "guard", color: 0x4cc9ff, resist: 0.15 },
+  defense: {
+    kind: "block",
+    name: "Guarda do Espadão",
+    description: "Segure para se proteger atrás do espadão: quase todo o dano é barrado e nada o empurra.",
+    anim: "guard",
+    color: 0x4cc9ff,
+    resist: 0.15,
+  },
   basic: { name: "Espadão", damage: 13, range: 3.4, arc: 1.2, cooldown: 0.62, hitDelay: 0.2, kb: 4, anim: "slash" },
   abilities: [
     {
@@ -27,7 +34,15 @@ export const guts: CharacterDef = {
         f.rootT = 0.6;
         after(world, f, 0.42, () => {
           melee(world, f, { range: 4.1, arc: 1.0, damage: 28, kb: 14, kbUp: 6, heavy: true });
-          emit(world, { type: "burst", x: f.x + Math.sin(f.yaw) * 3, y: 0, z: f.z + Math.cos(f.yaw) * 3, radius: 2, color: STORM, kind: "bolt" });
+          emit(world, {
+            type: "burst",
+            x: f.x + Math.sin(f.yaw) * 3,
+            y: 0,
+            z: f.z + Math.cos(f.yaw) * 3,
+            radius: 2,
+            color: STORM,
+            kind: "bolt",
+          });
         });
       },
     },
@@ -72,14 +87,15 @@ export const guts: CharacterDef = {
       cast(world, f) {
         setAnim(f, "cast", 0.5);
         f.busy = 0.35;
-        addStatus(f, { kind: "dragonpower", label: "Fúria do Dragão", color: "#4cc9ff", t: 8, damage: 1.35 });
+        addStatus(f, { kind: "dragonpower", label: "Fúria do Dragão", color: "#4cc9ff", t: 8, damage: 1.65 });
         emit(world, { type: "burst", x: f.x, y: 0, z: f.z, radius: 3, color: STORM, kind: "bolt" });
       },
     },
     {
       id: "esfera-draconica",
       name: "Esfera de Sopro Elétrico",
-      description: "ULTIMATE. Dispara uma esfera de raio dracônico que atravessa a arena, fere quem toca e explode no fim.",
+      description:
+        "ULTIMATE. Dispara uma esfera de raio dracônico que atravessa a arena, fere quem toca e explode no fim.",
       icon: "orb",
       cooldown: 2,
       ai: { type: "ranged", range: 26 },
@@ -94,7 +110,7 @@ export const guts: CharacterDef = {
             kind: "orb",
             speed: 13,
             radius: 2.3,
-            damage: 7,
+            damage: 10,
             life: 2.6,
             height: 1.6,
             pierce: true,

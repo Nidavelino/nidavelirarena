@@ -1,12 +1,34 @@
 import type { AbilityDef, CharacterDef, Fighter, World } from "../types";
-import { after, bleed, clampToArena, emit, explode, face, nearestEnemy, setAnim, spawnFighter, spawnProjectile, spawnZone, startDash, tierOf } from "../world";
+import {
+  after,
+  bleed,
+  clampToArena,
+  emit,
+  explode,
+  face,
+  nearestEnemy,
+  setAnim,
+  spawnFighter,
+  spawnProjectile,
+  spawnZone,
+  startDash,
+  tierOf,
+} from "../world";
 
 const SHADOW = 0xa855f7;
 const HELL = 0xef4444;
 /** Seconds a planted seed takes to hatch. */
 export const SEED_TIME = 1;
 
-const none: AbilityDef = { id: "nada", name: "", description: "", icon: "", cooldown: 99, ai: { type: "melee", range: 0 }, cast() {} };
+const none: AbilityDef = {
+  id: "nada",
+  name: "",
+  description: "",
+  icon: "",
+  cooldown: 99,
+  ai: { type: "melee", range: 0 },
+  cast() {},
+};
 
 /** Second seed: a black dog that fights beside Severino. Few hit points. */
 export const hound: CharacterDef = {
@@ -15,8 +37,8 @@ export const hound: CharacterDef = {
   title: "Semente",
   color: 0x52525b,
   maxHp: 22,
-  speed: 10.5,
-  basic: { name: "Mordida", damage: 7, range: 2.3, arc: 1.2, cooldown: 0.6, hitDelay: 0.16, kb: 2, anim: "slash" },
+  speed: 17,
+  basic: { name: "Mordida", damage: 7, range: 2.3, arc: 1.2, cooldown: 0.4, hitDelay: 0.16, kb: 2, anim: "slash" },
   abilities: [none, none, none, none, none],
 };
 
@@ -73,7 +95,9 @@ export const diabo: CharacterDef = {
         f.vy = 10;
         f.grounded = false;
         startDash(f, { speed: 11, time: 0.5, damage: 0, kb: 0, radius: 0 });
-        after(world, f, 0.55, () => explode(world, f, f.team, f.x, f.z, { radius: 3, damage: 12, kb: 7, kbUp: 5, color: HELL }));
+        after(world, f, 0.55, () =>
+          explode(world, f, f.team, f.x, f.z, { radius: 3, damage: 12, kb: 7, kbUp: 5, color: HELL }),
+        );
       },
     },
     none,
@@ -170,13 +194,29 @@ export const severino: CharacterDef = {
   color: SHADOW,
   maxHp: 95,
   speed: 7.0,
-  defense: { kind: "dodge", name: "Nuvem de Fumaça", description: "Some numa nuvem de fumaça e reaparece mais adiante; nada o acerta no caminho.", anim: "vanish", color: 0x9ca3af },
-  basic: { name: "Garra da Sombra", damage: 9, range: 3.0, arc: 1.2, cooldown: 0.5, hitDelay: 0.15, kb: 3, anim: "slash" },
+  defense: {
+    kind: "dodge",
+    name: "Nuvem de Fumaça",
+    description: "Some numa nuvem de fumaça e reaparece mais adiante; nada o acerta no caminho.",
+    anim: "vanish",
+    color: 0x9ca3af,
+  },
+  basic: {
+    name: "Garra da Sombra",
+    damage: 9,
+    range: 3.0,
+    arc: 1.2,
+    cooldown: 0.5,
+    hitDelay: 0.15,
+    kb: 3,
+    anim: "slash",
+  },
   abilities: [
     {
       id: "semente-demonio",
       name: "Semente Demoníaca",
-      description: "Planta uma semente que nasce em 1 segundo. Quanto mais segurar, mais forte: insetos que fazem sangrar, um cão negro aliado, a Risonha que atrai os ataques, ou um ovo que choca um diabo.",
+      description:
+        "Planta uma semente que nasce em 1 segundo. Quanto mais segurar, mais forte: insetos que fazem sangrar, um cão negro aliado, a Risonha que atrai os ataques, ou um ovo que choca um diabo.",
       icon: "skull",
       cooldown: 6,
       ai: { type: "buff", range: 22 },
@@ -193,7 +233,16 @@ export const severino: CharacterDef = {
           const x = f.x + Math.sin(f.yaw) * 1.8;
           const z = f.z + Math.cos(f.yaw) * 1.8;
           emit(world, { type: "text", fighterId: f.id, text: `${SEED_NAMES[tier] ?? ""}!`, color: "#f87171" });
-          spawnZone(world, f, { kind: tier === 3 ? "egg" : "demonseed", x, z, radius: 1, life: SEED_TIME, interval: 99, color: HELL, onTick() {} });
+          spawnZone(world, f, {
+            kind: tier === 3 ? "egg" : "demonseed",
+            x,
+            z,
+            radius: 1,
+            life: SEED_TIME,
+            interval: 99,
+            color: HELL,
+            onTick() {},
+          });
           after(world, f, SEED_TIME, () => hatch(world, f, tier, x, z));
         },
       },
@@ -229,7 +278,16 @@ export const severino: CharacterDef = {
         f.rootT = 0.7;
         after(world, f, 0.5, () => {
           face(world, f, 60);
-          spawnProjectile(world, f, { kind: "sniper", speed: 70, radius: 0.5, damage: 28, kb: 9, life: 0.7, height: 1.5, color: 0xfff1a8 });
+          spawnProjectile(world, f, {
+            kind: "sniper",
+            speed: 70,
+            radius: 0.5,
+            damage: 28,
+            kb: 9,
+            life: 0.7,
+            height: 1.5,
+            color: 0xfff1a8,
+          });
         });
       },
     },
