@@ -3,7 +3,10 @@ import { hex } from "../colors";
 import type { Fighter } from "../sim/types";
 
 /** Draws on a canvas and returns it as a color texture. */
-export function canvasTexture(size: number, draw: (ctx: CanvasRenderingContext2D, s: number) => void): THREE.CanvasTexture {
+export function canvasTexture(
+  size: number,
+  draw: (ctx: CanvasRenderingContext2D, s: number) => void,
+): THREE.CanvasTexture {
   const c = document.createElement("canvas");
   c.width = c.height = size;
   const ctx = c.getContext("2d");
@@ -31,13 +34,25 @@ function toonRamp(): THREE.DataTexture {
 /** The cel-shaded surface every character and arena block uses. */
 export function plastic(color: number, extra: THREE.MeshStandardMaterialParameters = {}): THREE.MeshToonMaterial {
   const { roughness: _r, metalness, flatShading: _f, ...rest } = extra;
-  const mat = new THREE.MeshToonMaterial({ color, gradientMap: toonRamp(), ...(rest as THREE.MeshToonMaterialParameters) });
+  const mat = new THREE.MeshToonMaterial({
+    color,
+    gradientMap: toonRamp(),
+    ...(rest as THREE.MeshToonMaterialParameters),
+  });
   // Metal reads as a brighter, cooler tint; toon light has no reflections.
   if (metalness !== undefined && metalness >= 0.5 && !rest.map) mat.color.lerp(new THREE.Color(0xdfe9ff), 0.18);
   return mat;
 }
 
-export function box(w: number, h: number, d: number, material: THREE.Material | THREE.Material[], x = 0, y = 0, z = 0): THREE.Mesh {
+export function box(
+  w: number,
+  h: number,
+  d: number,
+  material: THREE.Material | THREE.Material[],
+  x = 0,
+  y = 0,
+  z = 0,
+): THREE.Mesh {
   const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
   m.position.set(x, y, z);
   m.castShadow = true;
@@ -45,7 +60,15 @@ export function box(w: number, h: number, d: number, material: THREE.Material | 
   return m;
 }
 
-function limb(top: number, bottom: number, h: number, material: THREE.Material, x: number, y: number, z: number): THREE.Mesh {
+function limb(
+  top: number,
+  bottom: number,
+  h: number,
+  material: THREE.Material,
+  x: number,
+  y: number,
+  z: number,
+): THREE.Mesh {
   const mesh = new THREE.Mesh(new THREE.CylinderGeometry(top, bottom, h, 8), material);
   mesh.position.set(x, y, z);
   mesh.castShadow = true;
@@ -70,7 +93,18 @@ export interface LookDef {
   build: (rig: Rig) => ((f: Fighter, time: number, dt: number) => void) | void;
 }
 
-interface Stance { ax?: number; az?: number; bx?: number; bz?: number; lx?: number; rx?: number; lean?: number; twist?: number; headX?: number; spread?: number }
+interface Stance {
+  ax?: number;
+  az?: number;
+  bx?: number;
+  bz?: number;
+  lx?: number;
+  rx?: number;
+  lean?: number;
+  twist?: number;
+  headX?: number;
+  spread?: number;
+}
 /** Signature pose of each fighter on the versus screen. */
 const VERSUS_POSE: Record<string, Stance> = {
   // Torso turned a little to her left, looking up from under the brow, left arm raised ahead, the flask low in the right hand.
@@ -93,7 +127,8 @@ const VERSUS_POSE: Record<string, Stance> = {
   // Draella's mirror: turned the other way, bow held out, chin slightly up.
   misty: { ax: -1.5, az: -0.1, bx: -1.3, bz: 0.8, twist: -0.6, headX: -0.15 },
   // Arms wide like a cross, head high, leaning back a little.
-  lucifer: { ax: -0.1, az: 1.5, bx: -0.1, bz: -1.5, headX: -0.3, lean: -0.18 },
+  lucifer: { ax: 0.15, az: 0.18, bx: 0.15, bz: -0.18, headX: -0.22, lean: -0.06 },
+
   glando: { bx: -0.45, bz: -0.3, ax: -0.8, az: 0.35, twist: 0.2, headX: 0.06 },
   // Half sideways, one hand out with blue fire, the other near the chest, chin up.
   yukio: { ax: -1.5, az: 0.1, bx: -1.0, bz: 0.65, twist: 0.5, headX: -0.2 },
@@ -168,11 +203,11 @@ export class Rig {
     const width = look.frame === "strong" ? 1.04 : look.frame === "slender" ? 0.74 : 0.88;
     this.torso = box(width, 1.12, 0.44, [torsoMat, torsoMat, torsoMat, torsoMat, chestMat, torsoMat], 0, 1.66, 0);
     const verts = this.torso.geometry.getAttribute("position");
-    for (let i=0;i<verts.count;i++) {
-      if (verts.getY(i)<0) verts.setX(i,verts.getX(i)*0.72);
+    for (let i = 0; i < verts.count; i++) {
+      if (verts.getY(i) < 0) verts.setX(i, verts.getX(i) * 0.72);
     }
     this.torso.geometry.computeVertexNormals();
-    this.body.add(limb(0.21,0.24,0.14,skin,0,2.28,0));
+    this.body.add(limb(0.21, 0.24, 0.14, skin, 0, 2.28, 0));
 
     let armMat = plastic(look.arms);
     if (look.sleeve) {
@@ -189,12 +224,12 @@ export class Rig {
     const legMat = plastic(look.legs);
 
     this.armR.position.set(-width * 0.65, 2.15, 0);
-    this.armR.add(limb(0.20, 0.16, 0.55, armMat, 0, -0.27, 0), limb(0.16, 0.11, 0.51, armMat, 0, -0.77, 0));
+    this.armR.add(limb(0.2, 0.16, 0.55, armMat, 0, -0.27, 0), limb(0.16, 0.11, 0.51, armMat, 0, -0.77, 0));
     this.handR.position.set(0, -0.95, 0);
     this.armR.add(this.handR);
 
     this.armL.position.set(width * 0.65, 2.15, 0);
-    this.armL.add(limb(0.20, 0.16, 0.55, armMat, 0, -0.27, 0), limb(0.16, 0.11, 0.51, armMat, 0, -0.77, 0));
+    this.armL.add(limb(0.2, 0.16, 0.55, armMat, 0, -0.27, 0), limb(0.16, 0.11, 0.51, armMat, 0, -0.77, 0));
     this.handL.position.set(0, -0.95, 0);
     this.armL.add(this.handL);
 
@@ -203,13 +238,19 @@ export class Rig {
     this.legL.position.set(0.22, 1.12, 0);
     this.legL.add(limb(0.22, 0.14, 1.12, legMat, 0, -0.56, 0));
 
-    for (const hand of [this.handL,this.handR]) hand.add(box(0.22,0.23,0.18,skin,0,-0.06,0));
+    for (const hand of [this.handL, this.handR]) hand.add(box(0.22, 0.23, 0.18, skin, 0, -0.06, 0));
     this.body.add(this.torso, this.head, this.armL, this.armR, this.legL, this.legR);
     this.root.add(this.body);
 
     this.ring = new THREE.Mesh(
       new THREE.RingGeometry(0.85, 1.05, 32),
-      new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85, depthWrite: false, toneMapped: false }),
+      new THREE.MeshBasicMaterial({
+        color: 0xffffff,
+        transparent: true,
+        opacity: 0.85,
+        depthWrite: false,
+        toneMapped: false,
+      }),
     );
     this.ring.rotation.x = -Math.PI / 2;
     this.ring.position.y = 0.07;
@@ -260,23 +301,95 @@ export class Rig {
 
     // Each fighter carries their silhouette even between attacks.
     switch (f.def.id) {
-      case "claire": bx -= 0.35; az = 0.18; headX = 0.1; break;
-      case "guts": bx = -0.8 + swing * 0.25; bz = -0.3; lean += 0.06; break;
-      case "wanheada": bx = -1.1 + swing * 0.2; az = 0.4; twist = -0.2; break;
-      case "severino": ax = -0.55; az = 0.3; headX = -0.1; break;
-      case "zahir": az = 0.45; bz = -0.45; twist = Math.sin(time * 1.5) * 0.12; break;
-      case "darkkano": bx = -0.65; lean += 0.12; break;
-      case "john": ax = -0.5; bx = -0.5; az = 0.25; bz = -0.25; break;
-      case "ember": ax = -0.9; bx = -0.9; lean += 0.08; break;
-      case "bruce": bx = -0.6; ax = -0.6; headX = -0.05; break;
-      case "draella": ax = -0.7; az = -0.2; twist = 0.15; break;
-      case "kryde": bx = -0.5; az = 0.15; headX = 0.08; break;
-      case "brunj": bx = -0.9 + swing * 0.25; bz = -0.35; lean += 0.08; break;
-      case "misty": ax = -0.7; az = -0.2; twist = -0.15; break;
-      case "lucifer": az = 0.3; bz = -0.3; headX = -0.12; lean -= 0.05; break;
-      case "yukio": ax = -0.75; az = 0.2; bx = -0.55; bz = 0.3; break;
-      case "valefor": az = 0.35; bz = -0.35; bx = -0.35; ax = -0.35; break;
-      case "inosuke": az = 0.7; bz = -0.7; lean += 0.28; headX = -0.2; break;
+      case "claire":
+        bx -= 0.35;
+        az = 0.18;
+        headX = 0.1;
+        break;
+      case "guts":
+        bx = -0.8 + swing * 0.25;
+        bz = -0.3;
+        lean += 0.06;
+        break;
+      case "wanheada":
+        bx = -1.1 + swing * 0.2;
+        az = 0.4;
+        twist = -0.2;
+        break;
+      case "severino":
+        ax = -0.55;
+        az = 0.3;
+        headX = -0.1;
+        break;
+      case "zahir":
+        az = 0.45;
+        bz = -0.45;
+        twist = Math.sin(time * 1.5) * 0.12;
+        break;
+      case "darkkano":
+        bx = -0.65;
+        lean += 0.12;
+        break;
+      case "john":
+        ax = -0.5;
+        bx = -0.5;
+        az = 0.25;
+        bz = -0.25;
+        break;
+      case "ember":
+        ax = -0.9;
+        bx = -0.9;
+        lean += 0.08;
+        break;
+      case "bruce":
+        bx = -0.6;
+        ax = -0.6;
+        headX = -0.05;
+        break;
+      case "draella":
+        ax = -0.7;
+        az = -0.2;
+        twist = 0.15;
+        break;
+      case "kryde":
+        bx = -0.5;
+        az = 0.15;
+        headX = 0.08;
+        break;
+      case "brunj":
+        bx = -0.9 + swing * 0.25;
+        bz = -0.35;
+        lean += 0.08;
+        break;
+      case "misty":
+        ax = -0.7;
+        az = -0.2;
+        twist = -0.15;
+        break;
+      case "lucifer":
+        az = 0.3;
+        bz = -0.3;
+        headX = -0.12;
+        lean -= 0.05;
+        break;
+      case "yukio":
+        ax = -0.75;
+        az = 0.2;
+        bx = -0.55;
+        bz = 0.3;
+        break;
+      case "valefor":
+        az = 0.35;
+        bz = -0.35;
+        bx = -0.35;
+        ax = -0.35;
+        break;
+      case "inosuke":
+        az = 0.7;
+        bz = -0.7;
+        lean += 0.28;
+        headX = -0.2;
+        break;
     }
 
     if (!f.grounded) {
@@ -426,10 +539,19 @@ export class Rig {
 
     const winner = f.hp > 0 && !f.summon && f.vars["victory"] === 1;
     if (winner) {
-      ax=-2.6; bx=f.def.id==="darkkano"?-1.1:-2.2; az=.35;bz=-.35;lean=-.08;twist=.15;lx=0;rx=0;
+      ax = -2.6;
+      bx = f.def.id === "darkkano" ? -1.1 : -2.2;
+      az = 0.35;
+      bz = -0.35;
+      lean = -0.08;
+      twist = 0.15;
+      lx = 0;
+      rx = 0;
     } else if (f.vars["entry"] === 1) {
-      const entry = Math.min(1,time % 3);
-      ax-=entry*.35; bx-=entry*.3; twist+=Math.sin(time*2)*.12;
+      const entry = Math.min(1, time % 3);
+      ax -= entry * 0.35;
+      bx -= entry * 0.3;
+      twist += Math.sin(time * 2) * 0.12;
     }
     const stance = f.vars["versus"] === 1 ? VERSUS_POSE[f.def.id] : undefined;
     if (stance) {
@@ -484,10 +606,14 @@ export class Rig {
     const fall = ease(this.koT);
     this.body.rotation.set(p.lean * (1 - fall) - fall * 1.5 + this.flip, p.twist + this.spin, 0);
     // A roll turns around the waist, not the feet, and stays low.
-    this.body.position.set(0, p.lift * (1 - fall) + fall * 0.3 + 1.3 * (1 - Math.cos(this.flip)) - Math.sin(this.flip / 2) * 0.55, -1.3 * Math.sin(this.flip));
+    this.body.position.set(
+      0,
+      p.lift * (1 - fall) + fall * 0.3 + 1.3 * (1 - Math.cos(this.flip)) - Math.sin(this.flip / 2) * 0.55,
+      -1.3 * Math.sin(this.flip),
+    );
 
     if (this.onUpdate) this.onUpdate(f, time, dt);
-    for (const update of this.details) update(f,time,dt);
+    for (const update of this.details) update(f, time, dt);
 
     // White flash when hit, on top of any glow a look gave the skin.
     const flash = f.hitFlash * 0.9;
@@ -503,7 +629,6 @@ export class Rig {
       const pulse = 1 + Math.sin(time * 6) * 0.06;
       this.ring.scale.setScalar(pulse / this.grow);
     }
-
   }
 
   dispose(): void {
