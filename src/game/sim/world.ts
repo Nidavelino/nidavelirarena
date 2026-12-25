@@ -999,13 +999,7 @@ function stepProjectiles(world: World, dt: number): void {
         p.x += (p.vx * dt) / hops;
         p.y += ((p.vy ?? 0) * dt) / hops;
         p.z += (p.vz * dt) / hops;
-
-      // Fast shots move in short hops so they cannot skip over a fighter.
-      const hops = Math.max(1, Math.ceil((Math.hypot(p.vx, p.vz) * dt) / Math.max(0.3, p.radius)));
-      let stopped = false;
-      for (let h = 0; h < hops && !stopped; h++) {
-        p.x += (p.vx * dt) / hops;
-        p.z += (p.vz * dt) / hops;
+        };
         for (const e of enemiesOf(world, p)) {
           if (p.hitIds.includes(e.id) || !touching(e)) continue;
           p.hitIds.push(e.id);
