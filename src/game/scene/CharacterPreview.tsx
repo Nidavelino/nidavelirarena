@@ -36,8 +36,7 @@ function PreviewStage({
   id: string;
   cue: number;
   paused: boolean;
-  idle: boolean;
-  abilityIndex?: number;
+  abilityIndex?: number | undefined;
 }) {
   const { scene, gl } = useThree();
   const view = useRef<{ rig: Rig; world: World; fx: Fx; age: number; summons: Map<number, Rig> } | null>(null);
