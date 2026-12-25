@@ -2,7 +2,7 @@ import { box, plastic, type LookDef } from "../rig";
 import { belt, boots, costume, eyes, glow, hair } from "./helpers";
 
 export const glandoLook: LookDef = {
-  frame: "broad",
+  frame: "strong",
   scale: 0.96,
   skin: 0x6d4b94,
   torso: 0x111116,
