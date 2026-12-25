@@ -999,7 +999,7 @@ function stepProjectiles(world: World, dt: number): void {
         p.x += (p.vx * dt) / hops;
         p.y += ((p.vy ?? 0) * dt) / hops;
         p.z += (p.vz * dt) / hops;
-        };
+        }
         for (const e of enemiesOf(world, p)) {
           if (p.hitIds.includes(e.id) || !touching(e)) continue;
           p.hitIds.push(e.id);
