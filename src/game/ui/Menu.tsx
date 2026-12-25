@@ -15,7 +15,7 @@ const DIFFICULTIES: { id: Difficulty; label: string }[] = [
   { id: "dificil", label: "Difícil" },
 ];
 
-function BlockHead({ entry, size }: { entry: RosterEntry; size: number })
+function BlockHead({ entry, size }: { entry: RosterEntry; size: number }) {
   const eye = size * 0.14;
   return (
     <div className="relative shrink-0 overflow-hidden" style={{ width: size, height: size, background: entry.outfit }}>
