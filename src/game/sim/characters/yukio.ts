@@ -114,7 +114,7 @@ export const yukio: CharacterDef = {
       cooldown: 10,
       ai: { type: "buff", range: 30 },
       cast(world, f) {
-        addStatus(f, { kind: "prancha", label: "Prancha Voadora", color: "#38bdf8", t: 4, hover: 1.5, speed: 2 });
+        addStatus(f, { kind: "prancha", label: "Prancha Voadora", color: "#38bdf8", t: 4, hover: 1.5, speed: 2.0 });
         emit(world, { type: "burst", x: f.x, y: 0, z: f.z, radius: 2.5, color: BLUE, kind: "ring" });
       },
     },
