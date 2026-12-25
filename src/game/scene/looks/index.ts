@@ -15,6 +15,7 @@ import { draellaLook } from "./draella";
 import { yukioLook } from "./yukio";
 import { valeforLook } from "./valefor";
 import { inosukeLook } from "./inosuke";
+import { glandoLook } from "./glando";
 
 /** One look per character id in sim/characters. */
 export const LOOKS: Record<string, LookDef> = {
@@ -40,6 +41,7 @@ export const LOOKS: Record<string, LookDef> = {
   misty: mistyLook,
   lucifer: luciferLook,
   nave: naveLook,
+  glando: glandoLook,
 };
 
 export function getLook(id: string): LookDef {

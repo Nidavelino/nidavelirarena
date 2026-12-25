@@ -94,6 +94,7 @@ const VERSUS_POSE: Record<string, Stance> = {
   misty: { ax: -1.5, az: -0.1, bx: -1.3, bz: 0.8, twist: -0.6, headX: -0.15 },
   // Arms wide like a cross, head high, leaning back a little.
   lucifer: { ax: -0.1, az: 1.5, bx: -0.1, bz: -1.5, headX: -0.3, lean: -0.18 },
+  glando: { bx: -0.45, bz: -0.3, ax: -0.8, az: 0.35, twist: 0.2, headX: 0.06 },
   // Half sideways, one hand out with blue fire, the other near the chest, chin up.
   yukio: { ax: -1.5, az: 0.1, bx: -1.0, bz: 0.65, twist: 0.5, headX: -0.2 },
   // Upright: the black sword low on one side, the white one raised on the other.

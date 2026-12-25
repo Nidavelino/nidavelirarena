@@ -9,7 +9,8 @@ Detalhes das etapas: memória `feature/atualizacao-etapas.md`. Estilo: memória 
 - [x] Etapa 3: Yukio, Valefor e Inosuke; defesa/esquiva de cada lutador; arenas dos chefes.
 - [x] Bloco 1: erro de compilação corrigido, Misty com 130 de vida, Lúcifer com 100 por fase.
 - [ ] Bloco 2: novo visual do Ember (imagem enviada) e espada preta no ataque básico (aguarda o usuário pedir).
-- [ ] Bloco 3: chefe Glando, mestre do gelo (aguarda a lista de torres do usuário).
+- [x] Glando: regras e visual do usuário integrados, jogador/adversário no Debug; Praga na apresentação antes da luta.
+- [ ] Glando no Arcade: posição na torre aguarda a lista de torres do usuário.
 - [ ] Bloco 4: chefes desbloqueáveis após o Lúcifer e códigos secretos (aguarda o usuário pedir).
 - [ ] Modo Online: salas privadas por código, contas de jogadores e ranking de vitórias (escolhas confirmadas; implementação pendente).
 - [x] Preparação econômica: arquivos reservados de regras e visual para Glando (chefe) e Khael (jogável), instruções e pastas de músicas/retratos; sem registrar personagens incompletos.

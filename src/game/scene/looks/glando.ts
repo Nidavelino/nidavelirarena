@@ -1,3 +1,4 @@
+import * as THREE from "three";
 import { box, plastic, type LookDef } from "../rig";
 import { belt, boots, costume, eyes, glow, hair } from "./helpers";
 
@@ -103,9 +104,36 @@ export const glandoLook: LookDef = {
     shard.rotation.z = 0.25;
     rig.torso.add(shard);
 
+    // Praga stays beside Glando in the pre-fight pose, not a combat summon.
+    const praga = new THREE.Group();
+    praga.name = "Praga";
+    praga.position.set(1.05, 0, 0.35);
+    const fur = plastic(0x754526);
+    const cream = plastic(0xd6b88b);
+    const dark = plastic(0x241710);
+    praga.add(box(0.3, 0.28, 0.8, fur, 0, 0.3, 0));
+    praga.add(box(0.25, 0.1, 0.7, cream, 0, 0.2, 0.03));
+    const head = new THREE.Group();
+    head.position.set(0, 0.41, 0.45);
+    head.add(box(0.3, 0.27, 0.28, cream), box(0.2, 0.14, 0.2, cream, 0, -0.04, 0.17));
+    head.add(box(0.08, 0.07, 0.06, dark, 0, -0.02, 0.29));
+    for (const side of [-1, 1]) {
+      head.add(box(0.1, 0.13, 0.08, fur, side * 0.12, 0.17, -0.03));
+      head.add(box(0.1, 0.08, 0.04, dark, side * 0.09, 0.04, 0.15));
+      head.add(box(0.035, 0.035, 0.025, plastic(0x080808), side * 0.09, 0.04, 0.177));
+      for (const z of [-0.25, 0.25]) praga.add(box(0.09, 0.19, 0.14, dark, side * 0.1, 0.095, z));
+    }
+    const tail = box(0.12, 0.12, 0.55, fur, 0, 0.27, -0.62);
+    praga.add(head, tail);
+    praga.visible = false;
+    rig.root.add(praga);
+
     return (f, time) => {
       // Se o Glando entrar no modo furioso (após perder o furão), o gelo brilha muito mais forte.
-      const enraged = f.statuses.some((s) => s.kind === "furia-furao" || s.kind === "overheat");
+      const enraged = f.statuses.some((s) => s.kind === "praga" || s.kind === "furia-furao" || s.kind === "overheat");
+      praga.visible = f.vars["versus"] === 1;
+      head.rotation.y = Math.sin(time * 1.8) * 0.2;
+      tail.rotation.y = Math.sin(time * 4) * 0.22;
       ice.emissiveIntensity = (enraged ? 2.4 : 1.0) + Math.sin(time * (enraged ? 12 : 5)) * 0.3;
       shard.position.y = 0.55 + Math.sin(time * 3.5) * 0.08;
       shard.rotation.y = time * (enraged ? 3.2 : 1.1);

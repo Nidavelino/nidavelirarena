@@ -5,6 +5,7 @@ import { darkkano } from "./darkkano";
 import { draella } from "./draella";
 import { ember } from "./ember";
 import { guts } from "./guts";
+import { glando } from "./glando";
 import { inosuke } from "./inosuke";
 import { john } from "./john";
 import { kryde } from "./kryde";
@@ -39,7 +40,7 @@ export const CHARACTERS: Record<string, CharacterDef> = {
 };
 
 /** Tower bosses: fought in Arcade, never playable. */
-export const BOSSES: Record<string, CharacterDef> = { brunj, misty, lucifer };
+export const BOSSES: Record<string, CharacterDef> = { brunj, misty, lucifer, glando };
 
 export function getCharacter(id: string): CharacterDef {
   const def = CHARACTERS[id] ?? BOSSES[id];

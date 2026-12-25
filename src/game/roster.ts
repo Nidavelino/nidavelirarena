@@ -175,6 +175,17 @@ export const ROSTER: RosterEntry[] = [
 /** Tower bosses: never in the select, but they pose on the versus screen. */
 export const BOSS_ENTRIES: RosterEntry[] = [
   {
+    id: "glando",
+    name: "Glando",
+    title: "O Sangue Frio",
+    quote: "Praga, fique perto. O frio cuida do resto.",
+    playable: false,
+    skin: "#6d4b94",
+    hair: "#1b1526",
+    eyes: "#7dd3fc",
+    outfit: "#111116",
+  },
+  {
     id: "brunj",
     name: "Brunj",
     title: "O Pirata do Espaço",

@@ -197,7 +197,7 @@ function Match() {
         <Menu
           mode="debug"
           initial={config}
-          onStart={(cfg) => start({ ...cfg, arena: "debug", debug: true, roundTime: 999, winsNeeded: 99 })}
+          onStart={(cfg) => versus({ ...cfg, arena: "debug", debug: true, roundTime: 999, winsNeeded: 99 })}
           onBack={() => setScreen("home")}
         />
       );

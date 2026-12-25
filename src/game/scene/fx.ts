@@ -214,6 +214,7 @@ export class Fx {
     dagger: this.shot(0xe5e7eb, 0.06, 0.2, 0.7),
     icespike: this.shot(0x9be7ff, 0.25, 0.25, 1.4, 1),
     icelance: this.shot(0xbfefff, 0.3, 0.3, 3.2, 2),
+    "ice-lance": this.shot(0x7dd3fc, 0.18, 0.18, 2.6, 1.4),
     shock: this.shot(0xfff27a, 0.2, 0.2, 1.2, 2),
     fireball: this.ball(0xff7a1a, 3),
     bluefire: this.ball(0x38bdf8, 3),
@@ -428,6 +429,21 @@ export class Fx {
   };
 
   zoneViews: Record<string, (z: Zone) => ZoneView> = {
+    ice: (z) => {
+      const g = new THREE.Group();
+      const floor = new THREE.Mesh(this.geo.disc, this.haze(0x7dd3fc, 0.24));
+      floor.rotation.x = -Math.PI / 2;
+      floor.position.y = 0.035;
+      floor.scale.setScalar(z.radius);
+      g.add(floor);
+      for (let i = 0; i < 8; i++) {
+        const a = i * Math.PI / 4;
+        const shard = this.part(this.shared.ice, 0.18, 0.6, 0.18, Math.sin(a) * z.radius * 0.8, 0.3, Math.cos(a) * z.radius * 0.8);
+        shard.rotation.z = 0.25;
+        g.add(shard);
+      }
+      return { object: g, update: (zn) => { g.scale.setScalar(Math.min(1, zn.life / 0.4)); } };
+    },
     demonseed: (z) => {
       const g = new THREE.Group();
       const ring = new THREE.Mesh(this.geo.hoop, this.glow(0xef4444));
