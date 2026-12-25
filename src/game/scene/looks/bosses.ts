@@ -199,7 +199,7 @@ export const luciferLook: LookDef = {
   },
   build(rig) {
     const hairColor = 0xa61024;
-    const tiedHair = hair(rig, hairColor, 1.85, { ponytail: true, slick: true });
+    const tiedHair = hair(rig, 0xf2d675, 1.85, { ponytail: true, slick: true });
     const looseHair = hair(rig, hairColor, 2.0, { slick: true });
     looseHair.visible = false;
 
