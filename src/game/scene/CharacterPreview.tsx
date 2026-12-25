@@ -36,6 +36,7 @@ function PreviewStage({
   id: string;
   cue: number;
   paused: boolean;
+  idle: boolean;
   abilityIndex?: number | undefined;
 }) {
   const { scene, gl } = useThree();
