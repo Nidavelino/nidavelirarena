@@ -60,7 +60,7 @@ export const glando: CharacterDef = {
       id: "lanca-de-gelo",
       name: "Lança de Gelo",
       description: "Dispara uma lança perfurante de gelo que estoura ao acertar.",
-      icon: "flame",
+      icon: "dagger_knife",
       cooldown: 3.5,
       ai: { type: "ranged", range: 22, minRange: 3 },
       cast(world, f) {
@@ -100,7 +100,7 @@ export const glando: CharacterDef = {
       id: "prisao-de-gelo",
       name: "Prisão de Gelo",
       description: "Congela uma área grande ao redor do inimigo, causando dano contínuo.",
-      icon: "bomb",
+      icon: "ice_cube",
       cooldown: 9,
       ai: { type: "zone", range: 14 },
       cast(world, f) {
@@ -115,17 +115,18 @@ export const glando: CharacterDef = {
       },
     },
     {
-      id: "furia-do-furao",
-      name: "Fúria do Furão",
-      description: "Se o furão marrom cair (ou ao ativar o vínculo), Glando fica muito mais rápido e letal.",
+      id: "Praga-Gelada",
+      name: "Praga Gelada",
+      description:
+        "Ao abraçar o vazio congelante, o usuário rompe seus limites físicos, movendo-se como um vendaval cortante, fica mais rápido e causa mais dano",
       icon: "thermometer",
       cooldown: 16,
       ai: { type: "buff", range: 15 },
       cast(world, f) {
         setAnim(f, "cast", 0.45);
         addStatus(f, {
-          kind: "praga",
-          label: "PRAGA!!!",
+          kind: "en Garde",
+          label: "En garde!",
           color: "#7dd3fc",
           t: 8,
           damage: 1.65,
@@ -139,14 +140,14 @@ export const glando: CharacterDef = {
       id: "era-do-gelo",
       name: "Era do Gelo",
       description: "ULTIMATE. Espalha gelo por toda a arena, atingindo todos os inimigos e congelando o chão.",
-      icon: "bomb",
+      icon: "snowflake",
       cooldown: 18,
-      ai: { type: "zone", range: 18 },
+      ai: { type: "zone", range: 20 },
       cast(world, f) {
         setAnim(f, "ult", 0.95);
         f.busy = 0.85;
         f.rootT = 0.75;
-        emit(world, { type: "burst", x: f.x, y: 0, z: f.z, radius: 14, color: ICE, kind: "ult" });
+        emit(world, { type: "burst", x: f.x, y: 0, z: f.z, radius: 15, color: ICE, kind: "ult" });
         after(world, f, 0.5, () => {
           explode(world, f, f.team, 0, 0, { radius: 18, damage: 30, kb: 14, kbUp: 6, color: ICE });
           // Espalha zonas de gelo por toda a arena

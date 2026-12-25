@@ -177,8 +177,8 @@ export const BOSS_ENTRIES: RosterEntry[] = [
   {
     id: "glando",
     name: "Glando",
-    title: "O Sangue Frio",
-    quote: "Praga, fique perto. O frio cuida do resto.",
+    title: "O Coração de Gelo",
+    quote: "Au revoir...",
     playable: false,
     skin: "#6d4b94",
     hair: "#1b1526",
