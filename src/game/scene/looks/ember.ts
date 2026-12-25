@@ -10,8 +10,6 @@ export const emberLook: LookDef = {
   legs: 0x141418,
   face(ctx, s) {
     eyes(ctx, s, "#22c55e");
-    ctx.fillStyle = "#111111";
-    for (const x of [0.3, 0.7]) ctx.fillRect(s * (x - 0.06), s * 0.58, s * 0.12, s * 0.08);
   },
   chest(ctx, s) {
     // Decote em V da túnica preta com pele à mostra
