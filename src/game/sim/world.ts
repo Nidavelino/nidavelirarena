@@ -466,7 +466,9 @@ export function melee(world: World, f: Fighter, o: MeleeOpts): number {
     const dz = e.z - f.z;
     const d = Math.hypot(dx, dz);
     if (d > o.range + FIGHTER_RADIUS * 0.6) continue;
-    if (Math.abs(e.y - f.y) > 2.3) continue;
+    if (d > o.range + FIGHTER_RADIUS * 0.6) continue;
+    if (Math.abs(e.y - f.y) > 2.3) continue; // <--- APAGUE ou troque 2.3 por 12
+
     if (d > 1 && o.arc < Math.PI) {
       let diff = Math.atan2(dx, dz) - f.yaw;
       diff = Math.atan2(Math.sin(diff), Math.cos(diff));
@@ -999,7 +1001,6 @@ function stepProjectiles(world: World, dt: number): void {
         p.x += (p.vx * dt) / hops;
         p.y += ((p.vy ?? 0) * dt) / hops;
         p.z += (p.vz * dt) / hops;
-        }
         for (const e of enemiesOf(world, p)) {
           if (p.hitIds.includes(e.id) || !touching(e)) continue;
           p.hitIds.push(e.id);
