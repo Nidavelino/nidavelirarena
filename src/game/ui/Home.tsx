@@ -42,6 +42,40 @@ function SettingsPanel() {
     <div className="flex flex-col gap-2">
       <Toggle label="Som" hint="Efeitos sonoros das lutas." on={s.sound} onChange={(v) => setSettings({ sound: v })} />
       <Toggle
+        label="Música"
+        hint="Trilha sonora de fundo do YouTube."
+        on={s.music}
+        onChange={(v) => setSettings({ music: v })}
+      />
+      <div className="setting-row p-3">
+        <div className="flex items-center justify-between gap-2">
+          <p className="font-display tracking-wider text-foreground">Volume da música</p>
+          <span className="text-xs text-muted-foreground">{Math.round(s.musicVolume * 100)}%</span>
+        </div>
+        <input
+          type="range"
+          min={0}
+          max={100}
+          value={Math.round(s.musicVolume * 100)}
+          onChange={(e) => setSettings({ musicVolume: Number(e.target.value) / 100 })}
+          className="mt-2 w-full accent-primary"
+        />
+      </div>
+      <div className="setting-row p-3">
+        <label htmlFor="custom-music-url" className="block font-display tracking-wider text-foreground">
+          Música personalizada (YouTube)
+        </label>
+        <p className="text-xs text-muted-foreground">Cole um link do YouTube para tocar nas lutas comuns.</p>
+        <input
+          id="custom-music-url"
+          type="url"
+          value={s.customMusicUrl}
+          onChange={(e) => setSettings({ customMusicUrl: e.target.value })}
+          placeholder="https://www.youtube.com/watch?v=..."
+          className="mt-2 w-full border border-border bg-background px-2 py-2 text-sm text-foreground placeholder:text-muted-foreground"
+        />
+      </div>
+      <Toggle
         label="Contornos"
         hint="Traço escuro em volta dos personagens e do cenário."
         on={s.outlines}
