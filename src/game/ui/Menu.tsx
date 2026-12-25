@@ -1,5 +1,5 @@
 import { ArrowLeft, ChevronsRight, Shield } from "lucide-react";
-import { usePortrait } from "";
+import { usePortrait } from "Src/game/glando.test.ts";
 import { useEffect, useMemo, useState } from "react";
 import { canSelect, selectionRoster, type RosterEntry } from "../roster";
 import type { MatchConfig } from "../session";
