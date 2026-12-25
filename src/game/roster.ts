@@ -54,7 +54,7 @@ export const ROSTER: RosterEntry[] = [
     title: "A Capeituda",
     quote: "Vem, que eu adoro brincar com fogo.",
     playable: true,
-    skin: "#cf3c4e",
+    skin: "#704228",
     hair: "#2a1533",
     eyes: "#ffb15d",
     outfit: "#321a30",
