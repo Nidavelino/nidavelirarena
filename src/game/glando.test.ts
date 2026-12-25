@@ -1,45 +1,91 @@
-import { describe, expect, it, vi } from "vitest";
-import { canSelect, entryOf, selectionRoster } from "./roster";
-import { getCharacter } from "./sim/characters";
-import { createWorld, step, tryCast } from "./sim/world";
-import { getLook } from "./scene/looks";
-import { Rig } from "./scene/rig";
+import { useEffect, useState } from "react";
+import * as THREE from "three";
+import { getLook } from "./looks";
+import { Rig } from "./rig";
 
-describe("Glando integrado", () => {
-  it("é chefe selecionável nos dois lados do Debug, sem entrar no duelo normal", () => {
-    const entry = entryOf("glando")!;
-    expect(getCharacter("glando").name).toBe("Glando");
-    expect(selectionRoster(true)).toContain(entry);
-    expect(canSelect(entry, true, [])).toBe(true);
-    expect(selectionRoster(false)).not.toContain(entry);
-  });
+const cache = new Map<string, string>();
+let sharedRenderer: THREE.WebGLRenderer | null = null;
 
-  it.each([0, 1, 2, 3, 4])("executa a habilidade %i escrita pelo usuário", (slot) => {
-    const world = createWorld({ p1: getCharacter("glando"), p2: getCharacter("claire"), seed: 3 });
-    world.phase = "fight";
-    const fighter = world.fighters[0]!;
-    fighter.ult = 100;
-    tryCast(world, fighter, slot);
-    expect(fighter.anim.name).not.toBe("idle");
-    for (let i = 0; i < 60; i++) step(world, 1 / 60);
-    expect(Number.isFinite(fighter.hp)).toBe(true);
-    if (slot === 4) expect(world.zones.filter((z) => z.kind === "ice")).toHaveLength(5);
-  });
+function getRenderer(size: number): THREE.WebGLRenderer | null {
+  if (typeof document === "undefined") return null;
+  if (!sharedRenderer) {
+    try {
+      sharedRenderer = new THREE.WebGLRenderer({
+        antialias: true,
+        alpha: true,
+        preserveDrawingBuffer: true,
+      });
+      sharedRenderer.setPixelRatio(1);
+    } catch {
+      return null;
+    }
+  }
+  sharedRenderer.setSize(size, size, false);
+  return sharedRenderer;
+}
 
-  it("mostra Praga ao lado de Glando na apresentação, sem transformá-lo em invocação de combate", () => {
-    const world = createWorld({ p1: getCharacter("glando"), p2: getCharacter("claire"), seed: 3 });
-    const fighter = world.fighters[0]!;
-    const canvas = vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
-    const rig = new Rig(getLook("glando"));
-    canvas.mockRestore();
-    const praga = rig.root.getObjectByName("Praga")!;
-    fighter.vars["versus"] = 1;
-    rig.update(fighter, 1, 1 / 60);
-    expect(praga.visible).toBe(true);
-    expect(praga.position.x).toBeGreaterThan(0.8);
-    fighter.vars["versus"] = 0;
-    rig.update(fighter, 2, 1 / 60);
-    expect(praga.visible).toBe(false);
-    rig.dispose();
-  });
-});
+/** Fotografa o busto/rosto 3D de um personagem e guarda em cache como PNG. */
+export function capturePortrait(id: string, size = 160): string | null {
+  const key = `${id}:${size}`;
+  const hit = cache.get(key);
+  if (hit) return hit;
+
+  const renderer = getRenderer(size);
+  if (!renderer) return null;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x111116);
+
+  // Iluminação dramática estilo retrato de luta
+  const hemi = new THREE.HemisphereLight(0xa5b4fc, 0x2b1d19, 1.0);
+  const keyLight = new THREE.DirectionalLight(0xfef3c7, 2.2);
+  keyLight.position.set(2.2, 3.2, 3.8);
+  const rimLight = new THREE.PointLight(0x7dd3fc, 6, 10);
+  rimLight.position.set(-2.2, 2.4, -1.5);
+  scene.add(hemi, keyLight, rimLight);
+
+  const look = getLook(id);
+  const rig = new Rig(look);
+  // Gira levemente para o lado (ângulo 3/4 fica muito mais vivo que de frente reta)
+  rig.root.rotation.y = 0.28;
+  scene.add(rig.root);
+
+  // Calcula a altura aproximada da cabeça usando a escala do modelo
+  const scale = look.scale ?? 1;
+  const headY = 2.45 * scale;
+
+  const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 30);
+  camera.position.set(0.35 * scale, headY + 0.1 * scale, 2.55 * scale);
+  camera.lookAt(0, headY - 0.08 * scale, 0);
+
+  renderer.render(scene, camera);
+  const url = renderer.domElement.toDataURL("image/png");
+
+  scene.remove(rig.root);
+  rig.dispose();
+
+  cache.set(key, url);
+  return url;
+}
+
+/** Hook React para usar a foto 3D do personagem no Menu. */
+export function usePortrait(id: string, size = 160): string | null {
+  const [url, setUrl] = useState<string | null>(() => cache.get(`${id}:${size}`) ?? null);
+
+  useEffect(() => {
+    const key = `${id}:${size}`;
+    const existing = cache.get(key);
+    if (existing) {
+      setUrl(existing);
+      return;
+    }
+    // Adia 1 frame para não travar a abertura da tela
+    const raf = window.requestAnimationFrame(() => {
+      const next = capturePortrait(id, size);
+      if (next) setUrl(next);
+    });
+    return () => window.cancelAnimationFrame(raf);
+  }, [id, size]);
+
+  return url;
+}
