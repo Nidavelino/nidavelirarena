@@ -36,7 +36,7 @@ export const wanheadaLook: LookDef = {
   build(rig) {
     costume(rig, "wanheada", 0x321a30, 0xd29a63);
     // Very long, curly, purple-black.
-    const locks = hair(rig, 0x2a1533, 2.2, { curly: true });
+    const locks = hair(rig, 0x800000, 2.2, { curly: true });
     boots(rig, 0x321a30);
     belt(rig, 0x5e2835);
     const bone = plastic(0xe6b382);
