@@ -131,7 +131,7 @@ export const glandoLook: LookDef = {
     return (f, time) => {
       // Se o Glando entrar no modo furioso (após perder o furão), o gelo brilha muito mais forte.
       const enraged = f.statuses.some((s) => s.kind === "praga" || s.kind === "furia-furao" || s.kind === "overheat");
-      praga.visible = f.vars["versus"] === 1;
+      praga.visible;
       head.rotation.y = Math.sin(time * 1.8) * 0.2;
       tail.rotation.y = Math.sin(time * 4) * 0.22;
       ice.emissiveIntensity = (enraged ? 2.4 : 1.0) + Math.sin(time * (enraged ? 12 : 5)) * 0.3;
