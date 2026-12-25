@@ -17,6 +17,19 @@ const DIFFICULTIES: { id: Difficulty; label: string }[] = [
 ];
 
 function BlockHead({ entry, size }: { entry: RosterEntry; size: number }) {
+  const photo = usePortrait(entry.id, Math.max(128, size * 2));
+  if (photo) {
+    return (
+      <img
+        src={photo}
+        alt={entry.name}
+        width={size}
+        height={size}
+        className="block size-full object-cover"
+        draggable={false}
+      />
+    );
+  }
   const eye = size * 0.14;
   return (
     <div className="relative shrink-0 overflow-hidden" style={{ width: size, height: size, background: entry.outfit }}>
