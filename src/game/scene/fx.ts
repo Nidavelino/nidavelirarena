@@ -437,12 +437,25 @@ export class Fx {
       floor.scale.setScalar(z.radius);
       g.add(floor);
       for (let i = 0; i < 8; i++) {
-        const a = i * Math.PI / 4;
-        const shard = this.part(this.shared.ice, 0.18, 0.6, 0.18, Math.sin(a) * z.radius * 0.8, 0.3, Math.cos(a) * z.radius * 0.8);
+        const a = (i * Math.PI) / 4;
+        const shard = this.part(
+          this.shared.ice,
+          0.18,
+          0.6,
+          0.18,
+          Math.sin(a) * z.radius * 0.8,
+          0.3,
+          Math.cos(a) * z.radius * 0.8,
+        );
         shard.rotation.z = 0.25;
         g.add(shard);
       }
-      return { object: g, update: (zn) => { g.scale.setScalar(Math.min(1, zn.life / 0.4)); } };
+      return {
+        object: g,
+        update: (zn) => {
+          g.scale.setScalar(Math.min(1, zn.life / 0.4));
+        },
+      };
     },
     demonseed: (z) => {
       const g = new THREE.Group();
@@ -1260,7 +1273,10 @@ export class Fx {
         this.group.add(view.object);
       }
       view.object.position.set(p.x, p.y, p.z);
+      view.object.rotation.order = "YXZ";
       view.object.rotation.y = Math.atan2(p.vx, p.vz);
+      view.object.rotation.x = -Math.atan2(p.vy ?? 0, Math.hypot(p.vx, p.vz));
+
       view.update?.(p, time, this);
     }
     for (const [id, view] of this.projectiles) {
