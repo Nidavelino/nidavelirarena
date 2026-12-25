@@ -1,13 +1,4 @@
-import type {
-  CharacterDef,
-  DefenseDef,
-  Fighter,
-  GameEvent,
-  Projectile,
-  Status,
-  World,
-  Zone,
-} from "./types";
+import type { CharacterDef, DefenseDef, Fighter, GameEvent, Projectile, Status, World, Zone } from "./types";
 
 // Feel constants.
 export const ARENA_RADIUS = 23;
@@ -56,7 +47,15 @@ export interface WorldConfig {
   roundTime?: number;
 }
 
-function makeFighter(world: World, def: CharacterDef, team: number, isBot: boolean, x: number, z: number, yaw: number): Fighter {
+function makeFighter(
+  world: World,
+  def: CharacterDef,
+  team: number,
+  isBot: boolean,
+  x: number,
+  z: number,
+  yaw: number,
+): Fighter {
   const f: Fighter = {
     id: world.nextId++,
     def,
@@ -101,7 +100,15 @@ function makeFighter(world: World, def: CharacterDef, team: number, isBot: boole
 }
 
 /** Adds a clone or minion for `life` seconds. It fights for `team` with the `allowed` ability slots. */
-export function spawnFighter(world: World, def: CharacterDef, team: number, x: number, z: number, yaw: number, o: { life: number; allowed?: number[] }): Fighter {
+export function spawnFighter(
+  world: World,
+  def: CharacterDef,
+  team: number,
+  x: number,
+  z: number,
+  yaw: number,
+  o: { life: number; allowed?: number[] },
+): Fighter {
   const f = makeFighter(world, def, team, true, x, z, yaw);
   f.summon = true;
   f.lifeT = o.life;
@@ -315,12 +322,19 @@ export interface DamageOpts {
 }
 
 /** The one place hit points go down. Returns the damage actually dealt. */
-export function damage(world: World, src: Fighter | null, target: Fighter, amount: number, opts: DamageOpts = {}): number {
+export function damage(
+  world: World,
+  src: Fighter | null,
+  target: Fighter,
+  amount: number,
+  opts: DamageOpts = {},
+): number {
   if (target.dead || world.phase !== "fight") return 0;
   let blocked = false;
   if (src && src !== target && src.team !== target.team && !opts.raw) {
     if (target.statuses.some((s) => s.evade === true)) {
-      if (world.time - (target.vars["evadedAt"] ?? -9) > 0.4) emit(world, { type: "text", fighterId: target.id, text: "Desviou!", color: "#e5e7eb" });
+      if (world.time - (target.vars["evadedAt"] ?? -9) > 0.4)
+        emit(world, { type: "text", fighterId: target.id, text: "Desviou!", color: "#e5e7eb" });
       target.vars["evadedAt"] = world.time;
       return 0;
     }
@@ -342,7 +356,15 @@ export function damage(world: World, src: Fighter | null, target: Fighter, amoun
         emit(world, { type: "text", fighterId: target.id, text: "Guarda quebrada!", color: "#fca5a5" });
       } else {
         blocked = true;
-        emit(world, { type: "burst", x: target.x, y: 1, z: target.z, radius: 1.2, color: defenseOf(target)?.color ?? 0xffffff, kind: "ring" });
+        emit(world, {
+          type: "burst",
+          x: target.x,
+          y: 1,
+          z: target.z,
+          radius: 1.2,
+          color: defenseOf(target)?.color ?? 0xffffff,
+          kind: "ring",
+        });
       }
     }
   }
@@ -485,16 +507,35 @@ export function spawnProjectile(world: World, f: Fighter, o: ProjectileOpts): Pr
   const a = (o.from?.yaw ?? f.yaw) + (o.angle ?? 0);
   const ox = o.from?.x ?? f.x;
   const oz = o.from?.z ?? f.z;
+  const sy = (o.from ? 0 : f.y) + (o.height ?? 1.3);
+  const target = o.from ? null : nearestEnemy(world, f, 40);
+  let vx = Math.sin(a) * o.speed;
+  let vy = 0;
+  let vz = Math.cos(a) * o.speed;
+  if (target) {
+    const tx = target.x - ox;
+    const ty = target.y + 1.2 - sy;
+    const tz = target.z - oz;
+    const dist = Math.hypot(tx, ty, tz);
+    const distXZ = Math.hypot(tx, tz);
+    if (dist > 0.01 && distXZ > 0.01) {
+      const horiz = (distXZ / dist) * o.speed;
+      vx = Math.sin(a) * horiz;
+      vz = Math.cos(a) * horiz;
+      vy = (ty / dist) * o.speed;
+    }
+  }
   const p: Projectile = {
     id: world.nextId++,
     kind: o.kind,
     ownerId: f.id,
     team: f.team,
     x: ox + Math.sin(a) * 1.1,
-    y: (o.from ? 0 : f.y) + (o.height ?? 1.3),
+    y: sy,
     z: oz + Math.cos(a) * 1.1,
-    vx: Math.sin(a) * o.speed,
-    vz: Math.cos(a) * o.speed,
+    vx,
+    vy,
+    vz,
     radius: o.radius,
     damage: o.damage,
     kb: o.kb ?? 0,
@@ -545,7 +586,9 @@ export function spawnZone(world: World, f: Fighter, o: ZoneOpts): Zone {
 }
 
 export function enemiesInZone(world: World, zone: Zone): Fighter[] {
-  return enemiesOf(world, zone).filter((e) => Math.hypot(e.x - zone.x, e.z - zone.z) <= zone.radius + FIGHTER_RADIUS * 0.5);
+  return enemiesOf(world, zone).filter(
+    (e) => Math.hypot(e.x - zone.x, e.z - zone.z) <= zone.radius + FIGHTER_RADIUS * 0.5,
+  );
 }
 
 /** What the defense button does for this fighter right now. */
@@ -617,11 +660,21 @@ function stepDefense(world: World, f: Fighter, dt: number, active: boolean): voi
     if (d.kind !== "block" && pressed && f.defCd <= 0 && !f.dash && f.rootT <= 0) dodge(world, f, d);
     else if (d.kind !== "dodge" && !f.dash && (was || f.busy <= 0) && (d.kind === "both" || f.defCd <= 0)) {
       blocking = true;
-      addStatus(f, { kind: "bloqueio", label: d.name, color: "#e5e7eb", t: 0.1, dur: 1, block: true, resist: d.resist ?? BLOCK_RESIST, speed: BLOCK_MOVE });
+      addStatus(f, {
+        kind: "bloqueio",
+        label: d.name,
+        color: "#e5e7eb",
+        t: 0.1,
+        dur: 1,
+        block: true,
+        resist: d.resist ?? BLOCK_RESIST,
+        speed: BLOCK_MOVE,
+      });
       f.busy = Math.max(f.busy, 0.08);
       if (f.anim.name === d.anim) f.anim.t = 0;
       else setAnim(f, d.anim, 0.2);
-      if (d.eatsProjectiles) destroyProjectiles(world, f.team, f.x + Math.sin(f.yaw) * 1.6, f.z + Math.cos(f.yaw) * 1.6, 3.2);
+      if (d.eatsProjectiles)
+        destroyProjectiles(world, f.team, f.x + Math.sin(f.yaw) * 1.6, f.z + Math.cos(f.yaw) * 1.6, 3.2);
     }
   }
   if (!blocking) {
@@ -630,12 +683,31 @@ function stepDefense(world: World, f: Fighter, dt: number, active: boolean): voi
   }
 }
 
-export function startDash(f: Fighter, o: { speed: number; time: number; damage: number; kb: number; radius: number }): void {
-  f.dash = { dx: Math.sin(f.yaw), dz: Math.cos(f.yaw), speed: o.speed, t: o.time, damage: o.damage, kb: o.kb, radius: o.radius, hitIds: [] };
+export function startDash(
+  f: Fighter,
+  o: { speed: number; time: number; damage: number; kb: number; radius: number },
+): void {
+  f.dash = {
+    dx: Math.sin(f.yaw),
+    dz: Math.cos(f.yaw),
+    speed: o.speed,
+    t: o.time,
+    damage: o.damage,
+    kb: o.kb,
+    radius: o.radius,
+    hitIds: [],
+  };
 }
 
 /** Damage and knockback to every enemy around a point. */
-export function explode(world: World, src: Fighter | null, team: number, x: number, z: number, o: { radius: number; damage: number; kb?: number; kbUp?: number; color: number; kind?: string }): void {
+export function explode(
+  world: World,
+  src: Fighter | null,
+  team: number,
+  x: number,
+  z: number,
+  o: { radius: number; damage: number; kb?: number; kbUp?: number; color: number; kind?: string },
+): void {
   emit(world, { type: "burst", x, y: 1, z, radius: o.radius, color: o.color, kind: o.kind ?? "blast" });
   for (const e of enemiesOf(world, { team })) {
     if (Math.hypot(e.x - x, e.z - z) > o.radius + FIGHTER_RADIUS * 0.5) continue;
@@ -682,15 +754,22 @@ export function tryBasic(world: World, f: Fighter): boolean {
   const b = f.def.basic;
   const haste = mods(f).attackSpeed;
   face(world, f, b.range + 5);
-  f.basicCd = b.cooldown * BASIC_PACE / haste;
+  f.basicCd = (b.cooldown * BASIC_PACE) / haste;
   f.busy = (b.hitDelay * BASIC_PACE + 0.18) / haste;
   const chain = world.time - (f.vars["comboAt"] ?? -99) < 1.35 ? (f.vars["combo"] ?? 0) : 0;
   const finisher = chain === 3 && !f.summon;
   f.vars["combo"] = (chain + 1) % 4;
   f.vars["comboAt"] = world.time;
   setAnim(f, finisher ? "heavy" : chain % 2 === 1 ? "slash2" : b.anim, (b.cooldown * BASIC_PACE) / haste);
-  after(world, f, b.hitDelay * BASIC_PACE / haste, () => {
-    melee(world, f, { range: b.range, arc: b.arc, damage: b.damage, kb: finisher ? 12 : b.kb, kbUp: finisher ? 7 : 0, heavy: finisher });
+  after(world, f, (b.hitDelay * BASIC_PACE) / haste, () => {
+    melee(world, f, {
+      range: b.range,
+      arc: b.arc,
+      damage: b.damage,
+      kb: finisher ? 12 : b.kb,
+      kbUp: finisher ? 7 : 0,
+      heavy: finisher,
+    });
   });
   return true;
 }
@@ -898,7 +977,9 @@ function stepProjectiles(world: World, dt: number): void {
     p.life -= dt;
     const owner = fighterById(world, p.ownerId) ?? null;
     const touching = (e: Fighter) =>
-      Math.hypot(e.x - p.x, e.z - p.z) <= p.radius + FIGHTER_RADIUS * 0.7 && p.y + p.radius > e.y - 0.2 && p.y - p.radius < e.y + 2.3;
+      Math.hypot(e.x - p.x, e.z - p.z) <= p.radius + FIGHTER_RADIUS * 0.7 &&
+      p.y + p.radius > e.y - 0.2 &&
+      p.y - p.radius < e.y + 2.3;
 
     if (p.tickInterval > 0) {
       p.x += p.vx * dt;
@@ -1007,7 +1088,8 @@ export function step(world: World, dt: number): void {
   for (const f of world.fighters) stepFighter(world, f, dt);
   if (world.fighters.some((f) => f.summon && f.lifeT <= 0)) {
     for (const f of world.fighters) {
-      if (f.summon && f.lifeT <= 0) emit(world, { type: "burst", x: f.x, y: 0.5, z: f.z, radius: 2, color: f.def.color, kind: "ring" });
+      if (f.summon && f.lifeT <= 0)
+        emit(world, { type: "burst", x: f.x, y: 0.5, z: f.z, radius: 2, color: f.def.color, kind: "ring" });
     }
     world.fighters = world.fighters.filter((f) => !f.summon || f.lifeT > 0);
   }
