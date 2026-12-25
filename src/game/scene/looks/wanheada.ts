@@ -12,7 +12,7 @@ export const wanheadaLook: LookDef = {
   legs: 0x261725,
   face(ctx, s) {
     eyes(ctx, s, "#ffb15d");
-    ctx.fillStyle = "#261021";
+    ctx.fillStyle = "#704228";
     for (const x of [0.17, 0.63]) ctx.fillRect(s * x, s * 0.36, s * 0.2, s * 0.035);
     ctx.fillStyle = "#63152e";
     ctx.fillRect(s * 0.38, s * 0.73, s * 0.24, s * 0.055);
