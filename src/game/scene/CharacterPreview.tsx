@@ -137,3 +137,40 @@ export function CharacterPreview({
   abilityIndex,
   caption,
 }: {
+  id: string;
+  cue: number;
+  paused: boolean;
+  idle?: boolean;
+  abilityIndex?: number | undefined;
+  caption?: string | undefined;
+}) {
+  const settings = useSettings();
+  const budget = renderBudget(settings);
+  return (
+    <div
+      className="character-preview"
+      role="img"
+      aria-label={idle ? `${getCharacter(id).name} em pose` : `Demonstração de ${getCharacter(id).name}`}
+    >
+      <Canvas flat dpr={[1, budget.maxDpr]} gl={{ antialias: false }} camera={{ near: 0.5, far: 80, fov: 42 }}>
+        <color attach="background" args={["#0c0c0d"]} />
+        <hemisphereLight args={["#8a94a6", "#4c3c30", 0.8]} />
+        <directionalLight position={idle ? [-3, 6, 5] : [3, 6, 5]} color="#d6dcea" intensity={2.3} />
+        <pointLight position={[idle ? 3 : -3, 1.5, 2.5]} color="#ff8b42" intensity={8} distance={12} />
+        <mesh rotation-x={-Math.PI / 2} position={[0, -0.04, 0]}>
+          <circleGeometry args={[7, 16]} />
+          <meshBasicMaterial color="#1a1918" />
+        </mesh>
+        <mesh rotation-x={-Math.PI / 2} position={[0, 0.008, 0]}>
+          <ringGeometry args={[2.1, 2.15, 48]} />
+          <meshBasicMaterial color="#6f6035" />
+        </mesh>
+        <PreviewStage id={id} cue={cue} paused={paused} idle={idle} abilityIndex={abilityIndex} />
+        <ToonPass outline={settings.outlines} scale={budget.scale} />
+      </Canvas>
+      {!idle && (
+        <span className="preview-caption">{paused ? "ANIMAÇÃO PAUSADA" : (caption ?? "DEMONSTRAÇÃO DE PODER")}</span>
+      )}
+    </div>
+  );
+}
