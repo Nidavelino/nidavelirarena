@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CHALLENGER, challengerMatch, createRun, floorMatch, type ArcadeRun } from "./arcade";
-import { Sfx } from "./audio";
+import { Music, Sfx, type MusicTrack } from "./audio";
 import GameCanvas from "./scene/GameCanvas";
 import { CHARACTERS } from "./sim/characters";
 import { GameSession, type MatchConfig } from "./session";
@@ -18,6 +18,9 @@ const TOUCH_LOOK = 1.7;
 function Match() {
   const sfx = useRef<Sfx | null>(null);
   if (!sfx.current) sfx.current = new Sfx();
+  const music = useRef<Music | null>(null);
+  if (!music.current) music.current = new Music();
+
   const [config, setConfig] = useState<MatchConfig>({ player: "claire", enemy: "guts", difficulty: "normal" });
   const [session, setSession] = useState<GameSession | null>(null);
   const [ready, setReady] = useState(false);
@@ -37,6 +40,7 @@ function Match() {
   const start = useCallback(
     (cfg: MatchConfig) => {
       sfx.current?.unlock();
+      music.current?.unlock();
       setConfig(cfg);
       setSession(new GameSession(cfg, sfx.current ?? new Sfx(), touch));
     },
@@ -114,9 +118,29 @@ function Match() {
     sfx.current?.setMuted(muted);
   }, [muted]);
 
+  useEffect(() => {
+    music.current?.setMuted(!settings.music);
+    music.current?.setVolume(settings.musicVolume);
+    music.current?.setCustomUrl(settings.customMusicUrl);
+  }, [settings.music, settings.musicVolume, settings.customMusicUrl]);
+
+  useEffect(() => {
+    let track: MusicTrack = "menu";
+    if (session) {
+      const enemy = config.enemy.toLowerCase();
+      if (enemy === "brunj") track = "bossBrunj";
+      else if (enemy === "misty") track = "bossMisty";
+      else if (enemy === "glando") track = "bossGlando";
+      else if (enemy === "lucifer") track = "bossLucifer";
+      else track = "battle";
+    }
+    music.current?.play(track);
+  }, [session, config.enemy]);
+
   // Before every fight the two fighters pose on the versus screen.
   const versus = (cfg: MatchConfig) => {
     sfx.current?.unlock();
+    music.current?.unlock();
     setConfig(cfg);
     setSession(null);
     setScreen("versus");
@@ -152,9 +176,18 @@ function Match() {
     if (screen === "home") {
       return (
         <Home
-          onDuel={() => setScreen("select")}
-          onArcade={() => setScreen("arcade-select")}
-          onDebug={() => setScreen("debug-select")}
+          onDuel={() => {
+            music.current?.unlock();
+            setScreen("select");
+          }}
+          onArcade={() => {
+            music.current?.unlock();
+            setScreen("arcade-select");
+          }}
+          onDebug={() => {
+            music.current?.unlock();
+            setScreen("debug-select");
+          }}
         />
       );
     }
@@ -228,6 +261,7 @@ function Match() {
       className="fixed inset-0 touch-none select-none overflow-hidden bg-background"
       onContextMenu={(e) => e.preventDefault()}
       onPointerDown={(e) => {
+        music.current?.unlock();
         if (e.pointerType === "touch") {
           if (!touch) setTouch(true);
           if (lookId.current === -1) {
