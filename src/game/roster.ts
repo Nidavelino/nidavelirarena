@@ -55,7 +55,7 @@ export const ROSTER: RosterEntry[] = [
     quote: "Vem, que eu adoro brincar com fogo.",
     playable: true,
     skin: "#704228",
-    hair: "#2a1533",
+    hair: "#800000",
     eyes: "#ffb15d",
     outfit: "#321a30",
   },
