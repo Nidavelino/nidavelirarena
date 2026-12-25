@@ -125,7 +125,6 @@ export const glandoLook: LookDef = {
     }
     const tail = box(0.12, 0.12, 0.55, fur, 0, 0.27, -0.62);
     praga.add(head, tail);
-    praga.visible = false;
     rig.root.add(praga);
 
     return (f, time) => {
