@@ -223,6 +223,7 @@ export interface Projectile {
   y: number;
   z: number;
   vx: number;
+  vy?: number;
   vz: number;
   radius: number;
   damage: number;
@@ -263,7 +264,17 @@ export interface Timer {
 }
 
 export type GameEvent =
-  | { type: "hit"; x: number; y: number; z: number; amount: number; targetId: number; sourceId: number; heavy: boolean; color: number }
+  | {
+      type: "hit";
+      x: number;
+      y: number;
+      z: number;
+      amount: number;
+      targetId: number;
+      sourceId: number;
+      heavy: boolean;
+      color: number;
+    }
   | { type: "heal"; targetId: number; amount: number }
   | { type: "slash"; fighterId: number; range: number; arc: number; color: number }
   | { type: "cast"; fighterId: number; index: number; name: string }
