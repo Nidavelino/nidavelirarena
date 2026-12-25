@@ -28,7 +28,16 @@ export const yukio: CharacterDef = {
       if (Math.hypot(src.x - f.x, src.z - f.z) < 4.5) burn(src, f, 4, 2, "Queimando", "#38bdf8");
     },
   },
-  basic: { name: "Punhos de Fogo Azul", damage: 10, range: 2.8, arc: 1.1, cooldown: 0.44, hitDelay: 0.12, kb: 4, anim: "slash" },
+  basic: {
+    name: "Punhos de Fogo Azul",
+    damage: 10,
+    range: 2.8,
+    arc: 1.1,
+    cooldown: 0.44,
+    hitDelay: 0.12,
+    kb: 4,
+    anim: "slash",
+  },
   abilities: [
     {
       id: "bola-de-fogo-azul",
@@ -42,7 +51,16 @@ export const yukio: CharacterDef = {
         setAnim(f, "throw", 0.45);
         f.busy = 0.35;
         after(world, f, 0.15, () => {
-          spawnProjectile(world, f, { kind: "bluefire", speed: 26, radius: 0.7, damage: 14, kb: 4, life: 1.1, color: BLUE, onHit: (_w, _p, t) => slow(t, 2.5, 0.6) });
+          spawnProjectile(world, f, {
+            kind: "bluefire",
+            speed: 20,
+            radius: 0.7,
+            damage: 15,
+            kb: 4,
+            life: 1.1,
+            color: BLUE,
+            onHit: (_w, _p, t) => slow(t, 2.5, 0.6),
+          });
         });
       },
     },
@@ -60,7 +78,16 @@ export const yukio: CharacterDef = {
         after(world, f, 0.12, () => {
           for (let i = 0; i < PELLETS; i++) {
             const angle = (i / (PELLETS - 1) - 0.5) * 0.7;
-            spawnProjectile(world, f, { kind: "bluepellet", angle, speed: 34, radius: 0.35, damage: 5, kb: 3, life: 0.28, color: BLUE });
+            spawnProjectile(world, f, {
+              kind: "bluepellet",
+              angle,
+              speed: 34,
+              radius: 0.35,
+              damage: 6,
+              kb: 3,
+              life: 0.3,
+              color: BLUE,
+            });
           }
         });
       },
@@ -87,14 +114,15 @@ export const yukio: CharacterDef = {
       cooldown: 10,
       ai: { type: "buff", range: 30 },
       cast(world, f) {
-        addStatus(f, { kind: "prancha", label: "Prancha Voadora", color: "#38bdf8", t: 4, hover: 1.5, speed: 1.5 });
+        addStatus(f, { kind: "prancha", label: "Prancha Voadora", color: "#38bdf8", t: 4, hover: 1.5, speed: 2 });
         emit(world, { type: "burst", x: f.x, y: 0, z: f.z, radius: 2.5, color: BLUE, kind: "ring" });
       },
     },
     {
       id: "excalibur",
       name: "Excalibur",
-      description: "ULTIMATE. O corpo fica negro e as tatuagens brilham: o poder dobra por 8 segundos. Depois ele fica enfraquecido por 4 segundos.",
+      description:
+        "ULTIMATE. O corpo fica negro e as tatuagens brilham: o poder dobra por 8 segundos. Depois ele fica enfraquecido por 4 segundos.",
       icon: "sparkles",
       cooldown: 2,
       ai: { type: "buff", range: 16 },
@@ -110,7 +138,14 @@ export const yukio: CharacterDef = {
           damage: 2,
           speed: 1.15,
           onEnd(w, me) {
-            addStatus(me, { kind: "exausto", label: "Enfraquecido", color: "#94a3b8", t: WEAK_TIME, damage: 0.6, speed: 0.8 });
+            addStatus(me, {
+              kind: "exausto",
+              label: "Enfraquecido",
+              color: "#94a3b8",
+              t: WEAK_TIME,
+              damage: 0.6,
+              speed: 0.8,
+            });
             emit(w, { type: "burst", x: me.x, y: 0.5, z: me.z, radius: 2, color: 0x94a3b8, kind: "ring" });
           },
         });
