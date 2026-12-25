@@ -1,6 +1,6 @@
 import { ArrowLeft } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { ROSTER, type RosterEntry } from "../roster";
+import { canSelect, selectionRoster, type RosterEntry } from "../roster";
 import type { MatchConfig } from "../session";
 import type { Difficulty } from "../sim/ai";
 import { getCharacter } from "../sim/characters";
@@ -53,10 +53,11 @@ function NamePlate({ id, align }: { id: string; align: "left" | "right" }) {
 }
 
 /** Character select: you on the left, the roster in the middle, your rival on the right. In arcade there is no rival to pick. */
-export function Menu({ initial, onStart, onBack, mode = "duel" }: { initial: MatchConfig; onStart: (cfg: MatchConfig) => void; onBack: () => void; mode?: "duel" | "arcade" }) {
+export function Menu({ initial, onStart, onBack, mode = "duel" }: { initial: MatchConfig; onStart: (cfg: MatchConfig) => void; onBack: () => void; mode?: "duel" | "arcade" | "debug" }) {
   const unlocked = useUnlocks();
-  const open = (r: RosterEntry) => r.playable && (r.locked !== true || unlocked.includes(r.id));
-  const playable = ROSTER.filter(open);
+  const roster = selectionRoster(mode === "debug");
+  const open = (r: RosterEntry) => canSelect(r, mode === "debug", unlocked);
+  const playable = roster.filter(open);
   const valid = (id: string, not?: string) => (playable.some((r) => r.id === id) && id !== not ? id : (playable.find((r) => r.id !== not)?.id ?? id));
   const arcade = mode === "arcade";
   const [cue, setCue] = useState(0);
@@ -72,7 +73,7 @@ export function Menu({ initial, onStart, onBack, mode = "duel" }: { initial: Mat
     const f = createWorld({ p1: def, p2: def }).fighters[0];
     return f ? defenseOf(f) : undefined;
   }, [def]);
-  const enemyEntry = ROSTER.find((r) => r.id === enemy);
+  const enemyEntry = roster.find((r) => r.id === enemy);
 
   const pick = (id: string) => {
     if (picking === "p1") {
@@ -165,7 +166,7 @@ export function Menu({ initial, onStart, onBack, mode = "duel" }: { initial: Mat
               </div>
             )}
             <div className="grid grid-cols-5 gap-2 lg:grid-cols-2">
-              {ROSTER.map((r) => {
+              {roster.map((r) => {
                 const p1 = r.id === player;
                 const p2 = !arcade && r.id === enemy;
                 const can = open(r);

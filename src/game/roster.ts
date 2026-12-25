@@ -212,3 +212,12 @@ export const BOSS_ENTRIES: RosterEntry[] = [
 export function entryOf(id: string): RosterEntry | undefined {
   return ROSTER.find((r) => r.id === id) ?? BOSS_ENTRIES.find((r) => r.id === id);
 }
+
+/** Debug opens the existing full cast without changing permanent unlocks. */
+export function selectionRoster(debug: boolean): RosterEntry[] {
+  return debug ? [...ROSTER, ...BOSS_ENTRIES] : ROSTER;
+}
+
+export function canSelect(entry: RosterEntry, debug: boolean, unlocked: readonly string[]): boolean {
+  return debug || (entry.playable && (entry.locked !== true || unlocked.includes(entry.id)));
+}

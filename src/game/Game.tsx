@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { CHALLENGER, challengerMatch, createRun, floorMatch, type ArcadeRun } from "./arcade";
 import { Music, Sfx, type MusicTrack } from "./audio";
 import GameCanvas from "./scene/GameCanvas";
-import { CHARACTERS } from "./sim/characters";
+import { BOSSES, CHARACTERS } from "./sim/characters";
 import { GameSession, type MatchConfig } from "./session";
 import { ArcadeResult, ChallengerAlert, TowerSelect } from "./ui/Arcade";
 import { Hud, type ArcadeHud } from "./ui/Hud";
@@ -98,10 +98,11 @@ function Match() {
   // Debug shortcut: /?debug=valefor or /?debug=valefor,claire opens the empty arena directly.
   useEffect(() => {
     const [player, enemy] = (new URLSearchParams(window.location.search).get("debug") ?? "").split(",");
-    if (!player || !(player in CHARACTERS)) return;
+    const exists = (id: string) => Object.hasOwn(CHARACTERS, id) || Object.hasOwn(BOSSES, id);
+    if (!player || !exists(player)) return;
     start({
       player,
-      enemy: enemy && enemy in CHARACTERS ? enemy : player === "claire" ? "guts" : "claire",
+      enemy: enemy && exists(enemy) ? enemy : player === "claire" ? "guts" : "claire",
       difficulty: "normal",
       arena: "debug",
       debug: true,
@@ -194,6 +195,7 @@ function Match() {
     if (screen === "debug-select") {
       return (
         <Menu
+          mode="debug"
           initial={config}
           onStart={(cfg) => start({ ...cfg, arena: "debug", debug: true, roundTime: 999, winsNeeded: 99 })}
           onBack={() => setScreen("home")}
@@ -296,7 +298,7 @@ function Match() {
         onRematch={() => versus(config)}
         onMenu={() => {
           setSession(null);
-          setScreen("select");
+          setScreen(config.debug ? "debug-select" : "select");
         }}
         {...(arcade ? { arcade } : {})}
       />
