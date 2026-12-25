@@ -1,4 +1,5 @@
 import { ArrowLeft, ChevronsRight, Shield } from "lucide-react";
+import { usePortrait } from "";
 import { useEffect, useMemo, useState } from "react";
 import { canSelect, selectionRoster, type RosterEntry } from "../roster";
 import type { MatchConfig } from "../session";
