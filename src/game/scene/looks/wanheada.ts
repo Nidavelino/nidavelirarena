@@ -35,6 +35,13 @@ export const wanheadaLook: LookDef = {
   },
   build(rig) {
     costume(rig, "wanheada", 0x321a30, 0xd29a63);
+    // Busto estilizado no estilo bloco/Roblox do jogo
+    const chestMat = plastic(0xcf3c4e);
+    const bustL = box(0.38, 0.34, 0.24, chestMat, -0.2, 1.84, 0.28);
+    const bustR = box(0.38, 0.34, 0.24, chestMat, 0.2, 1.84, 0.28);
+    bustL.rotation.x = 0.14;
+    bustR.rotation.x = 0.14;
+    rig.body.add(bustL, bustR);
     // Very long, curly, purple-black.
     const locks = hair(rig, 0x800000, 2.2, { curly: true });
     boots(rig, 0x321a30);
