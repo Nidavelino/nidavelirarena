@@ -151,7 +151,7 @@ export const mistyLook: LookDef = {
   },
 };
 
-/** Lúcifer: 1ª fase com sobretudo branco longo, pele carmesim, rabo de cavalo, sem auréola e sem espada; 2ª fase sem camisa, cabelo solto e asas abertas. */
+/** Lúcifer: 1ª fase com sobretudo branco longo, cabelo vermelho preso, sem auréola e sem espada; 2ª fase sem camisa, cabelo solto, asas abertas e aura carmesim. */
 export const luciferLook: LookDef = {
   frame: "balanced",
   scale: 1.14,
@@ -199,8 +199,40 @@ export const luciferLook: LookDef = {
   },
   build(rig) {
     const hairColor = 0xa61024;
-    const tiedHair = hair(rig, 0xf2d675, 1.85, { ponytail: true, slick: true });
-    const looseHair = hair(rig, hairColor, 2.0, { slick: true });
+    const hairDark = plastic(0x6e0d1e);
+    const hairBright = plastic(0xc81d37);
+
+    // 1ª fase: cabelo vermelho longo preso em rabo de cavalo alto, com franja e mechas laterais
+    const tiedHair = hair(rig, hairColor, 1.85, { ponytail: true });
+    // Franja estilosa dividida e mechas caindo nas laterais do rosto
+    for (const side of [-1, 1]) {
+      const sideLock = box(0.11, 0.56, 0.08, hairBright, side * 0.28, 0.34, 0.16);
+      sideLock.rotation.z = side * 0.08;
+      sideLock.rotation.x = 0.08;
+      tiedHair.add(sideLock);
+
+      const bang = box(0.16, 0.24, 0.07, hairBright, side * 0.14, 0.49, 0.25);
+      bang.rotation.z = side * 0.28;
+      tiedHair.add(bang);
+    }
+    // Volume no topo e fita dourada no rabo de cavalo
+    tiedHair.add(
+      box(0.58, 0.12, 0.52, hairDark, 0, 0.57, -0.02),
+      box(0.29, 0.09, 0.14, plastic(0xc9a24b, { metalness: 0.6 }), 0, 0.55, -0.32),
+    );
+
+    // 2ª fase: cabelo vermelho bem longo e solto, com franja mais selvagem
+    const looseHair = hair(rig, hairColor, 2.15);
+    for (const side of [-1, 1]) {
+      const wildBang = box(0.17, 0.28, 0.08, hairBright, side * 0.16, 0.48, 0.255);
+      wildBang.rotation.z = side * 0.35;
+      looseHair.add(wildBang);
+
+      const shoulderLock = box(0.13, 0.82, 0.09, hairDark, side * 0.32, 0.22, 0.12);
+      shoulderLock.rotation.z = side * 0.12;
+      looseHair.add(shoulderLock);
+    }
+    looseHair.add(box(0.6, 0.13, 0.54, hairBright, 0, 0.57, -0.02));
     looseHair.visible = false;
 
     boots(rig, 0x261c1a);
@@ -299,26 +331,57 @@ export const luciferLook: LookDef = {
     rags.visible = false;
     rig.body.add(rags);
 
-    // Asas carmesim (presentes nas duas fases e usadas para bloquear)
-    const feather = plastic(0xdc143c, { side: THREE.DoubleSide });
-    const dark = plastic(0x8f0f28, { side: THREE.DoubleSide });
+    // Asas carmesim em camadas (osso escuro, cobertura superior e penas longas em degradê)
+    const wingBone = plastic(0x2a0912);
+    const featherDark = plastic(0x6e0d1e, { side: THREE.DoubleSide });
+    const featherMid = plastic(0xb8142a, { side: THREE.DoubleSide });
+    const featherTip = glow(0xef233c);
     const wings: THREE.Group[] = [];
+
     for (const side of [-1, 1]) {
       const wing = new THREE.Group();
-      wing.position.set(side * 0.28, 2.0, -0.3);
-      for (let i = 0; i < 5; i++) {
-        const f1 = box(
-          0.26,
-          1.25 - i * 0.14,
-          0.05,
-          i % 2 ? dark : feather,
-          side * (0.2 + i * 0.26),
-          0.2 - i * 0.16,
-          -i * 0.03,
+      wing.position.set(side * 0.26, 2.02, -0.3);
+
+      // Arco estrutural superior com detalhe dourado na junta
+      const arm1 = box(0.88, 0.12, 0.1, wingBone, side * 0.42, 0.38, -0.02);
+      arm1.rotation.z = side * 0.42;
+      const arm2 = box(0.92, 0.1, 0.09, wingBone, side * 1.12, 0.42, -0.08);
+      arm2.rotation.z = side * -0.28;
+      const crest = box(0.16, 0.16, 0.12, gold, side * 0.78, 0.58, -0.03);
+      crest.rotation.z = Math.PI / 4;
+      wing.add(arm1, arm2, crest);
+
+      // Penas primárias longas (parte externa, em leque)
+      for (let i = 0; i < 6; i++) {
+        const len = 1.65 - i * 0.14;
+        const x = side * (0.28 + i * 0.26);
+        const y = 0.24 - Math.abs(i - 2.2) * 0.09 - i * 0.08;
+        const feather = box(
+          0.22,
+          len,
+          0.045,
+          i % 2 === 0 ? featherMid : featherDark,
+          x,
+          y - len * 0.35,
+          -0.06 - i * 0.025,
         );
-        f1.rotation.z = side * (-0.25 - i * 0.22);
-        wing.add(f1);
+        feather.rotation.z = side * (-0.18 - i * 0.21);
+        wing.add(feather);
+
+        // Ponta brilhante nas 3 penas maiores
+        if (i < 3) {
+          const tip = box(0.16, 0.28, 0.05, featherTip, 0, -len * 0.5, 0);
+          feather.add(tip);
+        }
       }
+
+      // Camada menor de cobertura por cima (dá volume de asa de verdade)
+      for (let i = 0; i < 4; i++) {
+        const covert = box(0.24, 0.62 - i * 0.06, 0.06, featherDark, side * (0.26 + i * 0.25), 0.16 - i * 0.07, 0.02);
+        covert.rotation.z = side * (-0.28 - i * 0.2);
+        wing.add(covert);
+      }
+
       rig.body.add(wing);
       wings.push(wing);
     }
@@ -334,8 +397,49 @@ export const luciferLook: LookDef = {
     sword.visible = false;
     rig.handR.add(sword);
 
+    // Aura da 2ª fase: anel no chão, halo de energia em volta do corpo e chamas subindo
     const fury = glow(0xdc143c);
-    const aura = box(0.5, 0.06, 0.03, fury, 0, 1.95, 0.235);
+    const aura = new THREE.Group();
+
+    const auraMat = new THREE.MeshBasicMaterial({
+      color: 0xef233c,
+      transparent: true,
+      opacity: 0.28,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      toneMapped: false,
+    });
+    const ringMat = new THREE.MeshBasicMaterial({
+      color: 0xff4d6d,
+      transparent: true,
+      opacity: 0.75,
+      depthWrite: false,
+      toneMapped: false,
+    });
+
+    // Anel no chão
+    const groundRing = new THREE.Mesh(new THREE.TorusGeometry(1.15, 0.045, 6, 32), ringMat);
+    groundRing.rotation.x = Math.PI / 2;
+    groundRing.position.y = 0.08;
+    aura.add(groundRing);
+
+    // Cilindro translúcido de energia ao redor do corpo
+    const shell = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.15, 2.7, 16, 1, true), auraMat);
+    shell.position.y = 1.4;
+    aura.add(shell);
+
+    // Fitas/fagulhas verticais girando em volta dele
+    const sparks: THREE.Mesh[] = [];
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2;
+      const spark = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.48, 4), ringMat);
+      spark.position.set(Math.cos(a) * 1.0, 0.8 + (i % 3) * 0.55, Math.sin(a) * 1.0);
+      spark.userData["angle"] = a;
+      spark.userData["offset"] = i * 1.05;
+      aura.add(spark);
+      sparks.push(spark);
+    }
+
     aura.visible = false;
     rig.body.add(aura);
 
@@ -352,6 +456,20 @@ export const luciferLook: LookDef = {
       gem.emissiveIntensity = 1.2 + Math.sin(time * 3) * 0.25;
       light.emissiveIntensity = 1.6 + Math.sin(time * 5) * 0.4;
       fury.emissiveIntensity = 2 + Math.sin(time * 9) * 0.8;
+      if (risen) {
+        groundRing.rotation.z = time * 1.6;
+        groundRing.scale.setScalar(1 + Math.sin(time * 5) * 0.06);
+        shell.rotation.y = -time * 1.2;
+        auraMat.opacity = 0.22 + Math.sin(time * 7) * 0.09;
+        for (const s of sparks) {
+          const base = Number(s.userData["angle"] ?? 0);
+          const off = Number(s.userData["offset"] ?? 0);
+          const angle = base + time * 2.4;
+          const rise = (time * 1.5 + off) % 2.4;
+          s.position.set(Math.cos(angle) * 0.98, 0.25 + rise, Math.sin(angle) * 0.98);
+          s.scale.setScalar(0.75 + Math.sin(time * 10 + off) * 0.25);
+        }
+      }
       for (let i = 0; i < wings.length; i++) {
         const w = wings[i];
         if (!w) continue;
