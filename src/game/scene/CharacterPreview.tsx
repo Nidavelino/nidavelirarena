@@ -1,5 +1,6 @@
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import * as THREE from "three";
 import { getCharacter } from "../sim/characters";
 import { createWorld, step, tryCast } from "../sim/world";
 import type { World } from "../sim/types";
@@ -63,7 +64,6 @@ function PreviewStage({
     const fx = new Fx(null);
     scene.add(rig.root, fx.group);
 
-    // O rival fica parado em pose; o seu lutador demonstra a habilidade clicada (ou a padrão).
     if (idle) {
       f.vars["versus"] = 1;
       f.yaw = -0.75;
@@ -173,4 +173,86 @@ export function CharacterPreview({
       )}
     </div>
   );
+}
+
+// --- Retratos 3D fotografados (cache em memória) ---
+const portraitCache = new Map<string, string>();
+let sharedRenderer: THREE.WebGLRenderer | null = null;
+
+function getPortraitRenderer(size: number): THREE.WebGLRenderer | null {
+  if (typeof document === "undefined") return null;
+  if (!sharedRenderer) {
+    try {
+      sharedRenderer = new THREE.WebGLRenderer({
+        antialias: true,
+        alpha: true,
+        preserveDrawingBuffer: true,
+      });
+      sharedRenderer.setPixelRatio(1);
+    } catch {
+      return null;
+    }
+  }
+  sharedRenderer.setSize(size, size, false);
+  return sharedRenderer;
+}
+
+export function capturePortrait(id: string, size = 160): string | null {
+  const key = `${id}:${size}`;
+  const hit = portraitCache.get(key);
+  if (hit) return hit;
+
+  const renderer = getPortraitRenderer(size);
+  if (!renderer) return null;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x111116);
+
+  const hemi = new THREE.HemisphereLight(0xa5b4fc, 0x2b1d19, 1.0);
+  const keyLight = new THREE.DirectionalLight(0xfef3c7, 2.2);
+  keyLight.position.set(2.2, 3.2, 3.8);
+  const rimLight = new THREE.PointLight(0x7dd3fc, 6, 10);
+  rimLight.position.set(-2.2, 2.4, -1.5);
+  scene.add(hemi, keyLight, rimLight);
+
+  const look = getLook(id);
+  const rig = new Rig(look);
+  rig.root.rotation.y = 0.28;
+  scene.add(rig.root);
+
+  const scale = look.scale ?? 1;
+  const headY = 2.45 * scale;
+
+  const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 30);
+  camera.position.set(0.35 * scale, headY + 0.1 * scale, 2.55 * scale);
+  camera.lookAt(0, headY - 0.08 * scale, 0);
+
+  renderer.render(scene, camera);
+  const url = renderer.domElement.toDataURL("image/png");
+
+  scene.remove(rig.root);
+  rig.dispose();
+
+  portraitCache.set(key, url);
+  return url;
+}
+
+export function usePortrait(id: string, size = 160): string | null {
+  const [url, setUrl] = useState<string | null>(() => portraitCache.get(`${id}:${size}`) ?? null);
+
+  useEffect(() => {
+    const key = `${id}:${size}`;
+    const existing = portraitCache.get(key);
+    if (existing) {
+      setUrl(existing);
+      return;
+    }
+    const raf = window.requestAnimationFrame(() => {
+      const next = capturePortrait(id, size);
+      if (next) setUrl(next);
+    });
+    return () => window.cancelAnimationFrame(raf);
+  }, [id, size]);
+
+  return url;
 }
