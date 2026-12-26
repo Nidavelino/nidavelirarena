@@ -16,9 +16,16 @@ export interface RosterEntry {
 
 export const ROSTER: RosterEntry[] = [
   {
-    id: "kahel", name: "Khael", title: "O Irmão Insular",
-    quote: "Não confunda silêncio com fraqueza.",
-    playable: true, locked: true, skin: "#d9a273", hair: "#dc143c", eyes: "#111111", outfit: "#111116",
+    id: "khael",
+    name: "Khael",
+    title: "O Lado Sombrio",
+    quote: "Sua aoma é minha...",
+    playable: true,
+    locked: true,
+    skin: "#d9a273",
+    hair: "#dc143c",
+    eyes: "#111111",
+    outfit: "#111116",
   },
   {
     id: "claire",
