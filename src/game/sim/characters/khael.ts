@@ -6,7 +6,6 @@ import {
   emit,
   enemiesOf,
   face,
-  heal,
   melee,
   setAnim,
   spawnFighter,
@@ -153,31 +152,27 @@ export const kahel: CharacterDef = {
       id: "bengala-da-morte",
       name: "Bengala da Morte",
       description:
-        "Carrega a bengala: golpe verde que empurra, dois golpes seguidos, ou uma esfera verde que envenena no máximo.",
+        "Carrega a bengala: golpe no chão com dano em área ao redor, ou uma esfera verde que envenena ao segurar mais.",
       icon: "swords",
       cooldown: 4,
-      ai: { type: "melee", range: 3.5 },
+      ai: { type: "melee", range: 4.5 },
       cast(world, f) {
         face(world, f, 18);
         setAnim(f, "cast", 1.5);
       },
       charge: {
-        max: 1.4,
-        tiers: ["Empurrão", "Duplo", "Esfera Venenosa"],
+        max: 1.2,
+        tiers: ["Golpe no Chão", "Esfera Venenosa"],
         release(world, f, p) {
           face(world, f, 20);
-          const tier = tierOf(p, 3);
+          const tier = tierOf(p, 2);
           if (tier === 0) {
             setAnim(f, "slash", 0.35);
-            f.busy = 0.28;
-            melee(world, f, { range: 3.6, arc: 1.4, damage: 11, kb: 10, color: POISON });
-          } else if (tier === 1) {
-            setAnim(f, "spin", 0.5);
-            f.busy = 0.45;
-            for (const t of [0.08, 0.28]) {
-              after(world, f, t, () => {
-                melee(world, f, { range: 3.6, arc: 1.6, damage: 9, kb: 5 });
-              });
+            f.busy = 0.3;
+            emit(world, { type: "burst", x: f.x, y: 0, z: f.z, radius: 5, color: POISON, kind: "ring" });
+            for (const e of enemiesOf(world, f)) {
+              if (Math.hypot(e.x - f.x, e.z - f.z) > 5) continue;
+              damage(world, f, e, 14, { kb: 6, color: POISON });
             }
           } else {
             setAnim(f, "throw", 0.4);
@@ -208,7 +203,7 @@ export const kahel: CharacterDef = {
       id: "laser-de-agua",
       name: "Laser de Água",
       description: "Mira por um instante e dispara rapidamente um par de lasers de água azuis pelos olhos.",
-      icon: "dart",
+      icon: "crosshair",
       cooldown: 10,
       ai: { type: "ranged", range: 24, minRange: 4 },
       cast(world, f) {
@@ -234,50 +229,25 @@ export const kahel: CharacterDef = {
       },
     },
     {
-      id: "distorcer-aparencia",
-      name: "Distorcer Aparência",
-      description:
-        "Ao segurar por 2 segundos, cria uma área de fumaça, se cura e assume a aparência do oponente por 20s (usar a 4 ou a Ultimate reverte).",
-      icon: "eye",
-      cooldown: 22,
-      ai: { type: "zone", range: 6 },
+      id: "espelho-kahel",
+      name: "Espelho",
+      description: "Copia e usa na hora a habilidade 3 do adversário.",
+      icon: "copy",
+      cooldown: 10,
+      ai: { type: "ranged", range: 20 },
       cast(world, f) {
-        setAnim(f, "cast", 2.1);
-      },
-      charge: {
-        max: 2.0,
-        tiers: ["Fumaça", "Disfarce"],
-        release(world, f, p) {
-          setAnim(f, "cast", 0.45);
-          spawnZone(world, f, {
-            kind: "smoke",
-            x: f.x,
-            z: f.z,
-            radius: 6,
-            life: 6,
-            interval: 0.4,
-            color: 0xd4d4d8,
-            onTick(_w, _z, inside) {
-              for (const e of inside)
-                addStatus(e, { kind: "cego", label: "Na fumaça", color: "#d4d4d8", t: 0.8, speed: 0.7, damage: 0.6 });
-            },
-          });
-          if (p >= 0.95) {
-            if (f.vars["disguise"] === 1) {
-              f.vars["disguise"] = 0;
-              f.vars["disguiseTarget"] = 0;
-              f.statuses = f.statuses.filter((s) => s.kind !== "disguise");
-              emit(world, { type: "text", fighterId: f.id, text: "Disfarce desfeito", color: "#d4d4d8" });
-            } else {
-              const target = enemiesOf(world, f)[0];
-              f.vars["disguise"] = 1;
-              f.vars["disguiseTarget"] = target ? target.id : 0;
-              addStatus(f, { kind: "disguise", label: "Disfarce", color: "#f87171", t: 20 });
-              heal(world, f, 18); // ajuste o valor da cura aqui
-              emit(world, { type: "text", fighterId: f.id, text: "Disfarçado!", color: "#f87171" });
-            }
-          }
-        },
+        const foes = enemiesOf(world, f).filter((e) => !e.summon);
+        foes.sort((a, b) => Math.hypot(a.x - f.x, a.z - f.z) - Math.hypot(b.x - f.x, b.z - f.z));
+        const copied = foes[0]?.def.abilities[2];
+        if (!copied) {
+          setAnim(f, "cast", 0.3);
+          return;
+        }
+        emit(world, { type: "text", fighterId: f.id, text: `Copiou: ${copied.name}`, color: "#fca5a5" });
+        emit(world, { type: "burst", x: f.x, y: 0, z: f.z, radius: 1.8, color: POISON, kind: "ring" });
+        copied.cast(world, f);
+        const ch = copied.charge;
+        if (ch) after(world, f, 0.3, () => ch.release(world, f, 0.6));
       },
     },
     {
@@ -288,10 +258,8 @@ export const kahel: CharacterDef = {
       cooldown: 20,
       ai: { type: "zone", range: 10 },
       cast(world, f) {
-        f.vars["disguise"] = 0;
-        f.vars["disguiseTarget"] = 0;
-        f.statuses = f.statuses.filter((s) => s.kind !== "disguise");
         setAnim(f, "ult", 0.7);
+
         f.busy = 0.5;
         emit(world, { type: "burst", x: f.x, y: 0, z: f.z, radius: 13, color: 0xfde047, kind: "ult" });
         for (const e of enemiesOf(world, f)) {
