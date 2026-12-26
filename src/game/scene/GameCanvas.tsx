@@ -20,9 +20,20 @@ interface View {
   arena: Arena;
   fx: Fx;
   rigs: Map<number, Rig>;
+  rigLooks: Map<number, string>;
 }
 
-function Stage({ session, layer, touch, onReady }: { session: GameSession; layer: RefObject<HTMLDivElement | null>; touch: boolean; onReady: () => void }) {
+function Stage({
+  session,
+  layer,
+  touch,
+  onReady,
+}: {
+  session: GameSession;
+  layer: RefObject<HTMLDivElement | null>;
+  touch: boolean;
+  onReady: () => void;
+}) {
   const scene = useThree((s) => s.scene);
   const view = useRef<View | null>(null);
   const focus = useRef(new THREE.Vector3(session.player.x, 1.8, session.player.z));
@@ -35,7 +46,7 @@ function Stage({ session, layer, touch, onReady }: { session: GameSession; layer
     const fx = new Fx(layer.current);
     scene.add(arena.group, fx.group);
     scene.fog = arena.fog;
-    const v: View = { arena, fx, rigs: new Map() };
+    const v: View = { arena, fx, rigs: new Map(), rigLooks: new Map() };
     view.current = v;
     return () => {
       scene.remove(arena.group, fx.group);
@@ -46,6 +57,7 @@ function Stage({ session, layer, touch, onReady }: { session: GameSession; layer
         scene.remove(rig.root);
         rig.dispose();
       }
+      v.rigLooks.clear();
       view.current = null;
     };
   }, [scene, layer, touch, session.config.arena]);
@@ -61,6 +73,7 @@ function Stage({ session, layer, touch, onReady }: { session: GameSession; layer
         rig.dispose();
       }
       v.rigs.clear();
+      v.rigLooks.clear();
       v.fx.clear();
     };
   }, [session, scene]);
@@ -77,14 +90,28 @@ function Stage({ session, layer, touch, onReady }: { session: GameSession; layer
 
     // Fighters.
     for (const f of world.fighters) {
+      const disguised = f.statuses.some((s) => s.kind === "disguise");
+      const targetId = disguised ? (f.vars["disguiseTarget"] ?? 0) : 0;
+      const target = targetId > 0 ? world.fighters.find((o) => o.id === targetId) : undefined;
+      const lookId = target ? target.def.id : f.def.id;
+
       let rig = v.rigs.get(f.id);
-      if (!rig) {
-        rig = new Rig(getLook(f.def.id));
+      if (!rig || v.rigLooks.get(f.id) !== lookId) {
+        if (rig) {
+          scene.remove(rig.root);
+          rig.dispose();
+        }
+        rig = new Rig(getLook(lookId));
         v.rigs.set(f.id, rig);
+        v.rigLooks.set(f.id, lookId);
         scene.add(rig.root);
       }
       f.vars["entry"] = world.phase === "countdown" ? 1 : 0;
-      f.vars["victory"] = (world.phase === "roundEnd" && world.roundWinner === f.team) || (world.phase === "matchEnd" && world.matchWinner === f.team) ? 1 : 0;
+      f.vars["victory"] =
+        (world.phase === "roundEnd" && world.roundWinner === f.team) ||
+        (world.phase === "matchEnd" && world.matchWinner === f.team)
+          ? 1
+          : 0;
       rig.update(f, time, simDt);
     }
     if (v.rigs.size > world.fighters.length) {
@@ -93,6 +120,7 @@ function Stage({ session, layer, touch, onReady }: { session: GameSession; layer
         scene.remove(rig.root);
         rig.dispose();
         v.rigs.delete(id);
+        v.rigLooks.delete(id);
       }
     }
 
@@ -102,7 +130,15 @@ function Stage({ session, layer, touch, onReady }: { session: GameSession; layer
       if (e.type === "hit") {
         if (e.heavy) v.fx.ring(e.x, e.z, 1.4, 0xffe7b0, 0.28);
         v.fx.sparks(e.x, e.y, e.z, e.color, Math.min(26, 5 + Math.round(e.amount)), e.heavy ? 12 : 8, 0.5);
-        if (e.amount >= 0.5) v.fx.number(e.x, e.y, e.z, String(Math.max(1, Math.round(e.amount))), e.targetId === playerId ? "#c8553d" : "#d9c27a", e.heavy);
+        if (e.amount >= 0.5)
+          v.fx.number(
+            e.x,
+            e.y,
+            e.z,
+            String(Math.max(1, Math.round(e.amount))),
+            e.targetId === playerId ? "#c8553d" : "#d9c27a",
+            e.heavy,
+          );
       } else if (e.type === "heal") {
         const f = world.fighters.find((o) => o.id === e.targetId);
         if (f) {
@@ -170,7 +206,17 @@ function Stage({ session, layer, touch, onReady }: { session: GameSession; layer
   return null;
 }
 
-export default function GameCanvas({ session, layer, touch, onReady }: { session: GameSession; layer: RefObject<HTMLDivElement | null>; touch: boolean; onReady: () => void }) {
+export default function GameCanvas({
+  session,
+  layer,
+  touch,
+  onReady,
+}: {
+  session: GameSession;
+  layer: RefObject<HTMLDivElement | null>;
+  touch: boolean;
+  onReady: () => void;
+}) {
   const settings = useSettings();
   const budget = renderBudget(settings);
   return (
