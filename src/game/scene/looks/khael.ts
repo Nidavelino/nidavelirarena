@@ -3,21 +3,26 @@ import { box, plastic, type LookDef } from "../rig";
 import { belt, boots, costume, eyes, hair } from "./helpers";
 
 const CRIMSON = 0xdc143c;
-const WINE = 0x5c1122;
-const WINE_DARK = 0x3b0a15;
-const GOLD = 0xd4af37;
+const WINE = 0x6b0f1f;
+const WINE_DARK = 0x3f0813;
+const BLACK = 0x0c0c10;
+const COAT = 0x131318;
+const SILVER = 0xcbd5e1;
 
 export const kahelLook: LookDef = {
   frame: "balanced",
   scale: 0.92,
   skin: 0xd9a273,
-  torso: WINE,
-  arms: WINE,
-  legs: 0x111116,
+  torso: COAT,
+  arms: COAT,
+  legs: BLACK,
   face(ctx, s) {
     eyes(ctx, s, "#111111");
+    // Sombra escura do chapéu sobre os olhos
+    ctx.fillStyle = "rgba(0, 0, 0, 0.55)";
+    ctx.fillRect(0, 0, s, s * 0.48);
     // Sobrancelhas sérias e retas
-    ctx.fillStyle = "#4a0e19";
+    ctx.fillStyle = "#2b090f";
     ctx.fillRect(s * 0.2, s * 0.34, s * 0.2, s * 0.045);
     ctx.fillRect(s * 0.6, s * 0.34, s * 0.2, s * 0.045);
     // Expressão fechada / séria
@@ -25,117 +30,120 @@ export const kahelLook: LookDef = {
     ctx.fillRect(s * 0.37, s * 0.69, s * 0.26, s * 0.038);
   },
   chest(ctx, s) {
-    // Terno vermelho vinho aberto sobre camisa preta
-    ctx.fillStyle = "#5c1122";
+    // Casaco preto militar de gola alta
+    ctx.fillStyle = "#131318";
     ctx.fillRect(0, 0, s, s);
 
-    // Camisa preta em V no centro
-    ctx.fillStyle = "#0e0e12";
-    ctx.beginPath();
-    ctx.moveTo(s * 0.34, 0);
-    ctx.lineTo(s * 0.66, 0);
-    ctx.lineTo(s * 0.56, s * 0.72);
-    ctx.lineTo(s * 0.44, s * 0.72);
-    ctx.closePath();
-    ctx.fill();
+    // Fechamento duplo mais escuro no centro
+    ctx.fillStyle = "#0a0a0e";
+    ctx.fillRect(s * 0.34, 0, s * 0.32, s);
 
-    // Lapelas com friso dourado
-    ctx.strokeStyle = "#d4af37";
-    ctx.lineWidth = s * 0.04;
-    ctx.beginPath();
-    ctx.moveTo(s * 0.34, 0);
-    ctx.lineTo(s * 0.44, s * 0.72);
-    ctx.lineTo(s * 0.5, s * 0.98);
-    ctx.lineTo(s * 0.56, s * 0.72);
-    ctx.lineTo(s * 0.66, 0);
-    ctx.stroke();
+    // Detalhe discreto prateado na gola
+    ctx.fillStyle = "#cbd5e1";
+    ctx.fillRect(s * 0.28, s * 0.02, s * 0.05, s * 0.08);
+    ctx.fillRect(s * 0.67, s * 0.02, s * 0.05, s * 0.08);
 
-    // Botões dourados do terno
-    ctx.fillStyle = "#d4af37";
-    for (const y of [0.22, 0.42, 0.62, 0.8]) {
-      ctx.fillRect(s * 0.28, s * y, s * 0.065, s * 0.065);
-      ctx.fillRect(s * 0.655, s * y, s * 0.065, s * 0.065);
+    // Botões carmesim do casaco
+    ctx.fillStyle = "#8f1d2c";
+    for (const y of [0.22, 0.4, 0.58]) {
+      ctx.fillRect(s * 0.27, s * y, s * 0.065, s * 0.065);
     }
 
-    // Faixa diagonal vermelha vinho com borda dourada
-    ctx.strokeStyle = "#d4af37";
-    ctx.lineWidth = s * 0.16;
+    // Faixa diagonal carmesim com borda escura
+    ctx.strokeStyle = "#3f0813";
+    ctx.lineWidth = s * 0.17;
     ctx.beginPath();
-    ctx.moveTo(s * 0.12, 0);
-    ctx.lineTo(s * 0.88, s);
+    ctx.moveTo(s * 0.1, 0);
+    ctx.lineTo(s * 0.9, s);
     ctx.stroke();
-    ctx.strokeStyle = "#7a1428";
-    ctx.lineWidth = s * 0.1;
+    ctx.strokeStyle = "#6b0f1f";
+    ctx.lineWidth = s * 0.11;
     ctx.beginPath();
-    ctx.moveTo(s * 0.12, 0);
-    ctx.lineTo(s * 0.88, s);
+    ctx.moveTo(s * 0.1, 0);
+    ctx.lineTo(s * 0.9, s);
+    ctx.stroke();
+
+    // Corrente prateada fina sobre a faixa
+    ctx.strokeStyle = "#cbd5e1";
+    ctx.lineWidth = s * 0.022;
+    ctx.beginPath();
+    ctx.moveTo(s * 0.22, s * 0.08);
+    ctx.lineTo(s * 0.78, s * 0.74);
     ctx.stroke();
   },
   build(rig) {
-    costume(rig, "kahel", WINE, GOLD);
-    const locks = hair(rig, CRIMSON, 0.52);
-    belt(rig, GOLD);
-    boots(rig, 0x0b0b0e);
+    costume(rig, "kahel", COAT, SILVER);
+    const locks = hair(rig, CRIMSON, 0.78);
+    belt(rig, SILVER);
+    boots(rig, BLACK);
 
-    const wine = plastic(WINE);
+    const coat = plastic(COAT);
+    const black = plastic(BLACK);
+    const wine = plastic(WINE, { side: THREE.DoubleSide });
     const wineDark = plastic(WINE_DARK, { side: THREE.DoubleSide });
-    const black = plastic(0x0e0e12);
-    const gold = plastic(GOLD, { metalness: 0.65, roughness: 0.25 });
-    const bone = plastic(0xf1ead6);
+    const silver = plastic(SILVER, { metalness: 0.75, roughness: 0.25 });
+    const bone = plastic(0xe5e0d5);
     const dark = plastic(0x141013);
 
-    // Gola alta e detalhes dourados nos ombros e punhos
-    rig.body.add(box(0.84, 0.16, 0.48, wine, 0, 2.2, -0.02));
-    rig.body.add(box(0.86, 0.05, 0.5, gold, 0, 2.26, -0.02));
+    // Gola alta preta com friso prateado
+    rig.body.add(box(0.86, 0.2, 0.5, black, 0, 2.21, -0.02));
+    rig.body.add(box(0.88, 0.04, 0.52, silver, 0, 2.29, -0.02));
+
+    // Braçadeiras de couro preto e punhos com botões prateados
     for (const arm of [rig.armL, rig.armR]) {
-      arm.add(box(0.52, 0.1, 0.52, gold, 0, 0.08, 0));
-      arm.add(box(0.46, 0.08, 0.46, black, 0, -0.78, 0));
-      arm.add(box(0.48, 0.04, 0.48, gold, 0, -0.72, 0));
+      arm.add(box(0.49, 0.18, 0.49, black, 0, -0.58, 0));
+      arm.add(box(0.5, 0.04, 0.5, silver, 0, -0.68, 0));
+      arm.add(box(0.46, 0.1, 0.46, black, 0, -0.82, 0));
     }
 
-    // Faixa diagonal 3D (ombro esquerdo -> cintura direita)
-    const sashGold = box(0.21, 1.38, 0.04, gold, 0, 1.68, 0.25);
-    sashGold.rotation.z = -0.62;
-    const sash = box(0.15, 1.36, 0.05, wineDark, 0, 1.68, 0.255);
+    // Faixa diagonal 3D carmesim + corrente e broche prateados
+    const sash = box(0.17, 1.4, 0.05, wine, 0, 1.68, 0.255);
     sash.rotation.z = -0.62;
-    rig.body.add(sashGold, sash);
+    const chain = box(0.035, 1.15, 0.03, silver, -0.05, 1.64, 0.285);
+    chain.rotation.z = -0.62;
+    const clasp = box(0.14, 0.14, 0.06, silver, -0.34, 2.08, 0.27);
+    clasp.rotation.z = Math.PI / 4;
+    rig.body.add(sash, chain, clasp);
 
-    // Capa vermelho vinho nas costas com borda dourada
-    const cape = box(0.98, 1.68, 0.06, wineDark, 0, 1.35, -0.34);
-    cape.add(box(1.0, 0.07, 0.07, gold, 0, -0.82, 0));
+    // Abas assimétricas do casaco preto na cintura
+    rig.body.add(box(0.28, 0.72, 0.06, black, -0.44, 0.88, 0.02));
+    rig.body.add(box(0.28, 0.62, 0.06, black, 0.44, 0.92, -0.08));
+
+    // Capa vermelho-escura jogada nas costas (lado esquerdo)
+    const cape = box(0.92, 1.82, 0.06, wineDark, -0.14, 1.28, -0.34);
+    cape.add(box(0.88, 1.76, 0.03, wine, 0, 0, -0.035));
     rig.body.add(cape);
 
-    // Chapéu vermelho vinho elegante com faixa dourada
+    // Chapéu preto grande e inclinado para baixo cobrindo os olhos
     const hat = new THREE.Group();
-    hat.position.set(0, 0.62, 0.01);
+    hat.position.set(0, 0.36, 0.04);
     hat.add(
-      box(0.86, 0.06, 0.84, wineDark, 0, 0, 0), // aba
-      box(0.54, 0.08, 0.52, gold, 0, 0.06, 0), // faixa dourada
-      box(0.52, 0.28, 0.5, wine, 0, 0.2, -0.02), // copa
-      box(0.44, 0.05, 0.42, gold, 0, 0.35, -0.02), // friso do topo
+      box(1.16, 0.06, 1.12, black, 0, 0, 0), // aba larga preta
+      box(0.58, 0.07, 0.56, wine, 0, 0.055, 0), // faixa vinho discreta
+      box(0.56, 0.32, 0.54, black, 0, 0.22, -0.02), // copa alta preta
+      box(0.48, 0.035, 0.46, silver, 0, 0.385, -0.02), // friso prateado no topo
     );
-    hat.rotation.x = -0.08;
+    hat.rotation.x = 0.14; // inclina a aba frontal sobre os olhos
     rig.head.add(hat);
 
-    // Bengala preta/dourada com caveira detalhada na mão direita
+    // Bengala preta com caveira prateada/osso na mão direita
     const cane = new THREE.Group();
     cane.add(
-      box(0.065, 0.065, 1.85, black, 0, 0, 0.88), // haste
-      box(0.085, 0.085, 0.14, gold, 0, 0, 1.8), // ponteira dourada
-      box(0.11, 0.11, 0.08, gold, 0, 0, 0.06), // colar dourado sob a caveira
+      box(0.065, 0.065, 1.85, black, 0, 0, 0.88), // haste preta
+      box(0.085, 0.085, 0.14, silver, 0, 0, 1.8), // ponteira prateada
+      box(0.11, 0.11, 0.08, silver, 0, 0, 0.06), // colar sob a caveira
     );
 
-    // Caveira no topo da bengala (onde a mão segura)
     const skull = new THREE.Group();
     skull.position.set(0, 0, -0.1);
     skull.add(
-      box(0.24, 0.22, 0.22, bone, 0, 0.02, 0), // crânio
-      box(0.18, 0.1, 0.14, bone, 0, -0.1, 0.04), // mandíbula
-      box(0.06, 0.06, 0.03, dark, -0.055, 0.03, 0.115), // olho esquerdo
-      box(0.06, 0.06, 0.03, dark, 0.055, 0.03, 0.115), // olho direito
-      box(0.04, 0.05, 0.03, dark, 0, -0.03, 0.115), // nariz
-      box(0.03, 0.04, 0.03, gold, -0.04, -0.11, 0.11), // dente dourado
-      box(0.03, 0.04, 0.03, gold, 0.04, -0.11, 0.11), // dente dourado
+      box(0.24, 0.22, 0.22, bone, 0, 0.02, 0),
+      box(0.18, 0.1, 0.14, bone, 0, -0.1, 0.04),
+      box(0.06, 0.06, 0.03, dark, -0.055, 0.03, 0.115),
+      box(0.06, 0.06, 0.03, dark, 0.055, 0.03, 0.115),
+      box(0.04, 0.05, 0.03, dark, 0, -0.03, 0.115),
+      box(0.03, 0.04, 0.03, silver, -0.04, -0.11, 0.11),
+      box(0.03, 0.04, 0.03, silver, 0.04, -0.11, 0.11),
     );
     cane.add(skull);
 
@@ -144,11 +152,10 @@ export const kahelLook: LookDef = {
     cane.position.set(0, 0, 0.15);
     rig.handR.add(cane);
 
-    // Prancha de surf escura/dourada (aparece só no bloqueio "surf")
+    // Prancha de surf escura/prateada (aparece só na esquiva "surf")
     const board = new THREE.Group();
-    const darkBoard = plastic(0x18181b);
-    board.add(box(0.8, 0.12, 2.3, darkBoard));
-    board.add(box(0.12, 0.14, 2.4, gold, 0, 0.03, 0));
+    board.add(box(0.8, 0.12, 2.3, black));
+    board.add(box(0.12, 0.14, 2.4, silver, 0, 0.03, 0));
     const tip = box(0.55, 0.12, 0.4, wineDark, 0, 0.08, 1.3);
     tip.rotation.x = -0.3;
     board.add(tip);
@@ -165,7 +172,8 @@ export const kahelLook: LookDef = {
       cane.rotation.x = attacking ? 0 : Math.PI / 2;
     };
   },
-}; /** Block-style polar bear, using the same rig as the other allied creatures. */
+};
+
 export const ursoPolarLook: LookDef = {
   frame: "strong",
   scale: 0.95,
