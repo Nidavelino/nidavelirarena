@@ -1,8 +1,7 @@
 import * as THREE from "three";
 import { box, plastic, type LookDef } from "../rig";
-import { belt, boots, costume, eyes, hair } from "./helpers";
+import { belt, boots, costume, eyes } from "./helpers";
 
-const CRIMSON = 0xdc143c;
 const WINE = 0x6b0f1f;
 const WINE_DARK = 0x3f0813;
 const BLACK = 0x0c0c10;
@@ -73,7 +72,6 @@ export const kahelLook: LookDef = {
   },
   build(rig) {
     costume(rig, "kahel", COAT, SILVER);
-    const locks = hair(rig, CRIMSON, 0.78);
     belt(rig, SILVER);
     boots(rig, BLACK);
 
@@ -165,7 +163,6 @@ export const kahelLook: LookDef = {
       const surf = f.anim.name === "surf";
       board.visible = surf;
       board.position.set(0, 0.08, 0);
-      locks.rotation.z = Math.sin(time * 2.2) * 0.025;
       cape.rotation.x = 0.08 + f.speedNow * 0.035;
 
       const attacking = f.anim.name === "slash" || f.anim.name === "spin" || f.anim.name === "throw";
