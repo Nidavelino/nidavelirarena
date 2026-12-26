@@ -16,7 +16,7 @@ export interface RosterEntry {
 
 export const ROSTER: RosterEntry[] = [
   {
-    id: "khael",
+    id: "kahel",
     name: "Khael",
     title: "O Lado Sombrio",
     quote: "Sua aoma é minha...",
