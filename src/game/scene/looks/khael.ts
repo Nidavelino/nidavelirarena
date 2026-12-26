@@ -121,8 +121,7 @@ export const kahelLook: LookDef = {
       box(0.56, 0.32, 0.54, black, 0, 0.22, -0.02), // copa alta preta
       box(0.48, 0.035, 0.46, silver, 0, 0.385, -0.02), // friso prateado no topo
     );
-    hat.scale.setScalar(1.15); // aumentar chapéu
-    );
+    hat.scale.setScalar(1.3); // aumente ou diminua aqui
     hat.rotation.x = 0.14; // inclina a aba frontal sobre os olhos
     rig.head.add(hat);
 
