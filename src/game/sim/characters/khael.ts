@@ -64,7 +64,7 @@ export const ursoPolar: CharacterDef = {
 
 export const kahel: CharacterDef = {
   id: "kahel",
-  name: "Kahel",
+  name: "Khael",
   title: "O Ditador",
   color: 0xb91c1c,
   maxHp: 115,

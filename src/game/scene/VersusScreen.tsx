@@ -68,13 +68,13 @@ function Duo({ player, enemy }: { player: string; enemy: string }) {
   return null;
 }
 
-function Card({ id, side, mystery = false }: { id: string; side: "left" | "right"; mystery?: boolean }) {
+function Card({ id, side }: { id: string; side: "left" | "right" }) {
   const def = getCharacter(id);
-  const entry = mystery ? undefined : entryOf(id);
+  const entry = entryOf(id);
   return (
     <div className={`versus-card versus-${side}`}>
-      <p className="title-ink font-display text-4xl leading-none text-primary sm:text-6xl">{mystery ? "???" : def.name}</p>
-      <p className="font-display text-xs uppercase tracking-[0.3em] text-foreground/80 sm:text-sm">{mystery ? "Desafiante misterioso" : def.title}</p>
+      <p className="title-ink font-display text-4xl leading-none text-primary sm:text-6xl">{def.name}</p>
+      <p className="font-display text-xs uppercase tracking-[0.3em] text-foreground/80 sm:text-sm">{def.title}</p>
       {entry && <p className="mt-1 max-w-[24ch] text-sm italic text-muted-foreground">“{entry.quote}”</p>}
     </div>
   );
@@ -94,9 +94,8 @@ export function VersusScreen({ config, onDone }: { config: MatchConfig; onDone: 
   }, [auto]);
   const a = getCharacter(config.player);
   const b = getCharacter(config.enemy);
-  const mystery = config.arcade?.kind === "challenger";
   return (
-    <div className="fixed inset-0 select-none overflow-hidden bg-background" role="dialog" aria-label={`${a.name} contra ${mystery ? "o desafiante misterioso" : b.name}`}>
+    <div className="fixed inset-0 select-none overflow-hidden bg-background" role="dialog" aria-label={`${a.name} contra ${b.name}`}>
       <Canvas flat dpr={[1, budget.maxDpr]} gl={{ antialias: false }} camera={{ near: 0.5, far: 80, fov: 36 }}>
         <color attach="background" args={["#0b0b0c"]} />
         <hemisphereLight args={["#8a94a6", "#4c3c30", 0.8]} />
@@ -107,8 +106,8 @@ export function VersusScreen({ config, onDone }: { config: MatchConfig; onDone: 
       </Canvas>
       <div className="pointer-events-none absolute inset-0">
         <Card id={config.player} side="left" />
-        <Card id={config.enemy} side="right" mystery={mystery} />
-        {config.arcade && !mystery && <p className="absolute inset-x-0 top-4 text-center font-display text-xs uppercase tracking-[0.3em] text-muted-foreground sm:text-sm">{config.arcade.label}</p>}
+        <Card id={config.enemy} side="right" />
+        {config.arcade && <p className="absolute inset-x-0 top-4 text-center font-display text-xs uppercase tracking-[0.3em] text-muted-foreground sm:text-sm">{config.arcade.label}</p>}
         <p className="versus-vs font-display" aria-hidden>VS</p>
       </div>
       <div className="absolute inset-x-0 bottom-4 flex flex-col items-center gap-2 px-4">

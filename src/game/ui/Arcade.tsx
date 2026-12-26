@@ -1,5 +1,6 @@
 import { ArrowLeft } from "lucide-react";
 import { BOSS_ORDER, FLOORS, TOWERS } from "../arcade";
+import { entryOf } from "../roster";
 
 /** Pick one of the three towers; only Arcanium is open. */
 export function TowerSelect({ onPick, onBack }: { onPick: (towerId: string) => void; onBack: () => void }) {
@@ -42,41 +43,34 @@ export function TowerSelect({ onPick, onBack }: { onPick: (towerId: string) => v
   );
 }
 
-/** After the last boss: someone unknown steps in. */
-export function ChallengerAlert({ onFight, onLeave }: { onFight: () => void; onLeave: () => void }) {
-  return (
-    <div className="fixed inset-0 flex flex-col items-center justify-center gap-8 overflow-hidden bg-background px-4" role="alertdialog" aria-label="Desafiante misterioso">
-      <div className="alert-band w-full py-3 text-center">
-        <p className="font-display text-sm uppercase tracking-[0.5em] text-primary-foreground sm:text-base">Alerta</p>
-      </div>
-      <div className="challenger-shadow flex size-36 items-center justify-center border border-primary/50 sm:size-44" aria-hidden>
-        <span className="font-display text-7xl text-primary">?</span>
-      </div>
-      <div className="text-center">
-        <h1 className="souls-text text-2xl text-primary sm:text-4xl">Um desafiante misterioso se aproxima</h1>
-        <p className="mt-3 text-sm italic text-muted-foreground">Vença para tê-lo entre os seus lutadores.</p>
-      </div>
-      <div className="flex w-full max-w-xs flex-col gap-2">
-        <button type="button" onClick={onFight} className="border border-primary bg-primary/10 px-6 py-3 font-display text-lg uppercase tracking-[0.25em] text-primary hover:bg-primary/20">
-          Enfrentar
-        </button>
-        <button type="button" onClick={onLeave} className="mode-button px-4 py-2 font-display text-sm">
-          Deixar para depois
-        </button>
-      </div>
-    </div>
-  );
-}
-
-/** The end of a climb: the tower beaten, or a new fighter won. */
-export function ArcadeResult({ kind, onDone }: { kind: "tower" | "unlock"; onDone: () => void }) {
+/** One reward per completed tower, with no extra battle. */
+export function ArcadeResult({ reward, choices, onPick, onDone }: {
+  reward: string | null;
+  choices: readonly string[];
+  onPick: (id: string) => void;
+  onDone: () => void;
+}) {
+  const won = reward ? entryOf(reward) : undefined;
   return (
     <div className="menu-sky fixed inset-0 flex items-center justify-center overflow-y-auto">
-      <div className="souls-band w-full px-4 py-12 text-center">
-        <h1 className="souls-text text-3xl text-primary sm:text-5xl">{kind === "unlock" ? "Novo lutador" : "Arcanium conquistada"}</h1>
+      <div className="souls-band my-auto w-full px-4 py-12 text-center">
+        <h1 className="souls-text text-3xl text-primary sm:text-5xl">{won ? "Novo lutador" : "Torre conquistada"}</h1>
         <p className="mx-auto mt-4 max-w-md text-sm italic text-muted-foreground">
-          {kind === "unlock" ? "Kryde \"Ghost\", Senhor do Tempo, agora pode ser escolhido." : "Os três chefes caíram. As outras torres continuam seladas."}
+          {won ? `${won.name}, ${won.title}, agora pode ser escolhido.` : choices.length ? "Escolha um lutador para desbloquear. Não é preciso outra batalha." : "Todos os lutadores de recompensa já estão desbloqueados."}
         </p>
+        {!reward && choices.length > 0 && (
+          <div className="mx-auto mt-6 grid max-w-xl grid-cols-2 gap-3 sm:grid-cols-3" aria-label="Recompensas da torre">
+            {choices.map((id) => {
+              const entry = entryOf(id);
+              return entry ? (
+                <button key={id} type="button" aria-label={`Desbloquear ${entry.name}`} onClick={() => onPick(id)} className="mode-button flex min-w-0 flex-col items-center gap-2 px-3 py-4">
+                  <span className="font-display text-lg text-primary">{entry.name}</span>
+                  <span className="text-xs text-muted-foreground">{entry.title}</span>
+                </button>
+              ) : null;
+            })}
+          </div>
+        )}
         <button type="button" onClick={onDone} className="mode-button mx-auto mt-8 block px-8 py-3 font-display text-lg">
           Voltar aos modos
         </button>

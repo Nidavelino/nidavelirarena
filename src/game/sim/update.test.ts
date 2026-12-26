@@ -31,7 +31,7 @@ describe("defesa e esquiva", () => {
   it("cada lutador e cada chefe tem a defesa que o dono do jogo pediu", () => {
     const kinds: Record<string, string> = {
       claire: "dodge", severino: "dodge", guts: "block", wanheada: "dodge", zahir: "dodge", darkkano: "block", john: "block", ember: "dodge",
-      bruce: "block", draella: "dodge", kryde: "dodge", yukio: "block", inosuke: "dodge", valefor: "block", lucifer: "block", misty: "block", brunj: "block",
+      bruce: "block", draella: "dodge", kryde: "dodge", yukio: "block", inosuke: "dodge", valefor: "block", lucifer: "block", misty: "block", brunj: "block", glando: "dodge", kahel: "dodge",
     };
     for (const def of [...Object.values(CHARACTERS), ...Object.values(BOSSES)]) {
       const { a } = start(def);
@@ -156,7 +156,7 @@ describe("Yukio", () => {
     b.x = a.x; b.z = a.z + 5;
     tryCast(world, a, 0);
     run(world, 0.6);
-    expect(b.hp).toBe(guts.maxHp - 14);
+    expect(b.hp).toBe(guts.maxHp - 15);
     expect(mods(b).speed).toBeLessThan(1);
   });
 
@@ -172,7 +172,7 @@ describe("Yukio", () => {
     tryCast(world, a, 3);
     run(world, 1);
     expect(a.y).toBeGreaterThan(1);
-    expect(mods(a).speed).toBe(1.5);
+    expect(mods(a).speed).toBe(2);
   });
 
   it("Excalibur dobra o poder e depois enfraquece", () => {

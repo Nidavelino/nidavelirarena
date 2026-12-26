@@ -286,6 +286,37 @@ export class Fx {
         },
       };
     },
+    "water-laser": this.shot(0x38bdf8, 0.14, 0.14, 2.5),
+    "poison-orb": this.ball(0x4ade80, 1.4),
+    hawk: () => {
+      const g = new THREE.Group();
+      const brown = this.solid(0x78350f, 1);
+      g.add(this.part(brown, 0.4, 0.35, 0.85), this.part(this.solid(0xfbbf24, 1), 0.16, 0.16, 0.3, 0, 0, 0.55));
+      const wings = [-1, 1].map((side) => {
+        const wing = this.part(brown, 1.05, 0.08, 0.5, side * 0.65, 0, 0);
+        g.add(wing);
+        return wing;
+      });
+      return { object: g, update: (_p, time) => { wings.forEach((wing, i) => { wing.rotation.z = Math.sin(time * 15) * (i ? -0.35 : 0.35); }); } };
+    },
+    komodo: () => {
+      const g = new THREE.Group();
+      const green = this.solid(0x365314, 1);
+      g.add(this.part(green, 0.6, 0.35, 1.2), this.part(green, 0.4, 0.25, 0.5, 0, 0, 0.75), this.part(green, 0.16, 0.14, 0.8, 0, 0, -0.85));
+      for (const x of [-0.4, 0.4]) for (const z of [-0.4, 0.4]) g.add(this.part(green, 0.35, 0.1, 0.2, x, -0.16, z));
+      return { object: g };
+    },
+    titanoboa: () => {
+      const g = new THREE.Group();
+      const green = this.solid(0x15803d, 1);
+      const segments = Array.from({ length: 8 }, (_, i) => {
+        const segment = this.part(green, 0.6 - i * 0.045, 0.45 - i * 0.035, 0.45, 0, 0, 0.8 - i * 0.4);
+        g.add(segment);
+        return segment;
+      });
+      g.add(this.part(this.solid(0xfbbf24, 1), 0.08, 0.08, 0.08, -0.2, 0.15, 1), this.part(this.solid(0xfbbf24, 1), 0.08, 0.08, 0.08, 0.2, 0.15, 1));
+      return { object: g, update: (_p, time) => { segments.forEach((segment, i) => { segment.position.x = Math.sin(time * 7 + i * 0.65) * i * 0.06; }); } };
+    },
     shark: this.beast("shark", 0x64748b),
     jelly: this.beast("jelly", 0xf0abfc),
     whale: this.beast("whale", 0x1e40af),

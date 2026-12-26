@@ -9,6 +9,7 @@ import { glando } from "./glando";
 import { inosuke } from "./inosuke";
 import { john } from "./john";
 import { kryde } from "./kryde";
+import { kahel } from "./khael";
 import { lucifer } from "./lucifer";
 import { misty } from "./misty";
 import { brunj } from "./brunj";
@@ -37,6 +38,7 @@ export const CHARACTERS: Record<string, CharacterDef> = {
   valefor,
   inosuke,
   kryde,
+  kahel,
 };
 
 /** Tower bosses: fought in Arcade, never playable. */

@@ -95,3 +95,41 @@ export const kahelLook: LookDef = {
     };
   },
 };
+
+
+/** Block-style polar bear, using the same rig as the other allied creatures. */
+export const ursoPolarLook: LookDef = {
+  frame: "strong", scale: 0.95,
+  skin: 0xe2e8f0, torso: 0xe2e8f0, arms: 0xe2e8f0, legs: 0xe2e8f0,
+  face() {},
+  build(rig) {
+    for (const part of rig.body.children) part.visible = false;
+    const animal = new THREE.Group();
+    rig.body.add(animal);
+    const fur = plastic(0xe2e8f0);
+    const dark = plastic(0x15151a);
+    animal.add(box(0.9, 0.8, 1.65, fur, 0, 0.95, 0));
+    const head = new THREE.Group();
+    head.position.set(0, 1.15, 0.95);
+    head.add(box(0.65, 0.58, 0.6, fur), box(0.4, 0.25, 0.4, fur, 0, -0.1, 0.38));
+    head.add(box(0.2, 0.13, 0.06, dark, 0, -0.06, 0.6));
+    for (const x of [-0.22, 0.22]) {
+      head.add(box(0.15, 0.18, 0.14, fur, x, 0.35, -0.12));
+      head.add(box(0.06, 0.06, 0.04, dark, x, 0.09, 0.32));
+    }
+    animal.add(head);
+    const paws: THREE.Group[] = [];
+    for (const x of [-0.32, 0.32]) for (const z of [-0.58, 0.58]) {
+      const leg = new THREE.Group();
+      leg.position.set(x, 0.8, z);
+      leg.add(box(0.28, 0.65, 0.3, fur, 0, -0.32, 0), box(0.3, 0.16, 0.42, fur, 0, -0.66, 0.06));
+      animal.add(leg);
+      paws.push(leg);
+    }
+    animal.add(box(0.22, 0.22, 0.22, fur, 0, 1, -0.88));
+    return (f, time) => {
+      paws.forEach((leg, i) => { leg.rotation.x = Math.sin(time * 9 + (i === 0 || i === 3 ? 0 : Math.PI)) * Math.min(0.6, f.speedNow / 10); });
+      head.rotation.x = f.anim.name === "slash" ? -0.25 : Math.sin(time * 2) * 0.03;
+    };
+  },
+};

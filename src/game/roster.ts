@@ -16,6 +16,11 @@ export interface RosterEntry {
 
 export const ROSTER: RosterEntry[] = [
   {
+    id: "kahel", name: "Khael", title: "O Irmão Insular",
+    quote: "Não confunda silêncio com fraqueza.",
+    playable: true, locked: true, skin: "#d9a273", hair: "#dc143c", eyes: "#111111", outfit: "#111116",
+  },
+  {
     id: "claire",
     name: "Claire",
     title: "Alquimista de Sangue",
@@ -172,14 +177,15 @@ export const ROSTER: RosterEntry[] = [
   },
 ];
 
-/** Tower bosses: never in the select, but they pose on the versus screen. */
+/** Tower bosses become playable after being chosen as a tower reward. */
 export const BOSS_ENTRIES: RosterEntry[] = [
   {
     id: "glando",
     name: "Glando",
     title: "O Coração de Gelo",
     quote: "Au revoir...",
-    playable: false,
+    playable: true,
+    locked: true,
     skin: "#6d4b94",
     hair: "#1b1526",
     eyes: "#7dd3fc",
@@ -190,7 +196,8 @@ export const BOSS_ENTRIES: RosterEntry[] = [
     name: "Brunj",
     title: "O Pirata do Espaço",
     quote: "HAHAHAHA",
-    playable: false,
+    playable: true,
+    locked: true,
     skin: "#4f8f3d",
     hair: "#f1f5f9",
     eyes: "#fde68a",
@@ -201,7 +208,8 @@ export const BOSS_ENTRIES: RosterEntry[] = [
     name: "Misty",
     title: "A Arqueira Dourada",
     quote: "Saber tudo é perder tudo.",
-    playable: false,
+    playable: true,
+    locked: true,
     skin: "#f1e2d6",
     hair: "#0b0b10",
     eyes: "#0a0a0a",
@@ -212,7 +220,8 @@ export const BOSS_ENTRIES: RosterEntry[] = [
     name: "Lúcifer",
     title: "O Anjo Caído",
     quote: "Ajoelhe-se perante o Fogo Cósmico.",
-    playable: false,
+    playable: true,
+    locked: true,
     skin: "#f1ddcc",
     hair: "#dc143c",
     eyes: "#fbbf24",
@@ -226,7 +235,7 @@ export function entryOf(id: string): RosterEntry | undefined {
 
 /** Debug opens the existing full cast without changing permanent unlocks. */
 export function selectionRoster(debug: boolean): RosterEntry[] {
-  return debug ? [...ROSTER, ...BOSS_ENTRIES] : ROSTER;
+  return [...ROSTER, ...BOSS_ENTRIES];
 }
 
 export function canSelect(entry: RosterEntry, debug: boolean, unlocked: readonly string[]): boolean {

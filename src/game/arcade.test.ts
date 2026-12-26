@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BOSS_ORDER, CHALLENGER, FLOORS, challengerMatch, createRun, floorMatch, floorTuning } from "./arcade";
+import { BOSS_ORDER, TOWER_REWARDS, availableTowerRewards, FLOORS, createRun, floorMatch, floorTuning } from "./arcade";
 import { thinkBots } from "./sim/ai";
 import { getCharacter } from "./sim/characters";
 import { claire } from "./sim/characters/claire";
@@ -31,7 +31,7 @@ describe("torre Arcanium", () => {
       const fighters = r.ladder.slice(0, FLOORS);
       expect(new Set(fighters).size).toBe(7);
       expect(fighters).not.toContain("claire");
-      expect(fighters).not.toContain(CHALLENGER);
+      for (const id of TOWER_REWARDS) expect(fighters).not.toContain(id);
       expect(r.ladder.slice(FLOORS)).toEqual(["brunj", "misty", "lucifer"]);
     }
     expect(BOSS_ORDER).toEqual(["brunj", "misty", "lucifer"]);
@@ -60,17 +60,23 @@ describe("torre Arcanium", () => {
     expect(next.a.hp).toBe(next.a.maxHp);
   });
 
-  it("o desafiante misterioso é o Kryde", () => {
-    expect(challengerMatch("claire").enemy).toBe("kryde");
-    expect(challengerMatch("claire").arcade?.kind).toBe("challenger");
+  it("oferece todos os chefes, Khael e Kryde como recompensa sem outra batalha", () => {
+    expect(availableTowerRewards([]).sort()).toEqual(["brunj", "misty", "lucifer", "glando", "kahel", "kryde"].sort());
+    expect(floorMatch({ ...createRun("claire"), stage: 9 }).arcade?.kind).toBe("final");
+  });
+
+  it("não oferece lutadores já desbloqueados", () => {
+    expect(availableTowerRewards(["glando", "kahel"])).not.toContain("glando");
+    expect(availableTowerRewards(["glando", "kahel"])).not.toContain("kahel");
+    expect(availableTowerRewards(TOWER_REWARDS)).toEqual([]);
   });
 });
 
 describe("chefes", () => {
-  it("Misty tem 130 de vida e Lúcifer tem 100 em cada fase", () => {
+  it("Misty tem 130 de vida e Lúcifer mantém suas duas barras atuais", () => {
     expect(misty.maxHp).toBe(130);
-    expect(lucifer.maxHp).toBe(100);
-    expect(SECOND_BAR).toBe(100);
+    expect(lucifer.maxHp).toBe(160);
+    expect(SECOND_BAR).toBe(200);
   });
 
   it("Lúcifer tem duas barras de vida e volta mais forte na segunda", () => {

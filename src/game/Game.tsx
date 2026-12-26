@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { CHALLENGER, challengerMatch, createRun, floorMatch, type ArcadeRun } from "./arcade";
+import { availableTowerRewards, createRun, floorMatch, type ArcadeRun } from "./arcade";
 import { Music, Sfx, type MusicTrack } from "./audio";
 import GameCanvas from "./scene/GameCanvas";
 import { BOSSES, CHARACTERS } from "./sim/characters";
 import { GameSession, type MatchConfig } from "./session";
-import { ArcadeResult, ChallengerAlert, TowerSelect } from "./ui/Arcade";
+import { ArcadeResult, TowerSelect } from "./ui/Arcade";
 import { Hud, type ArcadeHud } from "./ui/Hud";
 import { Home } from "./ui/Home";
 import { GraphicsGuard } from "./ui/GraphicsGuard";
@@ -25,11 +25,11 @@ function Match() {
   const [session, setSession] = useState<GameSession | null>(null);
   const [ready, setReady] = useState(false);
   const [screen, setScreen] = useState<
-    "home" | "select" | "debug-select" | "versus" | "arcade-select" | "tower" | "alert" | "result"
+    "home" | "select" | "debug-select" | "versus" | "arcade-select" | "tower" | "result"
   >("home");
   /** The tower climb in progress, if any. */
   const [run, setRun] = useState<ArcadeRun | null>(null);
-  const [result, setResult] = useState<"tower" | "unlock">("tower");
+  const [reward, setReward] = useState<string | null>(null);
   const settings = useSettings();
   const muted = !settings.sound;
   const [touch, setTouch] = useState(() => window.matchMedia("(pointer: coarse)").matches);
@@ -79,15 +79,11 @@ function Match() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Development only: /?arcade=claire,9 opens a tower floor (0 to 9); /?arcade=claire,kryde the challenger.
+  // Development only: /?arcade=claire,9 opens a tower floor (0 to 9).
   useEffect(() => {
     if (!import.meta.env.DEV) return;
     const [player, floor] = (new URLSearchParams(window.location.search).get("arcade") ?? "").split(",");
     if (!player || !(player in CHARACTERS)) return;
-    if (floor === CHALLENGER) {
-      start(challengerMatch(player));
-      return;
-    }
     const climb = { ...createRun(player), stage: Math.min(9, Math.max(0, Number(floor) || 0)) };
     setRun(climb);
     start(floorMatch(climb));
@@ -153,19 +149,13 @@ function Match() {
     setScreen("home");
   };
 
-  // After a tower fight is won: the next floor, the challenger, or the end.
+  // After a tower fight is won: the next floor, or one unlock reward.
   const arcadeWin = () => {
     const kind = config.arcade?.kind;
-    if (kind === "challenger") {
-      setResult("unlock");
+    if (kind === "final" || !run) {
       setSession(null);
+      setReward(null);
       setScreen("result");
-    } else if (kind === "final" || !run) {
-      setSession(null);
-      if (getUnlocks().includes(CHALLENGER)) {
-        setResult("tower");
-        setScreen("result");
-      } else setScreen("alert");
     } else {
       const next = { ...run, stage: run.stage + 1 };
       setRun(next);
@@ -228,18 +218,13 @@ function Match() {
         />
       );
     }
-    if (screen === "alert") {
-      return (
-        <ChallengerAlert
-          onFight={() => versus(challengerMatch(config.player))}
-          onLeave={() => {
-            setResult("tower");
-            setScreen("result");
-          }}
-        />
-      );
-    }
-    if (screen === "result") return <ArcadeResult kind={result} onDone={leaveArcade} />;
+    if (screen === "result") return (
+      <ArcadeResult reward={reward} choices={availableTowerRewards(getUnlocks())} onPick={(id) => {
+        if (reward !== null || !availableTowerRewards(getUnlocks()).includes(id)) return;
+        unlock(id);
+        setReward(id);
+      }} onDone={leaveArcade} />
+    );
     return <Menu initial={config} onStart={versus} onBack={() => setScreen("home")} />;
   }
   const kind = config.arcade?.kind;
@@ -247,12 +232,11 @@ function Match() {
     ? {
         short: config.arcade.short,
         winTitle:
-          kind === "final" ? "Torre conquistada" : kind === "challenger" ? "Desafiante derrotado" : "Vitória alcançada",
+          kind === "final" ? "Torre conquistada" : "Vitória alcançada",
         winLabel: kind === "floor" ? "Próxima luta" : "Continuar",
         onWin: arcadeWin,
         onRetry: () => versus(config),
         onQuit: leaveArcade,
-        ...(kind === "challenger" ? { onVictory: () => unlock(CHALLENGER) } : {}),
       }
     : undefined;
   const input = session.input;

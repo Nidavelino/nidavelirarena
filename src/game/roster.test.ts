@@ -9,14 +9,13 @@ describe("seleção debug", () => {
     for (const entry of entries) expect(canSelect(entry, true, [])).toBe(true);
   });
 
-  it("mantém chefes fora e Kryde bloqueado na seleção normal", () => {
+  it("mantém chefes e secretos bloqueados até serem escolhidos como recompensa", () => {
     const entries = selectionRoster(false);
-    for (const boss of BOSS_ENTRIES) {
-      expect(entries).not.toContain(boss);
-      expect(canSelect(boss, false, [])).toBe(false);
+    for (const id of [...BOSS_ENTRIES.map((entry) => entry.id), "kryde", "kahel"]) {
+      const entry = entries.find((r) => r.id === id)!;
+      expect(entry).toBeDefined();
+      expect(canSelect(entry, false, [])).toBe(false);
+      expect(canSelect(entry, false, [id])).toBe(true);
     }
-    const kryde = entries.find((r) => r.id === "kryde")!;
-    expect(canSelect(kryde, false, [])).toBe(false);
-    expect(canSelect(kryde, false, ["kryde"])).toBe(true);
   });
 });

@@ -1,13 +1,18 @@
 import type { MatchConfig } from "./session";
 import { AI_TUNING, type Tuning } from "./sim/ai";
 import { CHARACTERS } from "./sim/characters";
+import { BOSS_ENTRIES } from "./roster";
 
 /** Random fighters faced before the bosses. */
 export const FLOORS = 7;
 /** The three bosses of Arcanium, in the order they are fought. */
 export const BOSS_ORDER = ["brunj", "misty", "lucifer"];
-/** Appears after the last boss; beating him unlocks him. */
-export const CHALLENGER = "kryde";
+/** One new fighter may be chosen after each completed tower. */
+export const TOWER_REWARDS = [...BOSS_ENTRIES.map((entry) => entry.id), "kahel", "kryde"];
+
+export function availableTowerRewards(unlocked: readonly string[]): string[] {
+  return TOWER_REWARDS.filter((id) => !unlocked.includes(id));
+}
 const BOSS_ROUND = 150;
 
 export interface Tower {
@@ -33,7 +38,7 @@ export interface ArcadeRun {
 
 /** A new climb: seven different random fighters, then the bosses. */
 export function createRun(player: string, rng: () => number = Math.random): ArcadeRun {
-  const pool = Object.keys(CHARACTERS).filter((id) => id !== player && id !== CHALLENGER);
+  const pool = Object.keys(CHARACTERS).filter((id) => id !== player && !TOWER_REWARDS.includes(id));
   for (let i = pool.length - 1; i > 0; i--) {
     const j = Math.floor(rng() * (i + 1));
     const a = pool[i];
@@ -79,6 +84,3 @@ export function floorMatch(run: ArcadeRun): MatchConfig {
   };
 }
 
-export function challengerMatch(player: string): MatchConfig {
-  return { player, enemy: CHALLENGER, difficulty: "dificil", winsNeeded: 1, arcade: { label: "Desafiante misterioso", short: "Desafiante", kind: "challenger" } };
-}

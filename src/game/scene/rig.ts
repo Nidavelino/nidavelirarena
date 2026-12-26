@@ -121,6 +121,7 @@ const VERSUS_POSE: Record<string, Stance> = {
   ember: { bx: -2.9, bz: -0.2, ax: -0.8, az: 0.3, lean: -0.15, headX: -0.2 },
   bruce: { ax: -1.2, az: -0.7, bx: -1.2, bz: 0.7, headX: -0.05 },
   draella: { ax: -1.5, az: -0.1, bx: -1.4, bz: 0.9, twist: 0.6 },
+  kahel: { bx: -0.5, bz: -0.15, ax: -0.25, az: 0.25, twist: -0.15, headX: -0.08 },
   kryde: { bx: -1.3, bz: 0.2, ax: -0.2, az: 0.25, twist: 0.4, headX: 0.12 },
   // Leaning back in a laugh, greatsword arm high, the other open.
   brunj: { bx: -2.7, bz: -0.3, ax: -0.3, az: 1.0, lean: -0.25, twist: 0.3, headX: -0.3, spread: 0.15 },

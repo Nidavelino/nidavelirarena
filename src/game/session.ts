@@ -18,7 +18,7 @@ export interface MatchConfig {
   /** Where the fight happens (a theme in scene/arena.ts); the courtyard when omitted. */
   arena?: string;
   /** Set on tower fights. */
-  arcade?: { label: string; short: string; kind: "floor" | "final" | "challenger" };
+  arcade?: { label: string; short: string; kind: "floor" | "final" };
   /** Empty arena: passive target, infinite HP, instant cooldowns and full ult. */
   debug?: boolean;
 }

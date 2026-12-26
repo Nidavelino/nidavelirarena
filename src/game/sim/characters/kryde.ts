@@ -7,7 +7,7 @@ export const TIME_STOP = 3;
 /** Seconds the counter stance waits for a hit. */
 export const COUNTER_WINDOW = 1;
 
-/** Kryde "Ghost": locked until he is beaten as the mysterious challenger. */
+/** Kryde "Ghost": locked until chosen as a tower reward. */
 export const kryde: CharacterDef = {
   id: "kryde",
   name: "Kryde",
