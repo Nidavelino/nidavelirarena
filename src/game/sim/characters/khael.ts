@@ -6,6 +6,7 @@ import {
   emit,
   enemiesOf,
   face,
+  heal,
   melee,
   setAnim,
   spawnFighter,
@@ -37,7 +38,7 @@ export const ursoPolar: CharacterDef = {
   name: "Urso Polar",
   title: "Fera Insular",
   color: 0xe2e8f0,
-  maxHp: 40,
+  maxHp: 50,
   speed: 7.2,
   basic: { name: "Patada", damage: 10, range: 2.6, arc: 1.3, cooldown: 0.7, hitDelay: 0.18, kb: 4, anim: "slash" },
   abilities: [
@@ -65,14 +66,14 @@ export const ursoPolar: CharacterDef = {
 export const kahel: CharacterDef = {
   id: "kahel",
   name: "Khael",
-  title: "O Ditador",
+  title: "O Lado Sombrio",
   color: 0xb91c1c,
   maxHp: 115,
   speed: 6.4,
   defense: {
     kind: "dodge",
-    name: "Deslizamento Sério",
-    description: "Surfa curto e sério para sair do alcance do golpe.",
+    name: "Prodígio Marinho",
+    description: "Surfa rápiadamemte para sair do alcance do golpe.",
     anim: "surf",
     color: 0x94a3b8,
   },
@@ -80,9 +81,9 @@ export const kahel: CharacterDef = {
   abilities: [
     {
       id: "fera-insular",
-      name: "Fera Insular",
+      name: "Fera Náutica",
       description:
-        "Invoca uma fera insular. Quanto mais segurar, mais forte: Gavião certeiro, Dragão de Komodo que envenena, Urso Polar aliado e a Titanoboa que atordoa.",
+        "Invoca uma fera Náutica. Quanto mais segurar, mais forte: Gavião certeiro, Dragão de Komodo que envenena, Urso Polar aliado e a Titanoboa que atordoa.",
       icon: "fish",
       cooldown: 8,
       ai: { type: "ranged", range: 20, minRange: 3 },
@@ -101,7 +102,7 @@ export const kahel: CharacterDef = {
           if (tier === 0) {
             spawnProjectile(world, f, {
               kind: "hawk",
-              speed: 50,
+              speed: 40,
               radius: 0.8,
               damage: 13,
               kb: 4,
@@ -117,7 +118,15 @@ export const kahel: CharacterDef = {
               life: 1.4,
               color: POISON,
               onHit: (_w, _p, target) =>
-                addStatus(target, { kind: "poison", label: "Veneno", color: "#4ade80", t: 4, dps: 3, acc: 0, srcId: f.id }),
+                addStatus(target, {
+                  kind: "poison",
+                  label: "Veneno",
+                  color: "#4ade80",
+                  t: 4,
+                  dps: 3,
+                  acc: 0,
+                  srcId: f.id,
+                }),
             });
           } else if (tier === 2) {
             const sx = f.x + Math.sin(f.yaw) * 2;
@@ -181,7 +190,15 @@ export const kahel: CharacterDef = {
               life: 1.3,
               color: POISON,
               onHit: (_w, _p, target) =>
-                addStatus(target, { kind: "poison", label: "Veneno", color: "#4ade80", t: 5, dps: 4, acc: 0, srcId: f.id }),
+                addStatus(target, {
+                  kind: "poison",
+                  label: "Veneno",
+                  color: "#4ade80",
+                  t: 5,
+                  dps: 4,
+                  acc: 0,
+                  srcId: f.id,
+                }),
             });
           }
         },
@@ -191,7 +208,7 @@ export const kahel: CharacterDef = {
       id: "laser-de-agua",
       name: "Laser de Água",
       description: "Mira por um instante e dispara rapidamente um par de lasers de água azuis pelos olhos.",
-      icon: "waves",
+      icon: "dart",
       cooldown: 10,
       ai: { type: "ranged", range: 24, minRange: 4 },
       cast(world, f) {
@@ -220,8 +237,8 @@ export const kahel: CharacterDef = {
       id: "distorcer-aparencia",
       name: "Distorcer Aparência",
       description:
-        "Ao segurar por 2 segundos, cria uma área de fumaça e se transforma no oponente por 20s (usar a 4 ou a Ultimate reverte).",
-      icon: "cloud",
+        "Ao segurar por 2 segundos, cria uma área de fumaça, se cura e assume a aparência do oponente por 20s (usar a 4 ou a Ultimate reverte).",
+      icon: "eye",
       cooldown: 22,
       ai: { type: "zone", range: 6 },
       cast(world, f) {
@@ -246,9 +263,19 @@ export const kahel: CharacterDef = {
             },
           });
           if (p >= 0.95) {
-            f.vars["disguise"] = 1;
-            addStatus(f, { kind: "disguise", label: "Disfarce", color: "#f87171", t: 20 });
-            emit(world, { type: "text", fighterId: f.id, text: "Disfarçado!", color: "#f87171" });
+            if (f.vars["disguise"] === 1) {
+              f.vars["disguise"] = 0;
+              f.vars["disguiseTarget"] = 0;
+              f.statuses = f.statuses.filter((s) => s.kind !== "disguise");
+              emit(world, { type: "text", fighterId: f.id, text: "Disfarce desfeito", color: "#d4d4d8" });
+            } else {
+              const target = enemiesOf(world, f)[0];
+              f.vars["disguise"] = 1;
+              f.vars["disguiseTarget"] = target ? target.id : 0;
+              addStatus(f, { kind: "disguise", label: "Disfarce", color: "#f87171", t: 20 });
+              heal(world, f, 18); // ajuste o valor da cura aqui
+              emit(world, { type: "text", fighterId: f.id, text: "Disfarçado!", color: "#f87171" });
+            }
           }
         },
       },
@@ -262,6 +289,8 @@ export const kahel: CharacterDef = {
       ai: { type: "zone", range: 10 },
       cast(world, f) {
         f.vars["disguise"] = 0;
+        f.vars["disguiseTarget"] = 0;
+        f.statuses = f.statuses.filter((s) => s.kind !== "disguise");
         setAnim(f, "ult", 0.7);
         f.busy = 0.5;
         emit(world, { type: "burst", x: f.x, y: 0, z: f.z, radius: 13, color: 0xfde047, kind: "ult" });
