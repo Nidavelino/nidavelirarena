@@ -117,7 +117,7 @@ export const kahel: CharacterDef = {
               life: 1.4,
               color: POISON,
               onHit: (_w, _p, target) =>
-                addStatus(target, { kind: "poison", label: "Veneno", color: "#4ade80", t: 4, dot: 3 }),
+                addStatus(target, { kind: "poison", label: "Veneno", color: "#4ade80", t: 4, dps: 3, acc: 0, srcId: f.id }),
             });
           } else if (tier === 2) {
             const sx = f.x + Math.sin(f.yaw) * 2;
@@ -161,8 +161,7 @@ export const kahel: CharacterDef = {
           if (tier === 0) {
             setAnim(f, "slash", 0.35);
             f.busy = 0.28;
-            melee(world, f, { range: 3.6, arc: 1.4, damage: 11, kb: 10 });
-            emit(world, { type: "slash", x: f.x, y: f.y, z: f.z, yaw: f.yaw, range: 3.6, arc: 1.4, color: POISON });
+            melee(world, f, { range: 3.6, arc: 1.4, damage: 11, kb: 10, color: POISON });
           } else if (tier === 1) {
             setAnim(f, "spin", 0.5);
             f.busy = 0.45;
@@ -182,7 +181,7 @@ export const kahel: CharacterDef = {
               life: 1.3,
               color: POISON,
               onHit: (_w, _p, target) =>
-                addStatus(target, { kind: "poison", label: "Veneno", color: "#4ade80", t: 5, dot: 4 }),
+                addStatus(target, { kind: "poison", label: "Veneno", color: "#4ade80", t: 5, dps: 4, acc: 0, srcId: f.id }),
             });
           }
         },
