@@ -19,7 +19,7 @@ export const ROSTER: RosterEntry[] = [
     id: "kahel",
     name: "Khael",
     title: "O Lado Sombrio",
-    quote: "Sua aoma é minha...",
+    quote: "Sua Alma vai ser minha...",
     playable: true,
     locked: true,
     skin: "#d9a273",
