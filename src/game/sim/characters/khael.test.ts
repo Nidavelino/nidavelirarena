@@ -26,13 +26,16 @@ describe("habilidades de Kahel", () => {
     expect(target.hp).toBeCloseTo(hp - dps * 0.5);
   });
 
-  it("o empurrão da bengala gera um único corte verde ligado ao lutador", () => {
+  it("a bengala no chão causa dano em área e uma onda verde", () => {
     const world = createWorld({ p1: kahel, p2: guts, seed: 7 });
+    world.phase = "fight";
     const fighter = world.fighters[0]!;
+    const target = world.fighters[1]!;
+    target.x = fighter.x; target.z = fighter.z + 2;
     kahel.abilities[1]!.charge!.release(world, fighter, 0);
-    const slashes = world.events.filter((event) => event.type === "slash");
-    expect(slashes).toEqual([
-      { type: "slash", fighterId: fighter.id, range: 3.6, arc: 1.4, color: 0x4ade80 },
+    expect(target.hp).toBe(target.maxHp - 14);
+    expect(world.events.filter((e) => e.type === "burst")).toEqual([
+      { type: "burst", x: fighter.x, y: 0, z: fighter.z, radius: 5, color: 0x4ade80, kind: "ring" },
     ]);
   });
 });

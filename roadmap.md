@@ -19,6 +19,7 @@ Detalhes das etapas: memória `feature/atualizacao-etapas.md`. Estilo: memória 
 - [ ] Mira vertical, música pré-carregada com troca/repetição e seleção com retratos: aguardam uma próxima etapa autorizada.
 
 ## Pedido atual
-- [x] Registrar Khael, visual do Urso Polar e apresentação.
-- [x] Substituir a batalha secreta por escolha de um chefe, Khael ou Kryde ao concluir torre.
-- [x] Verificar seleção, recompensa, testes e compilação.
+- [x] Hitstun nos básicos, empurrões/puxões, baleia, Corte Vampírico e sniper.
+- [x] Impactos leves, zoom de golpes pesados/ultimates e queda com onda de choque, reutilizando efeitos.
+- [x] Conferir testes, compilação e impacto na luta pelo navegador.
+- Adiados para manter o escopo econômico: crateras detalhadas, rastros dedicados e pulo duplo.

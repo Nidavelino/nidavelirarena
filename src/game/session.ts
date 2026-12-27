@@ -50,6 +50,7 @@ export class GameSession {
   camYaw = 0;
   camPitch = 0.3;
   shake = 0;
+  camPunch = 0;
   private hitStop = 0;
   /** Events of the last step, for the scene to draw. */
   frameEvents: GameEvent[] = [];
@@ -129,6 +130,7 @@ export class GameSession {
     p.intent.ability = -1;
 
     this.shake = Math.max(0, this.shake - dt * 2.4);
+    this.camPunch = Math.max(0, this.camPunch - dt * 5.2);
     this.frameEvents = world.events;
     world.events = [];
     this.playEvents();
@@ -140,7 +142,10 @@ export class GameSession {
       if (e.type === "hit") {
         if (e.amount >= 3) this.sfx.hit(e.heavy);
         const mine = e.targetId === this.player.id || e.sourceId === this.player.id;
-        if (mine && e.heavy && e.amount >= 8) this.hitStop = 0.065;
+        if (mine && e.amount >= 1) {
+          this.hitStop = Math.max(this.hitStop, e.heavy ? 0.08 : 0.025);
+          if (e.heavy) this.camPunch = Math.min(1, this.camPunch + 0.65);
+        }
         if (mine) this.shake = Math.min(1, this.shake + (e.heavy ? 0.55 : 0.2));
       } else if (e.type === "slash") this.sfx.swing();
       else if (e.type === "heal") this.sfx.heal();
@@ -148,6 +153,10 @@ export class GameSession {
       else if (e.type === "burst") {
         if (e.kind === "blast" || e.kind === "bolt") this.sfx.blast();
         if (e.kind !== "ring") this.shake = Math.min(1, this.shake + 0.4);
+        if (e.kind === "ult") {
+          this.camPunch = 1;
+          this.hitStop = Math.max(this.hitStop, 0.08);
+        }
       } else if (e.type === "cast") {
         const f = world.fighters.find((o) => o.id === e.fighterId);
         if (f) {

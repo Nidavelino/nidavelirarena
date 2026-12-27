@@ -128,7 +128,7 @@ function Stage({
     const playerId = session.player.id;
     for (const e of session.frameEvents) {
       if (e.type === "hit") {
-        if (e.heavy) v.fx.ring(e.x, e.z, 1.4, 0xffe7b0, 0.28);
+        if (e.amount > 0) v.fx.ring(e.x, e.z, e.heavy ? 1.4 : 0.55, e.color, e.heavy ? 0.28 : 0.16);
         v.fx.sparks(e.x, e.y, e.z, e.color, Math.min(26, 5 + Math.round(e.amount)), e.heavy ? 12 : 8, 0.5);
         if (e.amount >= 0.5)
           v.fx.number(
@@ -170,8 +170,8 @@ function Stage({
     // Third-person camera behind the player.
     const cam = state.camera as THREE.PerspectiveCamera;
     const portrait = state.size.width < state.size.height;
-    const fov = portrait ? FOV_PORTRAIT : FOV_WIDE;
-    if (cam.fov !== fov) {
+    const fov = (portrait ? FOV_PORTRAIT : FOV_WIDE) - (getSettings().shake ? session.camPunch * 5 : 0);
+    if (Math.abs(cam.fov - fov) > 0.05) {
       cam.fov = fov;
       cam.updateProjectionMatrix();
     }

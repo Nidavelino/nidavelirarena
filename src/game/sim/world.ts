@@ -318,6 +318,7 @@ export interface DamageOpts {
   /** Extra life steal for this hit, as a fraction of the damage dealt. */
   lifesteal?: number;
   heavy?: boolean;
+  hitstun?: number;
   color?: number;
 }
 
@@ -397,6 +398,29 @@ export function damage(
     if (opts.heavy) target.vars["bounce"] = 1;
   }
 
+  // Real hits interrupt briefly; poison, blocked hits and zero-damage effects do not.
+  if (!blocked && !opts.raw && dealt > 0 && target.hp > 0 && src && src.team !== target.team) {
+    const push = Math.abs(opts.kb ?? 0);
+    const knockdown = (opts.heavy ?? dealt >= 20) && push >= 12;
+    const duration = opts.hitstun ?? (knockdown ? 0.65 : push > 0 || (opts.kbUp ?? 0) > 0 ? 0.22 : opts.heavy ? 0.18 : 0);
+    if (duration > 0) {
+      const previous = target.statuses.find((s) => s.kind === "hitstun");
+      addStatus(target, {
+        kind: "hitstun", label: knockdown ? "Derrubado" : "Impacto", color: "#fde68a",
+        t: Math.max(duration, previous?.t ?? 0), stun: true,
+      });
+      target.dash = null;
+      target.charging = null;
+      if (knockdown) {
+        target.vars["bounce"] = 1;
+        if (target.grounded) {
+          target.vy = Math.max(target.vy, 4.5);
+          target.grounded = false;
+        }
+      }
+    }
+  }
+
   if (src && src !== target) {
     // The ultimate charges only by dealing damage.
     src.ult = Math.min(100, src.ult + dealt * ULT_PER_DAMAGE);
@@ -453,6 +477,7 @@ export interface MeleeOpts {
   kbUp?: number;
   lifesteal?: number;
   heavy?: boolean;
+  hitstun?: number;
   color?: number;
   onHit?: (target: Fighter) => void;
 }
@@ -479,6 +504,7 @@ export function melee(world: World, f: Fighter, o: MeleeOpts): number {
     if (o.kbUp !== undefined) opts.kbUp = o.kbUp;
     if (o.lifesteal !== undefined) opts.lifesteal = o.lifesteal;
     if (o.heavy !== undefined) opts.heavy = o.heavy;
+    if (o.hitstun !== undefined) opts.hitstun = o.hitstun;
     if (o.color !== undefined) opts.color = o.color;
     total += damage(world, f, e, o.damage, opts);
     o.onHit?.(e);
@@ -771,6 +797,7 @@ export function tryBasic(world: World, f: Fighter): boolean {
       kb: finisher ? 12 : b.kb,
       kbUp: finisher ? 7 : 0,
       heavy: finisher,
+      hitstun: finisher ? 0.65 : 0.14,
     });
   });
   return true;
@@ -925,7 +952,7 @@ function stepFighter(world: World, f: Fighter, dt: number): void {
       if ((f.vars["bounce"] ?? 0) > 0 && !f.dead) {
         f.vars["bounce"] = 0;
         f.vy = 3.5;
-        emit(world, { type: "burst", x: f.x, y: 0.1, z: f.z, radius: 1.2, color: 0xc3ad92, kind: "ring" });
+        emit(world, { type: "burst", x: f.x, y: 0.1, z: f.z, radius: 2.2, color: 0xc3ad92, kind: "ring" });
       } else {
         f.vy = 0;
         f.grounded = true;

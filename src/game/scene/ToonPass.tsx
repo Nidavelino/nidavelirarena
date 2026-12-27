@@ -36,9 +36,9 @@ export function ToonPass({ outline = true, scale = 1 }: { outline?: boolean; sca
         float m=max(c.r,max(c.g,c.b));
         if(m>1.) c=mix(c/m,vec3(1.),clamp((m-1.)*.22,0.,.55));
         // Muted world, vivid magic: surfaces lose color, anything brighter than white keeps it.
-        float vivid=smoothstep(.85,1.4,m);
+        float vivid=smoothstep(.75,1.30,m);
         float g=dot(c,vec3(.299,.587,.114));
-        c=mix(vec3(g),c,mix(.58,1.05,vivid));
+        c=mix(vec3(g),c,mix(.52,1.18,vivid));
         // Cold shadows, faintly warm lights.
         c*=mix(vec3(.84,.92,1.04),vec3(1.05,1.,.93),smoothstep(.12,.7,g));
         c=clamp(c,0.,1.);
