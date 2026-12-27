@@ -107,16 +107,27 @@ function SettingsPanel() {
   );
 }
 
-const MODES: { id: Panel | "duel" | "debug"; label: string }[] = [
+const MODES: { id: Panel | "duel" | "debug" | "survival"; label: string }[] = [
   { id: "duel", label: "1x1" },
   { id: "arcade", label: "Arcade" },
+  { id: "survival", label: "Survival" },
   { id: "online", label: "Online" },
   { id: "debug", label: "Debug" },
   { id: "settings", label: "Configurações" },
 ];
 
 /** First screen: a black screen, the title and four words. */
-export function Home({ onDuel, onArcade, onDebug }: { onDuel: () => void; onArcade: () => void; onDebug: () => void }) {
+export function Home({
+  onDuel,
+  onArcade,
+  onSurvival,
+  onDebug,
+}: {
+  onDuel: () => void;
+  onArcade: () => void;
+  onSurvival: () => void;
+  onDebug: () => void;
+}) {
   const [panel, setPanel] = useState<Panel>("modes");
   return (
     <div className="mx-auto flex min-h-full w-full max-w-md flex-col justify-center gap-12 px-6 py-10">
@@ -141,9 +152,11 @@ export function Home({ onDuel, onArcade, onDebug }: { onDuel: () => void; onArca
                   ? onDuel()
                   : m.id === "arcade"
                     ? onArcade()
-                    : m.id === "debug"
-                      ? onDebug()
-                      : setPanel(m.id)
+                    : m.id === "survival"
+                      ? onSurvival()
+                      : m.id === "debug"
+                        ? onDebug()
+                        : setPanel(m.id)
               }
               className="mode-button px-4 py-4 text-center font-display text-xl"
             >

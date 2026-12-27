@@ -9,6 +9,7 @@ import { Hud, type ArcadeHud } from "./ui/Hud";
 import { Home } from "./ui/Home";
 import { GraphicsGuard } from "./ui/GraphicsGuard";
 import { Menu } from "./ui/Menu";
+import { SurvivalSelect } from "../components/SurvivalSelect";
 import { VersusScreen } from "./scene/VersusScreen";
 import { setSettings, useSettings } from "./settings";
 import { getUnlocks, unlock } from "./unlocks";
@@ -25,7 +26,7 @@ function Match() {
   const [session, setSession] = useState<GameSession | null>(null);
   const [ready, setReady] = useState(false);
   const [screen, setScreen] = useState<
-    "home" | "select" | "debug-select" | "versus" | "arcade-select" | "tower" | "result"
+    "home" | "select" | "debug-select" | "survival-select" | "versus" | "arcade-select" | "tower" | "result"
   >("home");
   /** The tower climb in progress, if any. */
   const [run, setRun] = useState<ArcadeRun | null>(null);
@@ -175,6 +176,7 @@ function Match() {
             music.current?.unlock();
             setScreen("arcade-select");
           }}
+          onSurvival={() => setScreen("survival-select")}
           onDebug={() => {
             music.current?.unlock();
             setScreen("debug-select");
@@ -182,6 +184,7 @@ function Match() {
         />
       );
     }
+    if (screen === "survival-select") return <SurvivalSelect onBack={() => setScreen("home")} />;
     if (screen === "debug-select") {
       return (
         <Menu

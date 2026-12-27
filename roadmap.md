@@ -23,3 +23,8 @@ Detalhes das etapas: memória `feature/atualizacao-etapas.md`. Estilo: memória 
 - [x] Impactos leves, zoom de golpes pesados/ultimates e queda com onda de choque, reutilizando efeitos.
 - [x] Conferir testes, compilação e impacto na luta pelo navegador.
 - Adiados para manter o escopo econômico: crateras detalhadas, rastros dedicados e pulo duplo.
+
+## Survival
+- [x] Base: dados das 4 regiões e 8 histórias (`src/data/survivalStories.ts`), tela Região → História → Jogar e botão no menu.
+- [ ] Ondas: carregar a paleta da história na arena e rodar as 5 ondas com inimigos placeholder por função (próxima etapa).
+- [ ] Depois: modelos 3D dos inimigos e perigos ambientais de cada região.
