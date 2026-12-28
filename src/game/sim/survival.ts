@@ -15,7 +15,7 @@ import {
   startDash,
 } from "./world";
 
-// --- Desbloqueio único por história (salvo no navegador, sem arquivo novo) ---
+// --- Desbloqueio único por história (salvo no navegador) ---
 const CLEARED_KEY = "aurin_survival_cleared";
 
 export function loadClearedStories(): string[] {
@@ -41,6 +41,18 @@ export function markStoryCleared(storyId: string): boolean {
     // ignora se o storage estiver bloqueado
   }
   return true;
+}
+
+/** Retorna os dados de desbloqueio se esta for a 1ª vez que o jogador venceu a história. */
+export function getSurvivalUnlock(world: World): { storyId: string; reward?: string } | null {
+  const s = world.survival;
+  const player = world.fighters[0];
+  if (!s || !player || player.vars["survivalFirstClear"] !== 1) return null;
+  const story = STORIES.find((o) => o.id === s.storyId);
+  return {
+    storyId: s.storyId,
+    ...(story?.reward ? { reward: story.reward } : {}),
+  };
 }
 
 // Survival feel.
@@ -229,8 +241,7 @@ export function enemyDef(enemy: SurvivalEnemy, power: number, storyId: string, r
         : enemy.role === "assassino"
           ? [lunge(d(7))]
           : enemy.role === "tanque"
-            ? // Todo tanque agora tem 4 golpes: pisão, investida, disparo pesado e impacto rápido
-              [slam(d(10), 4.5, color), lunge(d(9)), shot(kind, d(7), color, 1), slam(d(8), 3.2, color)]
+            ? [slam(d(10), 4.5, color), lunge(d(9)), shot(kind, d(7), color, 1), slam(d(8), 3.2, color)]
             : enemy.role === "chefe"
               ? [slam(d(14), 5.5, color), shot(kind, d(8), color, 3), lunge(d(12))]
               : [];
@@ -246,7 +257,6 @@ export function enemyDef(enemy: SurvivalEnemy, power: number, storyId: string, r
     } else if (slug === "cacador-espectral") {
       skills = [shot("icespike", d(7), 0x7fd4ff, 2)];
     } else if (slug === "yeti-ancestral") {
-      // Yeti: pisão em área, investida, arremesso de bloco de gelo e pisão rápido
       skills = [slam(d(12), 5.0, 0xbfe6f5), lunge(d(10)), iceBlock(d(9)), slam(d(8), 3.5, 0x7fd4ff)];
     } else if (enemy.role === "chefe") {
       skills = [shot("icespike", d(8), 0x7fd4ff, 5), slam(d(15), 6.2, 0x7fd4ff), lunge(d(13))];
@@ -302,7 +312,6 @@ function spawnNext(world: World): Fighter | null {
     gate = GATES[s.gate % GATES.length] ?? gate;
     s.gate += 1;
   }
-  // allowed inclui o índice 3 para que todo tanque (incluindo o Yeti) use os 4 golpes
   const f = spawnFighter(world, next, 1, gate[0], gate[1], Math.atan2(-gate[0], -gate[1]), {
     life: 1e9,
     allowed: [0, 1, 2, 3],
@@ -362,18 +371,20 @@ export function stepSurvival(world: World, dt: number): void {
     if (s.spawnT <= 0) {
       s.spawnT = SPAWN_GAP;
       spawnNext(world);
-      // Se o Yeti estiver bloqueando, quem encostar nele fica gelado
-      const player = world.fighters[0];
-      if (player && !player.dead) {
-        for (const f of foes(world)) {
-          if (f.def.id !== "surv-yeti-ancestral" || f.anim.name !== "guard") continue;
-          if (Math.hypot(player.x - f.x, player.z - f.z) <= 2.8) {
-            addStatus(player, { kind: "chill", label: "Gelado", color: "#7fd4ff", t: 1.5, speed: 0.55 });
-          }
-        }
+    }
+  }
+
+  // Se o Yeti estiver bloqueando, quem encostar nele fica gelado
+  const player = world.fighters[0];
+  if (player && !player.dead) {
+    for (const f of foes(world)) {
+      if (f.def.id !== "surv-yeti-ancestral" || f.anim.name !== "guard") continue;
+      if (Math.hypot(player.x - f.x, player.z - f.z) <= 2.8) {
+        addStatus(player, { kind: "chill", label: "Gelado", color: "#7fd4ff", t: 1.5, speed: 0.55 });
       }
     }
   }
+
   const now = foes(world).length;
   s.kills = s.spawned - now;
   s.left = now + s.queue.length;
@@ -381,9 +392,9 @@ export function stepSurvival(world: World, dt: number): void {
   if (s.wave >= s.waves - 1) {
     s.done = true;
     const firstTime = markStoryCleared(s.storyId);
-    const player = world.fighters[0];
     if (player && firstTime) {
       player.vars["survivalFirstClear"] = 1;
+      emit(world, { type: "text", fighterId: player.id, text: "NOVO PERSONAGEM!", color: "#fde047" });
     }
     endRound(world, 0);
     return;
