@@ -26,6 +26,7 @@ export interface ArenaTheme {
   sun: number;
   sunPower: number;
   hemi: readonly [number, number];
+  ambient?: number;
   /** Multiplies the color of the floor, the stone and the clouds. */
   floor: Tint;
   stone: Tint;
@@ -90,6 +91,22 @@ export const ARENAS: Record<string, ArenaTheme> = {
     ember: [1.2, 2.5, 2.9],
     pillars: 1.25,
     neon: true,
+  },
+  // Operação Geada Vermelha: campo branco, neblina fria e luz neutra intensa.
+  "operacao-geada-vermelha": {
+    sky: ["#ffffff", "#ffffff", "#f8fafc", "#ffffff", "#f1f5f9", "#ffffff", "#f8fafc"],
+    fog: 0xf1f5f9,
+    sun: 0xffffff,
+    sunPower: 1.35,
+    hemi: [0xffffff, 0xf1f5f9],
+    ambient: 1.15,
+    floor: [2.6, 2.6, 2.6],
+    stone: [2.4, 2.4, 2.4],
+    cloud: [2.6, 2.6, 2.6],
+    flame: 0xff1a1a,
+    banners: [0xff1a1a, 0x171717],
+    ember: [2.6, 0.2, 0.2],
+    pillars: 1,
   },
   // Lúcifer: red at first; outer space on his second life bar.
   lucifer: {
@@ -372,9 +389,10 @@ export function buildArena(themeId = "aurin"): Arena {
 
   // Key light.
   const sun = new THREE.DirectionalLight(theme.sun, theme.sunPower);
-  const hemi = new THREE.HemisphereLight(theme.hemi[0], theme.hemi[1], 0.8);
+  const hemi = new THREE.HemisphereLight(theme.hemi[0], theme.hemi[1], theme.ambient ? 0.45 : 0.8);
   group.add(hemi);
-  const fog = new THREE.Fog(theme.fog, 24, 170);
+  if (theme.ambient) group.add(new THREE.AmbientLight(0xffffff, theme.ambient));
+  const fog = new THREE.Fog(theme.fog, theme.ambient ? 8 : 24, theme.ambient ? 92 : 170);
   // Outer space, hidden until the mood calls for it.
   let stars: THREE.Mesh<THREE.SphereGeometry, THREE.MeshBasicMaterial> | null = null;
   if (theme.space) {
