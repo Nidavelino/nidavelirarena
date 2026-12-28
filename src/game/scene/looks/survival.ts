@@ -606,6 +606,7 @@ export const SURVIVAL_LOOKS: Record<string, LookDef> = {
       };
     },
   },
+  
 },// --- SUL: DESCONHECIDO / FALLBACKS ---
   "surv-chefe": roleLook("chefe", "#ffd27a", true),
   "surv-chefe-circulo-do-delirio": roleLook("chefe", "#7fd4ff", true),
