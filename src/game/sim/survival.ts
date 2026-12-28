@@ -131,37 +131,6 @@ function shot(kind: string, dmg: number, color: number, count: number): AbilityD
   };
 }
 
-/** Arremesso de bloco de gelo do Yeti Ancestral (lento/congelante). */
-function iceBlock(dmg: number): AbilityDef {
-  return {
-    id: "yeti-ice-block",
-    name: "Bloco de Gelo",
-    description: "Arremessa um bloco de gelo pesado que desacelera o alvo.",
-    icon: "crosshair",
-    cooldown: 6,
-    ai: { type: "ranged", range: 18, minRange: 4 },
-    cast(world, f) {
-      face(world, f, 26);
-      setAnim(f, "throw", 0.55);
-      f.busy = 0.55;
-      after(world, f, 0.3, () => {
-        spawnProjectile(world, f, {
-          kind: "icespike",
-          speed: 18,
-          radius: 0.95,
-          damage: dmg,
-          kb: 7,
-          life: 1.5,
-          color: 0x7fd4ff,
-          onHit: (_w, _p, target) => {
-            addStatus(target, { kind: "chill", label: "Gelado", color: "#7fd4ff", t: 2.5, speed: 0.55 });
-          },
-        });
-      });
-    },
-  };
-}
-
 function mend(amount: number): AbilityDef {
   return {
     id: "surv-heal",
@@ -769,12 +738,12 @@ function enemySlug(name: string): string {
 }
 
 const CUSTOM_IDS = new Set([
-  // Norte: Círculo do Delírio
-  "lobos-da-neve",
-  "bandidos-da-montanha",
-  "druida-da-nevasca",
-  "cacador-espectral",
-  "yeti-ancestral",
+  // Norte: Operação Geada Vermelha
+  "caveirinha-atiradora",
+  "zumbi-da-tela-vermelha",
+  "stalker",
+  "cao-de-guerra",
+  "cabeca-de-chumbo",
   // Leste: Campanário das Corujas
   "cultista-de-mascara-de-coruja",
   "coruja-carniceira",
@@ -804,23 +773,6 @@ export function enemyDef(enemy: SurvivalEnemy, power: number, storyId: string, r
             : enemy.role === "chefe"
               ? [slam(d(14), 5.5, color), shot(kind, d(8), color, 3), lunge(d(12))]
               : [];
-
-  // Ataques exclusivos das criaturas do Círculo do Delírio
-  if (storyId === "circulo-do-delirio") {
-    if (slug === "lobos-da-neve") {
-      skills = [lunge(d(5))];
-    } else if (slug === "bandidos-da-montanha") {
-      skills = [shot("arrow", d(4), 0x7fd4ff, 1)];
-    } else if (slug === "druida-da-nevasca") {
-      skills = [mend(d(12)), slam(d(5), 4.5, 0x7fd4ff)];
-    } else if (slug === "cacador-espectral") {
-      skills = [shot("icespike", d(7), 0x7fd4ff, 2)];
-    } else if (slug === "yeti-ancestral") {
-      skills = [slam(d(12), 5.0, 0xbfe6f5), lunge(d(10)), iceBlock(d(9)), slam(d(8), 3.5, 0x7fd4ff)];
-    } else if (enemy.role === "chefe") {
-      skills = [shot("icespike", d(8), 0x7fd4ff, 5), slam(d(15), 6.2, 0x7fd4ff), lunge(d(13))];
-    }
-  }
 
   // Ataques exclusivos das criaturas do Campanário das Corujas
   if (storyId === "campanario-das-corujas") {
@@ -856,17 +808,6 @@ export function enemyDef(enemy: SurvivalEnemy, power: number, storyId: string, r
     color,
     maxHp: Math.round(style.hp * power),
     speed: isOwlBoss ? 8.2 : st.speed,
-    ...(slug === "yeti-ancestral"
-      ? {
-          defense: {
-            kind: "block" as const,
-            name: "Braços de Gelo",
-            description: "Bloqueia ataques e gela quem encostar nele.",
-            anim: "guard",
-            color: 0x7fd4ff,
-          },
-        }
-      : {}),
     basic: {
       name: "Golpe",
       damage: isOwlBoss ? d(14) : d(st.damage),
@@ -958,16 +899,6 @@ export function stepSurvival(world: World, dt: number): void {
   }
 
   const player = world.fighters[0];
-
-  // Se o Yeti estiver bloqueando, quem encostar nele fica gelado
-  if (player && !player.dead) {
-    for (const f of foes(world)) {
-      if (f.def.id !== "surv-yeti-ancestral" || f.anim.name !== "guard") continue;
-      if (Math.hypot(player.x - f.x, player.z - f.z) <= 2.8) {
-        addStatus(player, { kind: "chill", label: "Gelado", color: "#7fd4ff", t: 1.5, speed: 0.55 });
-      }
-    }
-  }
 
   // Ultimate do Dragão-Coruja: dispara 1x abaixo de 50% de vida e cai causando 60 de dano
   for (const boss of foes(world)) {

@@ -49,7 +49,7 @@ export const ROLE_STYLE: Record<EnemyRole, { label: string; color: string; scale
 };
 
 export const REGIONS: SurvivalRegion[] = [
-  { id: "norte", name: "Norte", biome: "Florestas Nevadas e Montanhas Congeladas" },
+  { id: "norte", name: "Norte", biome: "Territórios gelados e florestas dos Apalaches" },
   { id: "sul", name: "Sul", biome: "Desertos Escaldantes, Pedreiras e Vulcões" },
   { id: "oeste", name: "Oeste", biome: "Arquipélago de Ilhas e Tempestades" },
   { id: "leste", name: "Leste", biome: "Cidades Flutuantes" },
@@ -72,35 +72,16 @@ export const STORIES: SurvivalStory[] = [
   reward: "Novo personagem",
 },
 {
-  id: "uivo-da-floresta",
-  region: "norte",
-  title: "O Uivo da Floresta",
-  summary: "Nas profundezas dos Apalaches, criaturas sobrenaturais habitam uma floresta tomada por desaparecimentos. Uma antiga entidade caça qualquer um que tente descobrir seus segredos.",
-  palette: {
-    sky: "#101a18",
-    fog: "#69766b",
-    ground: "#394638",
-    accent: "#a52c32"
+    id: "floresta-dos-apalaches",
+    region: "norte",
+    title: "Floresta dos Apalaches",
+    summary: "História em desenvolvimento. O cenário, as criaturas e os encontros serão definidos posteriormente.",
+    palette: { sky: "#17231c", fog: "#536451", ground: "#344536", accent: "#a52c32" },
+    basics: [e("A definir", "basico"), e("A definir", "basico")],
+    specialists: [e("A definir", "atirador"), e("A definir", "assassino")],
+    tank: e("A definir", "tanque"),
+    boss: e("Chefe a definir", "chefe"),
   },
-  basics: [
-    e("Lobo Negro", "basico"),
-    e("Rastejante Corcunda", "basico")
-  ],
-  specialists: [
-    e("Bruxa Gullah", "suporte", "Cura aliados e cria áreas de veneno no chão"),
-    e("Cervo Profanado", "atirador", "Foge do jogador e realiza investidas violentas")
-  ],
-  tank: e(
-    "Homem-Mariposa",
-    "tanque",
-    "Mantém distância dos jogadores e dispara esferas vermelhas lentas que causam dano"
-  ),
-  boss: e(
-    "Skinwalker",
-    "chefe",
-    "Uma criatura alta, magra e grotesca, semelhante a um lobisomem. Durante suas investidas manifesta chifres, utiliza uma cauda de lagarto e ataca com garras monstruosas."
-  )
-}
   {
     id: "casa-de-lutas",
     region: "sul",

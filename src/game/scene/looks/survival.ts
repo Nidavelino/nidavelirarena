@@ -58,166 +58,6 @@ export const SURVIVAL_LOOKS: Record<string, LookDef> = {
     rig.handR.add(box(0.24, 0.24, 1.1, plate, 0, 0, 0.55));
   }),
 
-  // --- NORTE: O CÍRCULO DO DELÍRIO ---
-  "surv-lobos-da-neve": {
-    scale: 0.9,
-    frame: "balanced",
-    skin: 0xf1f5f9,
-    torso: 0xe2e8f0,
-    arms: 0xcbd5e1,
-    legs: 0x94a3b8,
-    face() {},
-    build(rig) {
-      rig.body.visible = false;
-      const fur = plastic(0xf1f5f9);
-      const furLight = plastic(0xe2e8f0);
-      const furDark = plastic(0x94a3b8);
-      const nose = plastic(0x1e293b);
-      const eyeMat = glow(0x38bdf8);
-
-      const wolf = new THREE.Group();
-      wolf.add(box(0.56, 0.48, 1.15, fur, 0, 0.68, 0), box(0.62, 0.52, 0.46, furLight, 0, 0.72, 0.42));
-
-      const head = new THREE.Group();
-      head.position.set(0, 0.92, 0.68);
-      head.add(
-        box(0.42, 0.36, 0.42, fur, 0, 0, 0.08),
-        box(0.22, 0.16, 0.3, furLight, 0, -0.07, 0.38),
-        box(0.1, 0.08, 0.08, nose, 0, -0.03, 0.53),
-        box(0.08, 0.06, 0.04, eyeMat, -0.12, 0.06, 0.29),
-        box(0.08, 0.06, 0.04, eyeMat, 0.12, 0.06, 0.29),
-      );
-      for (const side of [-1, 1]) {
-        const ear = box(0.12, 0.24, 0.08, furDark, side * 0.14, 0.26, 0.02);
-        ear.rotation.z = side * -0.15;
-        head.add(ear);
-      }
-      wolf.add(head);
-
-      const legs: THREE.Mesh[] = [];
-      const legPos: [number, number][] = [
-        [-0.2, 0.42],
-        [0.2, 0.42],
-        [-0.2, -0.42],
-      ];
-      for (const [x, z] of legPos) {
-        const leg = box(0.16, 0.48, 0.16, furDark, x, 0.26, z);
-        wolf.add(leg);
-        legs.push(leg);
-      }
-
-      const tail = box(0.16, 0.16, 0.62, furDark, 0, 0.82, -0.78);
-      tail.rotation.x = 0.35;
-      wolf.add(tail);
-
-      rig.root.add(wolf);
-
-      return (f, time) => {
-        const run = Math.min(1, f.speedNow / 5);
-        const phase = time * 12;
-        if (legs[0]) legs[0].rotation.x = Math.sin(phase) * 0.65 * run;
-        if (legs[3]) legs[3].rotation.x = Math.sin(phase) * 0.65 * run;
-        if (legs[1]) legs[1].rotation.x = -Math.sin(phase) * 0.65 * run;
-        if (legs[2]) legs[2].rotation.x = -Math.sin(phase) * 0.65 * run;
-        tail.rotation.y = Math.sin(time * (run > 0.1 ? 10 : 4)) * 0.28;
-        head.rotation.x = f.anim.name === "dash" ? -0.25 : 0;
-      };
-    },
-  },
-
-  "surv-bandidos-da-montanha": {
-    scale: 0.84,
-    frame: "balanced",
-    skin: 0xc89b7b,
-    torso: 0x5c3d2e,
-    arms: 0x4a3023,
-    legs: 0x2a2421,
-    face(ctx, s) {
-      eyes(ctx, s, "#e2e8f0");
-      ctx.fillStyle = "#1e293b";
-      ctx.fillRect(0, s * 0.6, s, s * 0.4);
-    },
-    build(rig) {
-      const hood = plastic(0x3b261c);
-      const scarf = plastic(0x38bdf8);
-      const steel = plastic(0x94a3b8, { metalness: 0.6 });
-      const wood = plastic(0x4a3524);
-      rig.head.add(box(0.58, 0.24, 0.56, hood, 0, 0.55, -0.02));
-      rig.body.add(box(0.92, 0.18, 0.52, scarf, 0, 2.18, 0.02));
-      rig.handR.add(box(0.07, 0.07, 0.9, wood, 0, 0, 0.35), box(0.08, 0.32, 0.26, steel, 0, 0.08, 0.72));
-    },
-  },
-
-  "surv-druida-da-nevasca": {
-    scale: 0.88,
-    frame: "slender",
-    skin: 0xcbd5e1,
-    torso: 0x1e3a34,
-    arms: 0x164e45,
-    legs: 0x0f2924,
-    face(ctx, s) {
-      eyes(ctx, s, "#7fd4ff");
-    },
-    build(rig) {
-      const branch = plastic(0x4a3524);
-      const ice = glow(0x7fd4ff);
-      for (const side of [-1, 1]) {
-        const antler = box(0.08, 0.56, 0.08, branch, side * 0.26, 0.8, 0);
-        antler.rotation.z = side * -0.42;
-        const twig = box(0.06, 0.28, 0.06, branch, side * 0.42, 0.96, 0);
-        twig.rotation.z = side * 0.2;
-        rig.head.add(antler, twig);
-      }
-      rig.handR.add(box(0.07, 0.07, 1.75, branch, 0, 0, 0.35), box(0.24, 0.32, 0.24, ice, 0, 0, 1.28));
-    },
-  },
-
-  "surv-cacador-espectral": {
-    scale: 0.86,
-    frame: "slender",
-    skin: 0x93c5fd,
-    torso: 0x1e3a8a,
-    arms: 0x3b82f6,
-    legs: 0x172554,
-    face(ctx, s) {
-      eyes(ctx, s, "#e0f2fe");
-    },
-    build(rig) {
-      const cloak = plastic(0x1d4ed8, { transparent: true, opacity: 0.78, side: THREE.DoubleSide });
-      const bow = glow(0x7fd4ff);
-      rig.body.add(box(0.84, 1.35, 0.06, cloak, 0, 1.38, -0.28));
-      rig.head.add(box(0.56, 0.22, 0.54, cloak, 0, 0.56, -0.02));
-      rig.handR.add(box(0.08, 1.05, 0.08, bow, 0, 0, 0.38), box(0.04, 0.04, 0.9, glow(0xe0f2fe), 0, 0, 0.5));
-    },
-  },
-
-  "surv-yeti-ancestral": {
-    scale: 1.38,
-    frame: "strong",
-    skin: 0xdbeafe,
-    torso: 0xf1f5f9,
-    arms: 0xe2e8f0,
-    legs: 0xcbd5e1,
-    face(ctx, s) {
-      eyes(ctx, s, "#38bdf8");
-      ctx.fillStyle = "#1e293b";
-      ctx.fillRect(s * 0.28, s * 0.64, s * 0.44, s * 0.14);
-    },
-    build(rig) {
-      const ice = glow(0x7fd4ff);
-      const horn = plastic(0x64748b);
-      const fur = plastic(0xe2e8f0);
-      for (const side of [-1, 1]) {
-        const h = box(0.14, 0.44, 0.14, horn, side * 0.28, 0.72, 0.04);
-        h.rotation.z = side * -0.5;
-        rig.head.add(h);
-        rig.body.add(box(0.56, 0.46, 0.62, fur, side * 0.72, 2.25, 0));
-      }
-      rig.handR.add(box(0.36, 0.36, 0.36, ice, 0, 0, 0.12));
-      rig.handL.add(box(0.36, 0.36, 0.36, ice, 0, 0, 0.12));
-    },
-  },
-
   // --- LESTE: O CAMPANÁRIO DAS CORUJAS (MONSTRUOSOS SEM RIG HUMANA) ---
 
   "surv-cultista-de-mascara-de-coruja": {
@@ -605,9 +445,15 @@ export const SURVIVAL_LOOKS: Record<string, LookDef> = {
       };
     },
   },
+  // --- NORTE: OPERAÇÃO GEADA VERMELHA ---
+  "surv-caveirinha-atiradora": roleLook("basico", "#f8fafc", false),
+  "surv-zumbi-da-tela-vermelha": roleLook("basico", "#ff3030", false),
+  "surv-stalker": roleLook("atirador", "#d7e6ff", false),
+  "surv-cao-de-guerra": roleLook("assassino", "#a52c32", false),
+  "surv-cabeca-de-chumbo": roleLook("tanque", "#94a3b8", true),
+
   // --- SUL: DESCONHECIDO / FALLBACKS ---
   "surv-chefe": roleLook("chefe", "#ffd27a", true),
-  "surv-chefe-circulo-do-delirio": roleLook("chefe", "#7fd4ff", true),
   "surv-chefe-fosso-infernal": roleLook("chefe", "#ffd27a", true),
   "surv-chefe-templo-submarino": roleLook("chefe", "#8fa0ff", true),
 };
