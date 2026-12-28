@@ -403,7 +403,7 @@ export const SURVIVAL_LOOKS: Record<string, LookDef> = {
 
   "surv-chefe-operacao-geada-vermelha": {
     scale: 1.48,
-    frame: "strong",
+    frame: "balanced",
     skin: 0x050507,
     torso: 0xf8fafc,
     arms: 0xf1f5f9,
@@ -420,6 +420,12 @@ export const SURVIVAL_LOOKS: Record<string, LookDef> = {
       ctx.fillRect(s * 0.64, s * 0.37, s * 0.1, s * 0.07);
     },
     build(rig) {
+      // Keep every default humanoid part visible; Baba Yaga is tall, not a hidden-body creature.
+      rig.body.visible = true;
+      rig.head.visible = true;
+      rig.handR.visible = true;
+      rig.handL.visible = true;
+
       const coat = plastic(0xf1f5f9, { side: THREE.DoubleSide });
       const blood = plastic(0x7f1018);
       const redGlow = glow(0xff1a1a);
@@ -467,6 +473,13 @@ export const SURVIVAL_LOOKS: Record<string, LookDef> = {
       const eyeL = box(0.23, 0.2, 0.13, redGlow, -0.17, 0.43, 0.31);
       const eyeR = box(0.23, 0.2, 0.13, redGlow, 0.17, 0.43, 0.31);
       rig.head.add(eyeL, eyeR);
+
+      // Claire's exact belt language: same belt band and four red glowing vial blocks.
+      const claireGold = plastic(0xe9c46a, { metalness: 0.6, roughness: 0.3 });
+      rig.body.add(box(1.06, 0.1, 0.56, claireGold, 0, 1.12, 0));
+      for (const x of [-0.34, -0.12, 0.12, 0.34]) {
+        rig.body.add(box(0.1, 0.2, 0.1, redGlow, x, 1.06, 0.3));
+      }
 
       // Cartucho de sangue na mão esquerda.
       rig.handL.add(
