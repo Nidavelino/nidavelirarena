@@ -415,6 +415,11 @@ export const SURVIVAL_LOOKS: Record<string, LookDef> = {
         box(0.28, 0.3, 1.92, gun, 0, 0, 0.68),
         box(0.28, 0.28, 0.34, plastic(0x3f4a3c), -0.22, -0.14, 0.46),
       );
+      // A mão esquerda sustenta a frente da metralhadora pesada.
+      rig.handL.add(
+        box(0.24, 0.2, 0.26, white, 0, -0.02, 0.42),
+        box(0.16, 0.14, 0.42, gun, 0, 0.02, 0.5),
+      );
 
       // Arsenal exagerado espetado nas costas
       const r1 = box(0.12, 1.32, 0.12, gun, -0.46, 2.32, -0.36);
@@ -572,6 +577,14 @@ export const SURVIVAL_LOOKS: Record<string, LookDef> = {
         box(0.08, 0.08, 1.24, gun, 0, 0.02, 1.62),
       );
       rig.handR.add(machete, shotgun, rifle);
+      // Apoio de mão esquerda para a espingarda e o rifle; fica discreto
+      // também durante a troca de arma, sem interferir no facão.
+      const supportGrip = new THREE.Group();
+      supportGrip.add(
+        box(0.2, 0.18, 0.24, coat, 0, -0.02, 0.42),
+        box(0.12, 0.14, 0.38, gun, 0, 0.02, 0.5),
+      );
+      rig.handL.add(supportGrip);
       machete.visible = false;
       shotgun.visible = true;
       rifle.visible = false;
