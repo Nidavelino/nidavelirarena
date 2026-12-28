@@ -429,6 +429,7 @@ export const SURVIVAL_LOOKS: Record<string, LookDef> = {
       const coat = plastic(0xf1f5f9, { side: THREE.DoubleSide });
       const blood = plastic(0x7f1018);
       const redGlow = glow(0xff1a1a);
+      const claireVialGlow = new THREE.MeshStandardMaterial({ color: 0x300008, emissive: 0xff2d55, emissiveIntensity: 2.2 });
       const hair = plastic(0x08080b);
       const blade = plastic(0xe2e8f0, { metalness: 0.88 });
       const gun = plastic(0x111318, { metalness: 0.82 });
@@ -478,7 +479,7 @@ export const SURVIVAL_LOOKS: Record<string, LookDef> = {
       const claireGold = plastic(0xe9c46a, { metalness: 0.6, roughness: 0.3 });
       rig.body.add(box(1.06, 0.1, 0.56, claireGold, 0, 1.12, 0));
       for (const x of [-0.34, -0.12, 0.12, 0.34]) {
-        rig.body.add(box(0.1, 0.2, 0.1, redGlow, x, 1.06, 0.3));
+        rig.body.add(box(0.1, 0.2, 0.1, claireVialGlow, x, 1.06, 0.3));
       }
 
       // Cartucho de sangue na mão esquerda.
