@@ -215,6 +215,12 @@ function Match() {
   }, [settings.music, settings.musicVolume, settings.customMusicUrl]);
 
   useEffect(() => {
+    if (session && config.survival === "operacao-geada-vermelha") {
+      // The mission's dedicated player owns the soundtrack; avoid overlapping
+      // the standard battle track from the shared Music instance.
+      music.current?.stop();
+      return;
+    }
     let track: MusicTrack = "menu";
     if (session) {
       const enemy = config.enemy.toLowerCase();
@@ -225,7 +231,7 @@ function Match() {
       else track = "battle";
     }
     music.current?.play(track);
-  }, [session, config.enemy]);
+  }, [session, config.enemy, config.survival]);
 
   // Before every fight the two fighters pose on the versus screen.
   const versus = (cfg: MatchConfig) => {
