@@ -213,8 +213,9 @@ function umibozuLook(): LookDef {
       ctx.fillRect(s * 0.38, s * 0.72, s * 0.24, s * 0.04);
     },
     build(rig) {
-      const white = plastic(0xf3f4f6, { side: THREE.DoubleSide });
-      const talon = plastic(0xb91c1c); // Juba arredondada de penas brancas em volta do rosto
+      const white = plastic(0xf3f4f6, { side: THREE.DoubleSide );
+      const talon = plastic(0xb91c1c);} 
+// Juba arredondada de penas brancas em volta do rosto
       rig.body.add(box(1.28, 0.55, 0.85, white, 0, 2.15, -0.05), box(1.1, 0.45, 0.75, silver, 0, 1.5, -0.25)); // Garras vermelhas enormes
       rig.handR.add(box(0.28, 0.18, 0.45, talon, 0, -0.05, 0.22));
       rig.handL.add(box(0.28, 0.18, 0.45, talon, 0, -0.05, 0.22)); // Asas brancas gigantes
