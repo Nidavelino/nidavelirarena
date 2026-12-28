@@ -253,6 +253,7 @@ function cultKnifeDash(dmg: number): AbilityDef {
     ai: { type: "dash", range: 9, minRange: 2.5 },
     cast(world, f) {
       face(world, f, 14);
+      setAnim(f, "dash", 0.32);
       startDash(f, {
         speed: 23,
         time: 0.32,
@@ -275,7 +276,22 @@ function cultKnifeDash(dmg: number): AbilityDef {
           },
         });
       });
+    },
+  };
+}
 
+function haruspexHook(dmg: number): AbilityDef {
+  return {
+    id: "haruspex-hook",
+    name: "Gancho",
+    description: "Puxa o alvo até o Haruspex e causa sangramento intenso.",
+    icon: "crosshair",
+    cooldown: 6.5,
+    ai: { type: "ranged", range: 16, minRange: 3.5 },
+    cast(world, f) {
+      face(world, f, 20);
+      setAnim(f, "throw", 0.5);
+      f.busy = 0.45;
       after(world, f, 0.22, () => {
         spawnProjectile(world, f, {
           kind: "arrow",
