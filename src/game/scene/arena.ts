@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { ARENA_RADIUS } from "../sim/world";
 import { box, canvasTexture, plastic } from "./rig";
-import { ARENA_THEMES, type ArenaTheme } from "./arenas";
+import { ARENA_THEMES, type ArenaTheme as RegisteredArenaTheme } from "./arenas";
 
 /** Direction the sun shines from; the key light and the sky disc share it. */
 export const SUN_DIR = new THREE.Vector3(-0.55, 0.42, -0.72).normalize();
@@ -92,22 +92,6 @@ export const ARENAS: Record<string, ArenaTheme> = {
     ember: [1.2, 2.5, 2.9],
     pillars: 1.25,
     neon: true,
-  },
-  // Operação Geada Vermelha: campo branco, neblina fria e luz neutra intensa.
-  "operacao-geada-vermelha": {
-    sky: ["#ffffff", "#ffffff", "#f8fafc", "#ffffff", "#f1f5f9", "#ffffff", "#f8fafc"],
-    fog: 0xf1f5f9,
-    sun: 0xffffff,
-    sunPower: 1.35,
-    hemi: [0xffffff, 0xf1f5f9],
-    ambient: 1.15,
-    floor: [2.6, 2.6, 2.6],
-    stone: [2.4, 2.4, 2.4],
-    cloud: [2.6, 2.6, 2.6],
-    flame: 0xff1a1a,
-    banners: [0xff1a1a, 0x171717],
-    ember: [2.6, 0.2, 0.2],
-    pillars: 1,
   },
   // Lúcifer: red at first; outer space on his second life bar.
   lucifer: {
@@ -365,7 +349,7 @@ function disposeArenaGroup(group: THREE.Group): void {
   });
 }
 
-function buildThemedArena(theme: ArenaTheme): Arena {
+function buildThemedArena(theme: RegisteredArenaTheme): Arena {
   const group = theme.build();
   const sun = new THREE.DirectionalLight(theme.lighting.directionalColor, theme.lighting.directional);
   sun.position.set(-12, 22, 16);

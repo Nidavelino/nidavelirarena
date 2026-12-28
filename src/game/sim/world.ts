@@ -841,6 +841,35 @@ function teamHealth(world: World, team: number): number {
   return max > 0 ? hp / max : 0;
 }
 
+function resolveArenaCoverMovement(world: World, f: Fighter, previousX: number, previousZ: number): void {
+  if (f.dead) return;
+  const covers = world.survival ? ARENA_COVERS[world.survival.storyId] : undefined;
+  if (!covers) return;
+
+  for (const cover of covers) {
+    if (f.y > cover.height) continue;
+    const halfX = cover.width / 2 + FIGHTER_RADIUS;
+    const halfZ = cover.depth / 2 + FIGHTER_RADIUS;
+    const dx = f.x - cover.x;
+    const dz = f.z - cover.z;
+    if (Math.abs(dx) >= halfX || Math.abs(dz) >= halfZ) continue;
+
+    // Resolve against the nearest face; fighters can still slide around trench ends.
+    const overlapX = halfX - Math.abs(dx);
+    const overlapZ = halfZ - Math.abs(dz);
+    if (overlapX < overlapZ) {
+      const side = previousX < cover.x ? -1 : 1;
+      f.x = cover.x + side * halfX;
+      f.vx = 0;
+    } else {
+      const side = previousZ < cover.z ? -1 : 1;
+      f.z = cover.z + side * halfZ;
+      f.vz = 0;
+    }
+    if (f.dash) f.dash = null;
+  }
+}
+
 function stepFighter(world: World, f: Fighter, dt: number): void {
   const fighting = world.phase === "fight";
 
@@ -965,6 +994,9 @@ function stepFighter(world: World, f: Fighter, dt: number): void {
       }
     }
   }
+
+  // Trench cover walls: block fighter movement as well as enemy projectiles.
+  resolveArenaCoverMovement(world, f, px, pz);
 
   // Arena wall.
   const r = Math.hypot(f.x, f.z);

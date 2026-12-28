@@ -13,9 +13,9 @@ export interface ArenaCover {
 
 export const ARENA_COVERS: Record<string, readonly ArenaCover[]> = {
   "operacao-geada-vermelha": [
-    { id: "trench-north", x: 0, z: -9.35, width: 8.8, depth: 0.95, height: 1.55 },
-    { id: "trench-south", x: 0, z: 9.35, width: 8.8, depth: 0.95, height: 1.55 },
-    { id: "trench-east", x: 9.35, z: 0, width: 0.95, depth: 8.8, height: 1.55 },
-    { id: "trench-west", x: -9.35, z: 0, width: 0.95, depth: 8.8, height: 1.55 },
+    { id: "trench-north", x: 0, z: -12.2, width: 8.8, depth: 0.95, height: 1.55 },
+    { id: "trench-south", x: 0, z: 12.2, width: 8.8, depth: 0.95, height: 1.55 },
+    { id: "trench-east", x: 12.2, z: 0, width: 0.95, depth: 8.8, height: 1.55 },
+    { id: "trench-west", x: -12.2, z: 0, width: 0.95, depth: 8.8, height: 1.55 },
   ],
 };
