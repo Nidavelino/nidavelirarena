@@ -100,7 +100,7 @@ export const SURVIVAL_LOOKS: Record<string, LookDef> = {
         [0.2, 0.42],
         [-0.2, -0.42],
         [0.2, -0.42],
-      ];
+  },.
       for (const [x, z] of legPos) {
         const leg = box(0.16, 0.48, 0.16, furDark, x, 0.26, z);
         wolf.add(leg);
@@ -606,8 +606,7 @@ export const SURVIVAL_LOOKS: Record<string, LookDef> = {
       };
     },
   },
-  
-},// --- SUL: DESCONHECIDO / FALLBACKS ---
+  // --- SUL: DESCONHECIDO / FALLBACKS ---
   "surv-chefe": roleLook("chefe", "#ffd27a", true),
   "surv-chefe-circulo-do-delirio": roleLook("chefe", "#7fd4ff", true),
   "surv-chefe-fosso-infernal": roleLook("chefe", "#ffd27a", true),
