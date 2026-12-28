@@ -23,6 +23,7 @@ export interface SurvivalStory {
   region: RegionId;
   title: string;
   summary: string;
+  subtitle?: string;
   palette: ArenaPalette;
   basics: [SurvivalEnemy, SurvivalEnemy];
   specialists: [SurvivalEnemy, SurvivalEnemy];
@@ -59,28 +60,31 @@ const e = (name: string, role: EnemyRole, note?: string): SurvivalEnemy =>
   note ? { name, role, note } : { name, role };
 
 export const STORIES: SurvivalStory[] = [
-{
-  id: "operacao-geada-vermelha",
-  region: "norte",
-  title: "Operação Geada Vermelha",
-  summary: "Milícia morta-viva em território branco.",
-  palette: { sky: "#f8fafc", fog: "#f1f5f9", ground: "#ffffff", accent: "#ff1a1a" },
-  basics: [e("Caveirinha Atiradora", "basico"), e("Zumbi da Tela Vermelha", "basico")],
-  specialists: [e("Stalker", "atirador"), e("Cão de Guerra", "assassino")],
-  tank: e("Cabeça de Chumbo", "tanque"),
-  boss: e("Baba Yaga", "chefe"),
-  reward: "Novo personagem",
-},
-{
+  {
+    id: "operacao-geada-vermelha",
+    region: "norte",
+    title: "Operação Geada Vermelha",
+    summary: "Milícia morta-viva em território branco.",
+    subtitle: "Milícia morta-viva em território branco.",
+    palette: { sky: "#ffffff", fog: "#f1f5f9", ground: "#ffffff", accent: "#ff1a1a" },
+    basics: [e("Caveirinha Atiradora", "basico"), e("Zumbi da Tela Vermelha", "basico")],
+    specialists: [e("Stalker", "atirador"), e("Cão de Guerra", "assassino")],
+    tank: e("Cabeça de Chumbo", "tanque"),
+    boss: e("Baba Yaga", "chefe"),
+    reward: "Novo personagem",
+  },
+  {
     id: "floresta-dos-apalaches",
     region: "norte",
     title: "Floresta dos Apalaches",
-    summary: "História em desenvolvimento. O cenário, as criaturas e os encontros serão definidos posteriormente.",
+    summary: "Em breve...",
+    subtitle: "Em breve...",
     palette: { sky: "#17231c", fog: "#536451", ground: "#344536", accent: "#a52c32" },
-    basics: [e("A definir", "basico"), e("A definir", "basico")],
-    specialists: [e("A definir", "atirador"), e("A definir", "assassino")],
-    tank: e("A definir", "tanque"),
-    boss: e("Chefe a definir", "chefe"),
+    basics: [e("Guarda da Floresta", "basico"), e("Guarda da Floresta", "basico")],
+    specialists: [e("Guarda da Floresta", "atirador"), e("Guarda da Floresta", "assassino")],
+    tank: e("Guarda da Floresta", "tanque"),
+    boss: e("Guarda da Floresta", "chefe"),
+    reward: "Novo personagem",
   },
   {
     id: "casa-de-lutas",
