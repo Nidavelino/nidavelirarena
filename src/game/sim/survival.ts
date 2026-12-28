@@ -217,11 +217,18 @@ function enemySlug(name: string): string {
 }
 
 const CUSTOM_IDS = new Set([
+  // Norte: Círculo do Delírio
   "lobos-da-neve",
   "bandidos-da-montanha",
   "druida-da-nevasca",
   "cacador-espectral",
   "yeti-ancestral",
+  // Leste: Campanário das Corujas
+  "cultista-de-mascara-de-coruja",
+  "coruja-carniceira",
+  "carrasco-de-plumas",
+  "pregador-do-sino",
+  "o-vigia-do-campanario",
 ]);
 
 /** The fighter that stands for one enemy of a story, at the strength of its wave. */
