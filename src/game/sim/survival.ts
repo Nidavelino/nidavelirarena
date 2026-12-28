@@ -207,149 +207,150 @@ function slam(dmg: number, radius: number, color: number): AbilityDef {
   };
 }
 
-function enemySlug(name: string):const isBleeding = (f: Fighter) => f.statuses.some((s) => s.kind === "bleed");
-
-function bleed(target: Fighter, dps: number, t: number, srcId: number) {
-  addStatus(target, { kind: "bleed", label: "Sangramento", color: "#dc2626", t, dps, acc: 0, srcId });
-}
-
-function sonicWave(dmg: number, color = 0xc9a25a): AbilityDef {
-  return {
-    id: "owl-sonic",
-    name: "Onda Sônica",
-    description: "Dispara uma onda sônica de longe.",
-    icon: "waves",
-    cooldown: 4.5,
-    ai: { type: "ranged", range: 22, minRange: 4 },
-    cast(world, f) {
-      face(world, f, 28);
-      setAnim(f, "cast", 0.5);
-      f.busy = 0.45;
-      after(world, f, 0.25, () => {
-        spawnProjectile(world, f, {
-          kind: "shadoworb",
-          speed: 22,
-          radius: 0.75,
-          damage: dmg,
-          kb: 4,
-          life: 1.5,
-          color,
-        });
-      });
-    },
-  };
-}
-
-function cultKnifeDash(dmg: number): AbilityDef {
-  return {
-    id: "cultist-knife-dash",
-    name: "Investida com Faca",
-    description: "Avança; causa dano extra em quem estiver sangrando.",
-    icon: "dash",
-    cooldown: 4.5,
-    ai: { type: "dash", range: 9, minRange: 2.5 },
-    cast(world, f) {
-      face(world, f, 14);
-      setAnim(f, "dash", 0.32);
-      startDash(f, {
-        speed: 23,
-        time: 0.32,
-        damage: dmg,
-        kb: 2,
-        radius: 1.3,
-        onHit: (_w, target) => {
-          if (isBleeding(target)) {
-            bleed(target, 3, 2, f.id);
-          } else {
-            bleed(target, 1.5, 2.5, f.id);
-          }
-        },
-      });
-    },
-  };
-}
-
-function haruspexHook(dmg: number): AbilityDef {
-  return {
-    id: "haruspex-hook",
-    name: "Gancho",
-    description: "Puxa o alvo até o Haruspex e causa sangramento intenso.",
-    icon: "crosshair",
-    cooldown: 6.5,
-    ai: { type: "ranged", range: 16, minRange: 3.5 },
-    cast(world, f) {
-      face(world, f, 20);
-      setAnim(f, "throw", 0.5);
-      f.busy = 0.45;
-      after(world, f, 0.22, () => {
-        spawnProjectile(world, f, {
-          kind: "arrow",
-          speed: 30,
-          radius: 0.6,
-          damage: dmg,
-          kb: -12, // puxa na direção do Haruspex
-          life: 0.9,
-          color: 0xdc2626,
-          onHit: (_w, _p, target) => bleed(target, 4, 4, f.id),
-        });
-      });
-    },
-  };
-}
-
-function haruspexSummonOwl(): AbilityDef {
-  return {
-    id: "haruspex-summon",
-    name: "Invocar Coruja",
-    description: "Invoca uma Coruja Carniceira para lutar.",
-    icon: "fish",
-    cooldown: 11,
-    ai: { type: "zone", range: 30 },
-    cast(world, f) {
-      setAnim(f, "cast", 0.8);
-      f.busy = 0.75;
-      const sx = f.x + Math.sin(f.yaw) * 2.2;
-      const sz = f.z + Math.cos(f.yaw) * 2.2;
-      const owl = enemyDef({ name: "Coruja Carniceira", role: "basico" }, 0.7, "campanario-das-corujas", "leste");
-      const spawned = spawnFighter(world, owl, f.team, sx, sz, f.yaw, { life: 12, allowed: [0, 1] });
-      spawned.vars["surv"] = 1;
-      emit(world, { type: "burst", x: sx, y: 0.8, z: sz, radius: 2, color: 0xc9a25a, kind: "ring" });
-    },
-  };
-}
-
-function owlDive(dmg: number, radius: number): AbilityDef {
-  return {
-    id: "carniphagous-dive",
-    name: "Queda Devoradora",
-    description: "Some de vista e cai na arena causando grande dano.",
-    icon: "burst",
-    cooldown: 9,
-    ai: { type: "melee", range: 16 },
-    cast(world, f) {
-      const target = world.fighters[0];
-      if (!target) return;
-      const tx = target.x;
-      const tz = target.z;
-      setAnim(f, "jump", 0.85);
-      f.busy = 0.9;
-      f.y = 8; // sobe e some de vista por um instante
-      emit(world, { type: "burst", x: tx, y: 0.2, z: tz, radius, color: 0xdc2626, kind: "ring" });
-      after(world, f, 0.75, () => {
-        f.x = tx;
-        f.z = tz;
-        f.y = 0;
-        explode(world, f, f.team, tx, tz, { radius, damage: dmg, kb: 10, kbUp: 6, color: 0xdc2626 });
-      });
-    },
-  };
-} string {
+function enemySlug(name: string): string {
   return name
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
+  const isBleeding = (f: Fighter) => f.statuses.some((s) => s.kind === "bleed");
+
+  function bleed(target: Fighter, dps: number, t: number, srcId: number) {
+    addStatus(target, { kind: "bleed", label: "Sangramento", color: "#dc2626", t, dps, acc: 0, srcId });
+  }
+
+  function sonicWave(dmg: number, color = 0xc9a25a): AbilityDef {
+    return {
+      id: "owl-sonic",
+      name: "Onda Sônica",
+      description: "Dispara uma onda sônica de longe.",
+      icon: "waves",
+      cooldown: 4.5,
+      ai: { type: "ranged", range: 22, minRange: 4 },
+      cast(world, f) {
+        face(world, f, 28);
+        setAnim(f, "cast", 0.5);
+        f.busy = 0.45;
+        after(world, f, 0.25, () => {
+          spawnProjectile(world, f, {
+            kind: "shadoworb",
+            speed: 22,
+            radius: 0.75,
+            damage: dmg,
+            kb: 4,
+            life: 1.5,
+            color,
+          });
+        });
+      },
+    };
+  }
+
+  function cultKnifeDash(dmg: number): AbilityDef {
+    return {
+      id: "cultist-knife-dash",
+      name: "Investida com Faca",
+      description: "Avança; causa dano extra em quem estiver sangrando.",
+      icon: "dash",
+      cooldown: 4.5,
+      ai: { type: "dash", range: 9, minRange: 2.5 },
+      cast(world, f) {
+        face(world, f, 14);
+        setAnim(f, "dash", 0.32);
+        startDash(f, {
+          speed: 23,
+          time: 0.32,
+          damage: dmg,
+          kb: 2,
+          radius: 1.3,
+          onHit: (_w, target) => {
+            if (isBleeding(target)) {
+              bleed(target, 3, 2, f.id);
+            } else {
+              bleed(target, 1.5, 2.5, f.id);
+            }
+          },
+        });
+      },
+    };
+  }
+
+  function haruspexHook(dmg: number): AbilityDef {
+    return {
+      id: "haruspex-hook",
+      name: "Gancho",
+      description: "Puxa o alvo até o Haruspex e causa sangramento intenso.",
+      icon: "crosshair",
+      cooldown: 6.5,
+      ai: { type: "ranged", range: 16, minRange: 3.5 },
+      cast(world, f) {
+        face(world, f, 20);
+        setAnim(f, "throw", 0.5);
+        f.busy = 0.45;
+        after(world, f, 0.22, () => {
+          spawnProjectile(world, f, {
+            kind: "arrow",
+            speed: 30,
+            radius: 0.6,
+            damage: dmg,
+            kb: -12, // puxa na direção do Haruspex
+            life: 0.9,
+            color: 0xdc2626,
+            onHit: (_w, _p, target) => bleed(target, 4, 4, f.id),
+          });
+        });
+      },
+    };
+  }
+
+  function haruspexSummonOwl(): AbilityDef {
+    return {
+      id: "haruspex-summon",
+      name: "Invocar Coruja",
+      description: "Invoca uma Coruja Carniceira para lutar.",
+      icon: "fish",
+      cooldown: 11,
+      ai: { type: "zone", range: 30 },
+      cast(world, f) {
+        setAnim(f, "cast", 0.8);
+        f.busy = 0.75;
+        const sx = f.x + Math.sin(f.yaw) * 2.2;
+        const sz = f.z + Math.cos(f.yaw) * 2.2;
+        const owl = enemyDef({ name: "Coruja Carniceira", role: "basico" }, 0.7, "campanario-das-corujas", "leste");
+        const spawned = spawnFighter(world, owl, f.team, sx, sz, f.yaw, { life: 12, allowed: [0, 1] });
+        spawned.vars["surv"] = 1;
+        emit(world, { type: "burst", x: sx, y: 0.8, z: sz, radius: 2, color: 0xc9a25a, kind: "ring" });
+      },
+    };
+  }
+
+  function owlDive(dmg: number, radius: number): AbilityDef {
+    return {
+      id: "carniphagous-dive",
+      name: "Queda Devoradora",
+      description: "Some de vista e cai na arena causando grande dano.",
+      icon: "burst",
+      cooldown: 9,
+      ai: { type: "melee", range: 16 },
+      cast(world, f) {
+        const target = world.fighters[0];
+        if (!target) return;
+        const tx = target.x;
+        const tz = target.z;
+        setAnim(f, "jump", 0.85);
+        f.busy = 0.9;
+        f.y = 8; // sobe e some de vista por um instante
+        emit(world, { type: "burst", x: tx, y: 0.2, z: tz, radius, color: 0xdc2626, kind: "ring" });
+        after(world, f, 0.75, () => {
+          f.x = tx;
+          f.z = tz;
+          f.y = 0;
+          explode(world, f, f.team, tx, tz, { radius, damage: dmg, kb: 10, kbUp: 6, color: 0xdc2626 });
+        });
+      },
+    };
+  }
 }
 
 const CUSTOM_IDS = new Set([
@@ -376,416 +377,142 @@ export function enemyDef(enemy: SurvivalEnemy, power: number, storyId: string, r
   const d = (n: number) => Math.round(n * power * 10) / 10;
   const isBleeding = (f: Fighter) => f.statuses.some((s) => s.kind === "bleed");
 
-function bleed(target: Fighter, dps: number, t: number, srcId: number) {
-  addStatus(target, { kind: "bleed", label: "Sangramento", color: "#dc2626", t, dps, acc: 0, srcId });
-}
+  function bleed(target: Fighter, dps: number, t: number, srcId: number) {
+    addStatus(target, { kind: "bleed", label: "Sangramento", color: "#dc2626", t, dps, acc: 0, srcId });
+  }
 
-function sonicWave(dmg: number, color = 0xc9a25a): AbilityDef {
-  return {
-    id: "owl-sonic",
-    name: "Onda Sônica",
-    description: "Dispara uma onda sônica de longe.",
-    icon: "waves",
-    cooldown: 4.5,
-    ai: { type: "ranged", range: 22, minRange: 4 },
-    cast(world, f) {
-      face(world, f, 28);
-      setAnim(f, "cast", 0.5);
-      f.busy = 0.45;
-      after(world, f, 0.25, () => {
-        spawnProjectile(world, f, {
-          kind: "shadoworb",
-          speed: 22,
-          radius: 0.75,
-          damage: dmg,
-          kb: 4,
-          life: 1.5,
-          color,
+  function sonicWave(dmg: number, color = 0xc9a25a): AbilityDef {
+    return {
+      id: "owl-sonic",
+      name: "Onda Sônica",
+      description: "Dispara uma onda sônica de longe.",
+      icon: "waves",
+      cooldown: 4.5,
+      ai: { type: "ranged", range: 22, minRange: 4 },
+      cast(world, f) {
+        face(world, f, 28);
+        setAnim(f, "cast", 0.5);
+        f.busy = 0.45;
+        after(world, f, 0.25, () => {
+          spawnProjectile(world, f, {
+            kind: "shadoworb",
+            speed: 22,
+            radius: 0.75,
+            damage: dmg,
+            kb: 4,
+            life: 1.5,
+            color,
+          });
         });
-      });
-    },
-  };
-}
+      },
+    };
+  }
 
-function cultKnifeDash(dmg: number): AbilityDef {
-  return {
-    id: "cultist-knife-dash",
-    name: "Investida com Faca",
-    description: "Avança; causa dano extra em quem estiver sangrando.",
-    icon: "dash",
-    cooldown: 4.5,
-    ai: { type: "dash", range: 9, minRange: 2.5 },
-    cast(world, f) {
-      face(world, f, 14);
-      setAnim(f, "dash", 0.32);
-      startDash(f, {
-        speed: 23,
-        time: 0.32,
-        damage: dmg,
-        kb: 2,
-        radius: 1.3,
-        onHit: (_w, target) => {
-          if (isBleeding(target)) {
-            bleed(target, 3, 2, f.id);
-          } else {
-            bleed(target, 1.5, 2.5, f.id);
-          }
-        },
-      });
-    },
-  };
-}
-
-function haruspexHook(dmg: number): AbilityDef {
-  return {
-    id: "haruspex-hook",
-    name: "Gancho",
-    description: "Puxa o alvo até o Haruspex e causa sangramento intenso.",
-    icon: "crosshair",
-    cooldown: 6.5,
-    ai: { type: "ranged", range: 16, minRange: 3.5 },
-    cast(world, f) {
-      face(world, f, 20);
-      setAnim(f, "throw", 0.5);
-      f.busy = 0.45;
-      after(world, f, 0.22, () => {
-        spawnProjectile(world, f, {
-          kind: "arrow",
-          speed: 30,
-          radius: 0.6,
+  function cultKnifeDash(dmg: number): AbilityDef {
+    return {
+      id: "cultist-knife-dash",
+      name: "Investida com Faca",
+      description: "Avança; causa dano extra em quem estiver sangrando.",
+      icon: "dash",
+      cooldown: 4.5,
+      ai: { type: "dash", range: 9, minRange: 2.5 },
+      cast(world, f) {
+        face(world, f, 14);
+        setAnim(f, "dash", 0.32);
+        startDash(f, {
+          speed: 23,
+          time: 0.32,
           damage: dmg,
-          kb: -12, // puxa na direção do Haruspex
-          life: 0.9,
-          color: 0xdc2626,
-          onHit: (_w, _p, target) => bleed(target, 4, 4, f.id),
+          kb: 2,
+          radius: 1.3,
+          onHit: (_w, target) => {
+            if (isBleeding(target)) {
+              bleed(target, 3, 2, f.id);
+            } else {
+              bleed(target, 1.5, 2.5, f.id);
+            }
+          },
         });
-      });
-    },
-  };
-}
+      },
+    };
+  }
 
-function haruspexSummonOwl(): AbilityDef {
-  return {
-    id: "haruspex-summon",
-    name: "Invocar Coruja",
-    description: "Invoca uma Coruja Carniceira para lutar.",
-    icon: "fish",
-    cooldown: 11,
-    ai: { type: "zone", range: 30 },
-    cast(world, f) {
-      setAnim(f, "cast", 0.8);
-      f.busy = 0.75;
-      const sx = f.x + Math.sin(f.yaw) * 2.2;
-      const sz = f.z + Math.cos(f.yaw) * 2.2;
-      const owl = enemyDef({ name: "Coruja Carniceira", role: "basico" }, 0.7, "campanario-das-corujas", "leste");
-      const spawned = spawnFighter(world, owl, f.team, sx, sz, f.yaw, { life: 12, allowed: [0, 1] });
-      spawned.vars["surv"] = 1;
-      emit(world, { type: "burst", x: sx, y: 0.8, z: sz, radius: 2, color: 0xc9a25a, kind: "ring" });
-    },
-  };
-}
+  function haruspexHook(dmg: number): AbilityDef {
+    return {
+      id: "haruspex-hook",
+      name: "Gancho",
+      description: "Puxa o alvo até o Haruspex e causa sangramento intenso.",
+      icon: "crosshair",
+      cooldown: 6.5,
+      ai: { type: "ranged", range: 16, minRange: 3.5 },
+      cast(world, f) {
+        face(world, f, 20);
+        setAnim(f, "throw", 0.5);
+        f.busy = 0.45;
+        after(world, f, 0.22, () => {
+          spawnProjectile(world, f, {
+            kind: "arrow",
+            speed: 30,
+            radius: 0.6,
+            damage: dmg,
+            kb: -12, // puxa na direção do Haruspex
+            life: 0.9,
+            color: 0xdc2626,
+            onHit: (_w, _p, target) => bleed(target, 4, 4, f.id),
+          });
+        });
+      },
+    };
+  }
 
-function owlDive(dmg: number, radius: number): AbilityDef {
-  return {
-    id: "carniphagous-dive",
-    name: "Queda Devoradora",
-    description: "Some de vista e cai na arena causando grande dano.",
-    icon: "burst",
-    cooldown: 9,
-    ai: { type: "melee", range: 16 },
-    cast(world, f) {
-      const target = world.fighters[0];
-      if (!target) return;
-      const tx = target.x;
-      const tz = target.z;
-      setAnim(f, "jump", 0.85);
-      f.busy = 0.9;
-      f.y = 8; // sobe e some de vista por um instante
-      emit(world, { type: "burst", x: tx, y: 0.2, z: tz, radius, color: 0xdc2626, kind: "ring" });
-      after(world, f, 0.75, () => {
-        f.x = tx;
-        f.z = tz;
-        f.y = 0;
-        explode(world, f, f.team, tx, tz, { radius, damage: dmg, kb: 10, kbUp: 6, color: 0xdc2626 });
-      });
-    },
-  };
-}
+  function haruspexSummonOwl(): AbilityDef {
+    return {
+      id: "haruspex-summon",
+      name: "Invocar Coruja",
+      description: "Invoca uma Coruja Carniceira para lutar.",
+      icon: "fish",
+      cooldown: 11,
+      ai: { type: "zone", range: 30 },
+      cast(world, f) {
+        setAnim(f, "cast", 0.8);
+        f.busy = 0.75;
+        const sx = f.x + Math.sin(f.yaw) * 2.2;
+        const sz = f.z + Math.cos(f.yaw) * 2.2;
+        const owl = enemyDef({ name: "Coruja Carniceira", role: "basico" }, 0.7, "campanario-das-corujas", "leste");
+        const spawned = spawnFighter(world, owl, f.team, sx, sz, f.yaw, { life: 12, allowed: [0, 1] });
+        spawned.vars["surv"] = 1;
+        emit(world, { type: "burst", x: sx, y: 0.8, z: sz, radius: 2, color: 0xc9a25a, kind: "ring" });
+      },
+    };
+  }
+
+  function owlDive(dmg: number, radius: number): AbilityDef {
+    return {
+      id: "carniphagous-dive",
+      name: "Queda Devoradora",
+      description: "Some de vista e cai na arena causando grande dano.",
+      icon: "burst",
+      cooldown: 9,
+      ai: { type: "melee", range: 16 },
+      cast(world, f) {
+        const target = world.fighters[0];
+        if (!target) return;
+        const tx = target.x;
+        const tz = target.z;
+        setAnim(f, "jump", 0.85);
+        f.busy = 0.9;
+        f.y = 8; // sobe e some de vista por um instante
+        emit(world, { type: "burst", x: tx, y: 0.2, z: tz, radius, color: 0xdc2626, kind: "ring" });
+        after(world, f, 0.75, () => {
+          f.x = tx;
+          f.z = tz;
+          f.y = 0;
+          explode(world, f, f.team, tx, tz, { radius, damage: dmg, kb: 10, kbUp: 6, color: 0xdc2626 });
+        });
+      },
+    };
+  }
   const slug = enemySlug(enemy.name);
-  const isBleeding = (f: Fighter) => f.statuses.some((s) => s.kind === "bleed");
-
-function bleed(target: Fighter, dps: number, t: number, srcId: number) {
-  addStatus(target, { kind: "bleed", label: "Sangramento", color: "#dc2626", t, dps, acc: 0, srcId });
-}
-
-function sonicWave(dmg: number, color = 0xc9a25a): AbilityDef {
-  return {
-    id: "owl-sonic",
-    name: "Onda Sônica",
-    description: "Dispara uma onda sônica de longe.",
-    icon: "waves",
-    cooldown: 4.5,
-    ai: { type: "ranged", range: 22, minRange: 4 },
-    cast(world, f) {
-      face(world, f, 28);
-      setAnim(f, "cast", 0.5);
-      f.busy = 0.45;
-      after(world, f, 0.25, () => {
-        spawnProjectile(world, f, {
-          kind: "shadoworb",
-          speed: 22,
-          radius: 0.75,
-          damage: dmg,
-          kb: 4,
-          life: 1.5,
-          color,
-        });
-      });
-    },
-  };
-}
-
-function cultKnifeDash(dmg: number): AbilityDef {
-  return {
-    id: "cultist-knife-dash",
-    name: "Investida com Faca",
-    description: "Avança; causa dano extra em quem estiver sangrando.",
-    icon: "dash",
-    cooldown: 4.5,
-    ai: { type: "dash", range: 9, minRange: 2.5 },
-    cast(world, f) {
-      face(world, f, 14);
-      setAnim(f, "dash", 0.32);
-      startDash(f, {
-        speed: 23,
-        time: 0.32,
-        damage: dmg,
-        kb: 2,
-        radius: 1.3,
-        onHit: (_w, target) => {
-          if (isBleeding(target)) {
-            bleed(target, 3, 2, f.id);
-          } else {
-            bleed(target, 1.5, 2.5, f.id);
-          }
-        },
-      });
-    },
-  };
-}
-
-function haruspexHook(dmg: number): AbilityDef {
-  return {
-    id: "haruspex-hook",
-    name: "Gancho",
-    description: "Puxa o alvo até o Haruspex e causa sangramento intenso.",
-    icon: "crosshair",
-    cooldown: 6.5,
-    ai: { type: "ranged", range: 16, minRange: 3.5 },
-    cast(world, f) {
-      face(world, f, 20);
-      setAnim(f, "throw", 0.5);
-      f.busy = 0.45;
-      after(world, f, 0.22, () => {
-        spawnProjectile(world, f, {
-          kind: "arrow",
-          speed: 30,
-          radius: 0.6,
-          damage: dmg,
-          kb: -12, // puxa na direção do Haruspex
-          life: 0.9,
-          color: 0xdc2626,
-          onHit: (_w, _p, target) => bleed(target, 4, 4, f.id),
-        });
-      });
-    },
-  };
-}
-
-function haruspexSummonOwl(): AbilityDef {
-  return {
-    id: "haruspex-summon",
-    name: "Invocar Coruja",
-    description: "Invoca uma Coruja Carniceira para lutar.",
-    icon: "fish",
-    cooldown: 11,
-    ai: { type: "zone", range: 30 },
-    cast(world, f) {
-      setAnim(f, "cast", 0.8);
-      f.busy = 0.75;
-      const sx = f.x + Math.sin(f.yaw) * 2.2;
-      const sz = f.z + Math.cos(f.yaw) * 2.2;
-      const owl = enemyDef({ name: "Coruja Carniceira", role: "basico" }, 0.7, "campanario-das-corujas", "leste");
-      const spawned = spawnFighter(world, owl, f.team, sx, sz, f.yaw, { life: 12, allowed: [0, 1] });
-      spawned.vars["surv"] = 1;
-      emit(world, { type: "burst", x: sx, y: 0.8, z: sz, radius: 2, color: 0xc9a25a, kind: "ring" });
-    },
-  };
-}
-
-function owlDive(dmg: number, radius: number): AbilityDef {
-  return {
-    id: "carniphagous-dive",
-    name: "Queda Devoradora",
-    description: "Some de vista e cai na arena causando grande dano.",
-    icon: "burst",
-    cooldown: 9,
-    ai: { type: "melee", range: 16 },
-    cast(world, f) {
-      const target = world.fighters[0];
-      if (!target) return;
-      const tx = target.x;
-      const tz = target.z;
-      setAnim(f, "jump", 0.85);
-      f.busy = 0.9;
-      f.y = 8; // sobe e some de vista por um instante
-      emit(world, { type: "burst", x: tx, y: 0.2, z: tz, radius, color: 0xdc2626, kind: "ring" });
-      after(world, f, 0.75, () => {
-        f.x = tx;
-        f.z = tz;
-        f.y = 0;
-        explode(world, f, f.team, tx, tz, { radius, damage: dmg, kb: 10, kbUp: 6, color: 0xdc2626 });
-      });
-    },
-  };
-}
-  const isBleeding = (f: Fighter) => f.statuses.some((s) => s.kind === "bleed");
-
-function bleed(target: Fighter, dps: number, t: number, srcId: number) {
-  addStatus(target, { kind: "bleed", label: "Sangramento", color: "#dc2626", t, dps, acc: 0, srcId });
-}
-
-function sonicWave(dmg: number, color = 0xc9a25a): AbilityDef {
-  return {
-    id: "owl-sonic",
-    name: "Onda Sônica",
-    description: "Dispara uma onda sônica de longe.",
-    icon: "waves",
-    cooldown: 4.5,
-    ai: { type: "ranged", range: 22, minRange: 4 },
-    cast(world, f) {
-      face(world, f, 28);
-      setAnim(f, "cast", 0.5);
-      f.busy = 0.45;
-      after(world, f, 0.25, () => {
-        spawnProjectile(world, f, {
-          kind: "shadoworb",
-          speed: 22,
-          radius: 0.75,
-          damage: dmg,
-          kb: 4,
-          life: 1.5,
-          color,
-        });
-      });
-    },
-  };
-}
-
-function cultKnifeDash(dmg: number): AbilityDef {
-  return {
-    id: "cultist-knife-dash",
-    name: "Investida com Faca",
-    description: "Avança; causa dano extra em quem estiver sangrando.",
-    icon: "dash",
-    cooldown: 4.5,
-    ai: { type: "dash", range: 9, minRange: 2.5 },
-    cast(world, f) {
-      face(world, f, 14);
-      setAnim(f, "dash", 0.32);
-      startDash(f, {
-        speed: 23,
-        time: 0.32,
-        damage: dmg,
-        kb: 2,
-        radius: 1.3,
-        onHit: (_w, target) => {
-          if (isBleeding(target)) {
-            bleed(target, 3, 2, f.id);
-          } else {
-            bleed(target, 1.5, 2.5, f.id);
-          }
-        },
-      });
-    },
-  };
-}
-
-function haruspexHook(dmg: number): AbilityDef {
-  return {
-    id: "haruspex-hook",
-    name: "Gancho",
-    description: "Puxa o alvo até o Haruspex e causa sangramento intenso.",
-    icon: "crosshair",
-    cooldown: 6.5,
-    ai: { type: "ranged", range: 16, minRange: 3.5 },
-    cast(world, f) {
-      face(world, f, 20);
-      setAnim(f, "throw", 0.5);
-      f.busy = 0.45;
-      after(world, f, 0.22, () => {
-        spawnProjectile(world, f, {
-          kind: "arrow",
-          speed: 30,
-          radius: 0.6,
-          damage: dmg,
-          kb: -12, // puxa na direção do Haruspex
-          life: 0.9,
-          color: 0xdc2626,
-          onHit: (_w, _p, target) => bleed(target, 4, 4, f.id),
-        });
-      });
-    },
-  };
-}
-
-function haruspexSummonOwl(): AbilityDef {
-  return {
-    id: "haruspex-summon",
-    name: "Invocar Coruja",
-    description: "Invoca uma Coruja Carniceira para lutar.",
-    icon: "fish",
-    cooldown: 11,
-    ai: { type: "zone", range: 30 },
-    cast(world, f) {
-      setAnim(f, "cast", 0.8);
-      f.busy = 0.75;
-      const sx = f.x + Math.sin(f.yaw) * 2.2;
-      const sz = f.z + Math.cos(f.yaw) * 2.2;
-      const owl = enemyDef({ name: "Coruja Carniceira", role: "basico" }, 0.7, "campanario-das-corujas", "leste");
-      const spawned = spawnFighter(world, owl, f.team, sx, sz, f.yaw, { life: 12, allowed: [0, 1] });
-      spawned.vars["surv"] = 1;
-      emit(world, { type: "burst", x: sx, y: 0.8, z: sz, radius: 2, color: 0xc9a25a, kind: "ring" });
-    },
-  };
-}
-
-function owlDive(dmg: number, radius: number): AbilityDef {
-  return {
-    id: "carniphagous-dive",
-    name: "Queda Devoradora",
-    description: "Some de vista e cai na arena causando grande dano.",
-    icon: "burst",
-    cooldown: 9,
-    ai: { type: "melee", range: 16 },
-    cast(world, f) {
-      const target = world.fighters[0];
-      if (!target) return;
-      const tx = target.x;
-      const tz = target.z;
-      setAnim(f, "jump", 0.85);
-      f.busy = 0.9;
-      f.y = 8; // sobe e some de vista por um instante
-      emit(world, { type: "burst", x: tx, y: 0.2, z: tz, radius, color: 0xdc2626, kind: "ring" });
-      after(world, f, 0.75, () => {
-        f.x = tx;
-        f.z = tz;
-        f.y = 0;
-        explode(world, f, f.team, tx, tz, { radius, damage: dmg, kb: 10, kbUp: 6, color: 0xdc2626 });
-      });
-    },
-  };
-}
 
   let skills: AbilityDef[] =
     enemy.role === "atirador"
