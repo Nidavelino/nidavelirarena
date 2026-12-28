@@ -13,13 +13,21 @@ export const WAVE_REST = 3;
 /** Share of the player's life given back after each wave. */
 export const WAVE_HEAL = 0.25;
 /** Where enemies enter: north, east, south, west. */
-const GATES: readonly (readonly [number, number])[] = [[0, 17], [17, 0], [0, -17], [-17, 0]];
+const GATES: readonly (readonly [number, number])[] = [
+  [0, 17],
+  [17, 0],
+  [0, -17],
+  [-17, 0],
+];
 
 /** How the enemies of this mode think: slower and less sharp than a duel rival. */
 export const SURVIVAL_TUNING: Tuning = { react: 0.45, skill: 0.5, attack: 0.65, retreat: 0 };
 
 /** Speed, basic attack and range of each role. Life, size and color come from ROLE_STYLE. */
-const ROLE_STATS: Record<EnemyRole, { speed: number; damage: number; range: number; cooldown: number; kb: number; keep?: number }> = {
+const ROLE_STATS: Record<
+  EnemyRole,
+  { speed: number; damage: number; range: number; cooldown: number; kb: number; keep?: number }
+> = {
   basico: { speed: 6, damage: 4, range: 2.3, cooldown: 1.1, kb: 2 },
   atirador: { speed: 5.5, damage: 3, range: 2.2, cooldown: 1.3, kb: 2, keep: 11 },
   suporte: { speed: 5.5, damage: 3, range: 2.2, cooldown: 1.3, kb: 2, keep: 8 },
@@ -31,19 +39,40 @@ const ROLE_STATS: Record<EnemyRole, { speed: number; damage: number; range: numb
 /** The shot each region's enemies fire (a view in scene/fx.ts). */
 const SHOT: Record<string, string> = { norte: "icespike", sul: "fireball", oeste: "shadoworb", leste: "arrow" };
 
-const none: AbilityDef = { id: "none", name: "", description: "", icon: "none", cooldown: 999, ai: { type: "melee", range: 0 }, cast() {} };
+const none: AbilityDef = {
+  id: "none",
+  name: "",
+  description: "",
+  icon: "none",
+  cooldown: 999,
+  ai: { type: "melee", range: 0 },
+  cast() {},
+};
 
 function shot(kind: string, dmg: number, color: number, count: number): AbilityDef {
   return {
-    id: "surv-shot", name: count > 1 ? "Rajada" : "Disparo", description: "Atira no alvo.", icon: "crosshair",
-    cooldown: count > 1 ? 5 : 2.8, ai: { type: "ranged", range: 20, minRange: 3 },
+    id: "surv-shot",
+    name: count > 1 ? "Rajada" : "Disparo",
+    description: "Atira no alvo.",
+    icon: "crosshair",
+    cooldown: count > 1 ? 5 : 2.8,
+    ai: { type: "ranged", range: 20, minRange: 3 },
     cast(world, f) {
       face(world, f, 30);
       setAnim(f, "shoot", 0.5);
       f.busy = 0.5;
       after(world, f, 0.3, () => {
         for (let i = 0; i < count; i++)
-          spawnProjectile(world, f, { kind, angle: (i - (count - 1) / 2) * 0.22, speed: 20, radius: 0.45, damage: dmg, kb: 2, life: 1.6, color });
+          spawnProjectile(world, f, {
+            kind,
+            angle: (i - (count - 1) / 2) * 0.22,
+            speed: 20,
+            radius: 0.45,
+            damage: dmg,
+            kb: 2,
+            life: 1.6,
+            color,
+          });
       });
     },
   };
@@ -51,8 +80,12 @@ function shot(kind: string, dmg: number, color: number, count: number): AbilityD
 
 function mend(amount: number): AbilityDef {
   return {
-    id: "surv-heal", name: "Bênção Sombria", description: "Cura os aliados por perto.", icon: "heart",
-    cooldown: 6, ai: { type: "zone", range: 30 },
+    id: "surv-heal",
+    name: "Bênção Sombria",
+    description: "Cura os aliados por perto.",
+    icon: "heart",
+    cooldown: 6,
+    ai: { type: "zone", range: 30 },
     cast(world, f) {
       setAnim(f, "cast", 0.6);
       f.busy = 0.6;
@@ -67,8 +100,12 @@ function mend(amount: number): AbilityDef {
 
 function lunge(dmg: number): AbilityDef {
   return {
-    id: "surv-dash", name: "Investida", description: "Avança cortando.", icon: "dash",
-    cooldown: 5, ai: { type: "dash", range: 9, minRange: 3 },
+    id: "surv-dash",
+    name: "Investida",
+    description: "Avança cortando.",
+    icon: "dash",
+    cooldown: 5,
+    ai: { type: "dash", range: 9, minRange: 3 },
     cast(world, f) {
       face(world, f, 12);
       setAnim(f, "dash", 0.3);
@@ -80,8 +117,12 @@ function lunge(dmg: number): AbilityDef {
 /** A ring warns on the ground, then the blow lands. */
 function slam(dmg: number, radius: number, color: number): AbilityDef {
   return {
-    id: "surv-slam", name: "Impacto", description: "Golpeia o chão em volta.", icon: "burst",
-    cooldown: 7, ai: { type: "melee", range: radius * 0.8 },
+    id: "surv-slam",
+    name: "Impacto",
+    description: "Golpeia o chão em volta.",
+    icon: "burst",
+    cooldown: 7,
+    ai: { type: "melee", range: radius * 0.8 },
     cast(world, f) {
       setAnim(f, "slash", 0.9);
       f.busy = 0.9;
@@ -92,8 +133,7 @@ function slam(dmg: number, radius: number, color: number): AbilityDef {
 }
 
 /** The fighter that stands for one enemy of a story, at the strength of its wave. */
-export function enemyDef
- /** Gera um ID único para cada criatura de um mapa. */
+/** Gera um ID único para cada criatura de um mapa. */
 function enemySlug(name: string): string {
   return name
     .normalize("NFD")
@@ -122,12 +162,17 @@ export function enemyDef(enemy: SurvivalEnemy, power: number, storyId: string, r
   const slug = enemySlug(enemy.name);
 
   let skills: AbilityDef[] =
-    enemy.role === "atirador" ? [shot(kind, d(6), color, 1)]
-    : enemy.role === "suporte" ? [mend(d(10))]
-    : enemy.role === "assassino" ? [lunge(d(7))]
-    : enemy.role === "tanque" ? [slam(d(10), 4, color)]
-    : enemy.role === "chefe" ? [slam(d(14), 5.5, color), shot(kind, d(8), color, 3), lunge(d(12))]
-    : [];
+    enemy.role === "atirador"
+      ? [shot(kind, d(6), color, 1)]
+      : enemy.role === "suporte"
+        ? [mend(d(10))]
+        : enemy.role === "assassino"
+          ? [lunge(d(7))]
+          : enemy.role === "tanque"
+            ? [slam(d(10), 4, color)]
+            : enemy.role === "chefe"
+              ? [slam(d(14), 5.5, color), shot(kind, d(8), color, 3), lunge(d(12))]
+              : [];
 
   // Ataques exclusivos das criaturas do Círculo do Delírio
   if (storyId === "circulo-do-delirio") {
@@ -144,18 +189,14 @@ export function enemyDef(enemy: SurvivalEnemy, power: number, storyId: string, r
     } else if (enemy.role === "chefe") {
       skills = [
         shot("icespike", d(8), 0x7fd4ff, 5), // Chuva de estacas em leque
-        slam(d(15), 6.2, 0x7fd4ff),          // Tempestade do Delírio
-        lunge(d(13)),                        // Investida fantasmagórica
+        slam(d(15), 6.2, 0x7fd4ff), // Tempestade do Delírio
+        lunge(d(13)), // Investida fantasmagórica
       ];
     }
   }
 
   const id =
-    enemy.role === "chefe"
-      ? `surv-chefe-${storyId}`
-      : CUSTOM_IDS.has(slug)
-        ? `surv-${slug}`
-        : `surv-${enemy.role}`;
+    enemy.role === "chefe" ? `surv-chefe-${storyId}` : CUSTOM_IDS.has(slug) ? `surv-${slug}` : `surv-${enemy.role}`;
 
   return {
     id,
@@ -193,7 +234,10 @@ function spawnNext(world: World): Fighter | null {
     gate = GATES[s.gate % GATES.length] ?? gate;
     s.gate += 1;
   }
-  const f = spawnFighter(world, next, 1, gate[0], gate[1], Math.atan2(-gate[0], -gate[1]), { life: 1e9, allowed: [0, 1, 2] });
+  const f = spawnFighter(world, next, 1, gate[0], gate[1], Math.atan2(-gate[0], -gate[1]), {
+    life: 1e9,
+    allowed: [0, 1, 2],
+  });
   f.vars["surv"] = 1;
   s.spawned += 1;
   emit(world, { type: "burst", x: f.x, y: 0.5, z: f.z, radius: 2, color: next.color, kind: "ring" });
@@ -224,7 +268,20 @@ export function initSurvival(world: World, storyId: string): void {
   const story = STORIES.find((o) => o.id === storyId);
   if (!story) throw new Error(`Unknown survival story: ${storyId}`);
   world.fighters = world.fighters.slice(0, 1);
-  world.survival = { storyId, wave: 0, waves: buildWaves(story).length, label: "", queue: [], rest: 0, spawnT: 0, gate: 0, spawned: 0, kills: 0, left: 0, done: false };
+  world.survival = {
+    storyId,
+    wave: 0,
+    waves: buildWaves(story).length,
+    label: "",
+    queue: [],
+    rest: 0,
+    spawnT: 0,
+    gate: 0,
+    spawned: 0,
+    kills: 0,
+    left: 0,
+    done: false,
+  };
   startWave(world, 0);
 }
 
