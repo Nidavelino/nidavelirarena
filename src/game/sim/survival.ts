@@ -92,7 +92,7 @@ function slam(dmg: number, radius: number, color: number): AbilityDef {
 }
 
 /** The fighter that stands for one enemy of a story, at the strength of its wave. */
-export function enemyDef(enemy: SurvivalEnemy, power: number, storyId: string, region: string): CharacterDef {
+export function enemyDef
  /** Gera um ID único para cada criatura de um mapa. */
 function enemySlug(name: string): string {
   return name
