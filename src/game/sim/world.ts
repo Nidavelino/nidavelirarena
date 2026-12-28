@@ -1,4 +1,5 @@
 import type { CharacterDef, DefenseDef, Fighter, GameEvent, Projectile, Status, World, Zone } from "./types";
+import { ARENA_COVERS } from "./arenaCovers";
 
 // Feel constants.
 export const ARENA_RADIUS = 23;
@@ -1006,6 +1007,18 @@ function separate(world: World): void {
   }
 }
 
+function hitsArenaCover(world: World, projectile: Projectile): boolean {
+  if (projectile.team !== 1) return false;
+  const covers = world.survival ? ARENA_COVERS[world.survival.storyId] : undefined;
+  if (!covers) return false;
+  return covers.some((cover) =>
+    projectile.y - projectile.radius <= cover.height &&
+    projectile.y + projectile.radius >= 0 &&
+    Math.abs(projectile.x - cover.x) <= cover.width / 2 + projectile.radius &&
+    Math.abs(projectile.z - cover.z) <= cover.depth / 2 + projectile.radius,
+  );
+}
+
 function stepProjectiles(world: World, dt: number): void {
   for (const p of world.projectiles) {
     p.life -= dt;
@@ -1019,6 +1032,10 @@ function stepProjectiles(world: World, dt: number): void {
       p.x += p.vx * dt;
       p.y += (p.vy ?? 0) * dt;
       p.z += p.vz * dt;
+      if (hitsArenaCover(world, p)) {
+        p.life = 0;
+        continue;
+      }
       p.tickAcc += dt;
       while (p.tickAcc >= p.tickInterval) {
         p.tickAcc -= p.tickInterval;
@@ -1033,6 +1050,11 @@ function stepProjectiles(world: World, dt: number): void {
         p.x += (p.vx * dt) / hops;
         p.y += ((p.vy ?? 0) * dt) / hops;
         p.z += (p.vz * dt) / hops;
+        if (hitsArenaCover(world, p)) {
+          p.life = 0;
+          stopped = true;
+          break;
+        }
         for (const e of enemiesOf(world, p)) {
           if (p.hitIds.includes(e.id) || !touching(e)) continue;
           p.hitIds.push(e.id);

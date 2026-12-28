@@ -46,11 +46,13 @@ function Stage({
     const fx = new Fx(layer.current);
     scene.add(arena.group, fx.group);
     scene.fog = arena.fog;
+    scene.background = arena.background !== undefined ? new THREE.Color(arena.background) : null;
     const v: View = { arena, fx, rigs: new Map(), rigLooks: new Map() };
     view.current = v;
     return () => {
       scene.remove(arena.group, fx.group);
       scene.fog = null;
+      scene.background = null;
       arena.dispose();
       fx.dispose();
       for (const rig of v.rigs.values()) {

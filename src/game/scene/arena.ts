@@ -3,6 +3,7 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { ARENA_RADIUS } from "../sim/world";
 import { box, canvasTexture, plastic } from "./rig";
+import { ARENA_THEMES, type ArenaTheme } from "./arenas";
 
 /** Direction the sun shines from; the key light and the sky disc share it. */
 export const SUN_DIR = new THREE.Vector3(-0.55, 0.42, -0.72).normalize();
@@ -248,6 +249,7 @@ export interface Arena {
   group: THREE.Group;
   sun: THREE.DirectionalLight;
   fog: THREE.Fog;
+  background?: number;
   /** 0 is the arena as built; 1 its second face (outer space, for arenas that have one). */
   mood: number;
   update: (time: number, dt: number) => void;
@@ -348,7 +350,56 @@ function storyTheme(id: string): ArenaTheme | undefined {
 }
 
 /** Floating ash-grey courtyard under an overcast night: cold moonlight, pools of brazier light, fog banks. */
+function disposeArenaGroup(group: THREE.Group): void {
+  group.traverse((object) => {
+    const drawable = object as THREE.Mesh | THREE.Line | THREE.Points;
+    if (!("geometry" in drawable) || !drawable.geometry) return;
+    drawable.geometry.dispose();
+    if (!("material" in drawable) || !drawable.material) return;
+    const materials = Array.isArray(drawable.material) ? drawable.material : [drawable.material];
+    for (const material of materials) {
+      const map = (material as THREE.MeshStandardMaterial).map;
+      if (map) map.dispose();
+      material.dispose();
+    }
+  });
+}
+
+function buildThemedArena(theme: ArenaTheme): Arena {
+  const group = theme.build();
+  const sun = new THREE.DirectionalLight(theme.lighting.directionalColor, theme.lighting.directional);
+  sun.position.set(-12, 22, 16);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.normalBias = 0.04;
+  sun.shadow.camera.left = -ARENA_RADIUS - 4;
+  sun.shadow.camera.right = ARENA_RADIUS + 4;
+  sun.shadow.camera.top = ARENA_RADIUS + 4;
+  sun.shadow.camera.bottom = -ARENA_RADIUS - 4;
+  sun.shadow.camera.near = 1;
+  sun.shadow.camera.far = 70;
+  sun.shadow.camera.updateProjectionMatrix();
+  const ambient = new THREE.AmbientLight(0xffffff, theme.lighting.ambient);
+  group.add(ambient, sun, sun.target);
+  const fog = new THREE.Fog(theme.fog.color, theme.fog.near, theme.fog.far);
+  return {
+    group,
+    sun,
+    fog,
+    background: theme.background,
+    mood: 0,
+    update(time, dt) {
+      theme.update?.(group, time, dt);
+    },
+    dispose() {
+      disposeArenaGroup(group);
+    },
+  };
+}
+
 export function buildArena(themeId = "aurin"): Arena {
+  const registeredTheme = ARENA_THEMES[themeId];
+  if (registeredTheme) return buildThemedArena(registeredTheme);
   const theme = ARENAS[themeId] ?? storyTheme(themeId) ?? ARENAS["aurin"]!;
   const tint = (m: THREE.MeshToonMaterial, t: Tint) => {
     m.color.multiply(new THREE.Color(t[0], t[1], t[2]));
