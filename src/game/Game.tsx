@@ -292,15 +292,15 @@ function Match() {
       );
     return <Menu initial={config} onStart={versus} onBack={() => setScreen("home")} />;
   }
+  const kind = config.arcade?.kind;
   const leaveSurvival = () => {
-    const kind = config.arcade?.kind;
     setSession(null);
     setScreen("survival-select");
   };
-  const survivalUnlock = config.survival ? getSurvivalUnlock(session.world) : null;
-  const hasRewardLeft = availableTowerRewards(getUnlocks()).length > 0;
   const handleSurvivalWin = () => {
-    if (survivalUnlock && hasRewardLeft) {
+    const firstUnlock = config.survival ? getSurvivalUnlock(session.world) : null;
+    const hasRewardLeft = availableTowerRewards(getUnlocks()).length > 0;
+    if (firstUnlock && hasRewardLeft) {
       setSession(null);
       setReward(null);
       setScreen("result");
@@ -311,8 +311,8 @@ function Match() {
   const arcade: ArcadeHud | undefined = config.survival
     ? {
         short: "Survival",
-        winTitle: survivalUnlock ? "Missão Concluída" : "Vitória Alcançada",
-        winLabel: survivalUnlock && hasRewardLeft ? "Desbloquear personagem" : "Continuar",
+        winTitle: "História concluída",
+        winLabel: "Continuar",
         onWin: handleSurvivalWin,
         onRetry: () => start(config),
         onQuit: leaveSurvival,
