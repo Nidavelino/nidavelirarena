@@ -59,33 +59,53 @@ const e = (name: string, role: EnemyRole, note?: string): SurvivalEnemy =>
   note ? { name, role, note } : { name, role };
 
 export const STORIES: SurvivalStory[] = [
-  {
-    id: "circulo-do-delirio",
-    region: "norte",
-    title: "O Círculo do Delírio",
-    summary: "A Phantom Delírio corrompeu um círculo druídico para roubar uma runa rara.",
-    palette: { sky: "#1b2a3a", fog: "#8fa9bf", ground: "#c9d6df", accent: "#7fd4ff" },
-    basics: [e("Lobos da Neve", "basico"), e("Bandidos da Montanha", "basico")],
-    specialists: [e("Druida da Nevasca", "suporte"), e("Caçador Espectral", "atirador")],
-    tank: e("Yeti Ancestral", "tanque"),
-    boss: e("Delírio", "chefe", "Mulher Fantasma de Gelo"),
+{
+  id: "operacao-geada-vermelha",
+  region: "norte",
+  title: "Operação Geada Vermelha",
+  summary: "Milícia morta-viva em território branco.",
+  palette: { sky: "#f8fafc", fog: "#f1f5f9", ground: "#ffffff", accent: "#ff1a1a" },
+  basics: [e("Caveirinha Atiradora", "basico"), e("Zumbi da Tela Vermelha", "basico")],
+  specialists: [e("Stalker", "atirador"), e("Cão de Guerra", "assassino")],
+  tank: e("Cabeça de Chumbo", "tanque"),
+  boss: e("Baba Yaga", "chefe"),
+  reward: "Novo personagem",
+},
+{
+  id: "uivo-da-floresta",
+  region: "norte",
+  title: "O Uivo da Floresta",
+  summary: "Nas profundezas dos Apalaches, criaturas sobrenaturais habitam uma floresta tomada por desaparecimentos. Uma antiga entidade caça qualquer um que tente descobrir seus segredos.",
+  palette: {
+    sky: "#101a18",
+    fog: "#69766b",
+    ground: "#394638",
+    accent: "#a52c32"
   },
-  {
-    id: "geada-vermelha",
-    region: "norte",
-    title: "Operação Geada Vermelha",
-    summary: "Milícia paramilitar clandestina contrabandeando cristais nas montanhas.",
-    palette: { sky: "#161c24", fog: "#6c7886", ground: "#aab4bd", accent: "#d43a3a" },
-    basics: [e("Soldado Raso", "basico"), e("Cão de Guerra Blindado", "basico")],
-    specialists: [e("Sniper da Neve", "atirador"), e("Operador Tático", "suporte")],
-    tank: e("Juggernaut Polar", "tanque"),
-    boss: e('Helicóptero de Assalto "Valkyrie"', "chefe", "Sobrevoa a arena com mercenários"),
-  },
+  basics: [
+    e("Lobo Negro", "basico"),
+    e("Rastejante Corcunda", "basico")
+  ],
+  specialists: [
+    e("Bruxa Gullah", "suporte", "Cura aliados e cria áreas de veneno no chão"),
+    e("Cervo Profanado", "atirador", "Foge do jogador e realiza investidas violentas")
+  ],
+  tank: e(
+    "Homem-Mariposa",
+    "tanque",
+    "Mantém distância dos jogadores e dispara esferas vermelhas lentas que causam dano"
+  ),
+  boss: e(
+    "Skinwalker",
+    "chefe",
+    "Uma criatura alta, magra e grotesca, semelhante a um lobisomem. Durante suas investidas manifesta chifres, utiliza uma cauda de lagarto e ataca com garras monstruosas."
+  )
+}
   {
     id: "casa-de-lutas",
     region: "sul",
     title: "A Casa de Lutas Ilegal",
-    summary: "Arena clandestina em tons de marrom, poeira e vermelho.",
+    summary: "Arena clandestina",
     palette: { sky: "#2a1a12", fog: "#8a5a3a", ground: "#6b4a32", accent: "#c0392b" },
     basics: [e("Bandido do Deserto", "basico"), e("Caçador de Recompensas", "basico")],
     specialists: [e("Pistoleiro de Poeira", "atirador"), e("Degolador das Dunas", "assassino")],
@@ -152,7 +172,7 @@ export const STORIES: SurvivalStory[] = [
 ];
 
 /** Stories whose waves can be played today; the others show "Em breve". */
-export const PLAYABLE: readonly string[] = ["circulo-do-delirio", "fosso-infernal", "templo-submarino", "campanario-das-corujas"];
+export const PLAYABLE: readonly string[] = ["operacao-geada-vermelha", "fosso-infernal", "templo-submarino", "campanario-das-corujas"];
 
 export const storiesOf = (region: RegionId) => STORIES.filter((s) => s.region === region);
 
