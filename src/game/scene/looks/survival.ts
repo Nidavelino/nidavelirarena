@@ -706,13 +706,6 @@ export const SURVIVAL_LOOKS: Record<string, LookDef> = {
       };
     },
   },
-  // --- NORTE: OPERAÇÃO GEADA VERMELHA ---
-  "surv-caveirinha-atiradora": roleLook("basico", "#f8fafc", false),
-  "surv-zumbi-da-tela-vermelha": roleLook("basico", "#ff3030", false),
-  "surv-stalker": roleLook("atirador", "#d7e6ff", false),
-  "surv-cao-de-guerra": roleLook("assassino", "#a52c32", false),
-  "surv-cabeca-de-chumbo": roleLook("tanque", "#94a3b8", true),
-
   // --- SUL: DESCONHECIDO / FALLBACKS ---
   "surv-chefe": roleLook("chefe", "#ffd27a", true),
   "surv-chefe-fosso-infernal": roleLook("chefe", "#ffd27a", true),
