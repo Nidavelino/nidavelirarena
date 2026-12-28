@@ -1,10 +1,11 @@
+import * as THREE from "three";
 import { ROLE_STYLE, type EnemyRole } from "../../../data/survivalStories";
 import { box, plastic, type LookDef } from "../rig";
 import { eyes, glow } from "./helpers";
 
 const hex = (c: string) => parseInt(c.slice(1), 16);
 
-/** Placeholder look of a survival role: its color and size from ROLE_STYLE, plus one mark that tells the roles apart. */
+/** Base visual de cada função do Survival (mantém compatibilidade com sim/survival.ts). */
 function roleLook(role: EnemyRole, eye: string, strong: boolean, extra?: LookDef["build"]): LookDef {
   const style = ROLE_STYLE[role];
   const color = hex(style.color);
@@ -24,51 +25,253 @@ function roleLook(role: EnemyRole, eye: string, strong: boolean, extra?: LookDef
   };
 }
 
-/** A boss: the boss role in its own colors, with horns. */
-function bossLook(body: number, skin: number, eye: string, horn: number, scale = ROLE_STYLE.chefe.scale): LookDef {
+/** Delírio — Mulher Fantasma de Gelo (Norte: O Círculo do Delírio). */
+function delirioLook(): LookDef {
   return {
-    scale,
-    frame: "strong",
-    skin,
-    torso: body,
-    arms: body,
-    legs: body,
+    scale: ROLE_STYLE.chefe.scale,
+    frame: "slender",
+    skin: 0xe8f6ff,
+    torso: 0x7fd4ff,
+    arms: 0xc9ecff,
+    legs: 0x5ab4e0,
     face(ctx, s) {
-      eyes(ctx, s, eye);
+      eyes(ctx, s, "#0ea5e9");
+      ctx.fillStyle = "#38bdf8";
+      ctx.fillRect(s * 0.36, s * 0.72, s * 0.28, s * 0.035);
     },
     build(rig) {
-      const m = glow(horn);
+      const ice = glow(0x7fd4ff);
+      const mist = plastic(0xbfe6f5, { transparent: true, opacity: 0.85, side: THREE.DoubleSide });
+      const pale = plastic(0xdbeafe);
+
+      // Cabelo branco/azul longo flutuante
+      rig.head.add(
+        box(0.58, 0.22, 0.56, pale, 0, 0.56, -0.02),
+        box(0.62, 1.0, 0.16, mist, 0, 0.02, -0.28),
+        box(0.14, 0.72, 0.42, pale, -0.32, 0.2, 0),
+        box(0.14, 0.72, 0.42, pale, 0.32, 0.2, 0),
+      );
+
+      // Coroa de cristais de gelo
       for (const side of [-1, 1]) {
-        const h = box(0.12, 0.5, 0.12, m, side * 0.24, 0.85, 0);
-        h.rotation.z = side * -0.35;
-        rig.head.add(h);
+        const shard = box(0.08, 0.48, 0.08, ice, side * 0.24, 0.82, 0.04);
+        shard.rotation.z = side * -0.3;
+        rig.head.add(shard);
       }
-      rig.body.add(box(0.3, 0.3, 0.06, m, 0, 1.75, 0.24));
+      rig.head.add(box(0.09, 0.56, 0.09, ice, 0, 0.88, 0.08));
+
+      // Saia/manto fantasmagórico esfarrapado
+      const skirt = box(1.06, 1.25, 0.62, mist, 0, 0.72, 0);
+      rig.body.add(skirt);
+
+      // Cristais orbitando nas costas
+      const halo = new THREE.Group();
+      halo.position.set(0, 1.75, -0.45);
+      for (let i = 0; i < 4; i++) {
+        const a = (i / 4) * Math.PI * 2;
+        const c = box(0.12, 0.42, 0.12, ice, Math.cos(a) * 0.9, Math.sin(a) * 0.9, 0);
+        c.rotation.z = a;
+        halo.add(c);
+      }
+      rig.body.add(halo);
+
+      // Flutuação sutil
+      return (_f, time) => {
+        rig.body.position.y += 0.25 + Math.sin(time * 2.5) * 0.1;
+        halo.rotation.z = time * 1.1;
+      };
+    },
+  };
+}
+
+/** Arquidêmonio Krylian — Chefe do Fosso Infernal (Sul). */
+function krylianLook(): LookDef {
+  return {
+    scale: 1.7,
+    frame: "strong",
+    skin: 0x6e1410,
+    torso: 0x260908,
+    arms: 0x5c110d,
+    legs: 0x1e0807,
+    face(ctx, s) {
+      eyes(ctx, s, "#ffd27a");
+      ctx.fillStyle = "#ff6a1a";
+      ctx.fillRect(s * 0.2, s * 0.32, s * 0.24, s * 0.05);
+      ctx.fillRect(s * 0.56, s * 0.32, s * 0.24, s * 0.05);
+    },
+    build(rig) {
+      const lava = glow(0xff6a1a);
+      const dark = plastic(0x1a0806, { side: THREE.DoubleSide });
+      const metal = plastic(0x3a2a24, { metalness: 0.6 });
+
+      // Chifres curvos de demônio + marca na testa
+      for (const side of [-1, 1]) {
+        const h1 = box(0.14, 0.52, 0.14, dark, side * 0.26, 0.78, 0);
+        h1.rotation.z = side * -0.4;
+        const h2 = box(0.1, 0.36, 0.1, lava, side * 0.44, 1.05, 0.06);
+        h2.rotation.z = side * -0.15;
+        rig.head.add(h1, h2);
+      }
+      // Veias de lava no peito e ombreiras
+      rig.body.add(box(0.32, 0.42, 0.06, lava, 0, 1.75, 0.25));
+      for (const side of [-1, 1]) {
+        rig.body.add(box(0.55, 0.22, 0.6, metal, side * 0.72, 2.25, 0));
+      }
+
+      // Asas grandes rasgadas nas costas
+      const wingL = box(1.35, 0.95, 0.08, dark, -1.05, 1.95, -0.35);
+      wingL.rotation.z = 0.32;
+      wingL.add(box(1.25, 0.08, 0.09, lava, 0, 0.45, 0));
+      const wingR = box(1.35, 0.95, 0.08, dark, 1.05, 1.95, -0.35);
+      wingR.rotation.z = -0.32;
+      wingR.add(box(1.25, 0.08, 0.09, lava, 0, 0.45, 0));
+      rig.body.add(wingL, wingR);
+
+      // Espada longa flamejante na mão direita
+      rig.handR.add(
+        box(0.08, 0.12, 0.4, metal, 0, 0, 0.12),
+        box(0.45, 0.08, 0.08, metal, 0, 0, 0.34),
+        box(0.14, 0.06, 2.1, lava, 0, 0, 1.42),
+      );
+
+      return (_f, time) => {
+        const flap = Math.sin(time * 2.8) * 0.12;
+        wingL.rotation.y = 0.25 + flap;
+        wingR.rotation.y = -0.25 - flap;
+      };
+    },
+  };
+}
+
+/** Umibozu — Gigante de Sombras do Templo Submarino (Oeste). */
+function umibozuLook(): LookDef {
+  return {
+    scale: 1.95,
+    frame: "strong",
+    skin: 0x05070c,
+    torso: 0x070a12,
+    arms: 0x070a12,
+    legs: 0x04060a,
+    face(ctx, s) {
+      eyes(ctx, s, "#8fa0ff");
+    },
+    build(rig) {
+      const abyss = glow(0x5a6cff);
+      const dark = plastic(0x05080f);
+      const water = plastic(0x1e3a8a, { transparent: true, opacity: 0.65 });
+
+      // Ombros colossais e crista sombria
+      for (const side of [-1, 1]) {
+        const hump = box(0.75, 0.65, 0.68, dark, side * 0.72, 2.25, -0.05);
+        hump.add(box(0.14, 0.5, 0.12, abyss, 0, 0.15, 0.35));
+        rig.body.add(hump);
+      }
+      // Núcleo azul-abissal no peito
+      rig.body.add(box(0.42, 0.42, 0.08, abyss, 0, 1.75, 0.25));
+
+      // Tentáculos/ondas na base
+      const ring = new THREE.Group();
+      ring.position.set(0, 0.25, 0);
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2;
+        const w = box(0.45, 0.55, 0.22, water, Math.cos(a) * 0.85, 0, Math.sin(a) * 0.85);
+        w.rotation.y = -a;
+        ring.add(w);
+      }
+      rig.root.add(ring);
+
+      return (_f, time) => {
+        ring.rotation.y = time * 1.4;
+      };
+    },
+  };
+}
+
+/** A Grande Coruja Devoradora — Chefe do Campanário das Corujas (Leste). */
+function greatOwlLook(): LookDef {
+  return {
+    scale: 1.75,
+    frame: "strong",
+    skin: 0x3b3229,
+    torso: 0x4a3f33,
+    arms: 0x352c24,
+    legs: 0x261f19,
+    face(ctx, s) {
+      // Olhos amarelos gigantes de coruja
+      ctx.fillStyle = "#ffd23a";
+      ctx.fillRect(s * 0.14, s * 0.34, s * 0.24, s * 0.24);
+      ctx.fillRect(s * 0.62, s * 0.34, s * 0.24, s * 0.24);
+      ctx.fillStyle = "#111111";
+      ctx.fillRect(s * 0.22, s * 0.42, s * 0.08, s * 0.1);
+      ctx.fillRect(s * 0.7, s * 0.42, s * 0.08, s * 0.1);
+    },
+    build(rig) {
+      const feather = plastic(0x2e261f, { side: THREE.DoubleSide });
+      const gold = plastic(0xc9a25a, { metalness: 0.6 });
+      const beak = plastic(0xd4a64a);
+
+      // Bico curvo grande + tufos de orelha de coruja
+      rig.head.add(box(0.18, 0.24, 0.28, beak, 0, 0.24, 0.34), box(0.12, 0.14, 0.14, beak, 0, 0.1, 0.42));
+      for (const side of [-1, 1]) {
+        const tuft = box(0.12, 0.42, 0.16, feather, side * 0.24, 0.74, -0.02);
+        tuft.rotation.z = side * -0.4;
+        rig.head.add(tuft);
+      }
+
+      // Colar de penas e correntes douradas quebradas no peito
+      rig.body.add(box(1.16, 0.3, 0.62, feather, 0, 2.2, 0), box(0.28, 0.28, 0.08, gold, 0, 1.75, 0.25));
+
+      // Asas enormes de coruja
+      const wingL = box(1.55, 1.05, 0.1, feather, -1.15, 1.9, -0.32);
+      wingL.rotation.z = 0.2;
+      const wingR = box(1.55, 1.05, 0.1, feather, 1.15, 1.9, -0.32);
+      wingR.rotation.z = -0.2;
+      rig.body.add(wingL, wingR);
+
+      return (_f, time) => {
+        const flap = Math.sin(time * 3.0) * 0.16;
+        wingL.rotation.y = 0.2 + flap;
+        wingR.rotation.y = -0.2 - flap;
+      };
     },
   };
 }
 
 /** One look per survival enemy id made in sim/survival.ts. */
 export const SURVIVAL_LOOKS: Record<string, LookDef> = {
-  "surv-basico": roleLook("basico", "#d9c27a", false),
+  "surv-basico": roleLook("basico", "#d9c27a", false, (rig) => {
+    const hood = plastic(0x3f3f46);
+    rig.head.add(box(0.56, 0.18, 0.54, hood, 0, 0.56, -0.02));
+    rig.handR.add(box(0.06, 0.08, 0.7, plastic(0x94a3b8, { metalness: 0.5 }), 0, 0, 0.38));
+  }),
   "surv-atirador": roleLook("atirador", "#7fd4ff", false, (rig) => {
-    rig.handR.add(box(0.08, 0.1, 0.9, plastic(0x3f3f46), 0, 0, 0.4));
+    const bow = plastic(0x4a3524);
+    rig.handR.add(box(0.08, 0.95, 0.08, bow, 0, 0, 0.36));
+    rig.handR.add(box(0.04, 0.04, 0.85, glow(0x7fd4ff), 0, 0, 0.45));
   }),
   "surv-suporte": roleLook("suporte", "#9dffb0", false, (rig) => {
-    rig.handR.add(box(0.07, 0.07, 1.6, plastic(0x4a3524), 0, 0, 0.3), box(0.22, 0.22, 0.22, glow(0x4ade80), 0, 0, 1.15));
+    rig.handR.add(
+      box(0.07, 0.07, 1.6, plastic(0x4a3524), 0, 0, 0.3),
+      box(0.24, 0.24, 0.24, glow(0x4ade80), 0, 0, 1.15),
+    );
   }),
   "surv-assassino": roleLook("assassino", "#e9b3ff", false, (rig) => {
     const blade = plastic(0xd4d4d8, { metalness: 0.6 });
-    rig.handR.add(box(0.05, 0.12, 0.6, blade, 0, 0, 0.35));
-    rig.handL.add(box(0.05, 0.12, 0.6, blade, 0, 0, 0.35));
+    const cloak = plastic(0x2e1065, { side: THREE.DoubleSide });
+    rig.body.add(box(0.88, 1.2, 0.06, cloak, 0, 1.45, -0.28));
+    rig.handR.add(box(0.05, 0.12, 0.75, blade, 0, 0, 0.4));
+    rig.handL.add(box(0.05, 0.12, 0.75, blade, 0, 0, 0.4));
   }),
   "surv-tanque": roleLook("tanque", "#ffb36b", true, (rig) => {
-    const plate = plastic(0x3a3a40, { metalness: 0.5 });
-    for (const side of [-1, 1]) rig.body.add(box(0.5, 0.22, 0.6, plate, side * 0.72, 2.3, 0));
+    const plate = plastic(0x3a3a40, { metalness: 0.55 });
+    for (const side of [-1, 1]) {
+      rig.body.add(box(0.55, 0.28, 0.64, plate, side * 0.74, 2.3, 0));
+    }
+    rig.handR.add(box(0.24, 0.24, 1.1, plate, 0, 0, 0.55));
   }),
-  "surv-chefe": bossLook(hex(ROLE_STYLE.chefe.color), 0x2a2a30, "#ffd27a", 0xff5a3c),
-  "surv-chefe-circulo-do-delirio": bossLook(0xbfe6f5, 0xe8f6ff, "#7fd4ff", 0x9be7ff),
-  "surv-chefe-fosso-infernal": bossLook(0x5a1410, 0x8a1c14, "#ffd27a", 0xff6a1a),
-  "surv-chefe-templo-submarino": bossLook(0x07090d, 0x07090d, "#8fa0ff", 0x5a6cff, 1.9),
-  "surv-chefe-campanario-das-corujas": bossLook(0x4a3f33, 0x6b5a46, "#ffd23a", 0xc9a25a),
+  "surv-chefe": krylianLook(),
+  "surv-chefe-circulo-do-delirio": delirioLook(),
+  "surv-chefe-fosso-infernal": krylianLook(),
+  "surv-chefe-templo-submarino": umibozuLook(),
+  "surv-chefe-campanario-das-corujas": greatOwlLook(),
 };
