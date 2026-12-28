@@ -9,6 +9,7 @@ import {
   explode,
   face,
   heal,
+  melee,
   setAnim,
   spawnFighter,
   spawnProjectile,
@@ -252,24 +253,29 @@ function cultKnifeDash(dmg: number): AbilityDef {
     ai: { type: "dash", range: 9, minRange: 2.5 },
     cast(world, f) {
       face(world, f, 14);
-      setAnim(f, "dash", 0.32);
-      startDash(f, {
+         startDash(f, {
         speed: 23,
         time: 0.32,
         damage: dmg,
         kb: 2,
         radius: 1.3,
-        onHit: (_w, target) => {
-          if (isBleeding(target)) {
-            bleed(target, 3, 2, f.id);
-          } else {
-            bleed(target, 1.5, 2.5, f.id);
-          }
-        },
       });
-    },
-  };
-}
+      after(world, f, 0.25, () => {
+        melee(world, f, {
+          range: 2.2,
+          arc: 1.4,
+          damage: 0,
+          kb: 0,
+          onHit: (target) => {
+            if (isBleeding(target)) {
+              bleed(target, 3, 2, f.id);
+            } else {
+              bleed(target, 1.5, 2.5, f.id);
+            }
+          },
+        });
+      });
+
 
 function haruspexHook(dmg: number): AbilityDef {
   return {
