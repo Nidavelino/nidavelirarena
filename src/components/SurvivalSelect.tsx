@@ -1,6 +1,17 @@
 import { ArrowLeft } from "lucide-react";
 import { useState } from "react";
-import { PLAYABLE, REGIONS, ROLE_STYLE, storiesOf, type RegionId, type SurvivalEnemy, type SurvivalStory } from "../data/survivalStories";
+import { useState } from "react";
+import { isStoryCleared } from "../game/sim/survival";
+import { unlock } from "../game/unlocks";
+import {
+  PLAYABLE,
+  REGIONS,
+  ROLE_STYLE,
+  storiesOf,
+  type RegionId,
+  type SurvivalEnemy,
+  type SurvivalStory,
+} from "../data/survivalStories";
 
 function EnemyLine({ enemy }: { enemy: SurvivalEnemy }) {
   const style = ROLE_STYLE[enemy.role];
@@ -78,7 +89,11 @@ export function SurvivalSelect({ onPlay, onBack }: { onPlay: (story: SurvivalSto
           </ul>
           {story.reward && <p className="text-xs text-primary">Recompensa: {story.reward}</p>}
           {PLAYABLE.includes(story.id) ? (
-            <button type="button" onClick={() => onPlay(story)} className="mode-button px-4 py-3 text-center font-display text-xl">
+            <button
+              type="button"
+              onClick={() => onPlay(story)}
+              className="mode-button px-4 py-3 text-center font-display text-xl"
+            >
               Jogar
             </button>
           ) : (
