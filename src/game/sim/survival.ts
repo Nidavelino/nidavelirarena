@@ -511,7 +511,8 @@ function owlDive(dmg: number, radius: number): AbilityDef {
     },
   };
 }
-const isBleeding = (f: Fighter) => f.statuses.some((s) => s.kind === "bleed");
+  const slug = enemySlug(enemy.name);
+  const isBleeding = (f: Fighter) => f.statuses.some((s) => s.kind === "bleed");
 
 function bleed(target: Fighter, dps: number, t: number, srcId: number) {
   addStatus(target, { kind: "bleed", label: "Sangramento", color: "#dc2626", t, dps, acc: 0, srcId });
@@ -648,7 +649,6 @@ function owlDive(dmg: number, radius: number): AbilityDef {
     },
   };
 }
-  const slug = enemySlug(enemy.name);
   const isBleeding = (f: Fighter) => f.statuses.some((s) => s.kind === "bleed");
 
 function bleed(target: Fighter, dps: number, t: number, srcId: number) {
