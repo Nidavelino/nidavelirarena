@@ -213,63 +213,10 @@ function enemySlug(name: string): string {
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
+    .replace(/^-|-$/g, "");}
+}
 const isBleeding = (f: Fighter) => f.statuses.some((s) => s.kind === "bleed");
 
-/** Coruja Carnifágica — Chefe do Campanário das Corujas (Leste). */
-function greatOwlLook(): LookDef {
-  return {
-    scale: 2.0,
-    frame: "strong",
-    skin: 0xe5e7eb,
-    torso: 0xf3f4f6,
-    arms: 0xe5e7eb,
-    legs: 0x991b1b,
-    face(ctx, s) {
-      // Rosto humanoide pálido com olhos vermelhos fundos
-      ctx.fillStyle = "#e5e7eb";
-      ctx.fillRect(0, 0, s, s);
-      ctx.fillStyle = "#991b1b";
-      ctx.fillRect(s * 0.16, s * 0.34, s * 0.24, s * 0.22);
-      ctx.fillRect(s * 0.6, s * 0.34, s * 0.24, s * 0.22);
-      ctx.fillStyle = "#fef2f2";
-      ctx.fillRect(s * 0.22, s * 0.39, s * 0.12, s * 0.12);
-      ctx.fillRect(s * 0.66, s * 0.39, s * 0.12, s * 0.12);
-      ctx.fillStyle = "#111111";
-      ctx.fillRect(s * 0.26, s * 0.43, s * 0.05, s * 0.05);
-      ctx.fillRect(s * 0.7, s * 0.43, s * 0.05, s * 0.05);
-      ctx.fillStyle = "#4b5563";
-      ctx.fillRect(s * 0.38, s * 0.72, s * 0.24, s * 0.04);
-    },
-    build(rig) {
-      const white = plastic(0xf3f4f6, { side: THREE.DoubleSide });
-      const silver = plastic(0xd1d5db, { side: THREE.DoubleSide });
-      const talon = plastic(0xb91c1c);
-
-      // Juba arredondada de penas brancas em volta do rosto
-      rig.body.add(
-        box(1.28, 0.55, 0.85, white, 0, 2.15, -0.05),
-        box(1.1, 0.45, 0.75, silver, 0, 1.5, -0.25),
-      );
-      // Garras vermelhas enormes
-      rig.handR.add(box(0.28, 0.18, 0.45, talon, 0, -0.05, 0.22));
-      rig.handL.add(box(0.28, 0.18, 0.45, talon, 0, -0.05, 0.22));
-
-      // Asas brancas gigantes
-      const wingL = box(1.7, 1.1, 0.12, white, -1.25, 1.85, -0.3);
-      wingL.rotation.z = 0.25;
-      const wingR = box(1.7, 1.1, 0.12, white, 1.25, 1.85, -0.3);
-      wingR.rotation.z = -0.25;
-      rig.body.add(wingL, wingR);
-
-      return (_f, time) => {
-        const flap = Math.sin(time * 2.8) * 0.18;
-        wingL.rotation.y = 0.22 + flap;
-        wingR.rotation.y = -0.22 - flap;
-      };
-    },
-  };
-}
 function cultKnifeDash(dmg: number): AbilityDef {
   return {
     id: "cultist-knife-dash",
@@ -446,7 +393,7 @@ export function enemyDef(enemy: SurvivalEnemy, power: number, storyId: string, r
           damage: dmg,
           kb: 2,
           radius: 1.3,
-          onHit: (_w, target) => {
+          onHit: (target) => {
             if (isBleeding(target)) {
               bleed(target, 3, 2, f.id);
             } else {

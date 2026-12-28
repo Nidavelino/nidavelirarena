@@ -188,55 +188,7 @@ function umibozuLook(): LookDef {
 }
 
 /** A Grande Coruja Devoradora — Chefe do Campanário das Corujas (Leste). */
-function greatOwlLook(): LookDef {
-  return {
-    scale: 1.75,
-    frame: "strong",
-    skin: 0x3b3229,
-    torso: 0x4a3f33,
-    arms: 0x352c24,
-    legs: 0x261f19,
-    face(ctx, s) {
-      // Olhos amarelos gigantes de coruja
-      ctx.fillStyle = "#ffd23a";
-      ctx.fillRect(s * 0.14, s * 0.34, s * 0.24, s * 0.24);
-      ctx.fillRect(s * 0.62, s * 0.34, s * 0.24, s * 0.24);
-      ctx.fillStyle = "#111111";
-      ctx.fillRect(s * 0.22, s * 0.42, s * 0.08, s * 0.1);
-      ctx.fillRect(s * 0.7, s * 0.42, s * 0.08, s * 0.1);
-    },
-    build(rig) {
-      const feather = plastic(0x2e261f, { side: THREE.DoubleSide });
-      const gold = plastic(0xc9a25a, { metalness: 0.6 });
-      const beak = plastic(0xd4a64a);
-
-      // Bico curvo grande + tufos de orelha de coruja
-      rig.head.add(box(0.18, 0.24, 0.28, beak, 0, 0.24, 0.34), box(0.12, 0.14, 0.14, beak, 0, 0.1, 0.42));
-      for (const side of [-1, 1]) {
-        const tuft = box(0.12, 0.42, 0.16, feather, side * 0.24, 0.74, -0.02);
-        tuft.rotation.z = side * -0.4;
-        rig.head.add(tuft);
-      }
-
-      // Colar de penas e correntes douradas quebradas no peito
-      rig.body.add(box(1.16, 0.3, 0.62, feather, 0, 2.2, 0), box(0.28, 0.28, 0.08, gold, 0, 1.75, 0.25));
-
-      // Asas enormes de coruja
-      const wingL = box(1.55, 1.05, 0.1, feather, -1.15, 1.9, -0.32);
-      wingL.rotation.z = 0.2;
-      const wingR = box(1.55, 1.05, 0.1, feather, 1.15, 1.9, -0.32);
-      wingR.rotation.z = -0.2;
-      rig.body.add(wingL, wingR);
-
-      return (_f, time) => {
-        const flap = Math.sin(time * 3.0) * 0.16;
-        wingL.rotation.y = 0.2 + flap;
-        wingR.rotation.y = -0.2 - flap;
-      };
-    },
-  };
-}
-
+fu/** Coruja Carnifágica — Chefe do Campanário das Corujas (Leste). */ function greatOwlLook(): LookDef { return { scale: 2.0, frame: "strong", skin: 0xe5e7eb, torso: 0xf3f4f6, arms: 0xe5e7eb, legs: 0x991b1b, face(ctx, s) { // Rosto humanoide pálido com olhos vermelhos fundos ctx.fillStyle = "#e5e7eb"; ctx.fillRect(0, 0, s, s); ctx.fillStyle = "#991b1b"; ctx.fillRect(s * 0.16, s * 0.34, s * 0.24, s * 0.22); ctx.fillRect(s * 0.6, s * 0.34, s * 0.24, s * 0.22); ctx.fillStyle = "#fef2f2"; ctx.fillRect(s * 0.22, s * 0.39, s * 0.12, s * 0.12); ctx.fillRect(s * 0.66, s * 0.39, s * 0.12, s * 0.12); ctx.fillStyle = "#111111"; ctx.fillRect(s * 0.26, s * 0.43, s * 0.05, s * 0.05); ctx.fillRect(s * 0.7, s * 0.43, s * 0.05, s * 0.05); ctx.fillStyle = "#4b5563"; ctx.fillRect(s * 0.38, s * 0.72, s * 0.24, s * 0.04); }, build(rig) { const white = plastic(0xf3f4f6, { side: THREE.DoubleSide }); const silver = plastic(0xd1d5db, { side: THREE.DoubleSide }); const talon = plastic(0xb91c1c); // Juba arredondada de penas brancas em volta do rosto rig.body.add( box(1.28, 0.55, 0.85, white, 0, 2.15, -0.05), box(1.1, 0.45, 0.75, silver, 0, 1.5, -0.25), ); // Garras vermelhas enormes rig.handR.add(box(0.28, 0.18, 0.45, talon, 0, -0.05, 0.22)); rig.handL.add(box(0.28, 0.18, 0.45, talon, 0, -0.05, 0.22)); // Asas brancas gigantes const wingL = box(1.7, 1.1, 0.12, white, -1.25, 1.85, -0.3); wingL.rotation.z = 0.25; const wingR = box(1.7, 1.1, 0.12, white, 1.25, 1.85, -0.3); wingR.rotation.z = -0.25; rig.body.add(wingL, wingR); return (_f, time) => { const flap = Math.sin(time * 2.8) * 0.18; wingL.rotation.y = 0.22 + flap; wingR.rotation.y = -0.22 - flap; }; }, }; }
 /** One look per survival enemy id made in sim/survival.ts. */
 export const SURVIVAL_LOOKS: Record<string, LookDef> = {
   "surv-basico": roleLook("basico", "#d9c27a", false, (rig) => {
