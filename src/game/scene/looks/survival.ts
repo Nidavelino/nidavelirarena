@@ -463,7 +463,7 @@ export const SURVIVAL_LOOKS: Record<string, LookDef> = {
   },
 
   "surv-chefe-campanario-das-corujas": {
-    scale: 1.85,
+    scale: 1.9,
     frame: "strong",
     skin: 0xe5e7eb,
     torso: 0xf3f4f6,
@@ -471,50 +471,119 @@ export const SURVIVAL_LOOKS: Record<string, LookDef> = {
     legs: 0x991b1b,
     face() {},
     build(rig) {
-      // Coruja Carnifágica Gigante Quadrúpede (id-879a-1-image.jpg)
+      // Dragão-Coruja Carnifágico (sem rig humana)
       rig.body.visible = false;
       rig.head.visible = false;
 
       const beast = new THREE.Group();
-      const white = plastic(0xf3f4f6, { side: THREE.DoubleSide });
-      const silver = plastic(0xd1d5db, { side: THREE.DoubleSide });
-      const talon = plastic(0x991b1b);
-      const faceMat = plastic(0xe2e8f0);
-      const eyeMat = glow(0x991b1b);
+      const white = plastic(0xebeae4, { side: THREE.DoubleSide });
+      const silver = plastic(0xc7c3b8, { side: THREE.DoubleSide });
+      const bone = plastic(0xa89f91);
+      const hornMat = plastic(0x4a3b32);
+      const blood = plastic(0x8a1c1c);
+      const talon = plastic(0x7f1d1d);
+      const dark = plastic(0x1f1916);
+      const eyeGlow = glow(0xff4d1a);
 
-      // Corpo monstruoso bulboso e curvado
-      const body = box(1.35, 1.15, 1.55, white, 0, 1.15, -0.1);
-      beast.add(body);
-
-      // Rosto humanoide pálido embutido na plumagem
-      const faceGroup = box(0.68, 0.58, 0.52, faceMat, 0, 1.25, 0.72);
-      faceGroup.add(
-        box(0.16, 0.14, 0.04, eyeMat, -0.18, 0.06, 0.26),
-        box(0.16, 0.14, 0.04, eyeMat, 0.18, 0.06, 0.26),
-        box(0.24, 0.05, 0.04, talon, 0, -0.14, 0.26), // Boca sombria
+      // Tronco robusto e inclinado + espinhos dorsais de dragão
+      const torso = new THREE.Group();
+      torso.position.set(0, 1.12, -0.05);
+      torso.add(
+        box(1.18, 0.96, 1.55, white, 0, 0, 0),
+        box(1.34, 0.68, 0.85, silver, 0, 0.16, 0.36), // peitoral peludo/emplumado
+        box(0.55, 0.12, 0.45, blood, 0, -0.22, 0.72), // mancha de sangue no peito
       );
-      beast.add(faceGroup);
+      for (let i = 0; i < 4; i++) {
+        const spike = box(0.14, 0.28 + (i === 1 ? 0.08 : 0), 0.18, bone, 0, 0.56, 0.38 - i * 0.34);
+        spike.rotation.x = -0.35;
+        torso.add(spike);
+      }
+      beast.add(torso);
 
-      // Penas em camadas no rastro das costas
-      beast.add(box(1.42, 0.65, 1.05, silver, 0, 1.45, -0.32));
+      // Cabeça feroz de coruja-dragão com juba, chifres, bico e olhos incandescentes
+      const head = new THREE.Group();
+      head.position.set(0, 1.38, 0.92);
+      head.add(
+        box(0.82, 0.66, 0.68, white, 0, 0, 0), // crânio
+        box(1.06, 0.78, 0.36, silver, 0, -0.02, -0.22), // juba de penas atrás
+        box(0.24, 0.22, 0.28, dark, 0, -0.08, 0.36), // bico superior
+        box(0.18, 0.1, 0.22, blood, 0, -0.22, 0.32), // mandíbula/sangue
+        box(0.14, 0.1, 0.04, eyeGlow, -0.22, 0.08, 0.34), // olho E
+        box(0.14, 0.1, 0.04, eyeGlow, 0.22, 0.08, 0.34), // olho D
+      );
+      for (const side of [-1, 1]) {
+        // Sobrancelhas grossas raivosas
+        const brow = box(0.24, 0.08, 0.12, dark, side * 0.22, 0.18, 0.34);
+        brow.rotation.z = side * -0.28;
+        head.add(brow);
+        // Chifres curvados de dragão
+        const h1 = box(0.12, 0.34, 0.12, hornMat, side * 0.28, 0.42, -0.02);
+        h1.rotation.z = side * -0.35;
+        h1.rotation.x = -0.25;
+        const h2 = box(0.08, 0.28, 0.08, dark, side * 0.4, 0.64, -0.14);
+        h2.rotation.z = side * -0.18;
+        h2.rotation.x = -0.4;
+        head.add(h1, h2);
+        // Penas arrepiadas laterais do rosto
+        const cheek = box(0.24, 0.16, 0.22, white, side * 0.46, -0.06, 0.08);
+        cheek.rotation.z = side * 0.35;
+        head.add(cheek);
+      }
+      beast.add(head);
 
-      // Asas dobradas monstruosas nas laterais
-      const wingL = box(0.55, 1.35, 1.55, white, -0.85, 1.25, 0.1);
-      wingL.rotation.z = 0.2;
-      const wingR = box(0.55, 1.35, 1.55, white, 0.85, 1.25, 0.1);
-      wingR.rotation.z = -0.2;
+      // Asas enormes de dragão-coruja (com ossos, garras vermelhas e penas)
+      const makeWing = (side: number) => {
+        const wing = new THREE.Group();
+        wing.position.set(side * 0.56, 1.48, 0.18);
+        // Braço da asa subindo e abrindo
+        const arm1 = box(0.26, 0.85, 0.26, white, side * 0.35, 0.45, -0.1);
+        arm1.rotation.z = side * -0.65;
+        // Articulação superior com garra vermelha
+        const knuckle = box(0.28, 0.28, 0.28, silver, side * 0.78, 0.86, -0.06);
+        const clawTop = box(0.1, 0.28, 0.1, talon, side * 0.82, 1.08, 0.06);
+        clawTop.rotation.x = 0.5;
+        // Membrana/leque de penas
+        const fan = box(1.65, 0.95, 0.08, silver, side * 1.38, 0.52, -0.24);
+        fan.rotation.z = side * -0.18;
+        // Ponta das asas mais escura e rasgada
+        const tips = box(1.15, 0.14, 0.1, bone, side * 1.55, 0.98, -0.2);
+        tips.rotation.z = side * -0.12;
+        wing.add(arm1, knuckle, clawTop, fan, tips);
+        return wing;
+      };
+      const wingL = makeWing(-1);
+      const wingR = makeWing(1);
       beast.add(wingL, wingR);
 
-      // 4 Patas de garra vermelha no chão (stance quadrúpede monstruoso)
-      const legs: THREE.Mesh[] = [];
-      const offsets: [number, number][] = [
-        [-0.45, 0.55],
-        [0.45, 0.55], // garras frontais
-        [-0.45, -0.55],
-        [0.45, -0.55], // garras traseiras
+      // Cauda de dragão com espinhos e tufo de penas na ponta
+      const tail = new THREE.Group();
+      tail.position.set(0, 0.95, -0.82);
+      tail.add(
+        box(0.36, 0.32, 0.65, silver, 0, -0.05, -0.28),
+        box(0.26, 0.24, 0.65, white, 0, -0.1, -0.82),
+        box(0.46, 0.42, 0.42, white, 0, -0.04, -1.25), // tufo de penas na ponta
+      );
+      beast.add(tail);
+
+      // 4 Patas musculosas com garras vermelhas manchadas de sangue
+      const legs: THREE.Group[] = [];
+      const offsets: [number, number, boolean][] = [
+        [-0.58, 0.52, true],
+        [0.58, 0.52, true],
+        [-0.56, -0.56, false],
+        [0.56, -0.56, false],
       ];
-      for (const [x, z] of offsets) {
-        const leg = box(0.32, 0.62, 0.32, talon, x, 0.31, z);
+      for (const [x, z, front] of offsets) {
+        const leg = new THREE.Group();
+        leg.position.set(x, 0.95, z);
+        leg.add(
+          box(front ? 0.38 : 0.34, 0.68, front ? 0.38 : 0.34, front ? white : silver, 0, -0.32, 0),
+          box(front ? 0.32 : 0.28, 0.45, front ? 0.32 : 0.28, front ? blood : bone, 0, -0.74, 0.04),
+          // 3 garras grandes voltadas para frente
+          box(0.1, 0.14, 0.34, talon, -0.1, -0.9, 0.24),
+          box(0.1, 0.14, 0.38, talon, 0, -0.9, 0.28),
+          box(0.1, 0.14, 0.34, talon, 0.1, -0.9, 0.24),
+        );
         beast.add(leg);
         legs.push(leg);
       }
@@ -524,11 +593,16 @@ export const SURVIVAL_LOOKS: Record<string, LookDef> = {
       return (f, time) => {
         const run = Math.min(1, f.speedNow / 5);
         const phase = time * 10;
-        if (legs[0]) legs[0].rotation.x = Math.sin(phase) * 0.45 * run;
-        if (legs[3]) legs[3].rotation.x = Math.sin(phase) * 0.45 * run;
-        if (legs[1]) legs[1].rotation.x = -Math.sin(phase) * 0.45 * run;
-        if (legs[2]) legs[2].rotation.x = -Math.sin(phase) * 0.45 * run;
-        faceGroup.rotation.y = Math.sin(time * 1.8) * 0.08;
+        if (legs[0]) legs[0].rotation.x = Math.sin(phase) * 0.42 * run;
+        if (legs[3]) legs[3].rotation.x = Math.sin(phase) * 0.42 * run;
+        if (legs[1]) legs[1].rotation.x = -Math.sin(phase) * 0.42 * run;
+        if (legs[2]) legs[2].rotation.x = -Math.sin(phase) * 0.42 * run;
+
+        const flap = Math.sin(time * 2.8) * 0.14;
+        wingL.rotation.z = 0.08 + flap;
+        wingR.rotation.z = -0.08 - flap;
+        tail.rotation.y = Math.sin(time * 2.4) * 0.22;
+        head.rotation.y = Math.sin(time * 1.4) * 0.08;
       };
     },
   },
