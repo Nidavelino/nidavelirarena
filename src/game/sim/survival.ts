@@ -1,18 +1,53 @@
 import { buildWaves, ROLE_STYLE, STORIES, type EnemyRole, type SurvivalEnemy } from "../../data/survivalStories";
 import type { Tuning } from "./ai";
 import type { AbilityDef, CharacterDef, Fighter, World } from "./types";
-import { after, emit, endRound, explode, face, heal, setAnim, spawnFighter, spawnProjectile, startDash } from "./world";
+import {
+  addStatus,
+  after,
+  emit,
+  endRound,
+  explode,
+  face,
+  heal,
+  setAnim,
+  spawnFighter,
+  spawnProjectile,
+  startDash,
+} from "./world";
+
+// --- Desbloqueio único por história (salvo no navegador, sem arquivo novo) ---
+const CLEARED_KEY = "aurin_survival_cleared";
+
+export function loadClearedStories(): string[] {
+  try {
+    const raw = localStorage.getItem(CLEARED_KEY);
+    return raw ? (JSON.parse(raw) as string[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function isStoryCleared(storyId: string): boolean {
+  return loadClearedStories().includes(storyId);
+}
+
+/** Marca uma história como concluída. Retorna true APENAS na primeira vez. */
+export function markStoryCleared(storyId: string): boolean {
+  const list = loadClearedStories();
+  if (list.includes(storyId)) return false;
+  try {
+    localStorage.setItem(CLEARED_KEY, JSON.stringify([...list, storyId]));
+  } catch {
+    // ignora se o storage estiver bloqueado
+  }
+  return true;
+}
 
 // Survival feel.
-/** Enemies alive at once; the rest of the wave waits its turn (phones). */
 export const MAX_ALIVE = 4;
-/** Seconds between two enemies entering. */
 export const SPAWN_GAP = 0.7;
-/** Seconds of rest between waves. */
 export const WAVE_REST = 3;
-/** Share of the player's life given back after each wave. */
 export const WAVE_HEAL = 0.25;
-/** Where enemies enter: north, east, south, west. */
 const GATES: readonly (readonly [number, number])[] = [
   [0, 17],
   [17, 0],
@@ -20,10 +55,8 @@ const GATES: readonly (readonly [number, number])[] = [
   [-17, 0],
 ];
 
-/** How the enemies of this mode think: slower and less sharp than a duel rival. */
 export const SURVIVAL_TUNING: Tuning = { react: 0.45, skill: 0.5, attack: 0.65, retreat: 0 };
 
-/** Speed, basic attack and range of each role. Life, size and color come from ROLE_STYLE. */
 const ROLE_STATS: Record<
   EnemyRole,
   { speed: number; damage: number; range: number; cooldown: number; kb: number; keep?: number }
@@ -36,7 +69,6 @@ const ROLE_STATS: Record<
   chefe: { speed: 6, damage: 11, range: 3.4, cooldown: 1.2, kb: 6 },
 };
 
-/** The shot each region's enemies fire (a view in scene/fx.ts). */
 const SHOT: Record<string, string> = { norte: "icespike", sul: "fireball", oeste: "shadoworb", leste: "arrow" };
 
 const none: AbilityDef = {
@@ -62,7 +94,7 @@ function shot(kind: string, dmg: number, color: number, count: number): AbilityD
       setAnim(f, "shoot", 0.5);
       f.busy = 0.5;
       after(world, f, 0.3, () => {
-        for (let i = 0; i < count; i++)
+        for (let i = 0; i < count; i++) {
           spawnProjectile(world, f, {
             kind,
             angle: (i - (count - 1) / 2) * 0.22,
@@ -73,6 +105,38 @@ function shot(kind: string, dmg: number, color: number, count: number): AbilityD
             life: 1.6,
             color,
           });
+        }
+      });
+    },
+  };
+}
+
+/** Arremesso de bloco de gelo do Yeti Ancestral (lento/congelante). */
+function iceBlock(dmg: number): AbilityDef {
+  return {
+    id: "yeti-ice-block",
+    name: "Bloco de Gelo",
+    description: "Arremessa um bloco de gelo pesado que desacelera o alvo.",
+    icon: "crosshair",
+    cooldown: 6,
+    ai: { type: "ranged", range: 18, minRange: 4 },
+    cast(world, f) {
+      face(world, f, 26);
+      setAnim(f, "throw", 0.55);
+      f.busy = 0.55;
+      after(world, f, 0.3, () => {
+        spawnProjectile(world, f, {
+          kind: "icespike",
+          speed: 18,
+          radius: 0.95,
+          damage: dmg,
+          kb: 7,
+          life: 1.5,
+          color: 0x7fd4ff,
+          onHit: (_w, _p, target) => {
+            addStatus(target, { kind: "chill", label: "Gelado", color: "#7fd4ff", t: 2.5, speed: 0.55 });
+          },
+        });
       });
     },
   };
@@ -114,7 +178,6 @@ function lunge(dmg: number): AbilityDef {
   };
 }
 
-/** A ring warns on the ground, then the blow lands. */
 function slam(dmg: number, radius: number, color: number): AbilityDef {
   return {
     id: "surv-slam",
@@ -132,8 +195,6 @@ function slam(dmg: number, radius: number, color: number): AbilityDef {
   };
 }
 
-/** The fighter that stands for one enemy of a story, at the strength of its wave. */
-/** Gera um ID único para cada criatura de um mapa. */
 function enemySlug(name: string): string {
   return name
     .normalize("NFD")
@@ -143,7 +204,6 @@ function enemySlug(name: string): string {
     .replace(/^-|-$/g, "");
 }
 
-/** Mapa de IDs específicos que já têm visual próprio em scene/looks/survival.ts. */
 const CUSTOM_IDS = new Set([
   "lobos-da-neve",
   "bandidos-da-montanha",
@@ -169,7 +229,8 @@ export function enemyDef(enemy: SurvivalEnemy, power: number, storyId: string, r
         : enemy.role === "assassino"
           ? [lunge(d(7))]
           : enemy.role === "tanque"
-            ? [slam(d(10), 4, color)]
+            ? // Todo tanque agora tem 4 golpes: pisão, investida, disparo pesado e impacto rápido
+              [slam(d(10), 4.5, color), lunge(d(9)), shot(kind, d(7), color, 1), slam(d(8), 3.2, color)]
             : enemy.role === "chefe"
               ? [slam(d(14), 5.5, color), shot(kind, d(8), color, 3), lunge(d(12))]
               : [];
@@ -177,21 +238,18 @@ export function enemyDef(enemy: SurvivalEnemy, power: number, storyId: string, r
   // Ataques exclusivos das criaturas do Círculo do Delírio
   if (storyId === "circulo-do-delirio") {
     if (slug === "lobos-da-neve") {
-      skills = [lunge(d(5))]; // Salto da matilha
+      skills = [lunge(d(5))];
     } else if (slug === "bandidos-da-montanha") {
-      skills = [shot("arrow", d(4), 0x7fd4ff, 1)]; // Arremesso de machadinha
+      skills = [shot("arrow", d(4), 0x7fd4ff, 1)];
     } else if (slug === "druida-da-nevasca") {
-      skills = [mend(d(12)), slam(d(5), 4.5, 0x7fd4ff)]; // Cura glacial + brisa fria
+      skills = [mend(d(12)), slam(d(5), 4.5, 0x7fd4ff)];
     } else if (slug === "cacador-espectral") {
-      skills = [shot("icespike", d(7), 0x7fd4ff, 2)]; // Rajada espectral
+      skills = [shot("icespike", d(7), 0x7fd4ff, 2)];
     } else if (slug === "yeti-ancestral") {
-      skills = [slam(d(12), 5.0, 0xbfe6f5), lunge(d(10))]; // Soco sísmico + investida
+      // Yeti: pisão em área, investida, arremesso de bloco de gelo e pisão rápido
+      skills = [slam(d(12), 5.0, 0xbfe6f5), lunge(d(10)), iceBlock(d(9)), slam(d(8), 3.5, 0x7fd4ff)];
     } else if (enemy.role === "chefe") {
-      skills = [
-        shot("icespike", d(8), 0x7fd4ff, 5), // Chuva de estacas em leque
-        slam(d(15), 6.2, 0x7fd4ff), // Tempestade do Delírio
-        lunge(d(13)), // Investida fantasmagórica
-      ];
+      skills = [shot("icespike", d(8), 0x7fd4ff, 5), slam(d(15), 6.2, 0x7fd4ff), lunge(d(13))];
     }
   }
 
@@ -205,6 +263,17 @@ export function enemyDef(enemy: SurvivalEnemy, power: number, storyId: string, r
     color,
     maxHp: Math.round(style.hp * power),
     speed: st.speed,
+    ...(slug === "yeti-ancestral"
+      ? {
+          defense: {
+            kind: "block" as const,
+            name: "Braços de Gelo",
+            description: "Bloqueia ataques e gela quem encostar nele.",
+            anim: "guard",
+            color: 0x7fd4ff,
+          },
+        }
+      : {}),
     basic: {
       name: "Golpe",
       damage: d(st.damage),
@@ -215,7 +284,7 @@ export function enemyDef(enemy: SurvivalEnemy, power: number, storyId: string, r
       kb: st.kb,
       anim: "slash",
     },
-    abilities: [skills[0] ?? none, skills[1] ?? none, skills[2] ?? none, none, none],
+    abilities: [skills[0] ?? none, skills[1] ?? none, skills[2] ?? none, skills[3] ?? none, none],
     ...(st.keep !== undefined ? { keepRange: st.keep } : {}),
   };
 }
@@ -229,14 +298,14 @@ function spawnNext(world: World): Fighter | null {
   const player = world.fighters[0];
   let gate = GATES[s.gate % GATES.length] ?? GATES[0]!;
   s.gate += 1;
-  // Never on top of the player.
   if (player && Math.hypot(gate[0] - player.x, gate[1] - player.z) < 9) {
     gate = GATES[s.gate % GATES.length] ?? gate;
     s.gate += 1;
   }
+  // allowed inclui o índice 3 para que todo tanque (incluindo o Yeti) use os 4 golpes
   const f = spawnFighter(world, next, 1, gate[0], gate[1], Math.atan2(-gate[0], -gate[1]), {
     life: 1e9,
-    allowed: [0, 1, 2],
+    allowed: [0, 1, 2, 3],
   });
   f.vars["surv"] = 1;
   s.spawned += 1;
@@ -263,7 +332,6 @@ function startWave(world: World, index: number): void {
   s.left = foes(world).length + s.queue.length;
 }
 
-/** Turns a fresh world into a survival run of `storyId`: the rival leaves and the first wave enters. */
 export function initSurvival(world: World, storyId: string): void {
   const story = STORIES.find((o) => o.id === storyId);
   if (!story) throw new Error(`Unknown survival story: ${storyId}`);
@@ -285,7 +353,6 @@ export function initSurvival(world: World, storyId: string): void {
   startWave(world, 0);
 }
 
-/** Feeds the waves. Call before `step`. */
 export function stepSurvival(world: World, dt: number): void {
   const s = world.survival;
   if (!s || s.done || world.phase !== "fight") return;
@@ -303,6 +370,11 @@ export function stepSurvival(world: World, dt: number): void {
   if (s.left > 0) return;
   if (s.wave >= s.waves - 1) {
     s.done = true;
+    const firstTime = markStoryCleared(s.storyId);
+    const player = world.fighters[0];
+    if (player && firstTime) {
+      player.vars["survivalFirstClear"] = 1;
+    }
     endRound(world, 0);
     return;
   }
