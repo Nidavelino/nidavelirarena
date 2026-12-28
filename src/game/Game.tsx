@@ -290,7 +290,7 @@ function Match() {
   const arcade: ArcadeHud | undefined = config.survival
     ? {
         short: "Survival",
-        winTitle: survivalUnlock ? "Primeira vitória!" : "Missão já concluída",
+        winTitle: survivalUnlock ? "Missão Conclúida" : "Vitória Alcançada",
         winLabel: survivalUnlock && hasRewardLeft ? "Desbloquear personagem" : "Continuar",
         onWin: handleSurvivalWin,
         onRetry: () => start(config),
