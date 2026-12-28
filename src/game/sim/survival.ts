@@ -367,7 +367,7 @@ function owlUltimate(dmg: number, radius: number): AbilityDef {
 
       // Dois olhos vermelho vivo no lugar do texto
       const player = world.fighters[0];
-      emit(world, { type: "text", fighterId: player ? player.id : f.id, text: "🔴   🔴", color: "#ff1a1a" });
+      emit(world, { type: "text", fighterId: player ? player.id : f.id, text: "🔴   🔴", color: "#ff003c" });
 
       // Invoca 3 Corujas Carniceiras espalhadas na arena
       const spots: [number, number][] = [
@@ -383,7 +383,7 @@ function owlUltimate(dmg: number, radius: number): AbilityDef {
         });
         owl.vars["surv"] = 1;
         owl.vars["ultMinion"] = 1;
-        emit(world, { type: "burst", x: sx, y: 0.6, z: sz, radius: 2.2, color: 0xff1a1a, kind: "ring" });
+        emit(world, { type: "burst", x: sx, y: 0.6, z: sz, radius: 2.2, color: 0xff003c, kind: "ring" });
       }
     },
   };
@@ -402,7 +402,7 @@ function leadBullet(dmg: number): AbilityDef {
       f.busy = 0.56;
       after(world, f, 0.38, () => spawnProjectile(world, f, {
         kind: "arrow", speed: 21, radius: 0.55, damage: dmg, kb: 5, life: 2,
-        color: 0xff3030,
+        color: 0xff1744,
         onHit: (_w, _p, target) => slow(target, 1.8, 0.52),
       }));
     },
@@ -421,9 +421,9 @@ function screamShred(dmg: number): AbilityDef {
       face(world, f, 14);
       setAnim(f, "heavy", 0.8);
       f.busy = 0.72;
-      emit(world, { type: "burst", x: f.x + Math.sin(f.yaw) * 3, y: 1, z: f.z + Math.cos(f.yaw) * 3, radius: 4.8, color: 0xff3030, kind: "blast" });
+      emit(world, { type: "burst", x: f.x + Math.sin(f.yaw) * 3, y: 1, z: f.z + Math.cos(f.yaw) * 3, radius: 4.8, color: 0xff1744, kind: "blast" });
       after(world, f, 0.28, () => melee(world, f, {
-        range: 7, arc: 1.05, damage: dmg, kb: 5, color: 0xff3030,
+        range: 7, arc: 1.05, damage: dmg, kb: 5, color: 0xff1744,
         onHit: (target) => bleed(target, 3, 3.5, f.id),
       }));
     },
@@ -444,7 +444,7 @@ function sniper99(dmg: number): AbilityDef {
       f.busy = 0.4;
       after(world, f, 0.18, () => spawnProjectile(world, f, {
         kind: "arrow", speed: 38, radius: 0.42, damage: dmg, kb: 3, life: 2.4,
-        color: 0xff3030,
+        color: 0xff1744,
         onHit: (_w, _p, target) => addStatus(target, {
           kind: "vulnerable", label: "Vulnerável", color: "#ef4444", t: 3.5, resist: 1.3,
         }),
@@ -465,10 +465,10 @@ function thanatosShot(dmg: number): AbilityDef {
       face(world, f, 45);
       setAnim(f, "shoot", 1.5);
       f.busy = 1.42;
-      emit(world, { type: "burst", x: f.x, y: 1.5, z: f.z, radius: 1.3, color: 0xff1a1a, kind: "ring" });
+      emit(world, { type: "burst", x: f.x, y: 1.5, z: f.z, radius: 1.3, color: 0xff003c, kind: "ring" });
       after(world, f, 1.35, () => spawnProjectile(world, f, {
         kind: "icespike", speed: 34, radius: 0.9, damage: dmg, kb: 12, life: 2.8,
-        pierce: true, color: 0xff1a1a,
+        pierce: true, color: 0xff003c,
       }));
     },
   };
@@ -548,7 +548,7 @@ function bulletRain(dmg: number): AbilityDef {
       f.busy = 1.42;
       for (let i = 0; i < 7; i++) after(world, f, i * 0.22, () => spawnProjectile(world, f, {
         kind: "arrow", angle: (i - 3) * 0.075, speed: 22, radius: 0.34,
-        damage: dmg / 2.5, kb: 1.5, life: 1.6, color: 0xff3030,
+        damage: dmg / 2.5, kb: 1.5, life: 1.6, color: 0xff1744,
       }));
     },
   };
@@ -572,9 +572,9 @@ function quadRockets(dmg: number): AbilityDef {
         const ox = (i % 2 ? 1 : -1) * (1.5 + (i > 1 ? 1.1 : 0));
         const oz = (i > 1 ? 1 : -1) * 1.8;
         const x = tx + ox, z = tz + oz;
-        emit(world, { type: "burst", x, y: 0.15, z, radius: 1.8, color: 0xff3030, kind: "ring" });
+        emit(world, { type: "burst", x, y: 0.15, z, radius: 1.8, color: 0xff1744, kind: "ring" });
         after(world, f, 1.35 + i * 0.16, () => explode(world, f, f.team, x, z, {
-          radius: 3.1, damage: dmg, kb: 9, kbUp: 4, color: 0xff3030,
+          radius: 3.1, damage: dmg, kb: 9, kbUp: 4, color: 0xff1744,
         }));
       }
     },
@@ -596,7 +596,7 @@ function fastGrenade(dmg: number): AbilityDef {
       after(world, f, 0.85, () => {
         const tx = f.x + Math.sin(f.yaw) * 5;
         const tz = f.z + Math.cos(f.yaw) * 5;
-        explode(world, f, f.team, tx, tz, { radius: 3.5, damage: dmg, kb: 8, kbUp: 3, color: 0xff3030 });
+        explode(world, f, f.team, tx, tz, { radius: 3.5, damage: dmg, kb: 8, kbUp: 3, color: 0xff1744 });
       });
     },
   };
@@ -634,10 +634,10 @@ function babaCounter(dmg: number): AbilityDef {
       setAnim(f, "guard", 1.2);
       f.busy = 1.2;
       addStatus(f, {
-        kind: "baba-counter", label: "Sorriso Fatal", color: "#ff1a1a", t: 1.2, block: true, resist: 0,
+        kind: "baba-counter", label: "Sorriso Fatal", color: "#ff003c", t: 1.2, block: true, resist: 0,
         counter: (w, owner, _src) => {
-          emit(w, { type: "burst", x: owner.x, y: 1, z: owner.z, radius: 5.5, color: 0xff1a1a, kind: "blast" });
-          explode(w, owner, owner.team, owner.x, owner.z, { radius: 5.5, damage: dmg, kb: 12, kbUp: 5, color: 0xff1a1a });
+          emit(w, { type: "burst", x: owner.x, y: 1, z: owner.z, radius: 5.5, color: 0xff003c, kind: "blast" });
+          explode(w, owner, owner.team, owner.x, owner.z, { radius: 5.5, damage: dmg, kb: 12, kbUp: 5, color: 0xff003c });
         },
       });
     },
@@ -661,7 +661,7 @@ function babaRifle(dmg: number): AbilityDef {
       setAnim(f, "shoot", 1.42);
       f.busy = 1.32;
       for (let i = 0; i < 6; i++) after(world, f, 0.2 + i * 0.2, () => spawnProjectile(world, f, {
-        kind: "arrow", speed: 28, radius: 0.36, damage: dmg / 1.6, kb: 2, life: 1.8, color: 0xff3030,
+        kind: "arrow", speed: 28, radius: 0.36, damage: dmg / 1.6, kb: 2, life: 1.8, color: 0xff1744,
       }));
     },
   };
@@ -681,8 +681,8 @@ function babaUltimate(dmg: number): AbilityDef {
       const target = world.fighters.find((o) => o.team !== f.team && !o.dead);
       if (!target) return;
       const tx = target.x, tz = target.z;
-      emit(world, { type: "text", fighterId: target.id, text: "✕", color: "#ff1a1a" });
-      emit(world, { type: "burst", x: tx, y: 0.15, z: tz, radius: 5, color: 0xff1a1a, kind: "ring" });
+      emit(world, { type: "text", fighterId: target.id, text: "✕", color: "#ff003c" });
+      emit(world, { type: "burst", x: tx, y: 0.15, z: tz, radius: 5, color: 0xff003c, kind: "ring" });
       setAnim(f, "vanish", 0.8);
       f.busy = 0.8;
       f.rootT = 0.8;
@@ -690,9 +690,9 @@ function babaUltimate(dmg: number): AbilityDef {
         f.x = tx - Math.sin(f.yaw) * 2.1;
         f.z = tz - Math.cos(f.yaw) * 2.1;
         f.y = 0;
-        emit(world, { type: "burst", x: f.x, y: 1, z: f.z, radius: 7, color: 0xff1a1a, kind: "blast" });
-        explode(world, f, f.team, f.x, f.z, { radius: 7, damage: dmg, kb: 13, kbUp: 5, color: 0xff1a1a });
-        addStatus(f, { kind: "baba-rage", label: "Fúria da Baba Yaga", color: "#ff1a1a", t: 999, damage: 1.35 });
+        emit(world, { type: "burst", x: f.x, y: 1, z: f.z, radius: 7, color: 0xff003c, kind: "blast" });
+        explode(world, f, f.team, f.x, f.z, { radius: 7, damage: dmg, kb: 13, kbUp: 5, color: 0xff003c });
+        addStatus(f, { kind: "baba-rage", label: "Fúria da Baba Yaga", color: "#ff003c", t: 999, damage: 1.35 });
         f.vars["babaUltActive"] = 1;
       });
     },
@@ -775,7 +775,7 @@ export function enemyDef(enemy: SurvivalEnemy, power: number, storyId: string, r
   const isGeada = storyId === "operacao-geada-vermelha";
   if (isGeada) {
     if (slug === "caveirinha-atiradora") skills = [leadBullet(d(10))];
-    else if (slug === "zumbi-da-tela-vermelha") skills = [lunge(d(7)), screamShred(d(9))];
+    else if (slug === "zumbi-da-tela-vermelha") skills = [lunge(d(4)), screamShred(d(5))];
     else if (slug === "stalker") skills = [sniper99(d(9)), thanatosShot(d(24)), tacticalHop(0)];
     else if (slug === "cao-de-guerra") skills = [lunge(d(9)), shotgunCone(d(8), 6, 0.55, 7.2)];
     else if (slug === "cabeca-de-chumbo") skills = [bulletRain(d(13)), quadRockets(d(12)), slam(d(16), 7.2, 0xff3030), fastGrenade(d(10))];
@@ -784,7 +784,7 @@ export function enemyDef(enemy: SurvivalEnemy, power: number, storyId: string, r
 
   const geadaBasic: Record<string, Partial<CharacterDef["basic"]>> = {
     "caveirinha-atiradora": { name: "Coronhada ZK58", damage: d(5), range: 2.5, cooldown: 0.82, hitDelay: 0.16, anim: "slash" },
-    "zumbi-da-tela-vermelha": { name: "Martelada Ensanguentada", damage: d(6), range: 2.7, cooldown: 0.95, hitDelay: 0.2, anim: "heavy" },
+    "zumbi-da-tela-vermelha": { name: "Martelada Ensanguentada", damage: d(3), range: 2.7, cooldown: 0.95, hitDelay: 0.2, anim: "heavy" },
     "cao-de-guerra": { name: "Mandíbula do Inferno", damage: d(8), range: 2.8, cooldown: 0.8, hitDelay: 0.18, anim: "heavy" },
     "cabeca-de-chumbo": { name: "Pancada de Metralhadora", damage: d(11), range: 3.0, cooldown: 1.35, hitDelay: 0.28, anim: "heavy" },
     "baba-yaga": { name: "Golpe de Facão", damage: d(14), range: 3.1, cooldown: 0.78, hitDelay: 0.16, anim: "slash" },
@@ -793,9 +793,9 @@ export function enemyDef(enemy: SurvivalEnemy, power: number, storyId: string, r
   const isBabaBoss = isGeada && enemy.role === "chefe";
   return {
     id,
-    name: enemy.name,
+    name: isGeada && slug === "zumbi-da-tela-vermelha" ? "Old Boy" : enemy.name,
     title: style.label,
-    color: isGeada ? 0xff1a1a : color,
+    color: isGeada ? 0xff003c : color,
     maxHp: Math.round((isBabaBoss ? 420 : style.hp) * power),
     speed: isOwlBoss ? 8.2 : slug === "cao-de-guerra" ? 10 : isBabaBoss ? 8.5 : st.speed,
     basic: {
@@ -916,7 +916,7 @@ export function stepSurvival(world: World, dt: number): void {
         boss.vars["owlUltTx"] = player.x;
         boss.vars["owlUltTz"] = player.z;
         const r = boss.vars["owlUltRadius"] ?? 10.5;
-        emit(world, { type: "burst", x: player.x, y: 0.25, z: player.z, radius: r, color: 0xff1a1a, kind: "ring" });
+        emit(world, { type: "burst", x: player.x, y: 0.25, z: player.z, radius: r, color: 0xff003c, kind: "ring" });
       }
       continue;
     }
@@ -945,7 +945,7 @@ export function stepSurvival(world: World, dt: number): void {
           damage: boss.vars["owlUltDmg"] ?? 60,
           kb: 14,
           kbUp: 8,
-          color: 0xff1a1a,
+          color: 0xff003c,
         });
       }
     }

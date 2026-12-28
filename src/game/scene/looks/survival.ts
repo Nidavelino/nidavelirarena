@@ -92,13 +92,20 @@ export const SURVIVAL_LOOKS: Record<string, LookDef> = {
       const white = plastic(0xf1f5f9);
       const vest = plastic(0x27272a);
       const gun = plastic(0x18181b, { metalness: 0.72 });
-      const tube = glow(0xef4444);
-      const blood = plastic(0x991b1b);
+      const tube = glow(0xff1744);
+      const blood = plastic(0xb00024);
 
-      // Bandagem 3D envolta na cabeça (não sai sozinha ao morrer)
+      // Crânio com maxilar, maçãs do rosto e bandagem marcada.
+      const skullJaw = box(0.42, 0.18, 0.34, plastic(0xc8c0b5), 0, 0.12, 0.2);
+      skullJaw.add(
+        box(0.34, 0.055, 0.035, plastic(0xf8f3e8), 0, 0.02, 0.19),
+        box(0.055, 0.09, 0.035, plastic(0x3b1118), -0.1, -0.01, 0.2),
+        box(0.055, 0.09, 0.035, plastic(0x3b1118), 0.1, -0.01, 0.2),
+      );
       rig.head.add(
         box(0.56, 0.2, 0.56, white, 0, 0.46, 0),
-        box(0.08, 0.08, 0.14, blood, 0.22, 0.42, 0.26), // nó/sangue
+        box(0.08, 0.08, 0.14, blood, 0.22, 0.42, 0.26),
+        skullJaw,
       );
 
       // Jaqueta puffer bem estufada + colete tático + gola alta
@@ -114,14 +121,24 @@ export const SURVIVAL_LOOKS: Record<string, LookDef> = {
       cable.rotation.z = -0.3;
       rig.body.add(cable);
 
-      // Fuzil ZK58 exagerado com carregador curvo + cano longo
-      const mag = box(0.08, 0.34, 0.14, gun, 0, -0.2, 0.62);
-      mag.rotation.x = 0.3;
-      rig.handR.add(
-        box(0.1, 0.18, 1.52, gun, 0, 0, 0.56),
-        box(0.06, 0.1, 0.36, gun, 0, -0.02, -0.1),
-        box(0.07, 0.07, 0.42, gun, 0, 0.02, 1.38), // cano/quebra-chama
+      // Fuzil ZK58 detalhado: corpo, guarda-mão, cano, mira e carregador curvo.
+      const rifle = new THREE.Group();
+      const mag = box(0.12, 0.42, 0.2, gun, 0, -0.22, 0.58);
+      mag.rotation.x = 0.28;
+      rifle.add(
+        box(0.18, 0.22, 1.68, gun, 0, 0, 0.62),
+        box(0.14, 0.16, 0.68, plastic(0x292d35, { metalness: 0.82 }), 0, 0.02, 1.62),
+        box(0.08, 0.1, 0.24, gun, 0, 0.16, 0.15),
+        box(0.1, 0.12, 0.34, gun, 0, 0.18, 0.92),
+        box(0.1, 0.16, 0.42, gun, 0, -0.16, 0.08),
+        box(0.12, 0.12, 0.16, plastic(0x64748b, { metalness: 0.8 }), 0, 0.12, 1.92),
         mag,
+      );
+      rig.handR.add(rifle);
+      // Apoio frontal: a mão esquerda fecha no guarda-mão.
+      rig.handL.add(
+        box(0.2, 0.18, 0.24, white, 0, -0.02, 0.42),
+        box(0.12, 0.14, 0.36, gun, 0, 0.02, 0.48),
       );
 
       return (f) => {
@@ -141,7 +158,7 @@ export const SURVIVAL_LOOKS: Record<string, LookDef> = {
       ctx.fillStyle = "#f1f5f9";
       ctx.fillRect(0, 0, s, s);
       // Tela LED vermelha enorme com 2 pontos brancos
-      ctx.fillStyle = "#ff1a1a";
+      ctx.fillStyle = "#ff003c";
       ctx.fillRect(s * 0.06, s * 0.18, s * 0.88, s * 0.38);
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(s * 0.22, s * 0.32, s * 0.1, s * 0.1);
@@ -155,8 +172,8 @@ export const SURVIVAL_LOOKS: Record<string, LookDef> = {
     },
     build(rig) {
       const helmet = plastic(0xf8fafc);
-      const visor = glow(0xff1a1a);
-      const blood = plastic(0x991b1b);
+      const visor = glow(0xff003c);
+      const blood = plastic(0xb00024);
       const wood = plastic(0x5c4033);
       const steel = plastic(0x64748b, { metalness: 0.75 });
 
@@ -207,7 +224,7 @@ export const SURVIVAL_LOOKS: Record<string, LookDef> = {
       ctx.fillStyle = "#111111";
       ctx.fillRect(s * 0.12, s * 0.22, s * 0.32, s * 0.34);
       ctx.fillRect(s * 0.56, s * 0.22, s * 0.32, s * 0.34);
-      ctx.fillStyle = "#ff1a1a";
+      ctx.fillStyle = "#ff003c";
       ctx.fillRect(s * 0.16, s * 0.26, s * 0.24, s * 0.26);
       ctx.fillRect(s * 0.6, s * 0.26, s * 0.24, s * 0.26);
       ctx.fillStyle = "#27272a";
@@ -216,7 +233,7 @@ export const SURVIVAL_LOOKS: Record<string, LookDef> = {
     build(rig) {
       const white = plastic(0xf1f5f9);
       const gun = plastic(0x18181b, { metalness: 0.78 });
-      const red = glow(0xff1a1a);
+      const red = glow(0xff003c);
 
       // Mochila tática grande + rolo de lona em cima + cruz vermelha
       rig.body.add(
@@ -229,15 +246,28 @@ export const SURVIVAL_LOOKS: Record<string, LookDef> = {
       rig.body.add(box(0.1, 0.68, 0.1, red, 0, 1.88, 0.28));
       rig.head.add(box(0.06, 0.36, 0.06, plastic(0x64748b), 0.28, 0.64, -0.08));
 
-      // Sniper colossal + mira laser vermelha
-      const laser = box(0.03, 0.03, 18, red, 0, 0.04, 10.6);
+      // Fuzil de precisão modular: coronha, corpo, guarda-mão, cano, bipé e luneta.
+      const rifle = new THREE.Group();
+      const scope = plastic(0x252a34, { metalness: 0.88 });
+      const lens = glow(0xff003c);
+      const laser = box(0.035, 0.035, 18, red, 0, 0.04, 10.6);
       laser.visible = false;
-      rig.handR.add(
-        box(0.12, 0.2, 2.85, gun, 0, 0, 1.15), // cano absurdo
-        box(0.1, 0.12, 0.78, gun, 0, 0.16, 0.72), // luneta grande
-        box(0.06, 0.38, 0.06, gun, -0.08, -0.2, 1.65),
-        box(0.06, 0.38, 0.06, gun, 0.08, -0.2, 1.65),
+      rifle.add(
+        box(0.2, 0.22, 1.95, gun, 0, 0, 0.7),
+        box(0.16, 0.18, 0.72, scope, 0, 0.02, 1.9),
+        box(0.1, 0.1, 0.48, scope, 0, 0.16, 0.56),
+        box(0.26, 0.18, 0.48, gun, 0, -0.03, -0.34),
+        box(0.08, 0.12, 0.22, gun, 0, -0.17, 0.3),
+        box(0.12, 0.12, 0.12, lens, 0, 0.16, 1.88),
+        box(0.07, 0.32, 0.07, gun, -0.09, -0.2, 1.25),
+        box(0.07, 0.32, 0.07, gun, 0.09, -0.2, 1.25),
         laser,
+      );
+      rig.handR.add(rifle);
+      // A mão de apoio esquerda fecha no guarda-mão dianteiro.
+      rig.handL.add(
+        box(0.2, 0.18, 0.24, white, 0, -0.02, 0.42),
+        box(0.12, 0.14, 0.36, gun, 0, 0.02, 0.48),
       );
 
       return (f) => {
@@ -266,8 +296,8 @@ export const SURVIVAL_LOOKS: Record<string, LookDef> = {
       const fur = plastic(0xcbd5e1);
       const bone = plastic(0xe5e0d5);
       const dark = plastic(0x18181b, { metalness: 0.7 });
-      const blood = plastic(0x991b1b);
-      const redGlow = glow(0xff1a1a);
+      const blood = plastic(0xb00024);
+      const redGlow = glow(0xff003c);
 
       // Tronco musculoso + juba peluda branca + listras de sangue
       group.add(
@@ -346,7 +376,7 @@ export const SURVIVAL_LOOKS: Record<string, LookDef> = {
       ctx.fillStyle = "#111111";
       ctx.fillRect(s * 0.16, s * 0.26, s * 0.26, s * 0.22);
       ctx.fillRect(s * 0.58, s * 0.26, s * 0.26, s * 0.22);
-      ctx.fillStyle = "#ff1a1a";
+      ctx.fillStyle = "#ff003c";
       ctx.fillRect(s * 0.25, s * 0.33, s * 0.09, s * 0.09);
       ctx.fillRect(s * 0.67, s * 0.33, s * 0.09, s * 0.09);
       ctx.fillStyle = "#111111";
@@ -359,7 +389,7 @@ export const SURVIVAL_LOOKS: Record<string, LookDef> = {
       const gun = plastic(0x27272a, { metalness: 0.78 });
       const armor = plastic(0x94a3b8, { metalness: 0.55 });
       const white = plastic(0xf1f5f9);
-      const red = glow(0xff1a1a);
+      const red = glow(0xff003c);
 
       // Ombreiras gigantes + gola blindada
       rig.body.add(
@@ -412,7 +442,7 @@ export const SURVIVAL_LOOKS: Record<string, LookDef> = {
       // Rosto em sombra com olhos vermelho-fogo maiores.
       ctx.fillStyle = "#050507";
       ctx.fillRect(0, 0, s, s);
-      ctx.fillStyle = "#ff1a1a";
+      ctx.fillStyle = "#ff003c";
       ctx.fillRect(s * 0.13, s * 0.33, s * 0.3, s * 0.2);
       ctx.fillRect(s * 0.57, s * 0.33, s * 0.3, s * 0.2);
       ctx.fillStyle = "#ff8b8b";
@@ -428,7 +458,7 @@ export const SURVIVAL_LOOKS: Record<string, LookDef> = {
 
       const coat = plastic(0xf1f5f9, { side: THREE.DoubleSide });
       const blood = plastic(0x7f1018);
-      const redGlow = glow(0xff1a1a);
+      const redGlow = glow(0xff003c);
       const claireVialGlow = new THREE.MeshStandardMaterial({ color: 0x300008, emissive: 0xff2d55, emissiveIntensity: 2.2 });
       const hair = plastic(0x08080b);
       const blade = plastic(0xe2e8f0, { metalness: 0.88 });
@@ -590,7 +620,7 @@ export const SURVIVAL_LOOKS: Record<string, LookDef> = {
     build(rig) {
       const bone = plastic(0xe5dcc5);
       const feather = plastic(0x78716c);
-      const blood = plastic(0x991b1b);
+      const blood = plastic(0xb00024);
       for (const side of [-1, 1]) {
         const h = box(0.08, 0.48, 0.08, bone, side * 0.24, 0.78, 0);
         h.rotation.z = side * -0.45;

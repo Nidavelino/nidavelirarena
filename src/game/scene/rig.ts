@@ -479,11 +479,13 @@ export class Rig {
         headX = 0.25;
         break;
       case "shoot":
-        ax = -1.5;
-        bx = -1.5;
-        az = -0.25;
-        bz = 0.25;
-        lean = -0.05;
+        // Shared two-handed firearm stance: trigger hand, forward support hand, squared shoulders.
+        ax = -1.42;
+        bx = -1.58;
+        az = -0.34;
+        bz = 0.22;
+        lean = 0.08;
+        headX = -0.08;
         break;
       case "surf":
         twist = 1.25;
