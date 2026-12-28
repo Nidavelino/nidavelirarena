@@ -394,14 +394,14 @@ function leadBullet(dmg: number): AbilityDef {
     name: "Tiro Pesado ZK58",
     description: "Dispara um projétil pesado que causa dano extra e lentidão por 1,8s.",
     icon: "crosshair",
-    cooldown: 4.2,
+    cooldown: 5.2,
     ai: { type: "ranged", range: 25, minRange: 7 },
     cast(world, f) {
       face(world, f, 35);
-      setAnim(f, "shoot", 0.48);
-      f.busy = 0.42;
-      after(world, f, 0.22, () => spawnProjectile(world, f, {
-        kind: "arrow", speed: 34, radius: 0.55, damage: dmg, kb: 5, life: 2,
+      setAnim(f, "shoot", 0.62);
+      f.busy = 0.56;
+      after(world, f, 0.38, () => spawnProjectile(world, f, {
+        kind: "arrow", speed: 21, radius: 0.55, damage: dmg, kb: 5, life: 2,
         color: 0xff3030,
         onHit: (_w, _p, target) => slow(target, 1.8, 0.52),
       }));
@@ -457,17 +457,17 @@ function thanatosShot(dmg: number): AbilityDef {
   return {
     id: "thanatos-shot",
     name: "Thanatos Shot",
-    description: "Trava a mira por 1s e dispara uma bala colossal perfurante.",
+    description: "Trava a mira por 1,35s e dispara uma bala colossal perfurante.",
     icon: "crosshair",
-    cooldown: 8.5,
+    cooldown: 10.0,
     ai: { type: "ranged", range: 38, minRange: 8 },
     cast(world, f) {
       face(world, f, 45);
-      setAnim(f, "shoot", 1.15);
-      f.busy = 1.05;
+      setAnim(f, "shoot", 1.5);
+      f.busy = 1.42;
       emit(world, { type: "burst", x: f.x, y: 1.5, z: f.z, radius: 1.3, color: 0xff1a1a, kind: "ring" });
-      after(world, f, 1, () => spawnProjectile(world, f, {
-        kind: "icespike", speed: 46, radius: 0.9, damage: dmg, kb: 12, life: 2.8,
+      after(world, f, 1.35, () => spawnProjectile(world, f, {
+        kind: "icespike", speed: 34, radius: 0.9, damage: dmg, kb: 12, life: 2.8,
         pierce: true, color: 0xff1a1a,
       }));
     },
@@ -500,13 +500,13 @@ function tacticalHop(dmg: number): AbilityDef {
   };
 }
 
-function shotgunCone(dmg: number, count = 6, spread = 0.48): AbilityDef {
+function shotgunCone(dmg: number, count = 6, spread = 0.48, cooldown = 7.2): AbilityDef {
   return {
     id: "shotgun-cone",
     name: "Disparo de Espingarda",
     description: "Dispara uma nuvem de projéteis em cone a curta distância.",
     icon: "crosshair",
-    cooldown: 5.8,
+    cooldown,
     ai: { type: "ranged", range: 9, minRange: 2 },
     cast(world, f) {
       face(world, f, 16);
@@ -521,7 +521,7 @@ function shotgunCone(dmg: number, count = 6, spread = 0.48): AbilityDef {
       after(world, f, 0.2, () => {
         for (let i = 0; i < count; i++) spawnProjectile(world, f, {
           kind: "arrow", angle: (i - (count - 1) / 2) * (spread / Math.max(1, count - 1)),
-          speed: 23, radius: 0.42, damage: dmg, kb: 3, life: 0.85, color: 0x27272a,
+          speed: 24, radius: 0.42, damage: dmg, kb: 3, life: 0.85, color: 0x27272a,
         });
       });
     },
@@ -530,7 +530,7 @@ function shotgunCone(dmg: number, count = 6, spread = 0.48): AbilityDef {
 
 /** Baba Yaga: espingarda de seis projéteis em cone. */
 function babaShotgun(dmg: number): AbilityDef {
-  const ability = shotgunCone(dmg, 6, 0.52);
+  const ability = shotgunCone(dmg, 6, 0.52, 7.5);
   return { ...ability, id: "baba-shotgun", name: "Baba Shotgun", description: "Dispara seis projéteis de alto dano em cone." };
 }
 
@@ -540,14 +540,14 @@ function bulletRain(dmg: number): AbilityDef {
     name: "Chuva de Balas",
     description: "Varre a frente com uma rajada contínua de metralhadora.",
     icon: "crosshair",
-    cooldown: 8,
+    cooldown: 8.0,
     ai: { type: "ranged", range: 22, minRange: 4 },
     cast(world, f) {
       face(world, f, 30);
-      setAnim(f, "shoot", 1.15);
-      f.busy = 1.1;
-      for (let i = 0; i < 7; i++) after(world, f, i * 0.13, () => spawnProjectile(world, f, {
-        kind: "arrow", angle: (i - 3) * 0.075, speed: 28, radius: 0.34,
+      setAnim(f, "shoot", 1.55);
+      f.busy = 1.42;
+      for (let i = 0; i < 7; i++) after(world, f, i * 0.22, () => spawnProjectile(world, f, {
+        kind: "arrow", angle: (i - 3) * 0.075, speed: 22, radius: 0.34,
         damage: dmg / 2.5, kb: 1.5, life: 1.6, color: 0xff3030,
       }));
     },
@@ -560,20 +560,20 @@ function quadRockets(dmg: number): AbilityDef {
     name: "Salva de Quatro Foguetes",
     description: "Marca quatro pontos no chão e dispara quatro foguetes explosivos.",
     icon: "burst",
-    cooldown: 10,
+    cooldown: 11.0,
     ai: { type: "ranged", range: 24, minRange: 5 },
     cast(world, f) {
       const target = face(world, f, 30);
       if (!target) return;
       const tx = target.x, tz = target.z;
-      setAnim(f, "shoot", 1.05);
-      f.busy = 1;
+      setAnim(f, "shoot", 2.0);
+      f.busy = 1.9;
       for (let i = 0; i < 4; i++) {
         const ox = (i % 2 ? 1 : -1) * (1.5 + (i > 1 ? 1.1 : 0));
         const oz = (i > 1 ? 1 : -1) * 1.8;
         const x = tx + ox, z = tz + oz;
         emit(world, { type: "burst", x, y: 0.15, z, radius: 1.8, color: 0xff3030, kind: "ring" });
-        after(world, f, 0.42 + i * 0.16, () => explode(world, f, f.team, x, z, {
+        after(world, f, 1.35 + i * 0.16, () => explode(world, f, f.team, x, z, {
           radius: 3.1, damage: dmg, kb: 9, kbUp: 4, color: 0xff3030,
         }));
       }
@@ -585,15 +585,15 @@ function fastGrenade(dmg: number): AbilityDef {
   return {
     id: "fast-grenade",
     name: "Granada de Impacto",
-    description: "Lança uma granada que detona após meio segundo.",
+    description: "Lança uma granada que detona após 0,85s.",
     icon: "burst",
-    cooldown: 6.5,
+    cooldown: 8.0,
     ai: { type: "ranged", range: 18, minRange: 3 },
     cast(world, f) {
       face(world, f, 24);
-      setAnim(f, "throw", 0.55);
-      f.busy = 0.52;
-      after(world, f, 0.5, () => {
+      setAnim(f, "throw", 0.92);
+      f.busy = 0.84;
+      after(world, f, 0.85, () => {
         const tx = f.x + Math.sin(f.yaw) * 5;
         const tz = f.z + Math.cos(f.yaw) * 5;
         explode(world, f, f.team, tx, tz, { radius: 3.5, damage: dmg, kb: 8, kbUp: 3, color: 0xff3030 });
@@ -650,7 +650,7 @@ function babaRifle(dmg: number): AbilityDef {
     name: "Rajada de Fuzil",
     description: "Saca o fuzil e dispara seis tiros em sequência.",
     icon: "crosshair",
-    cooldown: 6.5,
+    cooldown: 9.0,
     ai: { type: "ranged", range: 25, minRange: 5 },
     cast(world, f) {
       face(world, f, 34);
@@ -658,10 +658,10 @@ function babaRifle(dmg: number): AbilityDef {
       after(world, f, 1.35, () => {
         if (f.vars["babaWeapon"] === 3) f.vars["babaWeapon"] = 0;
       });
-      setAnim(f, "shoot", 0.9);
-      f.busy = 0.88;
-      for (let i = 0; i < 6; i++) after(world, f, 0.12 + i * 0.11, () => spawnProjectile(world, f, {
-        kind: "arrow", speed: 31, radius: 0.36, damage: dmg / 1.6, kb: 2, life: 1.8, color: 0xff3030,
+      setAnim(f, "shoot", 1.42);
+      f.busy = 1.32;
+      for (let i = 0; i < 6; i++) after(world, f, 0.2 + i * 0.2, () => spawnProjectile(world, f, {
+        kind: "arrow", speed: 28, radius: 0.36, damage: dmg / 1.6, kb: 2, life: 1.8, color: 0xff3030,
       }));
     },
   };
@@ -777,7 +777,7 @@ export function enemyDef(enemy: SurvivalEnemy, power: number, storyId: string, r
     if (slug === "caveirinha-atiradora") skills = [leadBullet(d(10))];
     else if (slug === "zumbi-da-tela-vermelha") skills = [lunge(d(7)), screamShred(d(9))];
     else if (slug === "stalker") skills = [sniper99(d(9)), thanatosShot(d(24)), tacticalHop(0)];
-    else if (slug === "cao-de-guerra") skills = [lunge(d(9)), shotgunCone(d(8), 6, 0.55)];
+    else if (slug === "cao-de-guerra") skills = [lunge(d(9)), shotgunCone(d(8), 6, 0.55, 7.2)];
     else if (slug === "cabeca-de-chumbo") skills = [bulletRain(d(13)), quadRockets(d(12)), slam(d(16), 7.2, 0xff3030), fastGrenade(d(10))];
     else if (enemy.role === "chefe") skills = [babaDash(d(13)), babaShotgun(d(13)), babaCounter(d(20)), babaRifle(d(11)), babaUltimate(d(42))];
   }
