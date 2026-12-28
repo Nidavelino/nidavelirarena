@@ -17,6 +17,48 @@ import { setSettings, useSettings } from "./settings";
 import { getUnlocks, unlock } from "./unlocks";
 
 const TOUCH_LOOK = 1.7;
+const GEADA_MUSIC_VIDEO = "xX7V3ReOI8c";
+
+function GeadaMissionMusic() {
+  const iframeRef = useRef<HTMLIFrameElement>(null);
+  const [muted, setMuted] = useState(false);
+
+  const sendCommand = (func: "mute" | "unMute" | "playVideo") => {
+    iframeRef.current?.contentWindow?.postMessage(
+      JSON.stringify({ event: "command", func, args: [] }),
+      "https://www.youtube.com",
+    );
+  };
+
+  return (
+    <>
+      <iframe
+        ref={iframeRef}
+        title="Música da Operação Geada Vermelha"
+        src={`https://www.youtube.com/embed/${GEADA_MUSIC_VIDEO}?autoplay=1&loop=1&playlist=${GEADA_MUSIC_VIDEO}&enablejsapi=1`}
+        allow="autoplay; encrypted-media"
+        tabIndex={-1}
+        aria-hidden="true"
+        style={{ position: "absolute", width: 1, height: 1, opacity: 0, pointerEvents: "none", border: 0 }}
+      />
+      <button
+        type="button"
+        aria-label={muted ? "Ativar música da Operação Geada Vermelha" : "Silenciar música da Operação Geada Vermelha"}
+        onPointerDown={(event) => event.stopPropagation()}
+        onPointerUp={(event) => event.stopPropagation()}
+        onClick={() => {
+          const nextMuted = !muted;
+          setMuted(nextMuted);
+          sendCommand(nextMuted ? "mute" : "unMute");
+          sendCommand("playVideo");
+        }}
+        className="pointer-events-auto absolute bottom-4 right-4 z-40 border border-white/20 bg-black/75 px-3 py-2 text-xs uppercase tracking-wider text-white shadow-lg backdrop-blur-sm"
+      >
+        {muted ? "♫ Ativar música" : "♫ Música ligada"}
+      </button>
+    </>
+  );
+}
 
 function Match() {
   const sfx = useRef<Sfx | null>(null);
@@ -362,6 +404,7 @@ function Match() {
       }}
     >
       <GameCanvas session={session} layer={layer} touch={touch} onReady={onReady} />
+      {config.survival === "operacao-geada-vermelha" && <GeadaMissionMusic />}
       <div ref={layer} className="pointer-events-none absolute inset-0 overflow-hidden" />
       <Hud
         session={session}
