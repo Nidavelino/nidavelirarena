@@ -58,263 +58,415 @@ export const SURVIVAL_LOOKS: Record<string, LookDef> = {
     rig.handR.add(box(0.24, 0.24, 1.1, plate, 0, 0, 0.55));
   }),
 
-  // --- NORTE: OPERAÇÃO GEADA VERMELHA ---
+  // --- NORTE: OPERAÇÃO GEADA VERMELHA (MILÍCIA MORTA-VIVA — VERSÃO MAX) ---
+
   "surv-caveirinha-atiradora": {
-    scale: 0.86, frame: "balanced", skin: 0xf1f5f9, torso: 0xf8fafc, arms: 0xe5e7eb, legs: 0x1f2937,
-    face() {},
+    scale: 0.88,
+    frame: "balanced",
+    skin: 0xe5e0d5,
+    torso: 0xf1f5f9,
+    arms: 0xf8fafc,
+    legs: 0xe2e8f0,
+    face(ctx, s) {
+      ctx.fillStyle = "#e5e0d5";
+      ctx.fillRect(0, 0, s, s);
+      // Bandagem branca grossa + X vermelho ensanguentado
+      ctx.fillStyle = "#f8fafc";
+      ctx.fillRect(0, 0, s, s * 0.36);
+      ctx.strokeStyle = "#dc2626";
+      ctx.lineWidth = s * 0.09;
+      ctx.beginPath();
+      ctx.moveTo(s * 0.2, s * 0.06);
+      ctx.lineTo(s * 0.8, s * 0.3);
+      ctx.moveTo(s * 0.8, s * 0.06);
+      ctx.lineTo(s * 0.2, s * 0.3);
+      ctx.stroke();
+      // Órbitas fundas + nariz + dentes
+      ctx.fillStyle = "#111111";
+      ctx.fillRect(s * 0.18, s * 0.44, s * 0.22, s * 0.22);
+      ctx.fillRect(s * 0.6, s * 0.44, s * 0.22, s * 0.22);
+      ctx.fillRect(s * 0.45, s * 0.66, s * 0.1, s * 0.1);
+      ctx.fillRect(s * 0.26, s * 0.82, s * 0.48, s * 0.09);
+    },
     build(rig) {
-      const white = plastic(0xf8fafc), cloth = plastic(0xe5e7eb), black = plastic(0x171717), red = plastic(0xff1a1a), steel = plastic(0x27272a);
-      rig.body.add(box(1.02, 0.62, 0.62, white, 0, 1.95, 0), box(1.12, 0.22, 0.58, cloth, 0, 1.55, 0.02));
-      rig.body.add(box(0.38, 0.46, 0.48, white, -0.34, 1.3, 0), box(0.38, 0.46, 0.48, white, 0.34, 1.3, 0));
-      const skull = new THREE.Group();
-      skull.position.set(0, 2.55, 0.02);
-      skull.add(box(0.58, 0.58, 0.5, white), box(0.46, 0.18, 0.12, cloth, 0, 0.27, 0.28));
-      skull.add(box(0.14, 0.14, 0.05, black, -0.15, 0.02, 0.27), box(0.14, 0.14, 0.05, black, 0.15, 0.02, 0.27));
-      skull.add(box(0.12, 0.12, 0.05, black, 0, -0.16, 0.28));
-      skull.add(box(0.62, 0.09, 0.08, red, 0, 0.22, 0.32), box(0.08, 0.34, 0.08, red, 0, 0.22, 0.32));
-      // Bandagens em camadas e mandíbula exposta, como na referência.
-      skull.add(box(0.48, 0.18, 0.16, white, 0, -0.24, 0.25));
-      skull.add(box(0.4, 0.1, 0.08, black, 0, -0.28, 0.34));
-      for (let i = 0; i < 5; i++) skull.add(box(0.045, 0.1, 0.06, white, -0.16 + i * 0.08, -0.23, 0.4));
-      for (const side of [-1, 1]) {
-        const wrap = box(0.1, 0.56, 0.48, cloth, side * 0.29, 0.04, -0.02);
-        wrap.rotation.z = side * -0.12;
-        skull.add(wrap);
-      }
-      skull.add(box(0.58, 0.12, 0.52, white, 0, 0.34, -0.02));
-      rig.root.add(skull);
-      const rifle = new THREE.Group();
-      rifle.add(box(0.16, 0.18, 1.3, steel, 0, 0, 0.42), box(0.08, 0.08, 0.85, black, 0, 0.02, 1.25), box(0.24, 0.2, 0.35, black, 0, 0, -0.32));
-      rifle.add(box(0.08, 0.08, 0.95, red, -0.18, 0.08, 0.25));
-      rig.handR.add(rifle);
-      const tube = box(0.08, 0.08, 0.78, red, -0.24, 0.45, 0.02);
-      tube.rotation.x = -0.45;
-      rig.body.add(tube);
-      // Calça larga e bandoleiras de munição.
-      rig.body.add(box(0.22, 0.7, 0.5, white, -0.3, 0.55, 0), box(0.22, 0.7, 0.5, white, 0.3, 0.55, 0));
-      rig.body.add(box(0.08, 0.65, 0.05, red, -0.46, 1.68, 0.31));
+      const white = plastic(0xf1f5f9);
+      const vest = plastic(0x27272a);
+      const gun = plastic(0x18181b, { metalness: 0.72 });
+      const tube = glow(0xef4444);
+      const blood = plastic(0x991b1b);
+
+      // Bandagem 3D envolta na cabeça (não sai sozinha ao morrer)
+      rig.head.add(
+        box(0.56, 0.2, 0.56, white, 0, 0.46, 0),
+        box(0.08, 0.08, 0.14, blood, 0.22, 0.42, 0.26), // nó/sangue
+      );
+
+      // Jaqueta puffer bem estufada + colete tático + gola alta
+      rig.body.add(
+        box(0.92, 0.74, 0.52, vest, 0, 1.62, 0.02),
+        box(1.06, 0.58, 0.38, white, 0, 1.64, -0.06),
+        box(0.76, 0.18, 0.48, white, 0, 2.02, -0.04), // gola alta
+        box(0.2, 0.52, 0.08, white, 0, 1.12, 0.27), // faixa do cinto
+      );
+
+      // Tubo vermelho de sangue ligando o crânio ao fuzil
+      const cable = box(0.08, 0.76, 0.08, tube, 0.38, 1.96, 0.08);
+      cable.rotation.z = -0.3;
+      rig.body.add(cable);
+
+      // Fuzil ZK58 exagerado com carregador curvo + cano longo
+      const mag = box(0.08, 0.34, 0.14, gun, 0, -0.2, 0.62);
+      mag.rotation.x = 0.3;
+      rig.handR.add(
+        box(0.1, 0.18, 1.52, gun, 0, 0, 0.56),
+        box(0.06, 0.1, 0.36, gun, 0, -0.02, -0.1),
+        box(0.07, 0.07, 0.42, gun, 0, 0.02, 1.38), // cano/quebra-chama
+        mag,
+      );
+
+      return (f) => {
+        rig.root.visible = !f.dead;
+      };
     },
   },
+
   "surv-zumbi-da-tela-vermelha": {
-    scale: 0.96, frame: "strong", skin: 0xf8fafc, torso: 0xf1f5f9, arms: 0xe5e7eb, legs: 0x27272a,
-    face() {},
+    scale: 0.96,
+    frame: "balanced",
+    skin: 0xd6cfc2,
+    torso: 0xf8fafc,
+    arms: 0xf1f5f9,
+    legs: 0xe2e8f0,
+    face(ctx, s) {
+      ctx.fillStyle = "#f1f5f9";
+      ctx.fillRect(0, 0, s, s);
+      // Tela LED vermelha enorme com 2 pontos brancos
+      ctx.fillStyle = "#ff1a1a";
+      ctx.fillRect(s * 0.06, s * 0.18, s * 0.88, s * 0.38);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(s * 0.22, s * 0.32, s * 0.1, s * 0.1);
+      ctx.fillRect(s * 0.68, s * 0.32, s * 0.1, s * 0.1);
+      // Boca escancarada + dentes + sangue escorrendo
+      ctx.fillStyle = "#2e0d0d";
+      ctx.fillRect(s * 0.14, s * 0.62, s * 0.72, s * 0.28);
+      ctx.fillStyle = "#e5e0d5";
+      ctx.fillRect(s * 0.18, s * 0.62, s * 0.64, s * 0.07);
+      ctx.fillRect(s * 0.18, s * 0.83, s * 0.64, s * 0.07);
+    },
     build(rig) {
-      const white = plastic(0xf8fafc), dark = plastic(0x18181b), blood = plastic(0x991b1b), red = glow(0xff1a1a), steel = plastic(0x292524);
-      rig.body.add(box(1.0, 0.72, 0.62, white, 0, 1.65, 0), box(0.88, 0.1, 0.04, blood, 0, 1.82, 0.34));
-      const head = new THREE.Group();
-      head.position.set(0, 2.55, 0.04);
-      head.add(box(0.68, 0.6, 0.56, white), box(0.76, 0.42, 0.1, red, 0, 0.03, 0.31));
-      head.add(box(0.76, 0.09, 0.12, dark, 0, 0.29, 0.29), box(0.76, 0.08, 0.12, dark, 0, -0.22, 0.29));
-      head.add(box(0.66, 0.035, 0.025, glow(0xff8a8a), 0, 0.12, 0.37));
-      head.add(box(0.07, 0.07, 0.03, plastic(0xffffff), -0.23, 0.04, 0.38), box(0.07, 0.07, 0.03, plastic(0xffffff), 0.23, 0.04, 0.38));
-      head.add(box(0.78, 0.12, 0.5, white, 0, 0.34, -0.02)); // topo do capacete
-      // Boca monstruosa aberta, fileiras de dentes serrilhados.
-      head.add(box(0.5, 0.3, 0.18, dark, 0, -0.38, 0.28));
-      for (let i = 0; i < 5; i++) {
-        head.add(box(0.07, 0.14, 0.08, white, -0.2 + i * 0.1, -0.31, 0.39));
-        head.add(box(0.07, 0.12, 0.08, white, -0.2 + i * 0.1, -0.46, 0.39));
-      }
-      rig.root.add(head);
-      const hammer = new THREE.Group();
-      hammer.add(box(0.13, 0.13, 1.25, steel, 0, 0, 0.45), box(0.72, 0.42, 0.42, dark, 0, 0, 1.12));
-      hammer.add(box(0.66, 0.08, 0.44, blood, 0, 0.22, 1.12));
-      rig.handR.add(hammer);
-      rig.body.add(box(0.14, 0.38, 0.08, blood, -0.38, 1.38, 0.34), box(0.2, 0.24, 0.08, blood, 0.25, 1.15, 0.34));
-      return (_f, time) => { red.emissiveIntensity = 1.3 + Math.max(0, Math.sin(time * 13)) * 3.8; };
+      const helmet = plastic(0xf8fafc);
+      const visor = glow(0xff1a1a);
+      const blood = plastic(0x991b1b);
+      const wood = plastic(0x5c4033);
+      const steel = plastic(0x64748b, { metalness: 0.75 });
+
+      // Capacete tático pesado + tela LED saltada para frente
+      const screen = box(0.62, 0.26, 0.1, visor, 0, 0.36, 0.29);
+      rig.head.add(
+        box(0.64, 0.24, 0.6, helmet, 0, 0.56, 0),
+        box(0.14, 0.22, 0.22, helmet, -0.34, 0.36, 0), // fone E
+        box(0.14, 0.22, 0.22, helmet, 0.34, 0.36, 0), // fone D
+        screen,
+      );
+
+      // Tiras no peito + tubos vermelhos + barra ensanguentada
+      rig.body.add(
+        box(0.07, 0.52, 0.07, visor, -0.38, 2.02, 0.12),
+        box(0.07, 0.52, 0.07, visor, 0.38, 2.02, 0.12),
+        box(0.84, 0.24, 0.5, blood, 0, 0.18, 0),
+      );
+
+      // Martelo pesado e manchado de sangue
+      rig.handR.add(
+        box(0.08, 0.08, 1.25, wood, 0, 0, 0.44),
+        box(0.42, 0.22, 0.22, steel, 0, 0, 1.0),
+        box(0.44, 0.12, 0.16, blood, 0, 0.06, 1.04),
+      );
+
+      return (f, time) => {
+        rig.root.visible = !f.dead;
+        // Tela pisca mais forte quando está em investida ou gritando
+        const alert = f.anim.name === "dash" || f.anim.name === "cast";
+        const pulse = alert ? 1.08 + Math.sin(time * 24) * 0.1 : 1;
+        screen.scale.set(pulse, pulse, 1);
+      };
     },
   },
+
   "surv-stalker": {
-    scale: 0.94, frame: "slender", skin: 0xf8fafc, torso: 0xe5e7eb, arms: 0xd1d5db, legs: 0x1f2937,
-    face() {},
+    scale: 0.92,
+    frame: "slender",
+    skin: 0xf1f5f9,
+    torso: 0xf8fafc,
+    arms: 0xe2e8f0,
+    legs: 0x0b0b0e,
+    face(ctx, s) {
+      ctx.fillStyle = "#f1f5f9";
+      ctx.fillRect(0, 0, s, s);
+      // Máscara de gás + lentes vermelhas gigantes
+      ctx.fillStyle = "#111111";
+      ctx.fillRect(s * 0.12, s * 0.22, s * 0.32, s * 0.34);
+      ctx.fillRect(s * 0.56, s * 0.22, s * 0.32, s * 0.34);
+      ctx.fillStyle = "#ff1a1a";
+      ctx.fillRect(s * 0.16, s * 0.26, s * 0.24, s * 0.26);
+      ctx.fillRect(s * 0.6, s * 0.26, s * 0.24, s * 0.26);
+      ctx.fillStyle = "#27272a";
+      ctx.fillRect(s * 0.34, s * 0.62, s * 0.32, s * 0.28);
+    },
     build(rig) {
-      // Silhueta própria agachada: a pose não depende dos pivôs humanos do Rig.
-      rig.body.visible = false;
-      const white = plastic(0xf8fafc), pale = plastic(0xe5e7eb), dark = plastic(0x111318);
-      const red = glow(0xff1717), steel = plastic(0x27272a, { metalness: 0.6 });
-      const stalker = new THREE.Group();
-      stalker.position.y = -0.02;
-      const torso = new THREE.Group();
-      torso.position.set(0, 1.22, -0.04);
-      torso.rotation.x = -0.2;
-      torso.add(box(0.82, 0.62, 0.58, white), box(0.88, 0.16, 0.62, pale, 0, 0.24, 0));
-      stalker.add(torso);
-      // Coxas dobradas e canelas recuadas, mantendo o centro de gravidade baixo.
-      for (const side of [-1, 1]) {
-        const thigh = box(0.3, 0.58, 0.48, dark, side * 0.28, 0.68, 0.24);
-        thigh.rotation.x = -0.78;
-        const shin = box(0.24, 0.56, 0.28, white, side * 0.29, 0.32, -0.22);
-        shin.rotation.x = 0.5;
-        const boot = box(0.3, 0.18, 0.52, dark, side * 0.29, 0.12, 0.08);
-        stalker.add(thigh, shin, boot);
-      }
-      // Ombros e braços baixos apoiados na arma.
-      for (const side of [-1, 1]) {
-        const shoulder = box(0.3, 0.32, 0.36, white, side * 0.58, 1.48, 0.12);
-        const forearm = box(0.22, 0.58, 0.24, pale, side * 0.48, 1.02, 0.48);
-        forearm.rotation.x = -0.55;
-        stalker.add(shoulder, forearm);
-      }
-      // Máscara de gás com lentes circulares vermelhas e respirador central.
-      const mask = new THREE.Group();
-      mask.position.set(0, 1.94, 0.34);
-      mask.add(box(0.58, 0.48, 0.42, white));
-      for (const side of [-1, 1]) {
-        const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.115, 0.075, 12), red);
-        lens.rotation.x = Math.PI / 2;
-        lens.position.set(side * 0.17, 0.06, 0.24);
-        mask.add(lens, box(0.2, 0.06, 0.08, dark, side * 0.17, 0.2, 0.22));
-      }
-      mask.add(box(0.16, 0.2, 0.18, dark, 0, -0.16, 0.25));
-      stalker.add(mask);
-      // Mochila alta e tubo vermelho conectado ao respirador.
-      const pack = box(0.78, 0.8, 0.38, white, 0, 1.35, -0.48);
-      pack.add(box(0.58, 0.12, 0.08, pale, 0, 0.22, -0.22));
-      stalker.add(pack);
-      const tubeA = box(0.09, 0.09, 0.42, red, 0.28, 1.62, 0.15);
-      tubeA.rotation.z = -0.65;
-      const tubeB = box(0.09, 0.09, 0.42, red, 0.12, 1.42, 0.34);
-      tubeB.rotation.x = -0.5;
-      stalker.add(tubeA, tubeB);
-      // Rifle de precisão colossal, deliberadamente maior que o tronco.
-      const sniper = new THREE.Group();
-      sniper.position.set(-0.12, 0.92, 0.66);
-      sniper.rotation.x = -0.06;
-      sniper.add(box(0.2, 0.22, 2.7, steel, 0, 0, 0.72));
-      sniper.add(box(0.1, 0.1, 1.6, dark, 0, 0.02, 2.1));
-      sniper.add(box(0.48, 0.34, 0.62, dark, 0, 0, -0.55));
-      sniper.add(box(0.28, 0.18, 0.44, white, 0, 0.22, 0.42));
-      sniper.add(box(0.08, 0.34, 0.1, red, 0, 0.22, 0.42));
-      stalker.add(sniper);
-      rig.root.add(stalker);
-      return (_f, time) => {
-        stalker.position.y = -0.02 + Math.sin(time * 2.4) * 0.018;
-        mask.rotation.y = Math.sin(time * 0.8) * 0.035;
-        red.emissiveIntensity = 1.7 + Math.max(0, Math.sin(time * 5)) * 1.5;
+      const white = plastic(0xf1f5f9);
+      const gun = plastic(0x18181b, { metalness: 0.78 });
+      const red = glow(0xff1a1a);
+
+      // Mochila tática grande + rolo de lona em cima + cruz vermelha
+      rig.body.add(
+        box(0.76, 0.82, 0.42, white, 0, 1.72, -0.36),
+        box(0.78, 0.22, 0.26, plastic(0xd1d5db), 0, 2.24, -0.34), // rolo
+        box(0.22, 0.06, 0.04, red, 0, 1.78, -0.58),
+        box(0.06, 0.22, 0.04, red, 0, 1.78, -0.58),
+      );
+      // Tubo vermelho da máscara + antena no capacete
+      rig.body.add(box(0.1, 0.68, 0.1, red, 0, 1.88, 0.28));
+      rig.head.add(box(0.06, 0.36, 0.06, plastic(0x64748b), 0.28, 0.64, -0.08));
+
+      // Sniper colossal + mira laser vermelha
+      const laser = box(0.03, 0.03, 18, red, 0, 0.04, 10.6);
+      laser.visible = false;
+      rig.handR.add(
+        box(0.12, 0.2, 2.85, gun, 0, 0, 1.15), // cano absurdo
+        box(0.1, 0.12, 0.78, gun, 0, 0.16, 0.72), // luneta grande
+        box(0.06, 0.38, 0.06, gun, -0.08, -0.2, 1.65),
+        box(0.06, 0.38, 0.06, gun, 0.08, -0.2, 1.65),
+        laser,
+      );
+
+      return (f) => {
+        rig.root.visible = !f.dead;
+        // Mostra o laser vermelho enquanto mira o Tiro Thanatos
+        laser.visible = f.anim.name === "shoot" && f.busy > 0.6;
       };
     },
   },
+
   "surv-cao-de-guerra": {
-    scale: 1.12, frame: "strong", skin: 0xe5e7eb, torso: 0xf8fafc, arms: 0xe5e7eb, legs: 0xf1f5f9,
+    scale: 1.12,
+    frame: "balanced",
+    skin: 0xf8fafc,
+    torso: 0xf1f5f9,
+    arms: 0x18181b,
+    legs: 0x0b0b0e,
     face() {},
     build(rig) {
-      rig.body.visible = false; rig.head.visible = false;
-      const white = plastic(0xf8fafc), bone = plastic(0xe5e7eb), dark = plastic(0x171717), red = plastic(0xff1a1a), steel = plastic(0x27272a);
-      const dog = new THREE.Group();
-      dog.add(box(0.95, 0.72, 1.65, white, 0, 0.9, -0.12), box(0.76, 0.58, 0.8, bone, 0, 1.38, 0.72));
+      // Cão monstruoso quadrúpede (sem rig humana) + soldado caveira montado
+      rig.body.visible = false;
+      rig.head.visible = false;
+
+      const group = new THREE.Group();
+      const white = plastic(0xf1f5f9);
+      const fur = plastic(0xcbd5e1);
+      const bone = plastic(0xe5e0d5);
+      const dark = plastic(0x18181b, { metalness: 0.7 });
+      const blood = plastic(0x991b1b);
+      const redGlow = glow(0xff1a1a);
+
+      // Tronco musculoso + juba peluda branca + listras de sangue
+      group.add(
+        box(0.86, 0.72, 1.62, white, 0, 0.82, 0),
+        box(1.04, 0.78, 0.74, fur, 0, 0.92, 0.44),
+        box(0.9, 0.24, 0.62, blood, 0, 0.68, 0.14),
+      );
+      // Cabeça: crânio de fera alongado + língua vermelha enorme
       const skull = new THREE.Group();
-      skull.position.set(0, 1.62, 1.05);
-      skull.add(box(0.68, 0.58, 0.72, bone), box(0.18, 0.18, 0.08, dark, -0.19, 0.05, 0.38), box(0.18, 0.18, 0.08, dark, 0.19, 0.05, 0.38));
-      skull.add(box(0.42, 0.18, 0.34, red, 0, -0.24, 0.38));
-      skull.add(box(0.12, 0.1, 0.78, red, 0, -0.52, 1.0));
-      dog.add(skull);
-      const legs: THREE.Group[] = [];
-      for (const x of [-0.38, 0.38]) for (const z of [-0.62, 0.62]) {
-        const leg = new THREE.Group(); leg.position.set(x, 0.68, z);
-        leg.add(box(0.22, 0.68, 0.24, white, 0, -0.28, 0), box(0.3, 0.16, 0.42, dark, 0, -0.62, 0.12));
-        dog.add(leg); legs.push(leg);
+      skull.position.set(0, 0.92, 1.04);
+      skull.add(
+        box(0.52, 0.42, 0.76, bone, 0, 0, 0),
+        box(0.16, 0.14, 0.16, dark, -0.15, 0.05, 0.22),
+        box(0.16, 0.14, 0.16, dark, 0.15, 0.05, 0.22),
+        box(0.18, 0.08, 0.76, redGlow, 0, -0.24, 0.4), // língua gigante
+      );
+      group.add(skull);
+
+      // Cauda
+      const tail = box(0.18, 0.18, 0.66, white, 0, 0.98, -1.0);
+      tail.rotation.x = 0.28;
+      group.add(tail);
+
+      // 4 patas fortes
+      const legs: THREE.Mesh[] = [];
+      for (const [x, z] of [
+        [-0.34, 0.56],
+        [0.34, 0.56],
+        [-0.34, -0.56],
+        [0.34, -0.56],
+      ] as [number, number][]) {
+        const leg = box(0.24, 0.6, 0.24, white, x, 0.3, z);
+        group.add(leg);
+        legs.push(leg);
       }
+
+      // Soldado caveira montado com óculos vermelhos e escopeta preta
       const rider = new THREE.Group();
-      rider.position.set(0, 1.35, -0.2);
-      rider.add(box(0.52, 0.65, 0.38, dark, 0, 0.1, 0), box(0.42, 0.4, 0.38, bone, 0, 0.58, 0.02));
-      rider.add(box(0.14, 0.12, 0.05, red, -0.12, 0.62, 0.22), box(0.14, 0.12, 0.05, red, 0.12, 0.62, 0.22));
-      rider.add(box(0.46, 0.12, 0.1, bone, 0, 0.34, 0.22));
-      for (let rib = 0; rib < 3; rib++) {
-        rider.add(box(0.5, 0.055, 0.08, bone, 0, 0.18 - rib * 0.12, 0.22));
-      }
-      const shotgun = new THREE.Group();
-      shotgun.add(box(0.16, 0.16, 1.2, steel, 0, 0, 0.4), box(0.1, 0.1, 0.8, dark, 0, 0.03, 1.15));
-      rider.add(shotgun); dog.add(rider); rig.root.add(dog);
+      rider.position.set(0, 1.46, -0.02);
+      rider.add(
+        box(0.64, 0.58, 0.78, white, 0, 0, 0),
+        box(0.42, 0.4, 0.4, bone, 0, 0.46, 0.24),
+        box(0.46, 0.2, 0.44, fur, 0, 0.64, 0.22),
+        box(0.4, 0.14, 0.1, redGlow, 0, 0.48, 0.46),
+        box(0.16, 0.16, 1.32, dark, 0.38, 0.08, 0.64),
+      );
+      group.add(rider);
+
+      rig.root.add(group);
+
       return (f, time) => {
-        const gait = Math.sin(time * 11) * Math.min(1, f.speedNow / 4) * 0.48;
-        legs.forEach((leg, i) => { leg.rotation.x = (i % 2 ? -1 : 1) * gait; });
-        dog.rotation.z = Math.sin(time * 4) * 0.025;
+        rig.root.visible = !f.dead;
+        group.visible = !f.dead;
+        const run = Math.min(1, f.speedNow / 5);
+        const phase = time * 13;
+        if (legs[0]) legs[0].rotation.x = Math.sin(phase) * 0.65 * run;
+        if (legs[3]) legs[3].rotation.x = Math.sin(phase) * 0.65 * run;
+        if (legs[1]) legs[1].rotation.x = -Math.sin(phase) * 0.65 * run;
+        if (legs[2]) legs[2].rotation.x = -Math.sin(phase) * 0.65 * run;
+        tail.rotation.y = Math.sin(time * 9) * 0.25;
+        skull.rotation.x = f.anim.name === "dash" ? -0.22 : 0;
       };
     },
   },
+
   "surv-cabeca-de-chumbo": {
-    scale: 1.38, frame: "strong", skin: 0xf8fafc, torso: 0xe5e7eb, arms: 0xd1d5db, legs: 0x27272a,
-    face() {},
+    scale: 1.5,
+    frame: "strong",
+    skin: 0xd6cfc2,
+    torso: 0xe2e8f0,
+    arms: 0xcbd5e1,
+    legs: 0x18181b,
+    face(ctx, s) {
+      ctx.fillStyle = "#d6cfc2";
+      ctx.fillRect(0, 0, s, s);
+      ctx.fillStyle = "#111111";
+      ctx.fillRect(s * 0.16, s * 0.26, s * 0.26, s * 0.22);
+      ctx.fillRect(s * 0.58, s * 0.26, s * 0.26, s * 0.22);
+      ctx.fillStyle = "#ff1a1a";
+      ctx.fillRect(s * 0.25, s * 0.33, s * 0.09, s * 0.09);
+      ctx.fillRect(s * 0.67, s * 0.33, s * 0.09, s * 0.09);
+      ctx.fillStyle = "#111111";
+      ctx.fillRect(s * 0.2, s * 0.58, s * 0.6, s * 0.26);
+      ctx.fillStyle = "#f8fafc";
+      ctx.fillRect(s * 0.24, s * 0.6, s * 0.52, s * 0.08);
+      ctx.fillRect(s * 0.24, s * 0.74, s * 0.52, s * 0.08);
+    },
     build(rig) {
-      rig.body.visible = false; rig.head.visible = false;
-      const white = plastic(0xf8fafc), plate = plastic(0xe5e7eb), dark = plastic(0x171717), red = glow(0xff1a1a), steel = plastic(0x374151, { metalness: 0.55 });
-      const jug = new THREE.Group();
-      jug.add(box(1.65, 1.25, 0.82, white, 0, 1.55, 0), box(1.85, 0.42, 0.92, plate, 0, 2.05, 0.02));
-      jug.add(box(0.72, 0.65, 0.58, white, 0, 2.55, 0.08));
-      jug.add(box(0.14, 0.13, 0.06, red, -0.18, 2.6, 0.39), box(0.14, 0.13, 0.06, red, 0.18, 2.6, 0.39));
-      // Ombreiras e placas modulares sobre braços largos.
-      for (const side of [-1, 1]) {
-        jug.add(box(0.62, 0.58, 0.72, white, side * 1.0, 2.05, 0), box(0.42, 0.85, 0.48, plate, side * 0.66, 1.18, 0));
-        jug.add(box(0.16, 0.9, 0.12, dark, side * 0.72, 1.2, 0.3));
-      }
-      // Lançador de quatro foguetes quadrados no ombro esquerdo.
-      const pod = new THREE.Group(); pod.position.set(-1.12, 2.52, -0.05);
-      pod.add(box(0.72, 0.68, 0.9, steel));
-      for (const x of [-0.2, 0.2]) for (const y of [-0.18, 0.18]) pod.add(box(0.16, 0.16, 0.08, red, x, y, 0.48));
-      jug.add(pod);
-      // Placas modulares extras, rebites e caixas de munição no peitoral.
-      for (const side of [-1, 1]) {
-        jug.add(box(0.34, 0.28, 0.12, plate, side * 0.48, 1.72, 0.47));
-        jug.add(box(0.12, 0.34, 0.08, dark, side * 0.82, 1.72, 0.34));
-      }
-      jug.add(box(0.52, 0.18, 0.16, steel, 0, 1.28, 0.49));
-      // Metralhadora pesada e armas reservas nas costas.
-      const mg = new THREE.Group(); mg.add(box(0.24, 0.25, 1.55, steel, 0, 0, 0.55), box(0.1, 0.1, 1.0, dark, 0, 0.02, 1.35));
-      jug.add(mg);
-      jug.add(box(0.12, 0.12, 1.35, steel, -0.48, 1.85, -0.62), box(0.12, 0.12, 1.35, steel, 0.48, 1.85, -0.62));
-      // Crânio risonho com dentes quadrados.
-      jug.add(box(0.64, 0.52, 0.52, white, 0, 2.58, 0.35), box(0.5, 0.2, 0.12, dark, 0, 2.42, 0.64));
-      for (let i = 0; i < 5; i++) jug.add(box(0.07, 0.12, 0.06, white, -0.2 + i * 0.1, 2.42, 0.72));
-      jug.add(box(0.13, 0.12, 0.06, red, -0.17, 2.65, 0.64), box(0.13, 0.12, 0.06, red, 0.17, 2.65, 0.64));
-      rig.root.add(jug);
-      return (_f, time) => { red.emissiveIntensity = 1.2 + Math.max(0, Math.sin(time * 4)) * 2.2; };
+      const gun = plastic(0x27272a, { metalness: 0.78 });
+      const armor = plastic(0x94a3b8, { metalness: 0.55 });
+      const white = plastic(0xf1f5f9);
+      const red = glow(0xff1a1a);
+
+      // Ombreiras gigantes + gola blindada
+      rig.body.add(
+        box(0.54, 0.42, 0.68, white, -0.78, 2.18, 0),
+        box(0.54, 0.42, 0.68, white, 0.78, 2.18, 0),
+        box(0.92, 0.26, 0.62, white, 0, 2.38, 0.04),
+      );
+
+      // Lança-mísseis quádruplo gigante no ombro direito
+      const pod = new THREE.Group();
+      pod.position.set(0.72, 2.58, 0.12);
+      pod.add(
+        box(0.74, 0.74, 1.65, armor, 0, 0, 0),
+        box(0.22, 0.22, 0.06, red, -0.18, 0.18, 0.83),
+        box(0.22, 0.22, 0.06, red, 0.18, 0.18, 0.83),
+        box(0.22, 0.22, 0.06, red, -0.18, -0.18, 0.83),
+        box(0.22, 0.22, 0.06, red, 0.18, -0.18, 0.83),
+      );
+      rig.body.add(pod);
+
+      // Metralhadora pesada com caixa de munição enorme
+      rig.handR.add(
+        box(0.28, 0.3, 1.92, gun, 0, 0, 0.68),
+        box(0.28, 0.28, 0.34, plastic(0x3f4a3c), -0.22, -0.14, 0.46),
+      );
+
+      // Arsenal exagerado espetado nas costas
+      const r1 = box(0.12, 1.32, 0.12, gun, -0.46, 2.32, -0.36);
+      r1.rotation.z = 0.38;
+      const r2 = box(0.12, 1.2, 0.12, gun, -0.12, 2.38, -0.4);
+      r2.rotation.z = 0.12;
+      const r3 = box(0.12, 1.08, 0.12, gun, 0.42, 1.72, -0.38);
+      r3.rotation.z = -0.62;
+      rig.body.add(r1, r2, r3);
+
+      return (f) => {
+        rig.root.visible = !f.dead;
+      };
     },
   },
+
   "surv-chefe-operacao-geada-vermelha": {
-    scale: 1.55, frame: "slender", skin: 0x171717, torso: 0xf8fafc, arms: 0xf1f5f9, legs: 0x171717,
-    face() {},
+    scale: 1.35,
+    frame: "balanced",
+    skin: 0x050507,
+    torso: 0xf8fafc,
+    arms: 0xf1f5f9,
+    legs: 0x18181b,
+    face(ctx, s) {
+      // Rosto em sombra absoluta com 2 olhos vermelho-fogo
+      ctx.fillStyle = "#050507";
+      ctx.fillRect(0, 0, s, s);
+      ctx.fillStyle = "#ff1a1a";
+      ctx.fillRect(s * 0.18, s * 0.36, s * 0.24, s * 0.16);
+      ctx.fillRect(s * 0.58, s * 0.36, s * 0.24, s * 0.16);
+    },
     build(rig) {
-      rig.body.visible = false; rig.head.visible = false;
-      const black = plastic(0x09090b), white = plastic(0xf8fafc), red = glow(0xff1010), steel = plastic(0x171717, { metalness: 0.5 });
-      const baba = new THREE.Group();
-      baba.add(box(0.72, 1.25, 0.52, black, 0, 1.55, 0), box(1.08, 1.48, 0.12, white, 0, 1.55, -0.32));
-      // Sobretudo branco rasgado e tiras pendentes.
-      for (const side of [-1, 1]) {
-        baba.add(box(0.38, 1.3, 0.1, white, side * 0.48, 1.45, -0.26));
-        baba.add(box(0.16, 0.62, 0.08, white, side * 0.56, 0.55, -0.28));
-      }
-      // Runas em X brilhante nas costas.
-      const runeA = box(0.12, 1.35, 0.08, red, 0, 1.62, -0.405);
-      const runeB = box(0.12, 1.35, 0.08, red, 0, 1.62, -0.41);
-      runeA.rotation.z = Math.PI / 4; runeB.rotation.z = -Math.PI / 4;
-      baba.add(runeA, runeB);
-      const head = new THREE.Group(); head.position.set(0, 2.55, 0.03);
-      head.add(box(0.5, 0.62, 0.48, black), box(0.14, 0.08, 0.05, red, -0.14, 0.04, 0.25), box(0.14, 0.08, 0.05, red, 0.14, 0.04, 0.25));
-      // Cabelos negros desgrenhados em mechas retangulares.
-      for (let i = 0; i < 7; i++) {
-        const lock = box(0.12, 0.9 + (i % 3) * 0.18, 0.14, black, (i - 3) * 0.12, 0.08, -0.28);
-        lock.rotation.z = (i - 3) * 0.12; head.add(lock);
-      }
-      baba.add(head);
-      const machete = new THREE.Group(); machete.add(box(0.08, 0.1, 1.15, steel, 0, 0, 0.5), box(0.12, 0.08, 0.72, white, 0, 0.02, 1.1));
-      const shotgun = new THREE.Group(); shotgun.add(box(0.18, 0.18, 1.3, steel, 0, 0, 0.45), box(0.12, 0.12, 0.9, black, 0, 0, 1.35), box(0.18, 0.18, 0.22, red, 0, 0.03, -0.3));
-      const rifle = new THREE.Group(); rifle.add(box(0.16, 0.16, 1.7, steel, 0, 0, 0.55), box(0.08, 0.08, 1.2, black, 0, 0.02, 1.55));
-      // Barras rasgadas do sobretudo e costuras vermelhas nas mangas.
-      for (const side of [-1, 1]) {
-        const torn = box(0.22, 0.72, 0.08, white, side * 0.38, 0.42, -0.2);
-        torn.rotation.z = side * 0.12;
-        baba.add(torn);
-        baba.add(box(0.07, 0.48, 0.07, red, side * 0.62, 1.22, 0.12));
-      }
-      baba.add(machete, shotgun, rifle);
-      rig.root.add(baba);
+      const coat = plastic(0xf1f5f9, { side: THREE.DoubleSide });
+      const blood = plastic(0x991b1b);
+      const redGlow = glow(0xff1a1a);
+      const hair = plastic(0x0b0b0e);
+      const blade = plastic(0xe2e8f0, { metalness: 0.88 });
+      const gun = plastic(0x18181b, { metalness: 0.78 });
+
+      // Cabelo preto volumoso e desgrenhado
+      rig.head.add(box(0.64, 0.36, 0.6, hair, 0, 0.56, -0.04), box(0.58, 0.52, 0.22, hair, 0, 0.18, -0.3));
+
+      // Sobretudo branco longo manchado de sangue
+      rig.body.add(
+        box(1.02, 1.28, 0.56, coat, 0, 0.88, -0.04),
+        box(0.36, 0.28, 0.58, blood, -0.28, 0.44, -0.04),
+        box(0.28, 0.22, 0.58, blood, 0.3, 0.74, -0.04),
+        box(0.24, 0.2, 0.58, blood, 0.08, 0.32, -0.04),
+      );
+
+      // Runa X vermelha gigante brilhando nas costas
+      const x1 = box(0.13, 1.22, 0.07, redGlow, 0, 1.72, -0.34);
+      x1.rotation.z = 0.72;
+      const x2 = box(0.13, 1.22, 0.07, redGlow, 0, 1.72, -0.34);
+      x2.rotation.z = -0.72;
+      rig.body.add(x1, x2);
+
+      // Óculos/olhos brilhantes que crescem e pulsam na Ultimate
+      const goggles = box(0.58, 0.15, 0.09, redGlow, 0, 0.42, 0.29);
+      rig.head.add(goggles);
+
+      // Mão esquerda ensanguentada levantando o cartucho vermelho
+      rig.handL.add(box(0.22, 0.22, 0.22, blood, 0, 0, 0.08), box(0.1, 0.26, 0.1, redGlow, 0, 0.2, 0.14));
+
+      // Troca de arma em tempo real: facão (0), escopeta (1), fuzil (2)
+      const machete = box(0.09, 0.28, 1.52, blade, 0, 0, 0.58);
+      const shotgun = box(0.2, 0.26, 1.48, gun, 0, 0, 0.52);
+      const rifle = box(0.13, 0.2, 2.05, gun, 0, 0, 0.74);
+      rig.handR.add(machete, shotgun, rifle);
+
       return (f, time) => {
-        const shooting = f.anim.name === "shoot";
-        machete.visible = !shooting;
-        shotgun.visible = shooting && Math.floor(time * 2) % 2 === 0;
-        rifle.visible = shooting && !shotgun.visible;
-        const empowered = f.vars["babaUltActive"] === 1;
-        red.emissiveIntensity = empowered ? 5.5 + Math.sin(time * 16) * 1.5 : 1.7 + Math.sin(time * 4) * 0.35;
-        baba.scale.setScalar(empowered ? 1.08 + Math.sin(time * 7) * 0.025 : 1);
+        rig.root.visible = !f.dead;
+        const w = f.vars["babaWeapon"] ?? 0;
+        machete.visible = w === 0;
+        shotgun.visible = w === 1;
+        rifle.visible = w === 2;
+
+        const buffed = f.vars["babaBuff"] === 1;
+        const pulse = buffed ? 1.45 + Math.sin(time * 12) * 0.26 : 1;
+        goggles.scale.set(pulse, pulse, 1);
+        x1.scale.setScalar(buffed ? 1.32 : 1);
+        x2.scale.setScalar(buffed ? 1.32 : 1);
       };
     },
   },
