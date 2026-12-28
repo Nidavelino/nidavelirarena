@@ -263,7 +263,13 @@ export const SURVIVAL_LOOKS: Record<string, LookDef> = {
     rig.handL.add(box(0.05, 0.12, 0.75, blade, 0, 0, 0.4));
   }),
   "surv-tanque": roleLook("tanque", "#ffb36b", true, (rig) => {
-// --- NORTE: O CÍRCULO DO DELÍRIO ---
+    const plate = plastic(0x3a3a40, { metalness: 0.55 });
+    for (const side of [-1, 1]) {
+      rig.body.add(box(0.55, 0.28, 0.64, plate, side * 0.74, 2.3, 0));
+    }
+    rig.handR.add(box(0.24, 0.24, 1.1, plate, 0, 0, 0.55));
+  }),
+  // --- NORTE: O CÍRCULO DO DELÍRIO ---
   "surv-lobos-da-neve": {
     scale: 0.72,
     frame: "balanced",
@@ -316,10 +322,7 @@ export const SURVIVAL_LOOKS: Record<string, LookDef> = {
       rig.head.add(box(0.58, 0.24, 0.56, hood, 0, 0.55, -0.02));
       rig.body.add(box(0.92, 0.18, 0.52, scarf, 0, 2.18, 0.02));
       // Machadinha na mão direita
-      rig.handR.add(
-        box(0.07, 0.07, 0.9, wood, 0, 0, 0.35),
-        box(0.08, 0.32, 0.26, steel, 0, 0.08, 0.72),
-      );
+      rig.handR.add(box(0.07, 0.07, 0.9, wood, 0, 0, 0.35), box(0.08, 0.32, 0.26, steel, 0, 0.08, 0.72));
     },
   },
 
@@ -345,10 +348,7 @@ export const SURVIVAL_LOOKS: Record<string, LookDef> = {
         rig.head.add(antler, twig);
       }
       // Cajado com cristal de gelo
-      rig.handR.add(
-        box(0.07, 0.07, 1.75, branch, 0, 0, 0.35),
-        box(0.24, 0.32, 0.24, ice, 0, 0, 1.28),
-      );
+      rig.handR.add(box(0.07, 0.07, 1.75, branch, 0, 0, 0.35), box(0.24, 0.32, 0.24, ice, 0, 0, 1.28));
     },
   },
 
@@ -368,10 +368,7 @@ export const SURVIVAL_LOOKS: Record<string, LookDef> = {
       // Capa fantasmagórica e arco de gelo
       rig.body.add(box(0.84, 1.35, 0.06, cloak, 0, 1.38, -0.28));
       rig.head.add(box(0.56, 0.22, 0.54, cloak, 0, 0.56, -0.02));
-      rig.handR.add(
-        box(0.08, 1.05, 0.08, bow, 0, 0, 0.38),
-        box(0.04, 0.04, 0.9, glow(0xe0f2fe), 0, 0, 0.5),
-      );
+      rig.handR.add(box(0.08, 1.05, 0.08, bow, 0, 0, 0.38), box(0.04, 0.04, 0.9, glow(0xe0f2fe), 0, 0, 0.5));
     },
   },
 
@@ -402,12 +399,6 @@ export const SURVIVAL_LOOKS: Record<string, LookDef> = {
       rig.handL.add(box(0.36, 0.36, 0.36, ice, 0, 0, 0.12));
     },
   },
-    const plate = plastic(0x3a3a40, { metalness: 0.55 });
-    for (const side of [-1, 1]) {
-      rig.body.add(box(0.55, 0.28, 0.64, plate, side * 0.74, 2.3, 0));
-    }
-    rig.handR.add(box(0.24, 0.24, 1.1, plate, 0, 0, 0.55));
-  }),
   "surv-chefe": krylianLook(),
   "surv-chefe-circulo-do-delirio": delirioLook(),
   "surv-chefe-fosso-infernal": krylianLook(),
