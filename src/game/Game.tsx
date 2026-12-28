@@ -19,9 +19,26 @@ import { getUnlocks, unlock } from "./unlocks";
 const TOUCH_LOOK = 1.7;
 const GEADA_MUSIC_VIDEO = "xX7V3ReOI8c";
 
-function GeadaMissionMusic() {
+function GeadaMissionMusic({ session }: { session: GameSession }) {
   const iframeRef = useRef<HTMLIFrameElement>(null);
-  const [muted, setMuted] = useState(false);
+  const [muted, setMuted] = useState(true);
+  const [finished, setFinished] = useState(false);
+
+  useEffect(() => {
+    setFinished(false);
+    let frame = 0;
+    const watchMission = () => {
+      if (session.world.survival?.done || session.world.phase === "matchEnd") {
+        setFinished(true);
+        return;
+      }
+      frame = requestAnimationFrame(watchMission);
+    };
+    frame = requestAnimationFrame(watchMission);
+    return () => cancelAnimationFrame(frame);
+  }, [session]);
+
+  if (finished) return null;
 
   const sendCommand = (func: "mute" | "unMute" | "playVideo") => {
     iframeRef.current?.contentWindow?.postMessage(
@@ -404,7 +421,7 @@ function Match() {
       }}
     >
       <GameCanvas session={session} layer={layer} touch={touch} onReady={onReady} />
-      {config.survival === "operacao-geada-vermelha" && <GeadaMissionMusic />}
+      {config.survival === "operacao-geada-vermelha" && <GeadaMissionMusic session={session} />}
       <div ref={layer} className="pointer-events-none absolute inset-0 overflow-hidden" />
       <Hud
         session={session}

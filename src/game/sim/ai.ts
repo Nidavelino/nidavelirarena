@@ -141,7 +141,8 @@ export function thinkBots(world: World, dt: number, difficulty: Difficulty | Tun
       it.attack = false;
       it.ability = -1;
       const obstruction = covers.find((cover) => !hasLineOfSight(f.x, f.z, target.x, target.z, [cover]));
-      const canHop = f.def.keepRange === undefined && obstruction &&
+      const rangedMilitia = ["surv-caveirinha-atiradora", "surv-stalker", "surv-cabeca-de-chumbo"].includes(f.def.id);
+      const canHop = !rangedMilitia && f.def.keepRange === undefined && obstruction &&
         distanceToCover(f.x, f.z, obstruction) < 2.8 && f.grounded && coverHopCd <= 0;
       if (canHop) {
         it.jump = true;
