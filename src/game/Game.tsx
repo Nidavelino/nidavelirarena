@@ -4,7 +4,7 @@ import { Music, Sfx, type MusicTrack } from "./audio";
 import GameCanvas from "./scene/GameCanvas";
 import { BOSSES, CHARACTERS } from "./sim/characters";
 import { GameSession, type MatchConfig } from "./session";
-import { SURVIVAL_TUNING } from "./sim/survival";
+import { getSurvivalUnlock, SURVIVAL_TUNING } from "./sim/survival";
 import { STORIES } from "../data/survivalStories";
 import { ArcadeResult, TowerSelect } from "./ui/Arcade";
 import { Hud, type ArcadeHud } from "./ui/Hud";
@@ -13,6 +13,7 @@ import { GraphicsGuard } from "./ui/GraphicsGuard";
 import { Menu } from "./ui/Menu";
 import { SurvivalSelect } from "../components/SurvivalSelect";
 import { VersusScreen } from "./scene/VersusScreen";
+import { getSurvivalUnlock } from "./sim/survival";
 import { setSettings, useSettings } from "./settings";
 import { getUnlocks, unlock } from "./unlocks";
 
@@ -271,21 +272,33 @@ function Match() {
     );
     return <Menu initial={config} onStart={versus} onBack={() => setScreen("home")} />;
   }
-  const kind = config.arcade?.kind;
   const leaveSurvival = () => {
     setSession(null);
     setScreen("survival-select");
   };
+  const survivalUnlock = config.survival ? getSurvivalUnlock(session.world) : null;
+  const hasRewardLeft = availableTowerRewards(getUnlocks()).length > 0;
+  const handleSurvivalWin = () => {
+    if (survivalUnlock && hasRewardLeft) {
+      setSession(null);
+      setReward(null);
+      setScreen("result");
+      return;
+    }
+    leaveSurvival();
+  };
   const arcade: ArcadeHud | undefined = config.survival
     ? {
         short: "Survival",
-        winTitle: "História concluída",
-        winLabel: "Continuar",
-        onWin: leaveSurvival,
+        winTitle: survivalUnlock ? "Primeira vitória!" : "Missão já concluída",
+        winLabel: survivalUnlock && hasRewardLeft ? "Desbloquear personagem" : "Continuar",
+        onWin: handleSurvivalWin,
         onRetry: () => start(config),
         onQuit: leaveSurvival,
         quitLabel: "Sair do Survival",
       }
+    : config.arcade
+
     : config.arcade
     ? {
         short: config.arcade.short,
