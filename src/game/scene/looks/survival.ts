@@ -402,71 +402,154 @@ export const SURVIVAL_LOOKS: Record<string, LookDef> = {
   },
 
   "surv-chefe-operacao-geada-vermelha": {
-    scale: 1.35,
-    frame: "balanced",
+    scale: 1.48,
+    frame: "strong",
     skin: 0x050507,
     torso: 0xf8fafc,
     arms: 0xf1f5f9,
     legs: 0x18181b,
     face(ctx, s) {
-      // Rosto em sombra absoluta com 2 olhos vermelho-fogo
+      // Rosto em sombra com olhos vermelho-fogo maiores.
       ctx.fillStyle = "#050507";
       ctx.fillRect(0, 0, s, s);
       ctx.fillStyle = "#ff1a1a";
-      ctx.fillRect(s * 0.18, s * 0.36, s * 0.24, s * 0.16);
-      ctx.fillRect(s * 0.58, s * 0.36, s * 0.24, s * 0.16);
+      ctx.fillRect(s * 0.13, s * 0.33, s * 0.3, s * 0.2);
+      ctx.fillRect(s * 0.57, s * 0.33, s * 0.3, s * 0.2);
+      ctx.fillStyle = "#ff8b8b";
+      ctx.fillRect(s * 0.2, s * 0.37, s * 0.1, s * 0.07);
+      ctx.fillRect(s * 0.64, s * 0.37, s * 0.1, s * 0.07);
     },
     build(rig) {
       const coat = plastic(0xf1f5f9, { side: THREE.DoubleSide });
-      const blood = plastic(0x991b1b);
+      const blood = plastic(0x7f1018);
       const redGlow = glow(0xff1a1a);
-      const hair = plastic(0x0b0b0e);
+      const hair = plastic(0x08080b);
       const blade = plastic(0xe2e8f0, { metalness: 0.88 });
-      const gun = plastic(0x18181b, { metalness: 0.78 });
+      const gun = plastic(0x111318, { metalness: 0.82 });
 
-      // Cabelo preto volumoso e desgrenhado
-      rig.head.add(box(0.64, 0.36, 0.6, hair, 0, 0.56, -0.04), box(0.58, 0.52, 0.22, hair, 0, 0.18, -0.3));
-
-      // Sobretudo branco longo manchado de sangue
-      rig.body.add(
-        box(1.02, 1.28, 0.56, coat, 0, 0.88, -0.04),
-        box(0.36, 0.28, 0.58, blood, -0.28, 0.44, -0.04),
-        box(0.28, 0.22, 0.58, blood, 0.3, 0.74, -0.04),
-        box(0.24, 0.2, 0.58, blood, 0.08, 0.32, -0.04),
+      // Cabelo preto mais volumoso, em mechas irregulares.
+      rig.head.add(
+        box(0.72, 0.42, 0.68, hair, 0, 0.58, -0.04),
+        box(0.64, 0.58, 0.28, hair, 0, 0.18, -0.32),
       );
+      for (let i = 0; i < 9; i++) {
+        const side = (i % 2 === 0 ? -1 : 1);
+        const lock = box(0.14, 0.52 + (i % 3) * 0.16, 0.18, hair, side * (0.18 + (i % 4) * 0.09), 0.12, -0.22);
+        lock.rotation.z = side * (0.12 + (i % 3) * 0.08);
+        rig.head.add(lock);
+      }
 
-      // Runa X vermelha gigante brilhando nas costas
-      const x1 = box(0.13, 1.22, 0.07, redGlow, 0, 1.72, -0.34);
+      // Sobretudo longo, mais largo, com ombreiras e manchas de sangue maiores.
+      rig.body.add(
+        box(1.2, 1.58, 0.68, coat, 0, 0.78, -0.04),
+        box(0.5, 0.72, 0.12, coat, -0.35, 0.55, 0.34),
+        box(0.5, 0.72, 0.12, coat, 0.35, 0.55, 0.34),
+        box(0.76, 0.24, 0.64, coat, 0, 1.82, -0.03),
+        box(0.52, 0.34, 0.62, blood, -0.32, 0.46, 0.02),
+        box(0.42, 0.3, 0.62, blood, 0.34, 0.72, 0.03),
+        box(0.3, 0.36, 0.62, blood, 0.04, 0.2, 0.04),
+      );
+      for (const side of [-1, 1]) {
+        const shoulder = box(0.62, 0.42, 0.72, coat, side * 0.72, 1.78, 0);
+        shoulder.rotation.z = side * -0.08;
+        rig.body.add(shoulder);
+        rig.body.add(box(0.16, 0.54, 0.08, blood, side * 0.6, 1.42, 0.34));
+      }
+
+      // Runa X muito mais grossa nas costas.
+      const x1 = box(0.2, 1.48, 0.1, redGlow, 0, 1.58, -0.4);
       x1.rotation.z = 0.72;
-      const x2 = box(0.13, 1.22, 0.07, redGlow, 0, 1.72, -0.34);
+      const x2 = box(0.2, 1.48, 0.1, redGlow, 0, 1.58, -0.41);
       x2.rotation.z = -0.72;
       rig.body.add(x1, x2);
 
-      // Óculos/olhos brilhantes que crescem e pulsam na Ultimate
-      const goggles = box(0.58, 0.15, 0.09, redGlow, 0, 0.42, 0.29);
-      rig.head.add(goggles);
+      // Olhos como duas lentes de fogo separadas e bem visíveis.
+      const eyeL = box(0.23, 0.2, 0.13, redGlow, -0.17, 0.43, 0.31);
+      const eyeR = box(0.23, 0.2, 0.13, redGlow, 0.17, 0.43, 0.31);
+      rig.head.add(eyeL, eyeR);
 
-      // Mão esquerda ensanguentada levantando o cartucho vermelho
-      rig.handL.add(box(0.22, 0.22, 0.22, blood, 0, 0, 0.08), box(0.1, 0.26, 0.1, redGlow, 0, 0.2, 0.14));
+      // Cartucho de sangue na mão esquerda.
+      rig.handL.add(
+        box(0.24, 0.24, 0.24, blood, 0, 0, 0.08),
+        box(0.11, 0.3, 0.11, redGlow, 0, 0.22, 0.14),
+      );
 
-      // Troca de arma em tempo real: facão (0), escopeta (1), fuzil (2)
-      const machete = box(0.09, 0.28, 1.52, blade, 0, 0, 0.58);
-      const shotgun = box(0.2, 0.26, 1.48, gun, 0, 0, 0.52);
-      const rifle = box(0.13, 0.2, 2.05, gun, 0, 0, 0.74);
+      // Aura vermelha permanente: halo, dois anéis e uma coluna de luz suave.
+      const babaAuraAdd = (root: THREE.Object3D, auraGroup: THREE.Group) => root.add(auraGroup);
+      const aura = new THREE.Group();
+      const auraShellMat = new THREE.MeshStandardMaterial({
+        color: 0x3b080d,
+        emissive: 0xff1a1a,
+        emissiveIntensity: 0.75,
+        transparent: true,
+        opacity: 0.12,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+      });
+      const auraRingMat = new THREE.MeshBasicMaterial({
+        color: 0xff1a1a,
+        transparent: true,
+        opacity: 0.58,
+        depthWrite: false,
+      });
+      const auraShell = new THREE.Mesh(new THREE.CylinderGeometry(0.88, 1.22, 2.85, 10, 1, true), auraShellMat);
+      auraShell.position.y = 1.48;
+      aura.add(auraShell);
+      const lowerRing = new THREE.Mesh(new THREE.TorusGeometry(1.18, 0.055, 6, 32), auraRingMat);
+      lowerRing.rotation.x = Math.PI / 2;
+      lowerRing.position.y = 0.12;
+      aura.add(lowerRing);
+      const upperRing = new THREE.Mesh(new THREE.TorusGeometry(0.92, 0.035, 6, 32), auraRingMat);
+      upperRing.rotation.x = Math.PI / 2;
+      upperRing.position.y = 2.72;
+      aura.add(upperRing);
+      const backHalo = new THREE.PointLight(0xff1a1a, 2.7, 8.5, 2);
+      backHalo.position.set(0, 1.85, -0.82);
+      aura.add(backHalo);
+      babaAuraAdd(rig.root, aura);
+
+      // Armas: a espingarda preta e grande é a pose padrão; golpes usam facão,
+      // e as habilidades de tiro alternam temporariamente para escopeta/fuzil.
+      const machete = new THREE.Group();
+      machete.add(
+        box(0.1, 0.26, 1.62, blade, 0, 0, 0.58),
+        box(0.16, 0.08, 0.34, gun, 0, 0, -0.1),
+      );
+      const shotgun = new THREE.Group();
+      shotgun.add(
+        box(0.28, 0.3, 1.95, gun, 0, 0, 0.62),
+        box(0.18, 0.16, 0.78, gun, 0, -0.08, -0.24),
+        box(0.12, 0.14, 0.68, gun, 0, 0.02, 1.75),
+        box(0.32, 0.18, 0.38, plastic(0x27272a, { metalness: 0.65 }), 0, 0.02, 0.72),
+      );
+      const rifle = new THREE.Group();
+      rifle.add(
+        box(0.16, 0.2, 2.15, gun, 0, 0, 0.74),
+        box(0.08, 0.08, 1.24, gun, 0, 0.02, 1.62),
+      );
       rig.handR.add(machete, shotgun, rifle);
+      machete.visible = false;
+      shotgun.visible = true;
+      rifle.visible = false;
 
       return (f, time) => {
         rig.root.visible = !f.dead;
-        const w = f.vars["babaWeapon"] ?? 0;
-        machete.visible = w === 0;
-        shotgun.visible = w === 1;
-        rifle.visible = w === 2;
+        const weapon = f.vars["babaWeapon"] ?? 0;
+        const melee = weapon === 1 || f.anim.name === "slash";
+        machete.visible = melee;
+        shotgun.visible = !melee && (weapon === 0 || weapon === 2);
+        rifle.visible = !melee && weapon === 3;
 
-        const buffed = f.vars["babaBuff"] === 1;
-        const pulse = buffed ? 1.45 + Math.sin(time * 12) * 0.26 : 1;
-        goggles.scale.set(pulse, pulse, 1);
-        x1.scale.setScalar(buffed ? 1.32 : 1);
-        x2.scale.setScalar(buffed ? 1.32 : 1);
+        const buffed = f.vars["babaBuff"] === 1 || f.vars["babaUltActive"] === 1;
+        const pulse = buffed ? 1.5 + Math.sin(time * 12) * 0.28 : 1;
+        eyeL.scale.set(pulse, pulse, 1);
+        eyeR.scale.set(pulse, pulse, 1);
+        x1.scale.setScalar(buffed ? 1.4 : 1);
+        x2.scale.setScalar(buffed ? 1.4 : 1);
+        aura.rotation.y = time * 0.22;
+        auraShellMat.emissiveIntensity = buffed ? 1.35 + Math.sin(time * 15) * 0.22 : 0.75;
+        auraRingMat.opacity = buffed ? 0.82 : 0.58;
+        aura.scale.setScalar(buffed ? 1.08 : 1);
       };
     },
   },

@@ -56,7 +56,14 @@ function BossPreview({ story }: { story: SurvivalStory }) {
       scene.add(key);
       const rim = new THREE.DirectionalLight(new THREE.Color(story.palette.accent), 1.4);
       rim.position.set(4, 3, -4);
-      scene.add(rim);
+      const bossBackLight = new THREE.PointLight(
+        story.id === "operacao-geada-vermelha" ? 0xff1a1a : new THREE.Color(story.palette.accent),
+        2.2,
+        10,
+        2,
+      );
+      bossBackLight.position.set(-1.2, 2.35, -2.8);
+      scene.add(rim, bossBackLight);
 
       floor = new THREE.Mesh(
         new THREE.CircleGeometry(2.05, 48),

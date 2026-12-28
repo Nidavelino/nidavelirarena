@@ -510,6 +510,12 @@ function shotgunCone(dmg: number, count = 6, spread = 0.48): AbilityDef {
     ai: { type: "ranged", range: 9, minRange: 2 },
     cast(world, f) {
       face(world, f, 16);
+      if (f.def.id === "surv-chefe-operacao-geada-vermelha") {
+        f.vars["babaWeapon"] = 2;
+        after(world, f, 1.05, () => {
+          if (f.vars["babaWeapon"] === 2) f.vars["babaWeapon"] = 0;
+        });
+      }
       setAnim(f, "shoot", 0.62);
       f.busy = 0.58;
       after(world, f, 0.2, () => {
@@ -606,6 +612,10 @@ function babaDash(dmg: number): AbilityDef {
     ai: { type: "dash", range: 16, minRange: 3 },
     cast(world, f) {
       face(world, f, 30);
+      f.vars["babaWeapon"] = 1;
+      after(world, f, 0.58, () => {
+        if (f.vars["babaWeapon"] === 1) f.vars["babaWeapon"] = 0;
+      });
       setAnim(f, "dash", 0.42);
       startDash(f, { speed: 30, time: 0.42, damage: dmg, kb: 8, radius: 1.7 });
     },
@@ -644,6 +654,10 @@ function babaRifle(dmg: number): AbilityDef {
     ai: { type: "ranged", range: 25, minRange: 5 },
     cast(world, f) {
       face(world, f, 34);
+      f.vars["babaWeapon"] = 3;
+      after(world, f, 1.35, () => {
+        if (f.vars["babaWeapon"] === 3) f.vars["babaWeapon"] = 0;
+      });
       setAnim(f, "shoot", 0.9);
       f.busy = 0.88;
       for (let i = 0; i < 6; i++) after(world, f, 0.12 + i * 0.11, () => spawnProjectile(world, f, {
