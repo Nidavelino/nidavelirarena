@@ -93,26 +93,87 @@ function slam(dmg: number, radius: number, color: number): AbilityDef {
 
 /** The fighter that stands for one enemy of a story, at the strength of its wave. */
 export function enemyDef(enemy: SurvivalEnemy, power: number, storyId: string, region: string): CharacterDef {
+ /** Gera um ID único para cada criatura de um mapa. */
+function enemySlug(name: string): string {
+  return name
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+/** Mapa de IDs específicos que já têm visual próprio em scene/looks/survival.ts. */
+const CUSTOM_IDS = new Set([
+  "lobos-da-neve",
+  "bandidos-da-montanha",
+  "druida-da-nevasca",
+  "cacador-espectral",
+  "yeti-ancestral",
+]);
+
+/** The fighter that stands for one enemy of a story, at the strength of its wave. */
+export function enemyDef(enemy: SurvivalEnemy, power: number, storyId: string, region: string): CharacterDef {
   const style = ROLE_STYLE[enemy.role] ?? ROLE_STYLE.basico;
   const st = ROLE_STATS[enemy.role] ?? ROLE_STATS.basico;
   const color = parseInt(style.color.slice(1), 16);
   const kind = SHOT[region] ?? "arrow";
   const d = (n: number) => Math.round(n * power * 10) / 10;
-  const skills: AbilityDef[] =
+  const slug = enemySlug(enemy.name);
+
+  let skills: AbilityDef[] =
     enemy.role === "atirador" ? [shot(kind, d(6), color, 1)]
     : enemy.role === "suporte" ? [mend(d(10))]
     : enemy.role === "assassino" ? [lunge(d(7))]
     : enemy.role === "tanque" ? [slam(d(10), 4, color)]
     : enemy.role === "chefe" ? [slam(d(14), 5.5, color), shot(kind, d(8), color, 3), lunge(d(12))]
     : [];
+
+  // Ataques exclusivos das criaturas do Círculo do Delírio
+  if (storyId === "circulo-do-delirio") {
+    if (slug === "lobos-da-neve") {
+      skills = [lunge(d(5))]; // Salto da matilha
+    } else if (slug === "bandidos-da-montanha") {
+      skills = [shot("arrow", d(4), 0x7fd4ff, 1)]; // Arremesso de machadinha
+    } else if (slug === "druida-da-nevasca") {
+      skills = [mend(d(12)), slam(d(5), 4.5, 0x7fd4ff)]; // Cura glacial + brisa fria
+    } else if (slug === "cacador-espectral") {
+      skills = [shot("icespike", d(7), 0x7fd4ff, 2)]; // Rajada espectral
+    } else if (slug === "yeti-ancestral") {
+      skills = [slam(d(12), 5.0, 0xbfe6f5), lunge(d(10))]; // Soco sísmico + investida
+    } else if (enemy.role === "chefe") {
+      skills = [
+        shot("icespike", d(8), 0x7fd4ff, 5), // Chuva de estacas em leque
+        slam(d(15), 6.2, 0x7fd4ff),          // Tempestade do Delírio
+        lunge(d(13)),                        // Investida fantasmagórica
+      ];
+    }
+  }
+
+  const id =
+    enemy.role === "chefe"
+      ? `surv-chefe-${storyId}`
+      : CUSTOM_IDS.has(slug)
+        ? `surv-${slug}`
+        : `surv-${enemy.role}`;
+
   return {
-    id: enemy.role === "chefe" ? `surv-chefe-${storyId}` : `surv-${enemy.role}`,
+    id,
     name: enemy.name,
     title: style.label,
     color,
     maxHp: Math.round(style.hp * power),
     speed: st.speed,
-    basic: { name: "Golpe", damage: d(st.damage), range: st.range, arc: 1.2, cooldown: st.cooldown, hitDelay: 0.25, kb: st.kb, anim: "slash" },
+    basic: {
+      name: "Golpe",
+      damage: d(st.damage),
+      range: st.range,
+      arc: 1.2,
+      cooldown: st.cooldown,
+      hitDelay: 0.25,
+      kb: st.kb,
+      anim: "slash",
+    },
     abilities: [skills[0] ?? none, skills[1] ?? none, skills[2] ?? none, none, none],
     ...(st.keep !== undefined ? { keepRange: st.keep } : {}),
   };
