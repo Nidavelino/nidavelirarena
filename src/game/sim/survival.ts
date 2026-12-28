@@ -730,7 +730,9 @@ export function enemyDef(enemy: SurvivalEnemy, power: number, storyId: string, r
   const color = parseInt(style.color.slice(1), 16);
   const kind = SHOT[region] ?? "arrow";
   const d = (n: number) => Math.round(n * power * 10) / 10;
-  const slug = enemySlug(enemy.name);
+  // O nome de exibição mudou para Old Boy, mas o ID visual/habilidades permanece estável.
+  const rawSlug = enemySlug(enemy.name);
+  const slug = rawSlug === "old-boy" ? "zumbi-da-tela-vermelha" : rawSlug;
 
   let skills: AbilityDef[] =
     enemy.role === "atirador"

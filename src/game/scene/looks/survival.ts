@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { ROLE_STYLE, type EnemyRole } from "../../../data/survivalStories";
 import { box, plastic, type LookDef } from "../rig";
-import { aimed, eyes, glow } from "./helpers";
+import { aimed, eyes, glow, hair } from "./helpers";
 
 type O = THREE.Object3D;
 type M = THREE.Material;
@@ -445,17 +445,8 @@ export const SURVIVAL_LOOKS: Record<string, LookDef> = {
         return plastic(0xffffff, { map });
       };
 
-      // Long, irregular black hair framing the face and trailing behind the coat.
-      rig.head.add(
-        box(0.72, 0.32, 0.62, hairMat, 0, 0.58, -0.04),
-        box(0.58, 0.58, 0.24, hairMat, 0, 0.16, -0.3),
-      );
-      for (let i = 0; i < 9; i++) {
-        const side = i % 2 === 0 ? -1 : 1;
-        const lock = box(0.13, 0.5 + (i % 3) * 0.16, 0.16, hairMat, side * (0.17 + (i % 4) * 0.085), 0.08, -0.2);
-        lock.rotation.z = side * (0.12 + (i % 3) * 0.08);
-        rig.head.add(lock);
-      }
+      // Cabelo preto longo e cacheado, usando o mesmo sistema de mechas da Wanheada.
+      hair(rig, 0x111014, 1.9, { curly: true });
 
       // White, blood-spattered long coat with lapels, collar, pockets and a dark inner shirt.
       rig.body.add(
@@ -493,10 +484,24 @@ export const SURVIVAL_LOOKS: Record<string, LookDef> = {
         );
       }
 
-      // Bright, narrow red eyes; the black face stays mostly hidden in shadow.
+      // Olhos vermelhos e sorriso largo, escuro e cheio de presas.
       const eyeL = box(0.17, 0.12, 0.08, redGlow, -0.14, 0.43, 0.26);
       const eyeR = box(0.17, 0.12, 0.08, redGlow, 0.14, 0.43, 0.26);
       rig.head.add(eyeL, eyeR);
+      const grin = new THREE.Group();
+      grin.add(box(0.43, 0.17, 0.045, plastic(0x160508), 0, 0.105, 0.27));
+      const ivory = plastic(0xf1e7d5);
+      for (let i = -3; i <= 3; i++) {
+        grin.add(box(0.045, 0.055, 0.035, ivory, i * 0.055, 0.16, 0.3));
+        grin.add(box(0.045, 0.045, 0.035, ivory, i * 0.055, 0.055, 0.3));
+      }
+      for (const side of [-1, 1]) {
+        const fang = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.2, 5), ivory);
+        fang.position.set(side * 0.145, 0.105, 0.31);
+        fang.rotation.z = Math.PI;
+        grin.add(fang);
+      }
+      rig.head.add(grin);
 
       // A bloody ampoule held in the off-hand when she is not bracing a firearm.
       const bloodAmpoule = new THREE.Group();
@@ -573,9 +578,7 @@ export const SURVIVAL_LOOKS: Record<string, LookDef> = {
       const upperRing = new THREE.Mesh(new THREE.TorusGeometry(0.88, 0.035, 6, 32), ringMat);
       upperRing.rotation.x = Math.PI / 2;
       upperRing.position.y = 2.65;
-      const backlight = new THREE.PointLight(0xff1738, 3.2, 8, 2);
-      backlight.position.set(0, 1.8, -0.8);
-      aura.add(shell, lowerRing, upperRing, backlight);
+      aura.add(shell, lowerRing, upperRing);
       rig.root.add(aura);
 
       return (f, time) => {
@@ -595,7 +598,6 @@ export const SURVIVAL_LOOKS: Record<string, LookDef> = {
         aura.rotation.y = time * 0.2;
         shellMat.opacity = empowered ? 0.15 : 0.09;
         ringMat.opacity = empowered ? 0.95 : 0.72;
-        backlight.intensity = empowered ? 5.2 + Math.sin(time * 15) * 0.35 : 3.2;
         aura.scale.setScalar(empowered ? 1.08 : 1);
       };
     },
