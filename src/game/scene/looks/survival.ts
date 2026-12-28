@@ -271,32 +271,74 @@ export const SURVIVAL_LOOKS: Record<string, LookDef> = {
   }),
   // --- NORTE: O CÍRCULO DO DELÍRIO ---
   "surv-lobos-da-neve": {
-    scale: 0.72,
+    scale: 0.9,
     frame: "balanced",
-    skin: 0xdbeafe,
+    skin: 0xf1f5f9,
     torso: 0xe2e8f0,
     arms: 0xcbd5e1,
     legs: 0x94a3b8,
-    face(ctx, s) {
-      eyes(ctx, s, "#38bdf8");
-      ctx.fillStyle = "#1e293b";
-      ctx.fillRect(s * 0.42, s * 0.66, s * 0.16, s * 0.1); // focinho escuro
-    },
+    face() {},
     build(rig) {
+      // Esconde o corpo humanoide e monta o lobo quadrúpede no rig.root
+      rig.body.visible = false;
+
       const fur = plastic(0xf1f5f9);
-      const dark = plastic(0x64748b);
-      // Orelhas pontudas de lobo + focinho + cauda felpuda
+      const furLight = plastic(0xe2e8f0);
+      const furDark = plastic(0x94a3b8);
+      const nose = plastic(0x1e293b);
+      const eyeMat = glow(0x38bdf8);
+
+      const wolf = new THREE.Group();
+      // Tronco + peito peludo
+      wolf.add(box(0.56, 0.48, 1.15, fur, 0, 0.68, 0), box(0.62, 0.52, 0.46, furLight, 0, 0.72, 0.42));
+
+      // Cabeça, focinho, nariz, olhos e orelhas pontudas
+      const head = new THREE.Group();
+      head.position.set(0, 0.92, 0.68);
+      head.add(
+        box(0.42, 0.36, 0.42, fur, 0, 0, 0.08), // crânio
+        box(0.22, 0.16, 0.3, furLight, 0, -0.07, 0.38), // focinho
+        box(0.1, 0.08, 0.08, nose, 0, -0.03, 0.53), // nariz
+        box(0.08, 0.06, 0.04, eyeMat, -0.12, 0.06, 0.29), // olho E
+        box(0.08, 0.06, 0.04, eyeMat, 0.12, 0.06, 0.29), // olho D
+      );
       for (const side of [-1, 1]) {
-        const ear = box(0.14, 0.28, 0.1, fur, side * 0.2, 0.7, 0.02);
-        ear.rotation.z = side * -0.18;
-        rig.head.add(ear);
+        const ear = box(0.12, 0.24, 0.08, furDark, side * 0.14, 0.26, 0.02);
+        ear.rotation.z = side * -0.15;
+        head.add(ear);
       }
-      rig.head.add(box(0.22, 0.16, 0.24, fur, 0, 0.2, 0.3));
-      const tail = box(0.2, 0.22, 0.72, dark, 0, 1.15, -0.5);
-      tail.rotation.x = 0.25;
-      rig.body.add(tail);
-      return (_f, time) => {
-        tail.rotation.y = Math.sin(time * 6) * 0.25;
+      wolf.add(head);
+
+      // 4 patas em pivô para animar a corrida
+      const legs: THREE.Mesh[] = [];
+      const legPos: [number, number][] = [
+        [-0.2, 0.42],
+        [0.2, 0.42],
+        [-0.2, -0.42],
+        [0.2, -0.42],
+      ];
+      for (const [x, z] of legPos) {
+        const leg = box(0.16, 0.48, 0.16, furDark, x, 0.26, z);
+        wolf.add(leg);
+        legs.push(leg);
+      }
+
+      // Cauda felpuda
+      const tail = box(0.16, 0.16, 0.62, furDark, 0, 0.82, -0.78);
+      tail.rotation.x = 0.35;
+      wolf.add(tail);
+
+      rig.root.add(wolf);
+
+      return (f, time) => {
+        const run = Math.min(1, f.speedNow / 5);
+        const phase = time * 12;
+        if (legs[0]) legs[0].rotation.x = Math.sin(phase) * 0.65 * run;
+        if (legs[3]) legs[3].rotation.x = Math.sin(phase) * 0.65 * run;
+        if (legs[1]) legs[1].rotation.x = -Math.sin(phase) * 0.65 * run;
+        if (legs[2]) legs[2].rotation.x = -Math.sin(phase) * 0.65 * run;
+        tail.rotation.y = Math.sin(time * (run > 0.1 ? 10 : 4)) * 0.28;
+        head.rotation.x = f.anim.name === "dash" ? -0.25 : 0;
       };
     },
   },
