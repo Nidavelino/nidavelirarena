@@ -439,155 +439,201 @@ export const SURVIVAL_LOOKS: Record<string, LookDef> = {
   "surv-chefe-operacao-geada-vermelha": {
     scale: 1.48,
     frame: "balanced",
-    skin: 0x050507,
-    torso: 0xf8fafc,
-    arms: 0xf1f5f9,
-    legs: 0x18181b,
+    skin: 0x080709,
+    torso: 0xf1eee9,
+    arms: 0xe8e4df,
+    legs: 0x171419,
     face(ctx, s) {
-      // Rosto em sombra com olhos vermelho-fogo maiores.
-      ctx.fillStyle = "#050507";
+      ctx.fillStyle = "#080709";
       ctx.fillRect(0, 0, s, s);
-      ctx.fillStyle = "#ff003c";
-      ctx.fillRect(s * 0.13, s * 0.33, s * 0.3, s * 0.2);
-      ctx.fillRect(s * 0.57, s * 0.33, s * 0.3, s * 0.2);
-      ctx.fillStyle = "#ff8b8b";
-      ctx.fillRect(s * 0.2, s * 0.37, s * 0.1, s * 0.07);
-      ctx.fillRect(s * 0.64, s * 0.37, s * 0.1, s * 0.07);
+      ctx.fillStyle = "#ff1738";
+      ctx.fillRect(s * 0.19, s * 0.39, s * 0.2, s * 0.13);
+      ctx.fillRect(s * 0.61, s * 0.39, s * 0.2, s * 0.13);
+      ctx.fillStyle = "#ffb3bd";
+      ctx.fillRect(s * 0.24, s * 0.42, s * 0.07, s * 0.05);
+      ctx.fillRect(s * 0.66, s * 0.42, s * 0.07, s * 0.05);
     },
     build(rig) {
-      // Keep every default humanoid part visible; Baba Yaga is tall, not a hidden-body creature.
       rig.body.visible = true;
       rig.head.visible = true;
       rig.handR.visible = true;
       rig.handL.visible = true;
 
-      const coat = plastic(0xf1f5f9, { side: THREE.DoubleSide });
-      const blood = plastic(0x7f1018);
-      const redGlow = glow(0xff003c);
-      const claireVialGlow = new THREE.MeshStandardMaterial({ color: 0x300008, emissive: 0xff2d55, emissiveIntensity: 2.2 });
-      const hair = plastic(0x08080b);
-      const blade = plastic(0xe2e8f0, { metalness: 0.88 });
-      const gun = plastic(0x111318, { metalness: 0.82 });
+      const coat = plastic(0xe8e4df, { side: THREE.DoubleSide });
+      const coatShadow = plastic(0xbcb5b0, { side: THREE.DoubleSide });
+      const blood = plastic(0x65101b);
+      const hairMat = plastic(0x111014);
+      const darkMetal = plastic(0x15171d, { metalness: 0.78 });
+      const steel = plastic(0x858b96, { metalness: 0.82 });
+      const redGlow = glow(0xff1744);
+      const vialGlow = new THREE.MeshStandardMaterial({
+        color: 0x300008,
+        emissive: 0xff2d55,
+        emissiveIntensity: 2.2,
+      });
 
-      // Cabelo preto mais volumoso, em mechas irregulares.
+      // Deterministic pixel-blood texture: the same seed always gives the same stains.
+      const bloody = (seed: number, splats = 3, hem = false) => {
+        const canvas = document.createElement("canvas");
+        canvas.width = canvas.height = 32;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return coat;
+        let state = seed;
+        const rnd = () => ((state = (state * 16807) % 2147483647) / 2147483647);
+        ctx.fillStyle = "#eeebe8";
+        ctx.fillRect(0, 0, 32, 32);
+        ctx.fillStyle = "#74151b";
+        for (let s = 0; s < splats; s++) {
+          const x = 4 + rnd() * 24;
+          const y = 4 + rnd() * 24;
+          ctx.fillRect(x | 0, y | 0, 3, 3);
+          for (let i = 0; i < 28; i++) {
+            const a = rnd() * Math.PI * 2;
+            const radius = rnd() * rnd() * 10;
+            ctx.fillRect((x + Math.cos(a) * radius) | 0, (y + Math.sin(a) * radius) | 0, radius < 4 ? 2 : 1, radius < 4 ? 2 : 1);
+          }
+        }
+        if (hem) {
+          for (let x = 0; x < 32; x += 2) ctx.fillRect(x, 28 - ((rnd() * 4) | 0), 2, 8);
+        }
+        const map = new THREE.CanvasTexture(canvas);
+        map.colorSpace = THREE.SRGBColorSpace;
+        map.magFilter = THREE.NearestFilter;
+        return plastic(0xffffff, { map });
+      };
+
+      // Long, irregular black hair framing the face and trailing behind the coat.
       rig.head.add(
-        box(0.72, 0.42, 0.68, hair, 0, 0.58, -0.04),
-        box(0.64, 0.58, 0.28, hair, 0, 0.18, -0.32),
+        box(0.72, 0.32, 0.62, hairMat, 0, 0.58, -0.04),
+        box(0.58, 0.58, 0.24, hairMat, 0, 0.16, -0.3),
       );
       for (let i = 0; i < 9; i++) {
-        const side = (i % 2 === 0 ? -1 : 1);
-        const lock = box(0.14, 0.52 + (i % 3) * 0.16, 0.18, hair, side * (0.18 + (i % 4) * 0.09), 0.12, -0.22);
+        const side = i % 2 === 0 ? -1 : 1;
+        const lock = box(0.13, 0.5 + (i % 3) * 0.16, 0.16, hairMat, side * (0.17 + (i % 4) * 0.085), 0.08, -0.2);
         lock.rotation.z = side * (0.12 + (i % 3) * 0.08);
         rig.head.add(lock);
       }
 
-      // Sobretudo longo, mais largo, com ombreiras e manchas de sangue maiores.
+      // White, blood-spattered long coat with lapels, collar, pockets and a dark inner shirt.
       rig.body.add(
-        box(1.2, 1.58, 0.68, coat, 0, 0.78, -0.04),
-        box(0.5, 0.72, 0.12, coat, -0.35, 0.55, 0.34),
-        box(0.5, 0.72, 0.12, coat, 0.35, 0.55, 0.34),
-        box(0.76, 0.24, 0.64, coat, 0, 1.82, -0.03),
-        box(0.52, 0.34, 0.62, blood, -0.32, 0.46, 0.02),
-        box(0.42, 0.3, 0.62, blood, 0.34, 0.72, 0.03),
-        box(0.3, 0.36, 0.62, blood, 0.04, 0.2, 0.04),
+        box(0.72, 0.88, 0.48, bloody(7, 4), 0, 1.68, 0.015),
+        box(0.16, 0.34, 0.035, darkMetal, 0, 2.04, 0.25),
+        box(0.18, 0.26, 0.08, coat, -0.2, 2.2, 0.19),
+        box(0.18, 0.26, 0.08, coat, 0.2, 2.2, 0.19),
+        box(0.36, 1.34, 0.1, bloody(60, 6, true), 0, 0.75, -0.25),
       );
       for (const side of [-1, 1]) {
-        const shoulder = box(0.62, 0.42, 0.72, coat, side * 0.72, 1.78, 0);
-        shoulder.rotation.z = side * -0.08;
-        rig.body.add(shoulder);
-        rig.body.add(box(0.16, 0.54, 0.08, blood, side * 0.6, 1.42, 0.34));
+        const lapel = box(0.18, 0.68, 0.07, bloody(20 + side, 3), side * 0.2, 1.87, 0.27);
+        lapel.rotation.z = -side * 0.28;
+        rig.body.add(
+          lapel,
+          box(0.36, 1.25, 0.1, bloody(40 + side, 5, true), side * 0.34, 0.77, 0.22),
+          box(0.08, 1.2, 0.38, bloody(50 + side, 3, true), side * 0.55, 0.77, -0.015),
+          box(0.2, 0.2, 0.04, coatShadow, side * 0.43, 0.9, 0.29),
+          box(0.22, 0.06, 0.05, coat, side * 0.43, 1.02, 0.3),
+        );
+      }
+      for (const y of [1.75, 1.92, 2.09]) {
+        rig.body.add(box(0.045, 0.045, 0.035, steel, -0.08, y, 0.25));
+        rig.body.add(box(0.045, 0.045, 0.035, steel, 0.08, y, 0.25));
       }
 
-      // Runa X muito mais grossa nas costas.
-      const x1 = box(0.2, 1.48, 0.1, redGlow, 0, 1.58, -0.4);
-      x1.rotation.z = 0.72;
-      const x2 = box(0.2, 1.48, 0.1, redGlow, 0, 1.58, -0.41);
-      x2.rotation.z = -0.72;
-      rig.body.add(x1, x2);
+      // Claire-style belt with a dark leather band and four vivid blood vials.
+      rig.body.add(
+        box(1.08, 0.12, 0.54, plastic(0x2b2224), 0, 1.12, 0),
+        box(0.2, 0.15, 0.05, steel, 0, 1.12, 0.3),
+      );
+      for (const x of [-0.34, -0.12, 0.12, 0.34]) {
+        rig.body.add(
+          box(0.1, 0.2, 0.1, vialGlow, x, 1.06, 0.3),
+          box(0.065, 0.045, 0.065, plastic(0x6b442d), x, 1.185, 0.3),
+        );
+      }
 
-      // Olhos como duas lentes de fogo separadas e bem visíveis.
-      const eyeL = box(0.23, 0.2, 0.13, redGlow, -0.17, 0.43, 0.31);
-      const eyeR = box(0.23, 0.2, 0.13, redGlow, 0.17, 0.43, 0.31);
+      // Bright, narrow red eyes; the black face stays mostly hidden in shadow.
+      const eyeL = box(0.17, 0.12, 0.08, redGlow, -0.14, 0.43, 0.26);
+      const eyeR = box(0.17, 0.12, 0.08, redGlow, 0.14, 0.43, 0.26);
       rig.head.add(eyeL, eyeR);
 
-      // Claire's exact belt language: same belt band and four red glowing vial blocks.
-      const claireGold = plastic(0xe9c46a, { metalness: 0.6, roughness: 0.3 });
-      rig.body.add(box(1.06, 0.1, 0.56, claireGold, 0, 1.12, 0));
-      for (const x of [-0.34, -0.12, 0.12, 0.34]) {
-        rig.body.add(box(0.1, 0.2, 0.1, claireVialGlow, x, 1.06, 0.3));
-      }
-
-      // Cartucho de sangue na mão esquerda.
-      rig.handL.add(
-        box(0.24, 0.24, 0.24, blood, 0, 0, 0.08),
-        box(0.11, 0.3, 0.11, redGlow, 0, 0.22, 0.14),
+      // A bloody ampoule held in the off-hand when she is not bracing a firearm.
+      const bloodAmpoule = new THREE.Group();
+      bloodAmpoule.add(
+        box(0.14, 0.24, 0.14, vialGlow, 0, 0, 0.08),
+        box(0.1, 0.07, 0.1, plastic(0x6b442d), 0, 0.15, 0.08),
       );
+      rig.handL.add(bloodAmpoule);
 
-      // Aura vermelha permanente: halo, dois anéis e uma coluna de luz suave.
-      const babaAuraAdd = (root: THREE.Object3D, auraGroup: THREE.Group) => root.add(auraGroup);
-      const aura = new THREE.Group();
-      const auraShellMat = new THREE.MeshStandardMaterial({
-        color: 0x3b080d,
-        emissive: 0xff1a1a,
-        emissiveIntensity: 0.75,
-        transparent: true,
-        opacity: 0.12,
-        depthWrite: false,
-        side: THREE.DoubleSide,
-      });
-      const auraRingMat = new THREE.MeshBasicMaterial({
-        color: 0xff1a1a,
-        transparent: true,
-        opacity: 0.58,
-        depthWrite: false,
-      });
-      const auraShell = new THREE.Mesh(new THREE.CylinderGeometry(0.88, 1.22, 2.85, 10, 1, true), auraShellMat);
-      auraShell.position.y = 1.48;
-      aura.add(auraShell);
-      const lowerRing = new THREE.Mesh(new THREE.TorusGeometry(1.18, 0.055, 6, 32), auraRingMat);
-      lowerRing.rotation.x = Math.PI / 2;
-      lowerRing.position.y = 0.12;
-      aura.add(lowerRing);
-      const upperRing = new THREE.Mesh(new THREE.TorusGeometry(0.92, 0.035, 6, 32), auraRingMat);
-      upperRing.rotation.x = Math.PI / 2;
-      upperRing.position.y = 2.72;
-      aura.add(upperRing);
-      const backHalo = new THREE.PointLight(0xff1a1a, 2.7, 8.5, 2);
-      backHalo.position.set(0, 1.85, -0.82);
-      aura.add(backHalo);
-      babaAuraAdd(rig.root, aura);
-
-      // Armas: a espingarda preta e grande é a pose padrão; golpes usam facão,
-      // e as habilidades de tiro alternam temporariamente para escopeta/fuzil.
-      const machete = new THREE.Group();
-      machete.add(
-        box(0.1, 0.26, 1.62, blade, 0, 0, 0.58),
-        box(0.16, 0.08, 0.34, gun, 0, 0, -0.1),
-      );
+      // More substantial shotgun: receiver, twin barrels, rib, front sight, pump and stock.
       const shotgun = new THREE.Group();
       shotgun.add(
-        box(0.28, 0.3, 1.95, gun, 0, 0, 0.62),
-        box(0.18, 0.16, 0.78, gun, 0, -0.08, -0.24),
-        box(0.12, 0.14, 0.68, gun, 0, 0.02, 1.75),
-        box(0.32, 0.18, 0.38, plastic(0x27272a, { metalness: 0.65 }), 0, 0.02, 0.72),
+        box(0.22, 0.24, 0.52, darkMetal, 0, 0.02, 0.18),
+        box(0.075, 0.075, 1.08, darkMetal, -0.055, 0.08, 0.86),
+        box(0.075, 0.075, 1.08, darkMetal, 0.055, 0.08, 0.86),
+        box(0.16, 0.045, 0.86, steel, 0, 0.14, 0.82),
+        box(0.24, 0.16, 0.34, plastic(0x38251e), 0, -0.01, 0.48),
+        box(0.17, 0.18, 0.48, plastic(0x38251e), 0, -0.02, -0.34),
+        box(0.09, 0.12, 0.22, darkMetal, 0, -0.17, 0.12),
+        box(0.07, 0.12, 0.12, steel, 0, 0.18, 1.38),
       );
+
+      // Detailed rifle with optic, magazine, handguard and muzzle.
       const rifle = new THREE.Group();
       rifle.add(
-        box(0.16, 0.2, 2.15, gun, 0, 0, 0.74),
-        box(0.08, 0.08, 1.24, gun, 0, 0.02, 1.62),
+        box(0.18, 0.2, 0.7, darkMetal, 0, 0.02, 0.18),
+        box(0.13, 0.15, 0.82, darkMetal, 0, 0.04, 0.88),
+        box(0.08, 0.08, 0.68, steel, 0, 0.08, 1.58),
+        box(0.1, 0.12, 0.14, redGlow, 0, 0.15, 1.98),
+        box(0.12, 0.34, 0.2, darkMetal, 0, -0.22, 0.46),
+        box(0.22, 0.16, 0.44, plastic(0x38251e), 0, 0.02, -0.38),
+        box(0.14, 0.16, 0.34, darkMetal, 0, 0.24, 0.36),
+        box(0.2, 0.12, 0.18, steel, 0, 0.24, 0.36),
       );
-      rig.handR.add(machete, shotgun, rifle);
-      // Apoio de mão esquerda para a espingarda e o rifle; fica discreto
-      // também durante a troca de arma, sem interferir no facão.
-      const supportGrip = new THREE.Group();
-      supportGrip.add(
-        box(0.2, 0.18, 0.24, coat, 0, -0.02, 0.42),
-        box(0.12, 0.14, 0.38, gun, 0, 0.02, 0.5),
+
+      // Facão with a broad, slightly tapered blade and wrapped grip.
+      const machete = new THREE.Group();
+      machete.add(
+        box(0.1, 0.12, 0.28, plastic(0x4a3026), 0, 0, 0.02),
+        box(0.08, 0.16, 0.16, steel, 0, 0, 0.23),
+        box(0.1, 0.16, 1.12, steel, 0, 0.02, 0.86),
+        box(0.12, 0.05, 0.82, plastic(0xb7c0cc, { metalness: 0.82 }), 0, 0.1, 0.92),
       );
-      rig.handL.add(supportGrip);
-      machete.visible = false;
-      shotgun.visible = true;
-      rifle.visible = false;
+
+      // The rifle and shotgun are aligned with the right arm; left hand is kept on the fore-end.
+      rig.handR.add(aimed(shotgun), aimed(rifle), machete);
+      const supportHand = new THREE.Group();
+      supportHand.add(
+        box(0.2, 0.18, 0.22, coat, 0, -0.02, 0.38),
+        box(0.13, 0.13, 0.3, darkMetal, 0, 0.02, 0.48),
+      );
+      rig.handL.add(supportHand);
+
+      // Red aura with a faint vertical shell, two rings and a backlight.
+      const aura = new THREE.Group();
+      const shellMat = new THREE.MeshBasicMaterial({
+        color: 0xff1738,
+        transparent: true,
+        opacity: 0.09,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+      });
+      const ringMat = new THREE.MeshBasicMaterial({
+        color: 0xff1738,
+        transparent: true,
+        opacity: 0.72,
+        depthWrite: false,
+      });
+      const shell = new THREE.Mesh(new THREE.CylinderGeometry(0.82, 1.12, 2.7, 12, 1, true), shellMat);
+      shell.position.y = 1.42;
+      const lowerRing = new THREE.Mesh(new THREE.TorusGeometry(1.1, 0.05, 6, 32), ringMat);
+      lowerRing.rotation.x = Math.PI / 2;
+      lowerRing.position.y = 0.1;
+      const upperRing = new THREE.Mesh(new THREE.TorusGeometry(0.88, 0.035, 6, 32), ringMat);
+      upperRing.rotation.x = Math.PI / 2;
+      upperRing.position.y = 2.65;
+      const backlight = new THREE.PointLight(0xff1738, 3.2, 8, 2);
+      backlight.position.set(0, 1.8, -0.8);
+      aura.add(shell, lowerRing, upperRing, backlight);
+      rig.root.add(aura);
 
       return (f, time) => {
         rig.root.visible = !f.dead;
@@ -596,17 +642,18 @@ export const SURVIVAL_LOOKS: Record<string, LookDef> = {
         machete.visible = melee;
         shotgun.visible = !melee && (weapon === 0 || weapon === 2);
         rifle.visible = !melee && weapon === 3;
+        supportHand.visible = !melee && (shotgun.visible || rifle.visible);
+        bloodAmpoule.visible = !supportHand.visible;
 
-        const buffed = f.vars["babaBuff"] === 1 || f.vars["babaUltActive"] === 1;
-        const pulse = buffed ? 1.5 + Math.sin(time * 12) * 0.28 : 1;
+        const empowered = f.vars["babaBuff"] === 1 || f.vars["babaUltActive"] === 1;
+        const pulse = empowered ? 1.45 + Math.sin(time * 12) * 0.3 : 1;
         eyeL.scale.set(pulse, pulse, 1);
         eyeR.scale.set(pulse, pulse, 1);
-        x1.scale.setScalar(buffed ? 1.4 : 1);
-        x2.scale.setScalar(buffed ? 1.4 : 1);
-        aura.rotation.y = time * 0.22;
-        auraShellMat.emissiveIntensity = buffed ? 1.35 + Math.sin(time * 15) * 0.22 : 0.75;
-        auraRingMat.opacity = buffed ? 0.82 : 0.58;
-        aura.scale.setScalar(buffed ? 1.08 : 1);
+        aura.rotation.y = time * 0.2;
+        shellMat.opacity = empowered ? 0.15 : 0.09;
+        ringMat.opacity = empowered ? 0.95 : 0.72;
+        backlight.intensity = empowered ? 5.2 + Math.sin(time * 15) * 0.35 : 3.2;
+        aura.scale.setScalar(empowered ? 1.08 : 1);
       };
     },
   },
