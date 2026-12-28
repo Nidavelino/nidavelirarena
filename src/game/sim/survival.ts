@@ -213,7 +213,7 @@ function enemySlug(name: string): string {
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");}
+    .replace(/^-|-$/g, "");
 }
 const isBleeding = (f: Fighter) => f.statuses.some((s) => s.kind === "bleed");
 
@@ -496,26 +496,27 @@ export function enemyDef(enemy: SurvivalEnemy, power: number, storyId: string, r
               : [];
 
   // Ataques exclusivos das criaturas do Círculo do Delírio
-  if (storyId === "circulo-do-delirio") {// Ataques exclusivos das criaturas do Campanário das Corujas
-  if (storyId === "campanario-das-corujas") {
-    if (slug === "cultista-de-mascara-de-coruja") {
-      skills = [cultKnifeDash(d(6))];
-    } else if (slug === "coruja-carniceira") {
-      skills = [lunge(d(5)), slam(d(4), 2.5, 0xc9a25a)];
-    } else if (slug === "carrasco-de-plumas") {
-      // Perna de Pau: ataques de longo alcance com as pernas
-      skills = [slam(d(8), 4.0, 0x94a3b8), lunge(d(7))];
-    } else if (slug === "pregador-do-sino") {
-      // Harpia: lenta, voa e dispara ondas sônicas de longe
-      skills = [sonicWave(d(7), 0xd4a64a), mend(d(8))];
-    } else if (slug === "o-vigia-do-campanario") {
-      // Haruspex: gancho que puxa, invocar coruja, giro e pisão
-      skills = [haruspexHook(d(8)), haruspexSummonOwl(), slam(d(10), 4.8, 0xdc2626), lunge(d(8))];
-    } else if (enemy.role === "chefe") {
-      // Coruja Carnifágica: queda devoradora, garras sangrentas, onda sônica
-      skills = [owlDive(d(18), 6.5), slam(d(14), 5.2, 0xdc2626), sonicWave(d(10), 0xfef08a)];
+  if (storyId === "circulo-do-delirio") {
+    // Ataques exclusivos das criaturas do Campanário das Corujas
+    if (storyId === "campanario-das-corujas") {
+      if (slug === "cultista-de-mascara-de-coruja") {
+        skills = [cultKnifeDash(d(6))];
+      } else if (slug === "coruja-carniceira") {
+        skills = [lunge(d(5)), slam(d(4), 2.5, 0xc9a25a)];
+      } else if (slug === "carrasco-de-plumas") {
+        // Perna de Pau: ataques de longo alcance com as pernas
+        skills = [slam(d(8), 4.0, 0x94a3b8), lunge(d(7))];
+      } else if (slug === "pregador-do-sino") {
+        // Harpia: lenta, voa e dispara ondas sônicas de longe
+        skills = [sonicWave(d(7), 0xd4a64a), mend(d(8))];
+      } else if (slug === "o-vigia-do-campanario") {
+        // Haruspex: gancho que puxa, invocar coruja, giro e pisão
+        skills = [haruspexHook(d(8)), haruspexSummonOwl(), slam(d(10), 4.8, 0xdc2626), lunge(d(8))];
+      } else if (enemy.role === "chefe") {
+        // Coruja Carnifágica: queda devoradora, garras sangrentas, onda sônica
+        skills = [owlDive(d(18), 6.5), slam(d(14), 5.2, 0xdc2626), sonicWave(d(10), 0xfef08a)];
+      }
     }
-  }
     if (slug === "lobos-da-neve") {
       skills = [lunge(d(5))];
     } else if (slug === "bandidos-da-montanha") {

@@ -439,6 +439,166 @@ export const SURVIVAL_LOOKS: Record<string, LookDef> = {
       rig.handL.add(box(0.36, 0.36, 0.36, ice, 0, 0, 0.12));
     },
   },
+  // --- LESTE: O CAMPANÁRIO DAS CORUJAS ---
+  "surv-cultista-de-mascara-de-coruja": {
+    scale: 0.86,
+    frame: "balanced",
+    skin: 0xd6c7b2,
+    torso: 0xe5dcc5,
+    arms: 0xd6c7b2,
+    legs: 0xc2b299,
+    face(ctx, s) {
+      // Máscara creme de coruja com olhos vermelhos
+      ctx.fillStyle = "#f5efe0";
+      ctx.fillRect(0, 0, s, s);
+      ctx.fillStyle = "#b91c1c";
+      ctx.fillRect(s * 0.18, s * 0.34, s * 0.22, s * 0.2);
+      ctx.fillRect(s * 0.6, s * 0.34, s * 0.22, s * 0.2);
+      ctx.fillStyle = "#111111";
+      ctx.fillRect(s * 0.26, s * 0.4, s * 0.08, s * 0.08);
+      ctx.fillRect(s * 0.66, s * 0.4, s * 0.08, s * 0.08);
+    },
+    build(rig) {
+      const bone = plastic(0xe5dcc5);
+      const feather = plastic(0x78716c);
+      const blood = plastic(0x991b1b);
+      // Galhos/chifres na cabeça
+      for (const side of [-1, 1]) {
+        const h = box(0.08, 0.48, 0.08, bone, side * 0.24, 0.78, 0);
+        h.rotation.z = side * -0.45;
+        rig.head.add(h);
+      }
+      // Gola de penas + sangue no peito
+      rig.body.add(box(0.95, 0.26, 0.56, feather, 0, 2.15, 0), box(0.14, 0.85, 0.04, blood, 0, 1.55, 0.24));
+      // Cajado ritual com aro de osso
+      rig.handR.add(box(0.06, 0.06, 1.65, bone, 0, 0, 0.35), box(0.36, 0.36, 0.06, bone, 0, 0, 1.2));
+    },
+  },
+
+  "surv-coruja-carniceira": {
+    scale: 0.78,
+    frame: "balanced",
+    skin: 0x5c3d28,
+    torso: 0x6b4a32,
+    arms: 0x4a3221,
+    legs: 0x2e1e13,
+    face(ctx, s) {
+      // Olhos amarelos brilhantes + bico
+      ctx.fillStyle = "#facc15";
+      ctx.fillRect(s * 0.18, s * 0.36, s * 0.22, s * 0.2);
+      ctx.fillRect(s * 0.6, s * 0.36, s * 0.22, s * 0.2);
+      ctx.fillStyle = "#1c1917";
+      ctx.fillRect(s * 0.44, s * 0.52, s * 0.12, s * 0.22);
+    },
+    build(rig) {
+      const feather = plastic(0x4a3221, { side: THREE.DoubleSide });
+      const beak = plastic(0xd4a64a);
+      // Orelhas pontudas + bico
+      for (const side of [-1, 1]) {
+        const ear = box(0.1, 0.32, 0.1, feather, side * 0.22, 0.7, 0);
+        ear.rotation.z = side * -0.25;
+        rig.head.add(ear);
+      }
+      rig.head.add(box(0.12, 0.16, 0.22, beak, 0, 0.24, 0.3));
+      // Asas abertas (voando o tempo todo)
+      const wingL = box(1.1, 0.65, 0.08, feather, -0.82, 1.75, -0.2);
+      const wingR = box(1.1, 0.65, 0.08, feather, 0.82, 1.75, -0.2);
+      rig.body.add(wingL, wingR);
+      return (_f, time) => {
+        rig.body.position.y += 0.65 + Math.sin(time * 4) * 0.12;
+        const flap = Math.sin(time * 9) * 0.28;
+        wingL.rotation.z = 0.25 + flap;
+        wingR.rotation.z = -0.25 - flap;
+      };
+    },
+  },
+
+  "surv-carrasco-de-plumas": {
+    scale: 1.15,
+    frame: "slender",
+    skin: 0xf1f5f9,
+    torso: 0x0b0b0e,
+    arms: 0x18181b,
+    legs: 0x0b0b0e,
+    face(ctx, s) {
+      // Máscara branca lisa e assustadora
+      ctx.fillStyle = "#f8fafc";
+      ctx.fillRect(0, 0, s, s);
+      ctx.fillStyle = "#111111";
+      ctx.fillRect(s * 0.26, s * 0.38, s * 0.1, s * 0.1);
+      ctx.fillRect(s * 0.64, s * 0.38, s * 0.1, s * 0.1);
+    },
+    build(rig) {
+      const cloth = plastic(0x0b0b0e, { side: THREE.DoubleSide });
+      const wood = plastic(0x5c4033);
+      // Manto preto longo + pernas de pau compridas nas mãos/braços
+      rig.body.add(box(0.85, 1.9, 0.48, cloth, 0, 1.15, 0));
+      rig.handR.add(box(0.08, 0.08, 2.2, wood, 0, 0, 0.95));
+      rig.handL.add(box(0.08, 0.08, 2.2, wood, 0, 0, 0.95));
+    },
+  },
+
+  "surv-pregador-do-sino": {
+    scale: 0.92,
+    frame: "slender",
+    skin: 0xe5e7eb,
+    torso: 0x4a3221,
+    arms: 0x3b2618,
+    legs: 0x2a1b12,
+    face(ctx, s) {
+      // Rosto pálido de mulher (Harpia)
+      ctx.fillStyle = "#e5e7eb";
+      ctx.fillRect(0, 0, s, s);
+      eyes(ctx, s, "#111111");
+      ctx.fillStyle = "#4b5563";
+      ctx.fillRect(s * 0.34, s * 0.72, s * 0.32, s * 0.05);
+    },
+    build(rig) {
+      const feather = plastic(0x4a3221, { side: THREE.DoubleSide });
+      const wingL = box(1.2, 0.85, 0.08, feather, -0.9, 1.75, -0.25);
+      const wingR = box(1.2, 0.85, 0.08, feather, 0.9, 1.75, -0.25);
+      rig.body.add(wingL, wingR);
+      return (_f, time) => {
+        rig.body.position.y += 0.55 + Math.sin(time * 2.5) * 0.1;
+        const flap = Math.sin(time * 5) * 0.18;
+        wingL.rotation.z = 0.18 + flap;
+        wingR.rotation.z = -0.18 - flap;
+      };
+    },
+  },
+
+  "surv-o-vigia-do-campanario": {
+    scale: 1.28,
+    frame: "strong",
+    skin: 0x52525b,
+    torso: 0x3f3f46,
+    arms: 0xdc2626,
+    legs: 0x27272a,
+    face(ctx, s) {
+      // Máscara vermelha de coruja do Haruspex
+      ctx.fillStyle = "#dc2626";
+      ctx.fillRect(0, 0, s, s);
+      ctx.fillStyle = "#fef2f2";
+      ctx.fillRect(s * 0.18, s * 0.34, s * 0.22, s * 0.2);
+      ctx.fillRect(s * 0.6, s * 0.34, s * 0.22, s * 0.2);
+      ctx.fillStyle = "#111111";
+      ctx.fillRect(s * 0.26, s * 0.4, s * 0.08, s * 0.08);
+      ctx.fillRect(s * 0.66, s * 0.4, s * 0.08, s * 0.08);
+    },
+    build(rig) {
+      const white = plastic(0xf1f5f9, { side: THREE.DoubleSide });
+      const red = plastic(0xdc2626);
+      const iron = plastic(0xd4d4d8, { metalness: 0.7 });
+      // Orelhas vermelhas da máscara
+      for (const side of [-1, 1]) {
+        rig.head.add(box(0.12, 0.26, 0.1, red, side * 0.22, 0.66, 0.04));
+      }
+      // Juba enorme de penas brancas nas costas/ombros
+      rig.body.add(box(1.18, 0.95, 0.45, white, 0, 2.05, -0.25), box(0.95, 0.35, 0.55, white, 0, 2.25, 0.05));
+      // Foice/gancho de osso na mão direita + corda vermelha
+      rig.handR.add(box(0.07, 0.07, 1.35, white, 0, 0, 0.45), box(0.06, 0.12, 0.55, iron, 0.18, 0, 1.05));
+    },
+  },
   "surv-chefe": krylianLook(),
   "surv-chefe-circulo-do-delirio": delirioLook(),
   "surv-chefe-fosso-infernal": krylianLook(),
