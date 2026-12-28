@@ -113,6 +113,9 @@ function Stage({
           ? 1
           : 0;
       rig.update(f, time, simDt);
+      // Oculta a raiz inteira após atualizar o rig, incluindo acessórios
+      // anexados diretamente à cabeça, ao corpo ou à raiz.
+      rig.root.visible = !f.dead;
     }
     if (v.rigs.size > world.fighters.length) {
       for (const [id, rig] of v.rigs) {
