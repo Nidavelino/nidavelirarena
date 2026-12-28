@@ -214,7 +214,7 @@ function enemySlug(name: string): string {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
-  const isBleeding = (f: Fighter) => f.statuses.some((s) => s.kind === "bleed");
+const isBleeding = (f: Fighter) => f.statuses.some((s) => s.kind === "bleed");
 
 function bleed(target: Fighter, dps: number, t: number, srcId: number) {
   addStatus(target, { kind: "bleed", label: "Sangramento", color: "#dc2626", t, dps, acc: 0, srcId });
