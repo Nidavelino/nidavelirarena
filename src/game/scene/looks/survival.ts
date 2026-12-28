@@ -405,7 +405,6 @@ export const SURVIVAL_LOOKS: Record<string, LookDef> = {
       const coat = plastic(0xe8e4df, { side: THREE.DoubleSide });
       const coatShadow = plastic(0xbcb5b0, { side: THREE.DoubleSide });
       const blood = plastic(0x65101b);
-      const hairMat = plastic(0x111014);
       const darkMetal = plastic(0x15171d, { metalness: 0.78 });
       const steel = plastic(0x858b96, { metalness: 0.82 });
       const redGlow = glow(0xff1744);
@@ -555,7 +554,7 @@ export const SURVIVAL_LOOKS: Record<string, LookDef> = {
       );
       rig.handL.add(supportHand);
 
-      // Red aura with a faint vertical shell, two rings and a backlight.
+      // Red aura with a faint vertical shell and two rings, without casting red light on the scene.
       const aura = new THREE.Group();
       const shellMat = new THREE.MeshBasicMaterial({
         color: 0xff1738,
