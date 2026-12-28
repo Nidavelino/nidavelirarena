@@ -17,6 +17,7 @@ import { valeforLook } from "./valefor";
 import { inosukeLook } from "./inosuke";
 import { glandoLook } from "./glando";
 import { kahelLook, ursoPolarLook } from "./khael";
+import { SURVIVAL_LOOKS } from "./survival";
 
 /** One look per character id in sim/characters. */
 export const LOOKS: Record<string, LookDef> = {
@@ -45,10 +46,12 @@ export const LOOKS: Record<string, LookDef> = {
   glando: glandoLook,
   kahel: kahelLook,
   "urso-polar": ursoPolarLook,
+  ...SURVIVAL_LOOKS,
 };
 
 export function getLook(id: string): LookDef {
-  const look = LOOKS[id];
+  // A survival boss without a model of its own wears the generic boss look.
+  const look = LOOKS[id] ?? (id.startsWith("surv-chefe") ? LOOKS["surv-chefe"] : undefined);
   if (!look) throw new Error(`No look for character: ${id}`);
   return look;
 }

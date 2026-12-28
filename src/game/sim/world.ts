@@ -811,12 +811,17 @@ function checkRoundEnd(world: World): void {
   for (const f of world.fighters) {
     if (!f.dead && !f.summon && (f.team === 0 || f.team === 1)) alive[f.team] = (alive[f.team] ?? 0) + 1;
   }
+  // Survival: only the player's fall ends the run here; the waves end it on a win.
+  if (world.survival) {
+    if ((alive[0] ?? 0) === 0) endRound(world, 1);
+    return;
+  }
   if ((alive[0] ?? 0) > 0 && (alive[1] ?? 0) > 0) return;
   const winner = (alive[0] ?? 0) > 0 ? 0 : (alive[1] ?? 0) > 0 ? 1 : -1;
   endRound(world, winner);
 }
 
-function endRound(world: World, winner: number): void {
+export function endRound(world: World, winner: number): void {
   world.phase = "roundEnd";
   world.phaseT = ROUND_END_PAUSE;
   world.roundWinner = winner;

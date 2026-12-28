@@ -4,6 +4,8 @@ import { Music, Sfx, type MusicTrack } from "./audio";
 import GameCanvas from "./scene/GameCanvas";
 import { BOSSES, CHARACTERS } from "./sim/characters";
 import { GameSession, type MatchConfig } from "./session";
+import { SURVIVAL_TUNING } from "./sim/survival";
+import { STORIES } from "../data/survivalStories";
 import { ArcadeResult, TowerSelect } from "./ui/Arcade";
 import { Hud, type ArcadeHud } from "./ui/Hud";
 import { Home } from "./ui/Home";
@@ -26,11 +28,13 @@ function Match() {
   const [session, setSession] = useState<GameSession | null>(null);
   const [ready, setReady] = useState(false);
   const [screen, setScreen] = useState<
-    "home" | "select" | "debug-select" | "survival-select" | "versus" | "arcade-select" | "tower" | "result"
+    "home" | "select" | "debug-select" | "survival-select" | "survival-fighter" | "versus" | "arcade-select" | "tower" | "result"
   >("home");
   /** The tower climb in progress, if any. */
   const [run, setRun] = useState<ArcadeRun | null>(null);
   const [reward, setReward] = useState<string | null>(null);
+  /** The survival story picked, while its fighter is chosen. */
+  const [story, setStory] = useState<string | null>(null);
   const settings = useSettings();
   const muted = !settings.sound;
   const [touch, setTouch] = useState(() => window.matchMedia("(pointer: coarse)").matches);
@@ -110,6 +114,27 @@ function Match() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const survivalMatch = (player: string, storyId: string): MatchConfig => ({
+    player,
+    enemy: player === "claire" ? "guts" : "claire",
+    difficulty: "normal",
+    tuning: SURVIVAL_TUNING,
+    survival: storyId,
+    arena: storyId,
+    winsNeeded: 1,
+    roundTime: 999,
+  });
+
+  // Development only: /?survival=fosso-infernal,claire opens a survival story directly.
+  useEffect(() => {
+    if (!import.meta.env.DEV) return;
+    const [storyId, player] = (new URLSearchParams(window.location.search).get("survival") ?? "").split(",");
+    if (!storyId || !STORIES.some((s) => s.id === storyId)) return;
+    start(survivalMatch(player && player in CHARACTERS ? player : "claire", storyId));
+    // Only on first load.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const onReady = useCallback(() => setReady(true), []);
 
   useEffect(() => {
@@ -176,7 +201,10 @@ function Match() {
             music.current?.unlock();
             setScreen("arcade-select");
           }}
-          onSurvival={() => setScreen("survival-select")}
+          onSurvival={() => {
+            music.current?.unlock();
+            setScreen("survival-select");
+          }}
           onDebug={() => {
             music.current?.unlock();
             setScreen("debug-select");
@@ -184,7 +212,20 @@ function Match() {
         />
       );
     }
-    if (screen === "survival-select") return <SurvivalSelect onBack={() => setScreen("home")} />;
+    if (screen === "survival-select") {
+      return (
+        <SurvivalSelect
+          onPlay={(s) => {
+            setStory(s.id);
+            setScreen("survival-fighter");
+          }}
+          onBack={() => setScreen("home")}
+        />
+      );
+    }
+    if (screen === "survival-fighter" && story) {
+      return <Menu mode="survival" initial={config} onStart={(cfg) => start(survivalMatch(cfg.player, story))} onBack={() => setScreen("survival-select")} />;
+    }
     if (screen === "debug-select") {
       return (
         <Menu
@@ -231,7 +272,21 @@ function Match() {
     return <Menu initial={config} onStart={versus} onBack={() => setScreen("home")} />;
   }
   const kind = config.arcade?.kind;
-  const arcade: ArcadeHud | undefined = config.arcade
+  const leaveSurvival = () => {
+    setSession(null);
+    setScreen("survival-select");
+  };
+  const arcade: ArcadeHud | undefined = config.survival
+    ? {
+        short: "Survival",
+        winTitle: "História concluída",
+        winLabel: "Continuar",
+        onWin: leaveSurvival,
+        onRetry: () => start(config),
+        onQuit: leaveSurvival,
+        quitLabel: "Sair do Survival",
+      }
+    : config.arcade
     ? {
         short: config.arcade.short,
         winTitle:

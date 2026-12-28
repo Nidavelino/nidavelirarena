@@ -3,6 +3,7 @@ import { Input } from "./input";
 import { thinkBots, type Difficulty, type Tuning } from "./sim/ai";
 import { getCharacter } from "./sim/characters";
 import type { Fighter, GameEvent, World } from "./sim/types";
+import { initSurvival, stepSurvival } from "./sim/survival";
 import { createWorld, step } from "./sim/world";
 
 export interface MatchConfig {
@@ -21,6 +22,8 @@ export interface MatchConfig {
   arcade?: { label: string; short: string; kind: "floor" | "final" };
   /** Empty arena: passive target, infinite HP, instant cooldowns and full ult. */
   debug?: boolean;
+  /** Survival: id of the story (src/data/survivalStories.ts) whose waves are fought. */
+  survival?: string;
 }
 
 // Camera feel.
@@ -75,6 +78,7 @@ export class GameSession {
       ...(config.winsNeeded !== undefined ? { winsNeeded: config.winsNeeded } : {}),
       ...(config.roundTime !== undefined ? { roundTime: config.roundTime } : {}),
     });
+    if (config.survival) initSurvival(this.world, config.survival);
     const [p, e] = this.world.fighters;
     if (!p || !e) throw new Error("World has no fighters");
     this.player = p;
@@ -126,6 +130,18 @@ export class GameSession {
     const combatDt = this.hitStop > 0 ? dt * 0.16 : dt;
     this.hitStop = Math.max(0, this.hitStop - dt);
     thinkBots(world, combatDt, this.config.tuning ?? this.config.difficulty);
+    if (world.survival) {
+      stepSurvival(world, combatDt);
+      // The HUD bar and the lock-on follow the nearest enemy still standing.
+      if (this.enemy.dead || !world.fighters.includes(this.enemy)) {
+        let best: Fighter | null = null;
+        for (const f of world.fighters) {
+          if (f.team !== 1 || f.dead || f.vars["surv"] !== 1) continue;
+          if (!best || Math.hypot(f.x - p.x, f.z - p.z) < Math.hypot(best.x - p.x, best.z - p.z)) best = f;
+        }
+        if (best) this.enemy = best;
+      }
+    }
     step(world, combatDt);
     p.intent.ability = -1;
 

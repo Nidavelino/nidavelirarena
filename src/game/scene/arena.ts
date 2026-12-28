@@ -1,3 +1,4 @@
+import { STORIES } from "../../data/survivalStories";
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { ARENA_RADIUS } from "../sim/world";
@@ -302,9 +303,36 @@ function buildDebugArena(): Arena {
   };
 }
 
+/** The courtyard in the colors of a survival story (its `palette` in src/data/survivalStories.ts). */
+function storyTheme(id: string): ArenaTheme | undefined {
+  const p = STORIES.find((s) => s.id === id)?.palette;
+  if (!p) return undefined;
+  const c = (hex: string) => new THREE.Color(hex);
+  const mix = (a: string, b: string, t: number) => `#${c(a).lerp(c(b), t).getHexString()}`;
+  const tint = (hex: string, k: number): Tint => {
+    const v = c(hex);
+    return [Math.min(2.6, v.r * k + 0.15), Math.min(2.6, v.g * k + 0.15), Math.min(2.6, v.b * k + 0.15)];
+  };
+  const dusk = mix(p.sky, p.fog, 0.45);
+  return {
+    sky: [mix(p.sky, "#000000", 0.6), p.sky, dusk, mix(p.fog, p.accent, 0.2), dusk, mix(p.sky, "#000000", 0.4), mix(p.sky, "#000000", 0.7)],
+    fog: c(mix(p.sky, p.fog, 0.55)).getHex(),
+    sun: c(mix("#dfe6f2", p.accent, 0.3)).getHex(),
+    sunPower: 2.1,
+    hemi: [c(mix(p.fog, "#ffffff", 0.25)).getHex(), c(mix(p.ground, "#000000", 0.5)).getHex()],
+    floor: tint(p.ground, 1.5),
+    stone: tint(mix(p.ground, p.fog, 0.5), 1.3),
+    cloud: tint(p.fog, 1.2),
+    flame: c(p.accent).getHex(),
+    banners: [c(mix(p.accent, "#000000", 0.45)).getHex(), 0x26282d],
+    ember: tint(p.accent, 2.4),
+    pillars: 1,
+  };
+}
+
 /** Floating ash-grey courtyard under an overcast night: cold moonlight, pools of brazier light, fog banks. */
 export function buildArena(themeId = "aurin"): Arena {
-  const theme = ARENAS[themeId] ?? ARENAS["aurin"]!;
+  const theme = ARENAS[themeId] ?? storyTheme(themeId) ?? ARENAS["aurin"]!;
   const tint = (m: THREE.MeshToonMaterial, t: Tint) => {
     m.color.multiply(new THREE.Color(t[0], t[1], t[2]));
     return m;

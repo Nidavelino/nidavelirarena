@@ -37,6 +37,8 @@ interface Snap {
   p: FighterSnap;
   e: FighterSnap;
   enemyCast: string;
+  /** Survival: the wave and how many enemies are left, or "". */
+  wave: string;
   cds: number[];
   /** Name of the charge level being held, or "". */
   charge: string;
@@ -90,6 +92,7 @@ function snapshot(s: GameSession): Snap {
     p: snapFighter(s.player),
     e: snapFighter(s.enemy),
     enemyCast: cast && w.time - cast.at < 1.6 ? cast.name : "",
+    wave: w.survival ? `${w.survival.label} · ${w.survival.left} ${w.survival.left === 1 ? "inimigo" : "inimigos"}` : "",
     cds: [...s.player.cds],
     charge: chargeLabel(s.player),
     defense: snapDefense(s.player),
@@ -366,6 +369,8 @@ export interface ArcadeHud {
   onWin: () => void;
   onRetry: () => void;
   onQuit: () => void;
+  /** Words on the quit button; the tower's when omitted. */
+  quitLabel?: string;
   /** Runs once, the moment the fight is won. */
   onVictory?: () => void;
 }
@@ -395,7 +400,7 @@ export function Hud({ session, touch, muted, onMute, onRematch, onMenu, arcade }
       <div className="flex items-start gap-2 px-3 pt-[calc(env(safe-area-inset-top)+0.6rem)] sm:gap-4 sm:px-6">
         <Bar f={snap.p} wins={snap.wins[0]} winsNeeded={snap.winsNeeded} flip={false} testId="hp-player" />
         <div className="flex shrink-0 flex-col items-center">
-          <span className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">{arcade ? arcade.short : `Rodada ${snap.round}`}</span>
+          <span className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">{snap.wave || (arcade ? arcade.short : `Rodada ${snap.round}`)}</span>
           <span className="font-display text-2xl leading-none text-primary sm:text-3xl">{Math.ceil(snap.roundTime)}</span>
         </div>
         <Bar f={snap.e} wins={snap.wins[1]} winsNeeded={snap.winsNeeded} flip testId="hp-enemy" />
@@ -425,7 +430,7 @@ export function Hud({ session, touch, muted, onMute, onRematch, onMenu, arcade }
       {snap.phase === "countdown" && (
         <div className="absolute inset-x-0 top-[16%] text-center">
           <p key={count} className="pop souls-text text-5xl text-primary sm:text-7xl">
-            {count > 3 ? (arcade ? arcade.short : `Rodada ${snap.round}`) : count}
+            {count > 3 ? (snap.wave || (arcade ? arcade.short : `Rodada ${snap.round}`)) : count}
           </p>
         </div>
       )}
@@ -486,7 +491,7 @@ export function Hud({ session, touch, muted, onMute, onRematch, onMenu, arcade }
                         {arcade ? "Tentar de novo" : "Revanche"}
                       </button>
                       <button type="button" onClick={arcade ? arcade.onQuit : onMenu} className={line}>
-                        {arcade ? "Abandonar a torre" : "Trocar personagem"}
+                        {arcade ? (arcade.quitLabel ?? "Abandonar a torre") : "Trocar personagem"}
                       </button>
                     </>
                   )}
@@ -500,7 +505,7 @@ export function Hud({ session, touch, muted, onMute, onRematch, onMenu, arcade }
                     Continuar
                   </button>
                   <button type="button" onClick={arcade ? arcade.onQuit : onMenu} className={line}>
-                    {arcade ? "Abandonar a torre" : "Sair da luta"}
+                    {arcade ? (arcade.quitLabel ?? "Abandonar a torre") : "Sair da luta"}
                   </button>
                 </div>
               </>

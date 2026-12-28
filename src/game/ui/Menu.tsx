@@ -67,7 +67,7 @@ export function Menu({
   initial: MatchConfig;
   onStart: (cfg: MatchConfig) => void;
   onBack: () => void;
-  mode?: "duel" | "arcade" | "debug";
+  mode?: "duel" | "arcade" | "debug" | "survival";
 }) {
   const unlocked = useUnlocks();
   const roster = selectionRoster(mode === "debug");
@@ -75,7 +75,8 @@ export function Menu({
   const playable = roster.filter(open);
   const valid = (id: string, not?: string) =>
     playable.some((r) => r.id === id) && id !== not ? id : (playable.find((r) => r.id !== not)?.id ?? id);
-  const arcade = mode === "arcade";
+  const survival = mode === "survival";
+  const arcade = mode === "arcade" || survival;
   const [cue, setCue] = useState(0);
   const [previewAbility, setPreviewAbility] = useState<number | undefined>(undefined);
   const [paused, setPaused] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -139,7 +140,7 @@ export function Menu({
             Modos
           </button>
           <h1 className="truncate text-center font-display text-lg uppercase tracking-[0.3em] text-muted-foreground sm:text-xl">
-            {arcade ? "Arcade" : "Escolha de lutador"}
+            {survival ? "Survival" : arcade ? "Arcade" : "Escolha de lutador"}
           </h1>
           <span className="w-20" aria-hidden />
         </header>
@@ -293,9 +294,11 @@ export function Menu({
           <section aria-label={arcade ? "Torres" : "Rival"} className="order-3 flex min-w-0 flex-col gap-3">
             {arcade ? (
               <div className="panel flex flex-col gap-2 p-4">
-                <h3 className="font-display text-xs uppercase tracking-[0.2em] text-muted-foreground">Modo Arcade</h3>
+                <h3 className="font-display text-xs uppercase tracking-[0.2em] text-muted-foreground">{survival ? "Modo Survival" : "Modo Arcade"}</h3>
                 <p className="text-sm leading-snug text-foreground/90">
-                  Suba uma torre com um só lutador. Cada luta é uma rodada, e a vida volta cheia depois de cada vitória.
+                  {survival
+                    ? "Enfrente 5 ondas de inimigos com uma só vida. Parte da vida volta depois de cada onda, e a última traz o chefe."
+                    : "Suba uma torre com um só lutador. Cada luta é uma rodada, e a vida volta cheia depois de cada vitória."}
                 </p>
               </div>
             ) : wide ? (
@@ -336,7 +339,7 @@ export function Menu({
               onClick={() => onStart({ player, enemy, difficulty })}
               className="border border-primary bg-primary/10 px-6 py-4 font-display text-xl uppercase tracking-[0.25em] text-primary transition hover:bg-primary/20 active:bg-primary/30 sm:text-2xl"
             >
-              {arcade ? "Escolher torre" : "Lutar"}
+              {survival ? "Sobreviver" : arcade ? "Escolher torre" : "Lutar"}
             </button>
           </section>
         </div>

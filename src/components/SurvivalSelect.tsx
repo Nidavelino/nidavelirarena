@@ -1,6 +1,6 @@
 import { ArrowLeft } from "lucide-react";
 import { useState } from "react";
-import { REGIONS, ROLE_STYLE, storiesOf, type RegionId, type SurvivalEnemy, type SurvivalStory } from "../data/survivalStories";
+import { PLAYABLE, REGIONS, ROLE_STYLE, storiesOf, type RegionId, type SurvivalEnemy, type SurvivalStory } from "../data/survivalStories";
 
 function EnemyLine({ enemy }: { enemy: SurvivalEnemy }) {
   const style = ROLE_STYLE[enemy.role];
@@ -16,10 +16,9 @@ function EnemyLine({ enemy }: { enemy: SurvivalEnemy }) {
 }
 
 /** Survival: pick a region, then a story, then play. */
-export function SurvivalSelect({ onPlay, onBack }: { onPlay?: (story: SurvivalStory) => void; onBack: () => void }) {
+export function SurvivalSelect({ onPlay, onBack }: { onPlay: (story: SurvivalStory) => void; onBack: () => void }) {
   const [region, setRegion] = useState<RegionId>("norte");
   const [story, setStory] = useState<SurvivalStory | null>(null);
-  const [notice, setNotice] = useState(false);
 
   return (
     <div className="mx-auto flex min-h-full w-full max-w-md flex-col gap-4 px-4 py-6">
@@ -40,7 +39,6 @@ export function SurvivalSelect({ onPlay, onBack }: { onPlay?: (story: SurvivalSt
             onClick={() => {
               setRegion(r.id);
               setStory(null);
-              setNotice(false);
             }}
             className={`border px-1 py-2 font-display text-sm tracking-wider ${region === r.id ? "border-primary text-primary" : "border-border text-muted-foreground"}`}
           >
@@ -58,12 +56,14 @@ export function SurvivalSelect({ onPlay, onBack }: { onPlay?: (story: SurvivalSt
             aria-pressed={story?.id === s.id}
             onClick={() => {
               setStory(s);
-              setNotice(false);
             }}
             className={`panel border-l-4 p-3 text-left ${story?.id === s.id ? "outline outline-1 outline-primary" : ""}`}
             style={{ borderLeftColor: s.palette.accent }}
           >
-            <span className="block font-display text-lg tracking-wider text-foreground">{s.title}</span>
+            <span className="block font-display text-lg tracking-wider text-foreground">
+              {s.title}
+              {!PLAYABLE.includes(s.id) && <span className="ml-2 text-xs text-muted-foreground">· Em breve</span>}
+            </span>
             <span className="block text-xs text-muted-foreground">{s.summary}</span>
           </button>
         ))}
@@ -77,16 +77,13 @@ export function SurvivalSelect({ onPlay, onBack }: { onPlay?: (story: SurvivalSt
             ))}
           </ul>
           {story.reward && <p className="text-xs text-primary">Recompensa: {story.reward}</p>}
-          <button
-            type="button"
-            onClick={() => (onPlay ? onPlay(story) : setNotice(true))}
-            className="mode-button px-4 py-3 text-center font-display text-xl"
-          >
-            Jogar
-          </button>
-          {notice && (
+          {PLAYABLE.includes(story.id) ? (
+            <button type="button" onClick={() => onPlay(story)} className="mode-button px-4 py-3 text-center font-display text-xl">
+              Jogar
+            </button>
+          ) : (
             <p role="status" className="text-center text-sm text-muted-foreground">
-              As 5 ondas desta história ainda serão adicionadas.
+              Em breve.
             </p>
           )}
         </section>

@@ -125,7 +125,7 @@ export const STORIES: SurvivalStory[] = [
     basics: [e("Sombra Rastejante", "basico"), e("Água-Viva Fantasma", "basico")],
     specialists: [e("Sombra Cortante", "assassino"), e("Acólito do Abismo", "suporte")],
     tank: e("Golem de Sombra Abissal", "tanque"),
-    boss: e("Umibozu", "O antigo guardião do templo da água agora um gigante de Sombras"),
+    boss: e("Umibozu", "chefe", "O antigo guardião do templo da água agora um gigante de Sombras"),
   },
   {
     id: "queda-de-kadrin",
@@ -150,6 +150,9 @@ export const STORIES: SurvivalStory[] = [
     boss: e("A Grande Coruja Devoradora", "chefe"),
   },
 ];
+
+/** Stories whose waves can be played today; the others show "Em breve". */
+export const PLAYABLE: readonly string[] = ["circulo-do-delirio", "fosso-infernal", "templo-submarino", "campanario-das-corujas"];
 
 export const storiesOf = (region: RegionId) => STORIES.filter((s) => s.region === region);
 

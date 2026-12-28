@@ -306,4 +306,25 @@ export interface World {
   events: GameEvent[];
   nextId: number;
   rng: () => number;
+  /** Set on a survival run (sim/survival.ts). */
+  survival?: SurvivalState;
+}
+
+/** The waves of a survival run. */
+export interface SurvivalState {
+  storyId: string;
+  /** Index of the wave being fought. */
+  wave: number;
+  waves: number;
+  label: string;
+  /** Enemies of this wave still to enter. */
+  queue: CharacterDef[];
+  rest: number;
+  spawnT: number;
+  gate: number;
+  spawned: number;
+  kills: number;
+  /** Enemies of this wave still to defeat. */
+  left: number;
+  done: boolean;
 }
