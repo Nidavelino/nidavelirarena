@@ -99,8 +99,7 @@ export const SURVIVAL_LOOKS: Record<string, LookDef> = {
         [-0.2, 0.42],
         [0.2, 0.42],
         [-0.2, -0.42],
-        [0.2, -0.42],
-  },.
+      ];
       for (const [x, z] of legPos) {
         const leg = box(0.16, 0.48, 0.16, furDark, x, 0.26, z);
         wolf.add(leg);
