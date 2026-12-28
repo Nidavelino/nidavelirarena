@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { ROLE_STYLE, type EnemyRole } from "../../../data/survivalStories";
 import { box, plastic, type LookDef } from "../rig";
-import { eyes, glow } from "./helpers";
+import { aimed, eyes, glow } from "./helpers";
 
 const hex = (c: string) => parseInt(c.slice(1), 16);
 
