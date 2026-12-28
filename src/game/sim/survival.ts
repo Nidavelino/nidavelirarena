@@ -216,37 +216,60 @@ function enemySlug(name: string): string {
     .replace(/^-|-$/g, "");
 const isBleeding = (f: Fighter) => f.statuses.some((s) => s.kind === "bleed");
 
-function bleed(target: Fighter, dps: number, t: number, srcId: number) {
-  addStatus(target, { kind: "bleed", label: "Sangramento", color: "#dc2626", t, dps, acc: 0, srcId });
-}
-
-function sonicWave(dmg: number, color = 0xc9a25a): AbilityDef {
+/** Coruja Carnifágica — Chefe do Campanário das Corujas (Leste). */
+function greatOwlLook(): LookDef {
   return {
-    id: "owl-sonic",
-    name: "Onda Sônica",
-    description: "Dispara uma onda sônica de longe.",
-    icon: "waves",
-    cooldown: 4.5,
-    ai: { type: "ranged", range: 22, minRange: 4 },
-    cast(world, f) {
-      face(world, f, 28);
-      setAnim(f, "cast", 0.5);
-      f.busy = 0.45;
-      after(world, f, 0.25, () => {
-        spawnProjectile(world, f, {
-          kind: "shadoworb",
-          speed: 22,
-          radius: 0.75,
-          damage: dmg,
-          kb: 4,
-          life: 1.5,
-          color,
-        });
-      });
+    scale: 2.0,
+    frame: "strong",
+    skin: 0xe5e7eb,
+    torso: 0xf3f4f6,
+    arms: 0xe5e7eb,
+    legs: 0x991b1b,
+    face(ctx, s) {
+      // Rosto humanoide pálido com olhos vermelhos fundos
+      ctx.fillStyle = "#e5e7eb";
+      ctx.fillRect(0, 0, s, s);
+      ctx.fillStyle = "#991b1b";
+      ctx.fillRect(s * 0.16, s * 0.34, s * 0.24, s * 0.22);
+      ctx.fillRect(s * 0.6, s * 0.34, s * 0.24, s * 0.22);
+      ctx.fillStyle = "#fef2f2";
+      ctx.fillRect(s * 0.22, s * 0.39, s * 0.12, s * 0.12);
+      ctx.fillRect(s * 0.66, s * 0.39, s * 0.12, s * 0.12);
+      ctx.fillStyle = "#111111";
+      ctx.fillRect(s * 0.26, s * 0.43, s * 0.05, s * 0.05);
+      ctx.fillRect(s * 0.7, s * 0.43, s * 0.05, s * 0.05);
+      ctx.fillStyle = "#4b5563";
+      ctx.fillRect(s * 0.38, s * 0.72, s * 0.24, s * 0.04);
+    },
+    build(rig) {
+      const white = plastic(0xf3f4f6, { side: THREE.DoubleSide });
+      const silver = plastic(0xd1d5db, { side: THREE.DoubleSide });
+      const talon = plastic(0xb91c1c);
+
+      // Juba arredondada de penas brancas em volta do rosto
+      rig.body.add(
+        box(1.28, 0.55, 0.85, white, 0, 2.15, -0.05),
+        box(1.1, 0.45, 0.75, silver, 0, 1.5, -0.25),
+      );
+      // Garras vermelhas enormes
+      rig.handR.add(box(0.28, 0.18, 0.45, talon, 0, -0.05, 0.22));
+      rig.handL.add(box(0.28, 0.18, 0.45, talon, 0, -0.05, 0.22));
+
+      // Asas brancas gigantes
+      const wingL = box(1.7, 1.1, 0.12, white, -1.25, 1.85, -0.3);
+      wingL.rotation.z = 0.25;
+      const wingR = box(1.7, 1.1, 0.12, white, 1.25, 1.85, -0.3);
+      wingR.rotation.z = -0.25;
+      rig.body.add(wingL, wingR);
+
+      return (_f, time) => {
+        const flap = Math.sin(time * 2.8) * 0.18;
+        wingL.rotation.y = 0.22 + flap;
+        wingR.rotation.y = -0.22 - flap;
+      };
     },
   };
 }
-
 function cultKnifeDash(dmg: number): AbilityDef {
   return {
     id: "cultist-knife-dash",
@@ -526,7 +549,26 @@ export function enemyDef(enemy: SurvivalEnemy, power: number, storyId: string, r
               : [];
 
   // Ataques exclusivos das criaturas do Círculo do Delírio
-  if (storyId === "circulo-do-delirio") {
+  if (storyId === "circulo-do-delirio") {// Ataques exclusivos das criaturas do Campanário das Corujas
+  if (storyId === "campanario-das-corujas") {
+    if (slug === "cultista-de-mascara-de-coruja") {
+      skills = [cultKnifeDash(d(6))];
+    } else if (slug === "coruja-carniceira") {
+      skills = [lunge(d(5)), slam(d(4), 2.5, 0xc9a25a)];
+    } else if (slug === "carrasco-de-plumas") {
+      // Perna de Pau: ataques de longo alcance com as pernas
+      skills = [slam(d(8), 4.0, 0x94a3b8), lunge(d(7))];
+    } else if (slug === "pregador-do-sino") {
+      // Harpia: lenta, voa e dispara ondas sônicas de longe
+      skills = [sonicWave(d(7), 0xd4a64a), mend(d(8))];
+    } else if (slug === "o-vigia-do-campanario") {
+      // Haruspex: gancho que puxa, invocar coruja, giro e pisão
+      skills = [haruspexHook(d(8)), haruspexSummonOwl(), slam(d(10), 4.8, 0xdc2626), lunge(d(8))];
+    } else if (enemy.role === "chefe") {
+      // Coruja Carnifágica: queda devoradora, garras sangrentas, onda sônica
+      skills = [owlDive(d(18), 6.5), slam(d(14), 5.2, 0xdc2626), sonicWave(d(10), 0xfef08a)];
+    }
+  }
     if (slug === "lobos-da-neve") {
       skills = [lunge(d(5))];
     } else if (slug === "bandidos-da-montanha") {
