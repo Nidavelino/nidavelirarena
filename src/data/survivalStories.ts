@@ -55,7 +55,8 @@ export const REGIONS: SurvivalRegion[] = [
   { id: "leste", name: "Leste", biome: "Cidades Flutuantes" },
 ];
 
-const e = (name: string, role: EnemyRole, note?: string): SurvivalEnemy => (note ? { name, role, note } : { name, role });
+const e = (name: string, role: EnemyRole, note?: string): SurvivalEnemy =>
+  note ? { name, role, note } : { name, role };
 
 export const STORIES: SurvivalStory[] = [
   {
@@ -96,40 +97,41 @@ export const STORIES: SurvivalStory[] = [
     id: "fosso-infernal",
     region: "sul",
     title: "Descida ao Fosso Infernal",
-    summary: "Fenda vulcânica que abre passagem para o Inferno.",
+    summary: "Fenda vulcânica que abre passagem para o Inferno, o que está lá quer fugir",
     palette: { sky: "#1a0806", fog: "#5a1c10", ground: "#2b1a17", accent: "#ff6a1a" },
     basics: [e("Diabrete das Cinzas", "basico"), e("Esqueleto Carbonizado", "basico")],
     specialists: [e("Arqueiro de Fogo Fátuo", "atirador"), e("Sacerdote Profano", "suporte")],
     tank: e("Bruto Abissal", "tanque"),
-    boss: e("Arquidemônio da Fornalha", "chefe"),
+    boss: e("Arquidêmonio Krylian", "chefe"),
   },
   {
     id: "ilha-quebrada",
     region: "oeste",
     title: "O Núcleo da Ilha Quebrada",
-    summary: "Um Phantom corrompeu o núcleo de estabilização mágica da ilha.",
+    summary:
+      "Um Capitão Pirata Phantom corrompeu o núcleo de estabilização mágica da ilha pra lucrar com a proteção do local.",
     palette: { sky: "#14303a", fog: "#4f8a8f", ground: "#b9a77a", accent: "#3fe0c5" },
     basics: [e("Caranguejo de Coral", "basico"), e("Homem-Peixe", "basico")],
     specialists: [e("Lançador de Arpão", "atirador"), e("Sereia Corrompida", "suporte")],
     tank: e("Dagon", "tanque", "Homem-Peixe Gigante"),
-    boss: e("Skullkid", "chefe", "Trickster mascarado com ilusões e maldições"),
+    boss: e("Capitão Malakhar", "chefe", "Um Pirata com Rosto de Tubarão"),
   },
   {
     id: "templo-submarino",
     region: "oeste",
-    title: "O Templo Submarino das Sombras",
-    summary: "Templo escuro com água na arena inteira e monstros de sombra.",
+    title: "O Templo da Sombra Marinha",
+    summary: "Um umibozu aprisionado se soltou, e transformou os habitantes uma ilha e seus habitantes em maldições.",
     palette: { sky: "#05090f", fog: "#10202c", ground: "#0e2a33", accent: "#5a6cff" },
     basics: [e("Sombra Rastejante", "basico"), e("Água-Viva Fantasma", "basico")],
     specialists: [e("Sombra Cortante", "assassino"), e("Acólito do Abismo", "suporte")],
     tank: e("Golem de Sombra Abissal", "tanque"),
-    boss: e("O Devorador de Luz", "chefe"),
+    boss: e("Umibozu", "O antigo guardião do templo da água agora um gigante de Sombras"),
   },
   {
     id: "queda-de-kadrin",
     region: "leste",
-    title: "A Queda de Kadrin",
-    summary: "Cidade santuário corrompida por sua própria princesa.",
+    title: "A Queda do Templo",
+    summary: "Uma Cidade santuário corrompida por sua própria princesa.",
     palette: { sky: "#2b2438", fog: "#9a8fb0", ground: "#d8d2c4", accent: "#e0b84a" },
     basics: [e("Querubim Corrompido", "basico"), e("Monge Corrompido", "basico")],
     specialists: [e("Sentinela de Vento", "atirador"), e("Clérigo da Graça Negra", "suporte")],
@@ -140,7 +142,7 @@ export const STORIES: SurvivalStory[] = [
     id: "campanario-das-corujas",
     region: "leste",
     title: "O Campanário das Corujas",
-    summary: "Ilha gótica de sinos e neblina onde cultistas adoram corujas devoradoras de humanos.",
+    summary: "Ilha isolada na neblina onde cultistas adoram corujas devoradoras de humanos.",
     palette: { sky: "#15161c", fog: "#5c606b", ground: "#3a3b40", accent: "#c9a25a" },
     basics: [e("Cultista de Máscara de Coruja", "basico"), e("Coruja Carniceira", "basico")],
     specialists: [e("Carrasco de Plumas", "assassino"), e("Pregador do Sino", "suporte")],
