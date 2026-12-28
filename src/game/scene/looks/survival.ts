@@ -607,7 +607,21 @@ export const SURVIVAL_LOOKS: Record<string, LookDef> = {
     },
   },
 
-  // --- SUL: DESCONHECIDO / FALLBACKS ---
+  {
+  id: "operacao-geada-vermelha",
+  region: "norte",
+  title: "Operação Geada Vermelha",
+  subtitle: "Milícia morta-viva em território branco.",
+  reward: "Novo personagem",
+  enemies: [
+    { name: "Caveirinha Atiradora", role: "basico" },
+    { name: "Zumbi da Tela Vermelha", role: "basico" },
+    { name: "Stalker", role: "atirador" },
+    { name: "Cão de Guerra", role: "assassino" },
+    { name: "Cabeça de Chumbo", role: "tanque" },
+    { name: "Baba Yaga", role: "chefe" },
+  ],
+},// --- SUL: DESCONHECIDO / FALLBACKS ---
   "surv-chefe": roleLook("chefe", "#ffd27a", true),
   "surv-chefe-circulo-do-delirio": roleLook("chefe", "#7fd4ff", true),
   "surv-chefe-fosso-infernal": roleLook("chefe", "#ffd27a", true),

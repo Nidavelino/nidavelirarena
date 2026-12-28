@@ -418,7 +418,347 @@ function owlUltimate(dmg: number, radius: number): AbilityDef {
     },
   };
 }
+/** Caveirinha Atiradora: bala de chumbo que dá dano extra e lentidão. */
+function leadBullet(dmg: number): AbilityDef {
+  return {
+    id: "militia-lead-bullet",
+    name: "Bala de Chumbo",
+    description: "Tiro pesado que deixa o alvo lento.",
+    icon: "crosshair",
+    cooldown: 3.6,
+    ai: { type: "ranged", range: 22, minRange: 4 },
+    cast(world, f) {
+      face(world, f, 28);
+      setAnim(f, "shoot", 0.45);
+      f.busy = 0.4;
+      after(world, f, 0.22, () => {
+        spawnProjectile(world, f, {
+          kind: "bullet",
+          speed: 28,
+          radius: 0.48,
+          damage: dmg,
+          kb: 2,
+          life: 1.4,
+          color: 0xff1a1a,
+          onHit: (_w, _p, target) => {
+            addStatus(target, { kind: "chill", label: "Lento", color: "#ef4444", t: 1.8, speed: 0.6 });
+          },
+        });
+      });
+    },
+  };
+}
 
+/** Zumbi da Tela Vermelha: grito em cone de fogo/sangue. */
+function screamShred(dmg: number): AbilityDef {
+  return {
+    id: "militia-scream",
+    name: "Grito Estilhaçante",
+    description: "Cospe fogo e sangue em cone à frente.",
+    icon: "burst",
+    cooldown: 5.5,
+    ai: { type: "melee", range: 5.2 },
+    cast(world, f) {
+      face(world, f, 10);
+      setAnim(f, "cast", 0.55);
+      f.busy = 0.5;
+      after(world, f, 0.2, () => {
+        for (let i = -2; i <= 2; i++) {
+          spawnProjectile(world, f, {
+            kind: "fireball",
+            angle: i * 0.18,
+            speed: 18,
+            radius: 0.55,
+            damage: dmg,
+            kb: 3,
+            life: 0.38,
+            color: 0xdc2626,
+            onHit: (_w, _p, target) => bleed(target, 2.5, 2.2, f.id),
+          });
+        }
+      });
+    },
+  };
+}
+
+/** Stalker: tiro Thanatos (aviso vermelho rápido + bala gigante). */
+function thanatosShot(dmg: number): AbilityDef {
+  return {
+    id: "stalker-thanatos",
+    name: "Tiro Thanatos",
+    description: "Mira por 1s e dispara uma bala perfurante massiva.",
+    icon: "crosshair",
+    cooldown: 7.5,
+    ai: { type: "ranged", range: 30, minRange: 6 },
+    cast(world, f) {
+      face(world, f, 36);
+      setAnim(f, "shoot", 1.1);
+      f.busy = 1.15;
+      emit(world, { type: "text", fighterId: f.id, text: "MIRANDO...", color: "#ff1a1a" });
+      after(world, f, 0.95, () => {
+        face(world, f, 36);
+        spawnProjectile(world, f, {
+          kind: "arrow",
+          speed: 44,
+          radius: 0.72,
+          damage: dmg,
+          kb: 9,
+          life: 1.2,
+          color: 0xff1a1a,
+        });
+      });
+    },
+  };
+}
+
+/** Stalker: salto tático para trás deixando granada de sangue/fumaça. */
+function tacticalHop(dmg: number): AbilityDef {
+  return {
+    id: "stalker-hop",
+    name: "Salto Tático",
+    description: "Recua soltando uma granada de fumaça e lentidão.",
+    icon: "dash",
+    cooldown: 6.5,
+    ai: { type: "melee", range: 5.5 },
+    cast(world, f) {
+      const target = world.fighters[0];
+      const gx = f.x;
+      const gz = f.z;
+      if (target) {
+        const dx = f.x - target.x;
+        const dz = f.z - target.z;
+        const d = Math.hypot(dx, dz) || 1;
+        f.x += (dx / d) * 6.5;
+        f.z += (dz / d) * 6.5;
+      }
+      setAnim(f, "jump", 0.4);
+      f.busy = 0.4;
+      emit(world, { type: "burst", x: gx, y: 0.4, z: gz, radius: 4, color: 0x991b1b, kind: "ring" });
+      after(world, f, 0.35, () => {
+        explode(world, f, f.team, gx, gz, { radius: 4, damage: dmg, kb: 4, kbUp: 2, color: 0x7f1d1d });
+      });
+    },
+  };
+}
+
+/** Cão de Guerra & Baba Yaga: disparo de espingarda em cone. */
+function shotgunCone(dmgPerPellet: number, pellets: number, id: string, cd: number): AbilityDef {
+  return {
+    id,
+    name: "Espingarda",
+    description: "Dispara vários projéteis em cone de alto dano.",
+    icon: "crosshair",
+    cooldown: cd,
+    ai: { type: "ranged", range: 11, minRange: 0 },
+    cast(world, f) {
+      face(world, f, 18);
+      f.vars["babaWeapon"] = 1; // 1 = segurando escopeta
+      setAnim(f, "shoot", 0.5);
+      f.busy = 0.45;
+      after(world, f, 0.18, () => {
+        for (let i = 0; i < pellets; i++) {
+          const ang = (i - (pellets - 1) / 2) * 0.13;
+          const mult = f.vars["babaBuff"] === 1 ? 1.35 : 1;
+          spawnProjectile(world, f, {
+            kind: "bullet",
+            angle: ang,
+            speed: 30,
+            radius: 0.42,
+            damage: dmgPerPellet * mult,
+            kb: 5,
+            life: 0.42,
+            color: 0xff2a2a,
+          });
+        }
+      });
+      after(world, f, 0.9, () => {
+        if (f.vars["babaWeapon"] === 1) f.vars["babaWeapon"] = 0;
+      });
+    },
+  };
+}
+
+/** Cabeça de Chumbo: chuva de balas. */
+function bulletRain(dmg: number): AbilityDef {
+  return {
+    id: "leadhead-rain",
+    name: "Chuva de Balas",
+    description: "Segura o gatilho disparando uma rajada contínua.",
+    icon: "crosshair",
+    cooldown: 5.5,
+    ai: { type: "ranged", range: 22, minRange: 2 },
+    cast(world, f) {
+      face(world, f, 26);
+      setAnim(f, "shoot", 1.0);
+      f.busy = 1.0;
+      for (let i = 0; i < 6; i++) {
+        after(world, f, 0.12 + i * 0.13, () => {
+          face(world, f, 26);
+          spawnProjectile(world, f, {
+            kind: "bullet",
+            angle: (Math.random() - 0.5) * 0.22,
+            speed: 28,
+            radius: 0.42,
+            damage: dmg,
+            kb: 1.5,
+            life: 1.1,
+            color: 0xfacc15,
+          });
+        });
+      }
+    },
+  };
+}
+
+/** Cabeça de Chumbo: salva de 4 foguetes marcados no chão. */
+function quadRockets(dmg: number): AbilityDef {
+  return {
+    id: "leadhead-rockets",
+    name: "Salva Quádrupla",
+    description: "Marca 4 círculos e dispara 4 foguetes explosivos.",
+    icon: "burst",
+    cooldown: 8.5,
+    ai: { type: "ranged", range: 24, minRange: 3 },
+    cast(world, f) {
+      const target = world.fighters[0];
+      if (!target) return;
+      setAnim(f, "shoot", 1.1);
+      f.busy = 1.0;
+      const offsets: [number, number][] = [
+        [2.5, 0],
+        [-2.5, 0],
+        [0, 2.5],
+        [0, -2.5],
+      ];
+      for (const [ox, oz] of offsets) {
+        const tx = target.x + ox;
+        const tz = target.z + oz;
+        emit(world, { type: "burst", x: tx, y: 0.2, z: tz, radius: 3.4, color: 0xff1a1a, kind: "ring" });
+        after(world, f, 0.95, () => {
+          explode(world, f, f.team, tx, tz, { radius: 3.4, damage: dmg, kb: 7, kbUp: 4, color: 0xff4500 });
+        });
+      }
+    },
+  };
+}
+
+/** Cabeça de Chumbo: granada que explode depois de 0.5s. */
+function fastGrenade(dmg: number): AbilityDef {
+  return {
+    id: "leadhead-grenade",
+    name: "Granada",
+    description: "Joga uma granada que explode após 0.5s.",
+    icon: "burst",
+    cooldown: 6,
+    ai: { type: "ranged", range: 16, minRange: 2 },
+    cast(world, f) {
+      const target = world.fighters[0];
+      if (!target) return;
+      setAnim(f, "throw", 0.4);
+      f.busy = 0.4;
+      const tx = target.x;
+      const tz = target.z;
+      emit(world, { type: "burst", x: tx, y: 0.2, z: tz, radius: 4.2, color: 0xff6a00, kind: "ring" });
+      after(world, f, 0.5, () => {
+        explode(world, f, f.team, tx, tz, { radius: 4.2, damage: dmg, kb: 8, kbUp: 5, color: 0xff1a1a });
+      });
+    },
+  };
+}
+
+/** Baba Yaga: fuzil com 6 tiros em sequência. */
+function babaRifle(dmg: number): AbilityDef {
+  return {
+    id: "baba-rifle",
+    name: "Rajada de Fuzil",
+    description: "Saca o fuzil e dá 6 tiros em sequência.",
+    icon: "crosshair",
+    cooldown: 6.5,
+    ai: { type: "ranged", range: 24, minRange: 2 },
+    cast(world, f) {
+      f.vars["babaWeapon"] = 2; // 2 = fuzil
+      setAnim(f, "shoot", 1.0);
+      f.busy = 0.95;
+      for (let i = 0; i < 6; i++) {
+        after(world, f, 0.1 + i * 0.12, () => {
+          face(world, f, 28);
+          const mult = f.vars["babaBuff"] === 1 ? 1.35 : 1;
+          spawnProjectile(world, f, {
+            kind: "bullet",
+            speed: 36,
+            radius: 0.42,
+            damage: dmg * mult,
+            kb: 2,
+            life: 1.0,
+            color: 0xff1a1a,
+          });
+        });
+      }
+      after(world, f, 1.05, () => {
+        if (f.vars["babaWeapon"] === 2) f.vars["babaWeapon"] = 0;
+      });
+    },
+  };
+}
+
+/** Baba Yaga: sorriso/guarda aberta que vira contra-ataque se for acertado. */
+function babaCounter(dmg: number): AbilityDef {
+  return {
+    id: "baba-counter",
+    name: "Sorriso Fatal",
+    description: "Abre a guarda sorrindo; se atacarem, contra-ataca com sangue.",
+    icon: "shield",
+    cooldown: 8,
+    ai: { type: "melee", range: 7 },
+    cast(world, f) {
+      f.vars["babaCounterHp"] = f.hp;
+      f.vars["babaCounterT"] = 1.2;
+      setAnim(f, "guard", 1.2);
+      f.busy = 1.2;
+      emit(world, { type: "text", fighterId: f.id, text: "◡", color: "#ff1a1a" });
+      after(world, f, 1.2, () => {
+        if (f.vars["babaCounterT"]! > 0) f.vars["babaCounterT"] = 0;
+      });
+    },
+  };
+}
+
+/** Baba Yaga: Ultimate abaixo de 50% de vida (X vermelho + teleporte + buff até o fim da luta). */
+function babaUltimate(): AbilityDef {
+  return {
+    id: "baba-ult",
+    name: "Runa de Sangue",
+    description:
+      "Abaixo de 50% de vida, marca um X vermelho no chão, teleporta com sangue e fica mais forte até o fim.",
+    icon: "ult",
+    cooldown: 999,
+    ai: { type: "zone", range: 30 },
+    cast(world, f) {
+      if (f.vars["babaUltUsed"] === 1 || f.hp > f.maxHp * 0.5) return;
+      const target = world.fighters[0];
+      if (!target) return;
+
+      f.vars["babaUltUsed"] = 1;
+      const tx = target.x;
+      const tz = target.z;
+      setAnim(f, "vanish", 0.9);
+      f.busy = 1.0;
+
+      // Marca um X vermelho no chão
+      emit(world, { type: "text", fighterId: target.id, text: "✖", color: "#ff0000" });
+      emit(world, { type: "burst", x: tx, y: 0.2, z: tz, radius: 4.5, color: 0xff0000, kind: "ring" });
+
+      after(world, f, 0.8, () => {
+        f.x = tx;
+        f.z = tz;
+        f.y = 0;
+        f.vars["babaBuff"] = 1; // Ativa brilho vermelho intenso + buff de dano até o fim da luta
+        explode(world, f, f.team, tx, tz, { radius: 4.5, damage: 24, kb: 10, kbUp: 5, color: 0xff0000 });
+        emit(world, { type: "text", fighterId: f.id, text: "CONTRATO PAGO", color: "#ff1a1a" });
+      });
+    },
+  };
+}
 function enemySlug(name: string): string {
   return name
     .normalize("NFD")
