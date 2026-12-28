@@ -1,5 +1,6 @@
 import type { Fighter, World } from "./types";
 import { canCast, defenseOf, hasStatus, isStunned, nearestEnemy } from "./world";
+import { ARENA_COVERS, hasLineOfSight, type ArenaCover } from "./arenaCovers";
 
 export type Difficulty = "facil" | "normal" | "dificil";
 
@@ -37,6 +38,37 @@ function pickAbility(world: World, f: Fighter, dist: number): number {
   return -1;
 }
 
+function distanceToCover(x: number, z: number, cover: ArenaCover): number {
+  const dx = Math.max(cover.minX - x, 0, x - cover.maxX);
+  const dz = Math.max(cover.minZ - z, 0, z - cover.maxZ);
+  return Math.hypot(dx, dz);
+}
+
+function coverWaypoint(f: Fighter, target: Fighter, covers: readonly ArenaCover[]): { x: number; z: number } | null {
+  const blocking = covers.find((cover) => !hasLineOfSight(f.x, f.z, target.x, target.z, [cover]));
+  if (!blocking) return null;
+  const margin = 1.35;
+  const corners = [
+    { x: blocking.minX - margin, z: blocking.minZ - margin },
+    { x: blocking.minX - margin, z: blocking.maxZ + margin },
+    { x: blocking.maxX + margin, z: blocking.minZ - margin },
+    { x: blocking.maxX + margin, z: blocking.maxZ + margin },
+  ];
+  let best: { x: number; z: number } | null = null;
+  let bestScore = Infinity;
+  for (const point of corners) {
+    const firstClear = hasLineOfSight(f.x, f.z, point.x, point.z, covers);
+    const secondClear = hasLineOfSight(point.x, point.z, target.x, target.z, covers);
+    const score = Math.hypot(point.x - f.x, point.z - f.z) + Math.hypot(target.x - point.x, target.z - point.z);
+    const penalty = firstClear && secondClear ? 0 : 1000;
+    if (score + penalty < bestScore) {
+      bestScore = score + penalty;
+      best = point;
+    }
+  }
+  return best;
+}
+
 /** Writes each bot's intent for this step. Call before `step`. */
 export function thinkBots(world: World, dt: number, difficulty: Difficulty | Tuning): void {
   const tune = typeof difficulty === "string" ? AI_TUNING[difficulty] : difficulty;
@@ -63,6 +95,11 @@ export function thinkBots(world: World, dt: number, difficulty: Difficulty | Tun
     const hit = f.def.basic.range * 0.85;
     // A ranged bot holds its distance; the others close to melee.
     const reach = f.def.keepRange ?? hit;
+    const covers = world.survival ? ARENA_COVERS[world.survival.storyId] : undefined;
+    const blocked = !!covers && !hasLineOfSight(f.x, f.z, target.x, target.z, covers);
+    const waypoint = blocked && covers ? coverWaypoint(f, target, covers) : null;
+    const coverHopCd = Math.max(0, (f.vars["coverHopCd"] ?? 0) - dt);
+    f.vars["coverHopCd"] = coverHopCd;
 
     ai.thinkT -= dt;
     ai.modeT -= dt;
@@ -97,6 +134,34 @@ export function thinkBots(world: World, dt: number, difficulty: Difficulty | Tun
           it.defend = true;
         } else if (shot) it.jump = true;
       }
+    }
+
+    if (blocked && covers) {
+      // Do not fire through cargo: step sideways around it to regain line of sight.
+      it.attack = false;
+      it.ability = -1;
+      const obstruction = covers.find((cover) => !hasLineOfSight(f.x, f.z, target.x, target.z, [cover]));
+      const canHop = f.def.keepRange === undefined && obstruction &&
+        distanceToCover(f.x, f.z, obstruction) < 2.8 && f.grounded && coverHopCd <= 0;
+      if (canHop) {
+        it.jump = true;
+        f.vars["coverHop"] = 1;
+        f.vars["coverHopCd"] = 2.4;
+        it.mx = nx;
+        it.mz = nz;
+      } else if (waypoint) {
+        const wx = waypoint.x - f.x;
+        const wz = waypoint.z - f.z;
+        const wd = Math.hypot(wx, wz) || 1;
+        it.mx = wx / wd;
+        it.mz = wz / wd;
+      } else {
+        const sx = nz * ai.strafe;
+        const sz = -nx * ai.strafe;
+        it.mx = sx;
+        it.mz = sz;
+      }
+      continue;
     }
 
     it.attack = ai.attack;

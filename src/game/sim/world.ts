@@ -848,22 +848,18 @@ function resolveArenaCoverMovement(world: World, f: Fighter, previousX: number, 
 
   for (const cover of covers) {
     if (f.y > cover.height) continue;
-    const halfX = cover.width / 2 + FIGHTER_RADIUS;
-    const halfZ = cover.depth / 2 + FIGHTER_RADIUS;
-    const dx = f.x - cover.x;
-    const dz = f.z - cover.z;
-    if (Math.abs(dx) >= halfX || Math.abs(dz) >= halfZ) continue;
-
-    // Resolve against the nearest face; fighters can still slide around trench ends.
-    const overlapX = halfX - Math.abs(dx);
-    const overlapZ = halfZ - Math.abs(dz);
+    const minX = cover.minX - FIGHTER_RADIUS;
+    const maxX = cover.maxX + FIGHTER_RADIUS;
+    const minZ = cover.minZ - FIGHTER_RADIUS;
+    const maxZ = cover.maxZ + FIGHTER_RADIUS;
+    if (f.x <= minX || f.x >= maxX || f.z <= minZ || f.z >= maxZ) continue;
+    const overlapX = Math.min(maxX - f.x, f.x - minX);
+    const overlapZ = Math.min(maxZ - f.z, f.z - minZ);
     if (overlapX < overlapZ) {
-      const side = previousX < cover.x ? -1 : 1;
-      f.x = cover.x + side * halfX;
+      f.x = previousX < (cover.minX + cover.maxX) / 2 ? minX : maxX;
       f.vx = 0;
     } else {
-      const side = previousZ < cover.z ? -1 : 1;
-      f.z = cover.z + side * halfZ;
+      f.z = previousZ < (cover.minZ + cover.maxZ) / 2 ? minZ : maxZ;
       f.vz = 0;
     }
     if (f.dash) f.dash = null;
@@ -961,7 +957,8 @@ function stepFighter(world: World, f: Fighter, dt: number): void {
       }
     }
     if (it.jump && f.grounded && f.rootT <= 0) {
-      f.vy = JUMP_SPEED;
+      f.vy = f.vars["coverHop"] === 1 ? 14 : JUMP_SPEED;
+      f.vars["coverHop"] = 0;
       f.grounded = false;
     }
   }
@@ -1046,8 +1043,10 @@ function hitsArenaCover(world: World, projectile: Projectile): boolean {
   return covers.some((cover) =>
     projectile.y - projectile.radius <= cover.height &&
     projectile.y + projectile.radius >= 0 &&
-    Math.abs(projectile.x - cover.x) <= cover.width / 2 + projectile.radius &&
-    Math.abs(projectile.z - cover.z) <= cover.depth / 2 + projectile.radius,
+    projectile.x >= cover.minX - projectile.radius &&
+    projectile.x <= cover.maxX + projectile.radius &&
+    projectile.z >= cover.minZ - projectile.radius &&
+    projectile.z <= cover.maxZ + projectile.radius,
   );
 }
 
