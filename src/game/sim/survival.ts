@@ -4,18 +4,37 @@ import type { AbilityDef, CharacterDef, Fighter, World } from "./types";
 import {
   addStatus,
   after,
-  bleed,
   emit,
   endRound,
   explode,
   face,
   heal,
-  melee,
   setAnim,
   spawnFighter,
   spawnProjectile,
   startDash,
 } from "./world";
+
+// --- Efeito visual na tela: dois olhos em vermelho vivo (sem precisar editar React) ---
+function showRedEyes(): void {
+  if (typeof document === "undefined") return;
+  const wrap = document.createElement("div");
+  wrap.style.cssText =
+    "position:fixed;inset:0;pointer-events:none;z-index:9999;display:flex;align-items:center;justify-content:center;gap:90px;background:radial-gradient(circle,rgba(120,0,0,0.28) 0%,rgba(0,0,0,0.72) 75%);opacity:0;transition:opacity 0.25s ease;";
+  for (const angle of [14, -14]) {
+    const eye = document.createElement("div");
+    eye.style.cssText = `width:120px;height:36px;background:#ff1111;border-radius:50%;transform:rotate(${angle}deg);box-shadow:0 0 35px 12px #ff0000,0 0 80px 24px rgba(255,0,0,0.65),inset 0 0 14px #fff0f0;`;
+    wrap.appendChild(eye);
+  }
+  document.body.appendChild(wrap);
+  requestAnimationFrame(() => {
+    wrap.style.opacity = "1";
+  });
+  setTimeout(() => {
+    wrap.style.opacity = "0";
+    setTimeout(() => wrap.remove(), 350);
+  }, 1500);
+}
 
 // --- Desbloqueio único por história (salvo no navegador) ---
 const CLEARED_KEY = "aurin_survival_cleared";
@@ -97,6 +116,10 @@ const none: AbilityDef = {
 
 const isBleeding = (f: Fighter) => f.statuses.some((s) => s.kind === "bleed");
 
+function bleed(target: Fighter, dps: number, t: number, srcId: number) {
+  addStatus(target, { kind: "bleed", label: "Sangramento", color: "#dc2626", t, dps, acc: 0, srcId });
+}
+
 function shot(kind: string, dmg: number, color: number, count: number): AbilityDef {
   return {
     id: "surv-shot",
@@ -127,7 +150,6 @@ function shot(kind: string, dmg: number, color: number, count: number): AbilityD
   };
 }
 
-/** Arremesso de bloco de gelo do Yeti Ancestral (lento/congelante). */
 function iceBlock(dmg: number): AbilityDef {
   return {
     id: "yeti-ice-block",
@@ -184,10 +206,10 @@ function lunge(dmg: number): AbilityDef {
     name: "Investida",
     description: "Avança cortando.",
     icon: "dash",
-    cooldown: 5,
-    ai: { type: "dash", range: 9, minRange: 3 },
+    cooldown: 4.5,
+    ai: { type: "dash", range: 10, minRange: 3 },
     cast(world, f) {
-      face(world, f, 12);
+      face(world, f, 14);
       setAnim(f, "dash", 0.3);
       startDash(f, { speed: 24, time: 0.3, damage: dmg, kb: 3, radius: 1.2 });
     },
@@ -215,22 +237,22 @@ function sonicWave(dmg: number, color = 0xc9a25a): AbilityDef {
   return {
     id: "owl-sonic",
     name: "Onda Sônica",
-    description: "Dispara uma onda sônica de longe.",
+    description: "Dispara uma onda sônica rápida de longe.",
     icon: "waves",
-    cooldown: 4,
-    ai: { type: "ranged", range: 22, minRange: 4 },
+    cooldown: 3.4,
+    ai: { type: "ranged", range: 24, minRange: 4 },
     cast(world, f) {
       face(world, f, 28);
-      setAnim(f, "cast", 0.5);
-      f.busy = 0.45;
-      after(world, f, 0.25, () => {
+      setAnim(f, "cast", 0.45);
+      f.busy = 0.4;
+      after(world, f, 0.2, () => {
         spawnProjectile(world, f, {
           kind: "shadoworb",
-          speed: 22,
-          radius: 0.75,
+          speed: 34,
+          radius: 0.78,
           damage: dmg,
           kb: 4,
-          life: 1.5,
+          life: 1.4,
           color,
         });
       });
@@ -249,22 +271,19 @@ function cultKnifeDash(dmg: number): AbilityDef {
     cast(world, f) {
       face(world, f, 14);
       setAnim(f, "dash", 0.32);
-      startDash(f, { speed: 23, time: 0.32, damage: dmg, kb: 2, radius: 1.3 });
-      after(world, f, 0.25, () => {
-        melee(world, f, {
-          range: 2.6,
-          arc: 1.5,
-          damage: Math.round(dmg * 0.5),
-          kb: 2,
-          color: 0xdc2626,
-          onHit: (target) => {
-            if (isBleeding(target)) {
-              bleed(target, f, 3, 2);
-            } else {
-              bleed(target, f, 1.5, 2.5);
-            }
-          },
-        });
+      startDash(f, {
+        speed: 23,
+        time: 0.32,
+        damage: dmg,
+        kb: 2,
+        radius: 1.3,
+        onHit: (_w, target) => {
+          if (isBleeding(target)) {
+            bleed(target, 3, 2, f.id);
+          } else {
+            bleed(target, 1.5, 2.5, f.id);
+          }
+        },
       });
     },
   };
@@ -291,7 +310,7 @@ function haruspexHook(dmg: number): AbilityDef {
           kb: -12,
           life: 0.9,
           color: 0xdc2626,
-          onHit: (_w, _p, target) => bleed(target, f, 4, 4),
+          onHit: (_w, _p, target) => bleed(target, 4, 4, f.id),
         });
       });
     },
@@ -304,7 +323,7 @@ function haruspexSummonOwl(): AbilityDef {
     name: "Invocar Coruja",
     description: "Invoca uma Coruja Carniceira para lutar.",
     icon: "fish",
-    cooldown: 10,
+    cooldown: 11,
     ai: { type: "zone", range: 30 },
     cast(world, f) {
       setAnim(f, "cast", 0.8);
@@ -331,42 +350,78 @@ function owlDive(dmg: number, radius: number): AbilityDef {
       const target = world.fighters[0];
       if (!target) return;
 
-      // Limita a distância máxima do salto para ele não atravessar a arena inteira
-      const maxJump = 16;
+      const maxJump = 14;
       const dx = target.x - f.x;
       const dz = target.z - f.z;
       const dist = Math.hypot(dx, dz);
       const scale = dist > maxJump ? maxJump / dist : 1;
 
-      // Trava a posição agora (se o player sair do círculo, consegue desviar!)
       const tx = f.x + dx * scale;
       const tz = f.z + dz * scale;
 
       setAnim(f, "jump", 1.35);
       f.busy = 1.45;
-      f.y = 9; // sobe e fica no ar enquanto avisa
+      f.y = 9;
 
-      // Aviso 1 (logo que ele sobe)
       emit(world, { type: "burst", x: tx, y: 0.2, z: tz, radius, color: 0xdc2626, kind: "ring" });
-      emit(world, { type: "text", fighterId: f.id, text: "!", color: "#f87171" });
-
-      // Aviso 2 (reforça a área pintada no chão antes do impacto)
       after(world, f, 0.55, () => {
         emit(world, { type: "burst", x: tx, y: 0.2, z: tz, radius: radius * 0.92, color: 0xff6a1a, kind: "ring" });
       });
-
-      // Aviso 3 (fechando — quase caindo)
       after(world, f, 1.0, () => {
         emit(world, { type: "burst", x: tx, y: 0.2, z: tz, radius: radius * 0.6, color: 0xfef08a, kind: "ring" });
       });
-
-      // Impacto final depois de 1.35s
       after(world, f, 1.35, () => {
         f.x = tx;
         f.z = tz;
         f.y = 0;
-        explode(world, f, f.team, tx, tz, { radius, damage: dmg, kb: 30, kbUp: 6, color: 0xdc2626 });
+        explode(world, f, f.team, tx, tz, { radius, damage: dmg, kb: 10, kbUp: 6, color: 0xdc2626 });
       });
+    },
+  };
+}
+
+/** Ultimate do Dragão-Coruja: 1x com <50% HP, olhos vermelhos na tela, invoca corujas e cai dando 60 de dano. */
+function owlUltimate(dmg: number, radius: number): AbilityDef {
+  return {
+    id: "carniphagous-ult",
+    name: "Noite das Corujas",
+    description: "Voa para fora da tela, invoca Corujas Carniceiras e cai causando 60 de dano em área gigante.",
+    icon: "ult",
+    cooldown: 999,
+    ai: { type: "zone", range: 30 },
+    cast(world, f) {
+      if (f.vars["owlUltUsed"] === 1 || f.hp > f.maxHp * 0.5) return;
+      f.vars["owlUltUsed"] = 1;
+      f.vars["owlUltPhase"] = 1;
+      f.vars["owlUltTimer"] = 0;
+      f.vars["owlUltWarned"] = 0;
+      f.vars["owlUltDmg"] = dmg;
+      f.vars["owlUltRadius"] = radius;
+
+      setAnim(f, "vanish", 99);
+      f.busy = 99;
+      f.rootT = 99;
+      f.y = 30;
+
+      // Dois olhos em vermelho vivo aparecendo na tela
+      showRedEyes();
+
+      // Invoca 3 Corujas Carniceiras
+      const spots: [number, number][] = [
+        [f.x + 8, f.z + 4],
+        [f.x - 8, f.z + 4],
+        [f.x, f.z - 8],
+      ];
+      for (const [sx, sz] of spots) {
+        const owlDef = enemyDef({ name: "Coruja Carniceira", role: "basico" }, 0.9, "campanario-das-corujas", "leste");
+        const owl = spawnFighter(world, owlDef, f.team, sx, sz, Math.atan2(-sx, -sz), {
+          life: 1e9,
+          allowed: [0, 1],
+        });
+        owl.vars["surv"] = 1;
+        owl.vars["ultMinion"] = 1;
+        emit(world, { type: "burst", x: sx, y: 0.6, z: sz, radius: 2.2, color: 0xc9a25a, kind: "ring" });
+      }
     },
   };
 }
@@ -447,10 +502,17 @@ export function enemyDef(enemy: SurvivalEnemy, power: number, storyId: string, r
     } else if (slug === "o-vigia-do-campanario") {
       skills = [haruspexHook(d(8)), haruspexSummonOwl(), slam(d(10), 4.8, 0xdc2626), lunge(d(8))];
     } else if (enemy.role === "chefe") {
-      skills = [owlDive(d(18), 6.5), slam(d(14), 5.2, 0xdc2626), sonicWave(d(10), 0xfef08a)];
+      skills = [
+        owlDive(d(22), 6.5),
+        slam(d(16), 5.6, 0xdc2626),
+        sonicWave(d(13), 0xfef08a),
+        lunge(d(14)),
+        owlUltimate(60, 10.5),
+      ];
     }
   }
 
+  const isOwlBoss = storyId === "campanario-das-corujas" && enemy.role === "chefe";
   const id =
     enemy.role === "chefe" ? `surv-chefe-${storyId}` : CUSTOM_IDS.has(slug) ? `surv-${slug}` : `surv-${enemy.role}`;
 
@@ -460,7 +522,7 @@ export function enemyDef(enemy: SurvivalEnemy, power: number, storyId: string, r
     title: style.label,
     color,
     maxHp: Math.round(style.hp * power),
-    speed: st.speed,
+    speed: isOwlBoss ? 8.2 : st.speed,
     ...(slug === "yeti-ancestral"
       ? {
           defense: {
@@ -474,15 +536,15 @@ export function enemyDef(enemy: SurvivalEnemy, power: number, storyId: string, r
       : {}),
     basic: {
       name: "Golpe",
-      damage: d(st.damage),
-      range: st.range,
-      arc: 1.2,
-      cooldown: st.cooldown,
-      hitDelay: 0.25,
+      damage: isOwlBoss ? d(14) : d(st.damage),
+      range: isOwlBoss ? 3.8 : st.range,
+      arc: isOwlBoss ? 1.4 : 1.2,
+      cooldown: isOwlBoss ? 0.85 : st.cooldown,
+      hitDelay: isOwlBoss ? 0.22 : 0.25,
       kb: st.kb,
       anim: "slash",
     },
-    abilities: [skills[0] ?? none, skills[1] ?? none, skills[2] ?? none, skills[3] ?? none, none],
+    abilities: [skills[0] ?? none, skills[1] ?? none, skills[2] ?? none, skills[3] ?? none, skills[4] ?? none],
     ...(st.keep !== undefined ? { keepRange: st.keep } : {}),
   };
 }
@@ -562,13 +624,67 @@ export function stepSurvival(world: World, dt: number): void {
     }
   }
 
-  // Se o Yeti estiver bloqueando, quem encostar nele fica gelado
   const player = world.fighters[0];
+
+  // Bloqueio do Yeti que gela quem encosta
   if (player && !player.dead) {
     for (const f of foes(world)) {
       if (f.def.id !== "surv-yeti-ancestral" || f.anim.name !== "guard") continue;
       if (Math.hypot(player.x - f.x, player.z - f.z) <= 2.8) {
         addStatus(player, { kind: "chill", label: "Gelado", color: "#7fd4ff", t: 1.5, speed: 0.55 });
+      }
+    }
+  }
+
+  // Ultimate do Dragão-Coruja: 1x abaixo de 50% de vida -> olhos vermelhos -> 3 corujas -> queda de 60 de dano
+  for (const boss of foes(world)) {
+    if (boss.def.id !== "surv-chefe-campanario-das-corujas") continue;
+
+    if (boss.vars["owlUltUsed"] !== 1 && boss.hp > 0 && boss.hp <= boss.maxHp * 0.5) {
+      boss.def.abilities[4]?.cast(world, boss);
+      continue;
+    }
+
+    if (boss.vars["owlUltPhase"] === 1) {
+      const minionsAlive = foes(world).some((m) => m.vars["ultMinion"] === 1);
+      if (!minionsAlive && player) {
+        boss.vars["owlUltPhase"] = 2;
+        boss.vars["owlUltTimer"] = 1.6;
+        boss.vars["owlUltTx"] = player.x;
+        boss.vars["owlUltTz"] = player.z;
+        const r = boss.vars["owlUltRadius"] ?? 10.5;
+        emit(world, { type: "burst", x: player.x, y: 0.25, z: player.z, radius: r, color: 0xdc2626, kind: "ring" });
+        emit(world, { type: "text", fighterId: player.id, text: "ELA VAI CAIR!", color: "#f87171" });
+      }
+      continue;
+    }
+
+    if (boss.vars["owlUltPhase"] === 2) {
+      boss.vars["owlUltTimer"] = (boss.vars["owlUltTimer"] ?? 0) - dt;
+      const tx = boss.vars["owlUltTx"] ?? 0;
+      const tz = boss.vars["owlUltTz"] ?? 0;
+      const r = boss.vars["owlUltRadius"] ?? 10.5;
+
+      if ((boss.vars["owlUltTimer"] ?? 0) < 0.8 && boss.vars["owlUltWarned"] !== 1) {
+        boss.vars["owlUltWarned"] = 1;
+        emit(world, { type: "burst", x: tx, y: 0.25, z: tz, radius: r * 0.85, color: 0xff6a1a, kind: "ring" });
+      }
+
+      if ((boss.vars["owlUltTimer"] ?? 0) <= 0) {
+        boss.vars["owlUltPhase"] = 0;
+        boss.x = tx;
+        boss.z = tz;
+        boss.y = 0;
+        boss.busy = 0.6;
+        boss.rootT = 0.4;
+        setAnim(boss, "slash", 0.6);
+        explode(world, boss, boss.team, tx, tz, {
+          radius: r,
+          damage: boss.vars["owlUltDmg"] ?? 60,
+          kb: 14,
+          kbUp: 8,
+          color: 0xdc2626,
+        });
       }
     }
   }
