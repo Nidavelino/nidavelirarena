@@ -29,7 +29,15 @@ function Match() {
   const [session, setSession] = useState<GameSession | null>(null);
   const [ready, setReady] = useState(false);
   const [screen, setScreen] = useState<
-    "home" | "select" | "debug-select" | "survival-select" | "survival-fighter" | "versus" | "arcade-select" | "tower" | "result"
+    | "home"
+    | "select"
+    | "debug-select"
+    | "survival-select"
+    | "survival-fighter"
+    | "versus"
+    | "arcade-select"
+    | "tower"
+    | "result"
   >("home");
   /** The tower climb in progress, if any. */
   const [run, setRun] = useState<ArcadeRun | null>(null);
@@ -225,7 +233,14 @@ function Match() {
       );
     }
     if (screen === "survival-fighter" && story) {
-      return <Menu mode="survival" initial={config} onStart={(cfg) => start(survivalMatch(cfg.player, story))} onBack={() => setScreen("survival-select")} />;
+      return (
+        <Menu
+          mode="survival"
+          initial={config}
+          onStart={(cfg) => start(survivalMatch(cfg.player, story))}
+          onBack={() => setScreen("survival-select")}
+        />
+      );
     }
     if (screen === "debug-select") {
       return (
@@ -263,13 +278,19 @@ function Match() {
         />
       );
     }
-    if (screen === "result") return (
-      <ArcadeResult reward={reward} choices={availableTowerRewards(getUnlocks())} onPick={(id) => {
-        if (reward !== null || !availableTowerRewards(getUnlocks()).includes(id)) return;
-        unlock(id);
-        setReward(id);
-      }} onDone={leaveArcade} />
-    );
+    if (screen === "result")
+      return (
+        <ArcadeResult
+          reward={reward}
+          choices={availableTowerRewards(getUnlocks())}
+          onPick={(id) => {
+            if (reward !== null || !availableTowerRewards(getUnlocks()).includes(id)) return;
+            unlock(id);
+            setReward(id);
+          }}
+          onDone={leaveArcade}
+        />
+      );
     return <Menu initial={config} onStart={versus} onBack={() => setScreen("home")} />;
   }
   const leaveSurvival = () => {
@@ -290,7 +311,7 @@ function Match() {
   const arcade: ArcadeHud | undefined = config.survival
     ? {
         short: "Survival",
-        winTitle: survivalUnlock ? "Missão Conclúida" : "Vitória Alcançada",
+        winTitle: survivalUnlock ? "Missão Concluída" : "Vitória Alcançada",
         winLabel: survivalUnlock && hasRewardLeft ? "Desbloquear personagem" : "Continuar",
         onWin: handleSurvivalWin,
         onRetry: () => start(config),
@@ -298,18 +319,15 @@ function Match() {
         quitLabel: "Sair do Survival",
       }
     : config.arcade
-
-    : config.arcade
-    ? {
-        short: config.arcade.short,
-        winTitle:
-          kind === "final" ? "Torre conquistada" : "Vitória alcançada",
-        winLabel: kind === "floor" ? "Próxima luta" : "Continuar",
-        onWin: arcadeWin,
-        onRetry: () => versus(config),
-        onQuit: leaveArcade,
-      }
-    : undefined;
+      ? {
+          short: config.arcade.short,
+          winTitle: kind === "final" ? "Torre conquistada" : "Vitória alcançada",
+          winLabel: kind === "floor" ? "Próxima luta" : "Continuar",
+          onWin: arcadeWin,
+          onRetry: () => versus(config),
+          onQuit: leaveArcade,
+        }
+      : undefined;
   const input = session.input;
 
   return (
