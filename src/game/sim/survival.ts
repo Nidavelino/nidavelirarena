@@ -362,6 +362,16 @@ export function stepSurvival(world: World, dt: number): void {
     if (s.spawnT <= 0) {
       s.spawnT = SPAWN_GAP;
       spawnNext(world);
+      // Se o Yeti estiver bloqueando, quem encostar nele fica gelado
+      const player = world.fighters[0];
+      if (player && !player.dead) {
+        for (const f of foes(world)) {
+          if (f.def.id !== "surv-yeti-ancestral" || f.anim.name !== "guard") continue;
+          if (Math.hypot(player.x - f.x, player.z - f.z) <= 2.8) {
+            addStatus(player, { kind: "chill", label: "Gelado", color: "#7fd4ff", t: 1.5, speed: 0.55 });
+          }
+        }
+      }
     }
   }
   const now = foes(world).length;
