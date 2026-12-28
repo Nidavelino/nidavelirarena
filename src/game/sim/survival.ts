@@ -217,7 +217,7 @@ function sonicWave(dmg: number, color = 0xc9a25a): AbilityDef {
     name: "Onda Sônica",
     description: "Dispara uma onda sônica de longe.",
     icon: "waves",
-    cooldown: 4.5,
+    cooldown: 4,
     ai: { type: "ranged", range: 22, minRange: 4 },
     cast(world, f) {
       face(world, f, 28);
@@ -304,7 +304,7 @@ function haruspexSummonOwl(): AbilityDef {
     name: "Invocar Coruja",
     description: "Invoca uma Coruja Carniceira para lutar.",
     icon: "fish",
-    cooldown: 11,
+    cooldown: 10,
     ai: { type: "zone", range: 30 },
     cast(world, f) {
       setAnim(f, "cast", 0.8);
@@ -323,24 +323,49 @@ function owlDive(dmg: number, radius: number): AbilityDef {
   return {
     id: "carniphagous-dive",
     name: "Queda Devoradora",
-    description: "Some de vista e cai na arena causando grande dano.",
+    description: "Marca uma área no chão e cai nela causando grande dano.",
     icon: "burst",
-    cooldown: 9,
-    ai: { type: "melee", range: 16 },
+    cooldown: 10,
+    ai: { type: "melee", range: 14 },
     cast(world, f) {
       const target = world.fighters[0];
       if (!target) return;
-      const tx = target.x;
-      const tz = target.z;
-      setAnim(f, "jump", 0.85);
-      f.busy = 0.9;
-      f.y = 8;
+
+      // Limita a distância máxima do salto para ele não atravessar a arena inteira
+      const maxJump = 16;
+      const dx = target.x - f.x;
+      const dz = target.z - f.z;
+      const dist = Math.hypot(dx, dz);
+      const scale = dist > maxJump ? maxJump / dist : 1;
+
+      // Trava a posição agora (se o player sair do círculo, consegue desviar!)
+      const tx = f.x + dx * scale;
+      const tz = f.z + dz * scale;
+
+      setAnim(f, "jump", 1.35);
+      f.busy = 1.45;
+      f.y = 9; // sobe e fica no ar enquanto avisa
+
+      // Aviso 1 (logo que ele sobe)
       emit(world, { type: "burst", x: tx, y: 0.2, z: tz, radius, color: 0xdc2626, kind: "ring" });
-      after(world, f, 0.75, () => {
+      emit(world, { type: "text", fighterId: f.id, text: "!", color: "#f87171" });
+
+      // Aviso 2 (reforça a área pintada no chão antes do impacto)
+      after(world, f, 0.55, () => {
+        emit(world, { type: "burst", x: tx, y: 0.2, z: tz, radius: radius * 0.92, color: 0xff6a1a, kind: "ring" });
+      });
+
+      // Aviso 3 (fechando — quase caindo)
+      after(world, f, 1.0, () => {
+        emit(world, { type: "burst", x: tx, y: 0.2, z: tz, radius: radius * 0.6, color: 0xfef08a, kind: "ring" });
+      });
+
+      // Impacto final depois de 1.35s
+      after(world, f, 1.35, () => {
         f.x = tx;
         f.z = tz;
         f.y = 0;
-        explode(world, f, f.team, tx, tz, { radius, damage: dmg, kb: 10, kbUp: 6, color: 0xdc2626 });
+        explode(world, f, f.team, tx, tz, { radius, damage: dmg, kb: 30, kbUp: 6, color: 0xdc2626 });
       });
     },
   };
