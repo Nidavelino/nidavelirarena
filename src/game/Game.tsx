@@ -13,7 +13,6 @@ import { GraphicsGuard } from "./ui/GraphicsGuard";
 import { Menu } from "./ui/Menu";
 import { SurvivalSelect } from "../components/SurvivalSelect";
 import { VersusScreen } from "./scene/VersusScreen";
-import { getSurvivalUnlock } from "./sim/survival";
 import { setSettings, useSettings } from "./settings";
 import { getUnlocks, unlock } from "./unlocks";
 
@@ -294,6 +293,7 @@ function Match() {
     return <Menu initial={config} onStart={versus} onBack={() => setScreen("home")} />;
   }
   const leaveSurvival = () => {
+    const kind = config.arcade?.kind;
     setSession(null);
     setScreen("survival-select");
   };
