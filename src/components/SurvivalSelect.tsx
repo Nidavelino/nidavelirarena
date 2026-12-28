@@ -1,6 +1,5 @@
 import { ArrowLeft } from "lucide-react";
 import { useState } from "react";
-import { useState } from "react";
 import { isStoryCleared } from "../game/sim/survival";
 import { unlock } from "../game/unlocks";
 import {
