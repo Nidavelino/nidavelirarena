@@ -46,7 +46,7 @@ export const severinoLook: LookDef = {
     // Blue lapels.
     ctx.strokeStyle = "#1f3a6e";
     ctx.lineWidth = s * 0.06;
-    for (const [a, b, c] of [[0.3, 0.14, 0.3], [0.7, 0.86, 0.7]]) {
+    for (const [a, b, c] of [[0.3, 0.14, 0.3], [0.7, 0.86, 0.7]] as [number, number, number][]) {
       ctx.beginPath();
       ctx.moveTo(s * a, 0);
       ctx.lineTo(s * b, s * 0.3);
@@ -136,7 +136,7 @@ export const severinoLook: LookDef = {
       // Antennae.
       part(0.05, 0.4, 0.05, side * 0.14, 2.38, 0, -side * 0.25);
       // Two pairs of thin arms with open hands.
-      for (const [y, reach, tilt] of [[1.5, 0.62, 0.55], [1.05, 0.55, -0.5]]) {
+      for (const [y, reach, tilt] of [[1.5, 0.62, 0.55], [1.05, 0.55, -0.5]] as [number, number, number][]) {
         part(0.55, 0.09, 0.09, side * 0.4, y, 0.05, side * tilt);
         const hx = side * reach;
         const hy = y + tilt * 0.28;
