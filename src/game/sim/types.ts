@@ -132,6 +132,8 @@ export interface BasicAttackDef {
   hitDelay: number;
   kb: number;
   anim: string;
+  /** Optional effect applied to each target hit by this basic attack. */
+  onHit?: (world: World, source: Fighter, target: Fighter) => void;
 }
 
 export interface CharacterDef {
