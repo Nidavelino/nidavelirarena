@@ -172,7 +172,7 @@ function hatch(world: World, f: Fighter, tier: number, x: number, z: number): vo
       onHit(w, p, target) {
         stun(target, 0.48, "Atordoado", "#a78bfa");
         spawnZone(w, f, {
-          kind: "smoke", x: p.x, z: p.z, radius: 1.15, life: 0.55, interval: 99,
+          kind: "black-smoke", x: p.x, z: p.z, radius: 1.15, life: 0.55, interval: 99,
           color: 0x09090b, onTick() {},
         });
         emit(w, { type: "burst", x: p.x, y: 0.45, z: p.z, radius: 1.1, color: 0x17121f, kind: "ring" });
