@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { box, canvasTexture, plastic, type LookDef } from "../rig";
-import { belt, eyes, glow, hair, ward } from "./helpers";
+import { belt, costume, eyes, glow, hair, ward } from "./helpers";
 
 const SKIN = 0xf4e6dc;
 const BLUE = 0x38bdf8;
