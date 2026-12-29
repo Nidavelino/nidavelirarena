@@ -200,6 +200,10 @@ export const severino: CharacterDef = {
     description: "Some numa nuvem de fumaça e reaparece mais adiante; nada o acerta no caminho.",
     anim: "vanish",
     color: 0x9ca3af,
+    onDodge(world, f) {
+      emit(world, { type: "burst", x: f.x, y: 0.8, z: f.z, radius: 2.4, color: 0x27212f, kind: "ring" });
+      emit(world, { type: "text", fighterId: f.id, text: "Fumaça!", color: "#a1a1aa" });
+    },
   },
   basic: {
     name: "Garra da Sombra",
