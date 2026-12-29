@@ -299,6 +299,7 @@ export const emberLook: LookDef = {
 
       for (let i = 0; i < MAX_PARTICLES; i++) {
         const p = particles[i];
+        if (!p) continue;
         const active = i < activeCount;
 
         // Quando está subindo de nível, as partículas surgem progressivamente
