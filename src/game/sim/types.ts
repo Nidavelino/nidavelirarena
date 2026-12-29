@@ -118,6 +118,8 @@ export interface DefenseDef {
   eatsProjectiles?: boolean;
   /** Block: runs on every hit it stops. */
   onBlocked?: (world: World, f: Fighter, src: Fighter) => void;
+  /** Dodge: character-specific movement/effects after the default evade starts. */
+  onDodge?: (world: World, f: Fighter) => void;
 }
 
 export interface BasicAttackDef {
