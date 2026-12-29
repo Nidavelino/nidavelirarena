@@ -103,79 +103,127 @@ export const bocasLook: LookDef = {
   },
 };
 
-/** The fire ant: a low, aggressive six-legged infernal insect with ember seams. */
-export const formigaFogoLook: LookDef = {
+/** Cylinder that joins two points: one segment of an insect limb. */
+function segment(parent: THREE.Object3D, a: [number, number, number], b: [number, number, number], ra: number, rb: number, mat: THREE.Material) {
+  const va = new THREE.Vector3(...a);
+  const dir = new THREE.Vector3(...b).sub(va);
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(rb, ra, dir.length(), 6), mat);
+  m.position.copy(va).addScaledVector(dir, 0.5);
+  m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+  parent.add(m);
+}
+
+/** The fire ant: tall, upright, red carapace, four arms. */
+export const formigaLook: LookDef = {
   ...blank,
-  scale: 0.92,
+  scale: 0.95,
   build(rig) {
     const g = creature(rig);
-    const shell = plastic(0x741b12, { metalness: 0.28, roughness: 0.48 });
-    const abdomenMat = plastic(0xb52a12, { emissive: 0x8f2108, emissiveIntensity: 0.75 });
-    const ember = glow(0xff6a1a);
-    const dark = plastic(0x210b0b);
-    const mandibleMat = plastic(0x3a1110, { metalness: 0.35 });
-    const abdomen = new THREE.Group();
-    abdomen.position.set(0, 0.9, -0.62);
-    abdomen.add(new THREE.Mesh(new THREE.SphereGeometry(0.48, 8, 6), abdomenMat));
-    abdomen.add(box(0.52, 0.12, 0.5, ember, 0, 0.02, 0.03));
-    g.add(abdomen);
-    g.add(
-      new THREE.Mesh(new THREE.SphereGeometry(0.34, 8, 6), shell).translateY(0.92),
-      new THREE.Mesh(new THREE.SphereGeometry(0.25, 8, 6), dark).translateZ(0.55).translateY(0.96),
-    );
+    const red = plastic(0xa3162b, { metalness: 0.45, emissive: 0x3a0308, emissiveIntensity: 0.6 });
+    const dark = plastic(0x1a0b0f);
+    const eye = plastic(0xb8b8a8, { metalness: 0.6 });
+    const wingMat = plastic(0xf3e6b3);
+
+    const ball = (p: THREE.Object3D, r: number, mat: THREE.Material, x: number, y: number, z: number, sx = 1, sy = 1, sz = 1) => {
+      const m = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 1), mat);
+      m.position.set(x, y, z);
+      m.scale.set(sx, sy, sz);
+      p.add(m);
+      return m;
+    };
+
+    // Upper body: thin waist, segmented belly, wide chest.
+    const torso = new THREE.Group();
+    g.add(torso);
+    ball(torso, 0.23, red, 0, 1.5, 0, 1.15, 0.8, 0.85);
+    ball(torso, 0.15, dark, 0, 1.68, 0);
+    for (let i = 0; i < 3; i++) ball(torso, 0.16 + i * 0.025, red, 0, 1.76 + i * 0.13, 0.02, 1.15, 0.55, 0.9);
+    ball(torso, 0.33, red, 0, 2.22, 0, 1.3, 0.95, 0.75);
+    for (const x of [-0.14, 0.14]) ball(torso, 0.17, red, x, 2.27, 0.16, 1, 0.8, 0.55);
+    segment(torso, [0, 2.4, 0], [0, 2.62, 0.05], 0.12, 0.09, dark);
+
+    // Head: compound eyes, mandibles and bent antennae.
     const head = new THREE.Group();
-    head.position.set(0, 0.98, 0.82);
-    head.add(new THREE.Mesh(new THREE.SphereGeometry(0.29, 8, 6), shell));
-    const mandibles: THREE.Group[] = [];
-    for (const side of [-1, 1]) {
-      head.add(box(0.09, 0.08, 0.05, ember, side * 0.14, 0.08, 0.24));
-      const antenna = new THREE.Group();
-      antenna.position.set(side * 0.12, 0.23, 0.05);
-      antenna.add(box(0.045, 0.28, 0.045, dark, 0, 0.12, 0));
-      const tip = new THREE.Mesh(new THREE.SphereGeometry(0.07, 6, 5), ember);
-      tip.position.set(side * 0.05, 0.27, 0.02);
-      antenna.add(tip);
-      head.add(antenna);
-      const jaw = new THREE.Group();
-      jaw.position.set(side * 0.13, -0.13, 0.22);
-      const claw = box(0.09, 0.08, 0.32, mandibleMat, side * 0.04, 0, 0.13);
-      claw.rotation.x = -0.25;
-      claw.rotation.y = side * -0.22;
-      jaw.add(claw);
-      const point = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.22, 5), ember);
-      point.position.set(side * 0.09, -0.03, 0.32);
-      point.rotation.x = Math.PI / 2;
-      jaw.add(point);
-      head.add(jaw);
-      mandibles.push(jaw);
+    head.position.set(0, 2.75, 0.08);
+    ball(head, 0.22, red, 0, 0, 0, 1, 1.1, 0.95);
+    ball(head, 0.12, red, 0, -0.14, 0.13, 1.1, 0.9, 1);
+    for (const s of [-1, 1]) {
+      ball(head, 0.09, eye, s * 0.18, 0.04, 0.12, 0.8, 1.2, 0.8);
+      segment(head, [s * 0.08, -0.2, 0.2], [s * 0.13, -0.31, 0.27], 0.04, 0.03, dark);
+      segment(head, [s * 0.13, -0.31, 0.27], [s * 0.02, -0.37, 0.3], 0.03, 0.005, dark);
+      segment(head, [s * 0.09, 0.18, 0.08], [s * 0.3, 0.6, 0.05], 0.03, 0.022, red);
+      segment(head, [s * 0.3, 0.6, 0.05], [s * 0.52, 0.3, 0.14], 0.022, 0.01, red);
     }
-    g.add(head);
-    const legs: THREE.Group[] = [];
-    for (const side of [-1, 1]) for (let i = 0; i < 3; i++) {
-      const pivot = new THREE.Group();
-      pivot.position.set(side * 0.25, 0.78, 0.42 - i * 0.48);
-      const upper = box(0.11, 0.42, 0.11, shell, side * 0.13, -0.12, 0);
-      upper.rotation.z = side * -0.55;
-      const lower = box(0.075, 0.42, 0.075, dark, side * 0.29, -0.38, side * (i - 1) * 0.1);
-      lower.rotation.z = side * 0.48;
-      pivot.add(upper, lower);
-      g.add(pivot);
-      legs.push(pivot);
+    torso.add(head);
+
+    // Four arms: big ones on the shoulders, smaller ones from the ribs.
+    const arm = (s: number, y: number, x: number, k: number) => {
+      const p = new THREE.Group();
+      p.position.set(s * x, y, 0);
+      const elbow: [number, number, number] = [s * 0.2 * k, -0.6 * k, -0.04];
+      const wrist: [number, number, number] = [s * 0.26 * k, -1.22 * k, 0.14];
+      segment(p, [0, 0, 0], elbow, 0.1 * k, 0.07 * k, red);
+      ball(p, 0.095 * k, dark, ...elbow);
+      segment(p, elbow, wrist, 0.09 * k, 0.055 * k, red);
+      ball(p, 0.08 * k, red, ...wrist);
+      for (const c of [-1, 0, 1]) {
+        const tip: [number, number, number] = [wrist[0] + c * 0.09 * k, wrist[1] - 0.17 * k, wrist[2] + 0.06];
+        segment(p, wrist, tip, 0.035 * k, 0.022 * k, red);
+        segment(p, tip, [tip[0] - c * 0.03, tip[1] - 0.11 * k, tip[2] + 0.07], 0.022 * k, 0.003, dark);
+      }
+      torso.add(p);
+      return p;
+    };
+    const upper: THREE.Group[] = [];
+    const lower: THREE.Group[] = [];
+    for (const s of [-1, 1]) {
+      // Pointed shoulder plates.
+      ball(torso, 0.2, red, s * 0.46, 2.38, 0, 1.15, 0.8, 0.95);
+      segment(torso, [s * 0.5, 2.44, 0], [s * 0.78, 2.54, -0.02], 0.1, 0.005, red);
+      upper.push(arm(s, 2.32, 0.5, 1));
+      lower.push(arm(s, 1.96, 0.26, 0.78));
     }
-    const tail = box(0.08, 0.08, 0.45, dark, 0, 0.93, -1.02);
-    tail.rotation.x = -0.35;
-    g.add(tail);
-    return (f, time) => {
-      const running = Math.min(1, f.speedNow / 5);
-      legs.forEach((leg, i) => {
-        leg.rotation.x = Math.sin(time * (9 + f.speedNow) + (i % 3) * Math.PI) * 0.42 * running;
-        leg.rotation.z = Math.sin(time * 7 + i) * 0.08;
-      });
-      mandibles.forEach((jaw, i) => { jaw.rotation.y = (i === 0 ? -1 : 1) * (0.12 + Math.abs(Math.sin(time * 12)) * 0.22); });
-      abdomen.rotation.z = Math.sin(time * 5) * 0.06;
-      abdomenMat.emissiveIntensity = 0.55 + Math.sin(time * 8) * 0.3;
-      g.position.y = Math.abs(Math.sin(time * 12)) * 0.045 * (running || f.anim.name === "slash" ? 1 : 0.35);
-      head.rotation.x = f.anim.name === "slash" ? Math.sin(time * 25) * 0.12 : 0;
+
+    // Long pale wings hanging down the back like a cape.
+    const wings: THREE.Group[] = [];
+    for (const s of [-1, 1]) {
+      const p = new THREE.Group();
+      p.position.set(s * 0.14, 2.3, -0.25);
+      const w = new THREE.Mesh(new THREE.SphereGeometry(0.5, 8, 6), wingMat);
+      w.scale.set(0.45, 1.8, 0.05);
+      w.position.y = -0.85;
+      p.add(w);
+      p.rotation.set(0.14, 0, s * 0.16);
+      torso.add(p);
+      wings.push(p);
+    }
+
+    // Two long legs.
+    const legsUp: THREE.Group[] = [];
+    for (const s of [-1, 1]) {
+      const p = new THREE.Group();
+      p.position.set(s * 0.17, 1.45, 0);
+      segment(p, [0, 0, 0], [s * 0.07, -0.66, 0.08], 0.17, 0.08, red);
+      ball(p, 0.1, dark, s * 0.07, -0.66, 0.08);
+      segment(p, [s * 0.07, -0.66, 0.08], [s * 0.09, -1.34, -0.04], 0.1, 0.05, red);
+      for (const c of [-1, 1]) segment(p, [s * 0.09, -1.34, -0.04], [s * 0.09 + c * 0.09, -1.43, 0.22], 0.05, 0.008, dark);
+      g.add(p);
+      legsUp.push(p);
+    }
+
+    let phase = 0;
+    return (f, time, dt) => {
+      phase += dt * (2 + f.speedNow * 1.5);
+      const run = Math.min(1, f.speedNow / 5);
+      const swing = Math.sin(phase) * run;
+      const hit = f.anim.name === "slash" ? Math.sin(Math.min(1, f.anim.t / f.anim.dur) * Math.PI) : 0;
+      legsUp.forEach((p, i) => { p.rotation.x = swing * (i ? -0.7 : 0.7); });
+      upper.forEach((p, i) => { p.rotation.x = swing * (i ? 0.5 : -0.5) - hit * 1.9; });
+      lower.forEach((p, i) => { p.rotation.x = swing * (i ? -0.3 : 0.3) - hit * 1.3; });
+      wings.forEach((p) => { p.rotation.x = 0.14 + run * 0.35 + Math.sin(time * 14) * 0.05 * run; });
+      torso.rotation.x = 0.08 + run * 0.12 + hit * 0.2;
+      head.rotation.y = Math.sin(time * 1.7 + f.id) * 0.15;
+      red.emissiveIntensity = 0.6 + Math.sin(time * 6 + f.id) * 0.2;
     };
   },
 };
