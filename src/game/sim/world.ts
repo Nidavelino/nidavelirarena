@@ -800,6 +800,7 @@ export function tryBasic(world: World, f: Fighter): boolean {
       kbUp: finisher ? 7 : 0,
       heavy: finisher,
       hitstun: finisher ? 0.65 : 0.14,
+      onHit: (target) => b.onHit?.(world, f, target),
     });
   });
   return true;
