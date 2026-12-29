@@ -699,6 +699,29 @@ function babaUltimate(dmg: number): AbilityDef {
   };
 }
 
+/** Bote rasante da Carniceira: investe e rasga, aplicando sangramento. */
+function owlBleedRush(dmg: number): AbilityDef {
+  return {
+    id: "owl-blood-rush",
+    name: "Bote Sangrento",
+    description: "Circula o alvo e dispara numa investida que causa sangramento.",
+    icon: "dash",
+    cooldown: 4.2,
+    ai: { type: "dash", range: 12, minRange: 4.5 },
+    cast(world, f) {
+      face(world, f, 16);
+      setAnim(f, "dash", 0.34);
+      startDash(f, { speed: 26, time: 0.34, damage: dmg, kb: 4, radius: 1.45 });
+      after(world, f, 0.32, () => {
+        melee(world, f, {
+          range: 2.5, arc: 1.5, damage: 0, kb: 0,
+          onHit: (target) => bleed(target, 3, 3, f.id),
+        });
+      });
+    },
+  };
+}
+
 function enemySlug(name: string): string {
   return name
     .normalize("NFD")
@@ -756,11 +779,11 @@ export function enemyDef(enemy: SurvivalEnemy, power: number, storyId: string, r
     if (slug === "cultista-de-mascara-de-coruja" || slug === "cultista-suindara") {
       skills = [cultKnifeDash(d(6))];
     } else if (slug === "coruja-carniceira") {
-      skills = [lunge(d(5)), slam(d(4), 2.5, 0xc9a25a)];
+      skills = [owlBleedRush(d(6))];
     } else if (slug === "carrasco-de-plumas" || slug === "suindara") {
       skills = [slam(d(8), 4.0, 0x94a3b8), lunge(d(7))];
     } else if (slug === "pregador-do-sino" || slug === "harpia") {
-      skills = [sonicWave(d(7), 0xd4a64a), mend(d(8))];
+      skills = [sonicWave(d(7), 0xd4a64a)];
     } else if (slug === "o-vigia-do-campanario" || slug === "horuspex") {
       skills = [haruspexHook(d(8)), haruspexSummonOwl(), slam(d(10), 4.8, 0xdc2626), lunge(d(8))];
     } else if (enemy.role === "chefe") {
