@@ -112,7 +112,7 @@ export const glandoLook: LookDef = {
       [0.86, 0.38],
       [0.2, 0.72],
       [0.8, 0.72],
-    ]) {
+    ] as const) {
       ctx.fillRect(s * x, s * y, s * 0.045, s * 0.045);
     }
   },
@@ -214,7 +214,7 @@ export const glandoLook: LookDef = {
       [0.34, 1.88],
       [-0.34, 1.46],
       [0.34, 1.46],
-    ]) {
+    ] as const) {
       rig.body.add(box(0.1, 0.1, 0.06, goldMat, x, y, 0.29));
     }
 
@@ -311,6 +311,7 @@ export const glandoLook: LookDef = {
       // Faíscas de gelo orbitando a mão esquerda
       for (let i = 0; i < frostSparks.length; i++) {
         const sp = frostSparks[i];
+        if (!sp) continue;
         const a = time * 2.4 + (i / frostSparks.length) * Math.PI * 2;
         const r = 0.28 + (i % 3) * 0.08 + (enraged ? 0.12 : 0);
         sp.position.set(Math.cos(a) * r, Math.sin(time * 3 + i) * 0.22, Math.sin(a) * r);
