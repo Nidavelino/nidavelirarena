@@ -582,6 +582,14 @@ export class Rig {
       rx = 0;
     }
 
+    // Guts keeps his support hand on the greatsword during idle, movement,
+    // versus pose and attack animations: both arms follow the sword arm.
+    if (f.def.id === "guts") {
+      ax = bx;
+      az = -0.34;
+      bz = 0.34;
+    }
+
     const k = 1 - Math.exp(-26 * dt);
     p.ax = lerp(p.ax, ax, k);
     p.bx = lerp(p.bx, bx, k);
