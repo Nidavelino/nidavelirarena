@@ -602,393 +602,103 @@ export const SURVIVAL_LOOKS: Record<string, LookDef> = {
     },
   },
 
-  // --- LESTE: O CAMPANÁRIO DAS CORUJAS (MONSTRUOSOS SEM RIG HUMANA) ---
-
-  "surv-cultista-de-mascara-de-coruja": {
-    scale: 0.88,
-    frame: "balanced",
-    skin: 0xd6c7b2,
-    torso: 0xe5dcc5,
-    arms: 0xd6c7b2,
-    legs: 0xc2b299,
-    face(ctx, s) {
-      ctx.fillStyle = "#f5efe0";
-      ctx.fillRect(0, 0, s, s);
-      ctx.fillStyle = "#b91c1c";
-      ctx.fillRect(s * 0.18, s * 0.34, s * 0.22, s * 0.2);
-      ctx.fillRect(s * 0.6, s * 0.34, s * 0.22, s * 0.2);
-      ctx.fillStyle = "#111111";
-      ctx.fillRect(s * 0.26, s * 0.4, s * 0.08, s * 0.08);
-      ctx.fillRect(s * 0.66, s * 0.4, s * 0.08, s * 0.08);
-    },
-    build(rig) {
-      const bone = plastic(0xe5dcc5);
-      const feather = plastic(0x78716c);
-      const blood = plastic(0xb00024);
-      for (const side of [-1, 1]) {
-        const h = box(0.08, 0.48, 0.08, bone, side * 0.24, 0.78, 0);
-        h.rotation.z = side * -0.45;
-        rig.head.add(h);
-      }
-      rig.body.add(box(0.95, 0.26, 0.56, feather, 0, 2.15, 0), box(0.14, 0.85, 0.04, blood, 0, 1.55, 0.24));
-      rig.handR.add(box(0.06, 0.06, 1.65, bone, 0, 0, 0.35), box(0.36, 0.36, 0.06, bone, 0, 0, 1.2));
-    },
-  },
-
-  "surv-coruja-carniceira": {
-    scale: 0.95,
-    frame: "balanced",
-    skin: 0x5c3d28,
-    torso: 0x6b4a32,
-    arms: 0x4a3221,
-    legs: 0x2e1e13,
+  // --- LESTE: O CAMPANÁRIO DAS CORUJAS ---
+  "surv-cultista-suindara": {
+    scale: 0.96, frame: "balanced", skin: 0xd6c7b2, torso: 0xeee9df, arms: 0xeee9df, legs: 0x211d20,
     face() {},
     build(rig) {
-      // Monstro puramente aviário voador (sem corpo humano)
-      rig.body.visible = false;
-      rig.head.visible = false;
-
-      const owl = new THREE.Group();
-      const feather = plastic(0x4a3221, { side: THREE.DoubleSide });
-      const beak = plastic(0x1c1917);
-      const glowEye = glow(0xfacc15);
-
-      // Corpo compacto aviário
-      owl.add(box(0.55, 0.48, 0.72, feather, 0, 0.75, 0));
-
-      // Cabeça com olhos amarelos brilhantes e tufos
-      const head = box(0.44, 0.38, 0.42, feather, 0, 1.05, 0.18);
-      head.add(
-        box(0.12, 0.14, 0.14, beak, 0, -0.06, 0.22),
-        box(0.1, 0.1, 0.04, glowEye, -0.11, 0.06, 0.2),
-        box(0.1, 0.1, 0.04, glowEye, 0.11, 0.06, 0.2),
-      );
-      for (const side of [-1, 1]) {
-        const tuft = box(0.08, 0.22, 0.08, feather, side * 0.16, 0.24, 0.02);
-        tuft.rotation.z = side * -0.22;
-        head.add(tuft);
-      }
-      owl.add(head);
-
-      // Asas abertas em leque
-      const wingL = box(1.25, 0.42, 0.06, feather, -0.75, 0.92, -0.05);
-      const wingR = box(1.25, 0.42, 0.06, feather, 0.75, 0.92, -0.05);
-      owl.add(wingL, wingR);
-
-      // Garras encolhidas embaixo
-      owl.add(box(0.12, 0.16, 0.22, beak, -0.12, 0.38, 0.05), box(0.12, 0.16, 0.22, beak, 0.12, 0.38, 0.05));
-
-      rig.root.add(owl);
-
-      return (_f, time) => {
-        owl.position.y = 0.65 + Math.sin(time * 5.2) * 0.16;
-        const flap = Math.sin(time * 11) * 0.34;
-        wingL.rotation.z = 0.18 + flap;
-        wingR.rotation.z = -0.18 - flap;
-        wingL.rotation.y = Math.sin(time * 11) * 0.15;
-        wingR.rotation.y = -Math.sin(time * 11) * 0.15;
-      };
-    },
-  },
-
-  "surv-carrasco-de-plumas": {
-    scale: 1.15,
-    frame: "slender",
-    skin: 0xf1f5f9,
-    torso: 0x0b0b0e,
-    arms: 0x18181b,
-    legs: 0x0b0b0e,
-    face() {},
-    build(rig) {
-      // Monstro Perna de Pau (id-8442-5-image.jpg) - Quadrupedal vertical
-      rig.body.visible = false;
-      rig.head.visible = false;
-
-      const monster = new THREE.Group();
-      const cloth = plastic(0x0e0e12, { side: THREE.DoubleSide });
-      const wood = plastic(0x422a1d);
-      const bone = plastic(0xf8fafc);
-
-      // Torso suspenso corcunda
-      const body = box(0.72, 0.65, 0.95, cloth, 0, 1.85, -0.1);
-      monster.add(body);
-
-      // Cabeça de máscara branca projetada à frente
-      const faceGroup = box(0.34, 0.45, 0.32, cloth, 0, 1.88, 0.42);
-      faceGroup.add(box(0.24, 0.32, 0.04, bone, 0, 0, 0.16)); // Máscara branca
-      monster.add(faceGroup);
-
-      // 4 Pernas de pau articuladas descendo até o chão
-      const stilts: THREE.Mesh[] = [];
-      const offsets: [number, number][] = [
-        [-0.32, 0.38],
-        [0.32, 0.38], // frente
-        [-0.34, -0.38],
-        [0.34, -0.38], // trás
-      ];
-      for (let i = 0; i < 4; i++) {
-        const [x, z] = offsets[i]!;
-        const leg = new THREE.Group();
-        leg.position.set(x, 1.6, z);
-        const thigh = box(0.18, 0.72, 0.18, cloth, 0, -0.32, 0);
-        const pole = box(0.08, 1.35, 0.08, wood, 0, -1.05, 0);
-        leg.add(thigh, pole);
-        monster.add(leg);
-        stilts.push(thigh);
-      }
-
-      rig.root.add(monster);
-
-      return (f, time) => {
-        const run = Math.min(1, f.speedNow / 5);
-        const cycle = time * 10;
-        if (stilts[0]) stilts[0].rotation.x = Math.sin(cycle) * 0.4 * run;
-        if (stilts[3]) stilts[3].rotation.x = Math.sin(cycle) * 0.4 * run;
-        if (stilts[1]) stilts[1].rotation.x = -Math.sin(cycle) * 0.4 * run;
-        if (stilts[2]) stilts[2].rotation.x = -Math.sin(cycle) * 0.4 * run;
-        body.rotation.z = Math.sin(time * 3) * 0.04;
-      };
-    },
-  },
-
-  "surv-pregador-do-sino": {
-    scale: 1.05,
-    frame: "slender",
-    skin: 0xe5e7eb,
-    torso: 0x4a3221,
-    arms: 0x3b2618,
-    legs: 0x2a1b12,
-    face() {},
-    build(rig) {
-      // Harpia (15174962070160808450.jpg) - Corpo aviário com cabeça de mulher
-      rig.body.visible = false;
-      rig.head.visible = false;
-
-      const harpy = new THREE.Group();
-      const feather = plastic(0x4a3221, { side: THREE.DoubleSide });
-      const flesh = plastic(0xd6c4b2);
-      const darkHair = plastic(0x1c1917);
-      const bone = plastic(0xe5e7eb);
-
-      // Corpo de ave inclinado para frente
-      const body = box(0.62, 0.55, 1.05, feather, 0, 0.95, -0.15);
-      body.rotation.x = 0.22;
-      harpy.add(body);
-
-      // Pescoço e cabeça humana que se projeta para frente
-      const neck = box(0.18, 0.38, 0.18, flesh, 0, 1.25, 0.28);
-      neck.rotation.x = -0.35;
-      const head = box(0.36, 0.38, 0.34, flesh, 0, 1.48, 0.42);
-      head.add(
-        box(0.38, 0.42, 0.28, darkHair, 0, 0.05, -0.08), // Cabelo comprido
-        box(0.06, 0.06, 0.03, bone, -0.09, 0.05, 0.17), // Olho E
-        box(0.06, 0.06, 0.03, bone, 0.09, 0.05, 0.17), // Olho D
-      );
-      harpy.add(neck, head);
-
-      // Asas grandes e caóticas
-      const wingL = box(1.35, 0.65, 0.08, feather, -0.85, 1.05, -0.2);
-      const wingR = box(1.35, 0.65, 0.08, feather, 0.85, 1.05, -0.2);
-      harpy.add(wingL, wingR);
-
-      // Pernas de ave apoiadas
-      const legL = box(0.14, 0.52, 0.14, feather, -0.2, 0.32, -0.1);
-      const legR = box(0.14, 0.52, 0.14, feather, 0.2, 0.32, -0.1);
-      harpy.add(legL, legR);
-
-      rig.root.add(harpy);
-
-      return (_f, time) => {
-        harpy.position.y = 0.48 + Math.sin(time * 3) * 0.1;
-        const flap = Math.sin(time * 7) * 0.22;
-        wingL.rotation.z = 0.2 + flap;
-        wingR.rotation.z = -0.2 - flap;
-        head.rotation.y = Math.sin(time * 1.5) * 0.1;
-      };
-    },
-  },
-
-  "surv-o-vigia-do-campanario": {
-    scale: 1.35,
-    frame: "strong",
-    skin: 0x52525b,
-    torso: 0x3f3f46,
-    arms: 0xdc2626,
-    legs: 0x27272a,
-    face() {},
-    build(rig) {
-      // Haruspex (Xt0zPB8Nl2.png) - Hunched, coroa de penas, máscara de coruja
-      const red = plastic(0xdc2626);
-      const dark = plastic(0x18181b);
-      const bone = plastic(0xf5efe0);
-      const steel = plastic(0x94a3b8, { metalness: 0.6 });
-
-      // Cabeça com máscara de coruja com orelhas pontudas
-      const mask = box(0.48, 0.48, 0.28, red, 0, 0.4, 0.14);
-      mask.add(
-        box(0.1, 0.24, 0.08, red, -0.18, 0.26, 0.02),
-        box(0.1, 0.24, 0.08, red, 0.18, 0.26, 0.02),
-        box(0.12, 0.12, 0.04, bone, -0.1, 0.02, 0.14),
-        box(0.12, 0.12, 0.04, bone, 0.1, 0.02, 0.14),
-      );
+      const white = plastic(0xf4f1ea), cream = plastic(0xd8c9b4), dark = plastic(0x211d20), blood = plastic(0x8f0d16), steel = plastic(0x9da5ad,{metalness:0.8});
+      rig.head.children.forEach(o => o.visible = false);
+      const mask = box(0.52,0.58,0.42,white,0,0.3,0.03);
+      mask.add(box(0.2,0.22,0.08,dark,-0.13,0.05,0.22),box(0.2,0.22,0.08,dark,0.13,0.05,0.22),box(0.07,0.18,0.12,cream,0,-0.13,0.25));
       rig.head.add(mask);
-
-      // Juba monstruosa de penas brancas em volta do pescoço e costas
-      const mane = box(1.15, 0.85, 0.65, bone, 0, 1.88, -0.2);
-      rig.body.add(mane);
-
-      // Correntes e cabeças/ossos pendurados
-      rig.body.add(box(0.62, 0.12, 0.62, red, 0, 2.3, 0), box(0.18, 0.34, 0.14, dark, -0.34, 1.35, 0.35));
-
-      // Foice/gancho na mão direita
-      rig.handR.add(box(0.07, 0.07, 1.45, bone, 0, 0, 0.45), box(0.08, 0.14, 0.62, steel, 0.2, 0, 1.15));
+      for(let i=0;i<9;i++){const p=box(0.12,0.52,0.08,i%2?cream:white,(i-4)*0.12,1.92,-0.18);p.rotation.z=(i-4)*0.08;rig.body.add(p);}
+      const hood=box(0.78,0.95,0.12,dark,0,2.35,-0.28); hood.rotation.x=-0.12; rig.body.add(hood);
+      for(let s of [-1,1]){const drape=box(0.18,1.25,0.1,dark,s*0.38,1.75,-0.32);drape.rotation.z=s*0.12;rig.body.add(drape);}
+      const knife=new THREE.Group(); knife.position.set(0,0,0.1); rig.handR.add(knife);
+      knife.add(box(0.1,0.12,0.24,dark),box(0.055,0.12,0.12,steel,0,0,0.17),box(0.045,0.07,0.58,steel,0,0,0.48),box(0.025,0.04,0.42,blood,0,-0.04,0.5));
+      return (f,t)=>{rig.root.visible=!f.dead;hood.rotation.x=-0.12+Math.sin(t*2)*0.025;};
     },
   },
-
-  "surv-chefe-campanario-das-corujas": {
-    scale: 1.9,
-    frame: "strong",
-    skin: 0xe5e7eb,
-    torso: 0xf3f4f6,
-    arms: 0xe5e7eb,
-    legs: 0x991b1b,
+  "surv-coruja-carniceira": {
+    scale: 1.02, frame: "balanced", skin: 0xf4f1ea, torso: 0xf4f1ea, arms: 0xf4f1ea, legs: 0xf4f1ea,
     face() {},
     build(rig) {
-      // Dragão-Coruja Carnifágico (sem rig humana)
-      rig.body.visible = false;
-      rig.head.visible = false;
-
-      const beast = new THREE.Group();
-      const white = plastic(0xebeae4, { side: THREE.DoubleSide });
-      const silver = plastic(0xc7c3b8, { side: THREE.DoubleSide });
-      const bone = plastic(0xa89f91);
-      const hornMat = plastic(0x4a3b32);
-      const blood = plastic(0x8a1c1c);
-      const talon = plastic(0x7f1d1d);
-      const dark = plastic(0x1f1916);
-      const eyeGlow = glow(0xff4d1a);
-
-      // Tronco robusto e inclinado + espinhos dorsais de dragão
-      const torso = new THREE.Group();
-      torso.position.set(0, 1.12, -0.05);
-      torso.add(
-        box(1.18, 0.96, 1.55, white, 0, 0, 0),
-        box(1.34, 0.68, 0.85, silver, 0, 0.16, 0.36), // peitoral peludo/emplumado
-        box(0.55, 0.12, 0.45, blood, 0, -0.22, 0.72), // mancha de sangue no peito
-      );
-      for (let i = 0; i < 4; i++) {
-        const spike = box(0.14, 0.28 + (i === 1 ? 0.08 : 0), 0.18, bone, 0, 0.56, 0.38 - i * 0.34);
-        spike.rotation.x = -0.35;
-        torso.add(spike);
-      }
-      beast.add(torso);
-
-      // Cabeça feroz de coruja-dragão com juba, chifres, bico e olhos incandescentes
-      const head = new THREE.Group();
-      head.position.set(0, 1.38, 0.92);
-      head.add(
-        box(0.82, 0.66, 0.68, white, 0, 0, 0), // crânio
-        box(1.06, 0.78, 0.36, silver, 0, -0.02, -0.22), // juba de penas atrás
-        box(0.24, 0.22, 0.28, dark, 0, -0.08, 0.36), // bico superior
-        box(0.18, 0.1, 0.22, blood, 0, -0.22, 0.32), // mandíbula/sangue
-        box(0.14, 0.1, 0.04, eyeGlow, -0.22, 0.08, 0.34), // olho E
-        box(0.14, 0.1, 0.04, eyeGlow, 0.22, 0.08, 0.34), // olho D
-      );
-      for (const side of [-1, 1]) {
-        // Sobrancelhas grossas raivosas
-        const brow = box(0.24, 0.08, 0.12, dark, side * 0.22, 0.18, 0.34);
-        brow.rotation.z = side * -0.28;
-        head.add(brow);
-        // Chifres curvados de dragão
-        const h1 = box(0.12, 0.34, 0.12, hornMat, side * 0.28, 0.42, -0.02);
-        h1.rotation.z = side * -0.35;
-        h1.rotation.x = -0.25;
-        const h2 = box(0.08, 0.28, 0.08, dark, side * 0.4, 0.64, -0.14);
-        h2.rotation.z = side * -0.18;
-        h2.rotation.x = -0.4;
-        head.add(h1, h2);
-        // Penas arrepiadas laterais do rosto
-        const cheek = box(0.24, 0.16, 0.22, white, side * 0.46, -0.06, 0.08);
-        cheek.rotation.z = side * 0.35;
-        head.add(cheek);
-      }
-      beast.add(head);
-
-      // Asas enormes de dragão-coruja (com ossos, garras vermelhas e penas)
-      const makeWing = (side: number) => {
-        const wing = new THREE.Group();
-        wing.position.set(side * 0.56, 1.48, 0.18);
-        // Braço da asa subindo e abrindo
-        const arm1 = box(0.26, 0.85, 0.26, white, side * 0.35, 0.45, -0.1);
-        arm1.rotation.z = side * -0.65;
-        // Articulação superior com garra vermelha
-        const knuckle = box(0.28, 0.28, 0.28, silver, side * 0.78, 0.86, -0.06);
-        const clawTop = box(0.1, 0.28, 0.1, talon, side * 0.82, 1.08, 0.06);
-        clawTop.rotation.x = 0.5;
-        // Membrana/leque de penas
-        const fan = box(1.65, 0.95, 0.08, silver, side * 1.38, 0.52, -0.24);
-        fan.rotation.z = side * -0.18;
-        // Ponta das asas mais escura e rasgada
-        const tips = box(1.15, 0.14, 0.1, bone, side * 1.55, 0.98, -0.2);
-        tips.rotation.z = side * -0.12;
-        wing.add(arm1, knuckle, clawTop, fan, tips);
-        return wing;
-      };
-      const wingL = makeWing(-1);
-      const wingR = makeWing(1);
-      beast.add(wingL, wingR);
-
-      // Cauda de dragão com espinhos e tufo de penas na ponta
-      const tail = new THREE.Group();
-      tail.position.set(0, 0.95, -0.82);
-      tail.add(
-        box(0.36, 0.32, 0.65, silver, 0, -0.05, -0.28),
-        box(0.26, 0.24, 0.65, white, 0, -0.1, -0.82),
-        box(0.46, 0.42, 0.42, white, 0, -0.04, -1.25), // tufo de penas na ponta
-      );
-      beast.add(tail);
-
-      // 4 Patas musculosas com garras vermelhas manchadas de sangue
-      const legs: THREE.Group[] = [];
-      const offsets: [number, number, boolean][] = [
-        [-0.58, 0.52, true],
-        [0.58, 0.52, true],
-        [-0.56, -0.56, false],
-        [0.56, -0.56, false],
-      ];
-      for (const [x, z, front] of offsets) {
-        const leg = new THREE.Group();
-        leg.position.set(x, 0.95, z);
-        leg.add(
-          box(front ? 0.38 : 0.34, 0.68, front ? 0.38 : 0.34, front ? white : silver, 0, -0.32, 0),
-          box(front ? 0.32 : 0.28, 0.45, front ? 0.32 : 0.28, front ? blood : bone, 0, -0.74, 0.04),
-          // 3 garras grandes voltadas para frente
-          box(0.1, 0.14, 0.34, talon, -0.1, -0.9, 0.24),
-          box(0.1, 0.14, 0.38, talon, 0, -0.9, 0.28),
-          box(0.1, 0.14, 0.34, talon, 0.1, -0.9, 0.24),
-        );
-        beast.add(leg);
-        legs.push(leg);
-      }
-
-      rig.root.add(beast);
-
-      return (f, time) => {
-        const run = Math.min(1, f.speedNow / 5);
-        const phase = time * 10;
-        if (legs[0]) legs[0].rotation.x = Math.sin(phase) * 0.42 * run;
-        if (legs[3]) legs[3].rotation.x = Math.sin(phase) * 0.42 * run;
-        if (legs[1]) legs[1].rotation.x = -Math.sin(phase) * 0.42 * run;
-        if (legs[2]) legs[2].rotation.x = -Math.sin(phase) * 0.42 * run;
-
-        const flap = Math.sin(time * 2.8) * 0.14;
-        wingL.rotation.z = 0.08 + flap;
-        wingR.rotation.z = -0.08 - flap;
-        tail.rotation.y = Math.sin(time * 2.4) * 0.22;
-        head.rotation.y = Math.sin(time * 1.4) * 0.08;
-      };
+      rig.body.visible=rig.head.visible=false;
+      const owl=new THREE.Group(), white=plastic(0xf4f1ea,{side:THREE.DoubleSide}), cream=plastic(0xd8d1c5), blood=plastic(0x8f0d16), dark=plastic(0x211d20);
+      owl.add(box(0.58,0.54,0.78,white,0,0.78,0));
+      const head=new THREE.Group();head.position.set(0,1.15,0.3);head.add(box(0.58,0.48,0.45,white),box(0.12,0.16,0.14,cream,0,-0.14,0.25));
+      for(const s of [-1,1]){head.add(box(0.18,0.2,0.05,dark,s*0.16,0.06,0.23),box(0.07,0.07,0.03,blood,s*0.16,0.06,0.27));}
+      owl.add(head);
+      for(let i=0;i<7;i++){const stain=box(0.07+(i%2)*0.04,0.12,0.025,blood,Math.sin(i*9)*0.22,0.7+(i%3)*0.12,0.4);owl.add(stain);}
+      const wings=[-1,1].map(s=>{const g=new THREE.Group();g.position.set(s*0.25,0.92,0);g.add(box(0.9,0.16,0.2,white,s*0.4,0,0));for(let i=0;i<5;i++){const p=box(0.14,0.62,0.07,i%2?cream:white,s*(0.18+i*0.12),-0.24,-0.02);p.rotation.z=s*0.28;g.add(p);}owl.add(g);return g;});
+      for(let s of [-1,1]){owl.add(box(0.1,0.22,0.12,cream,s*0.16,0.42,0.15),box(0.05,0.22,0.05,dark,s*0.16,0.28,0.22));}
+      rig.root.add(owl);
+      return(f,t)=>{rig.root.visible=!f.dead;owl.position.y=0.72+Math.sin(t*5)*0.12;owl.rotation.z=Math.sin(t*1.4)*0.07;head.rotation.y=Math.sin(t*2.1)*0.3;wings[0].rotation.z=-0.28+Math.sin(t*7)*0.32;wings[1].rotation.z=0.28-Math.sin(t*7)*0.32;};
     },
   },
+  "surv-suindara": {
+    scale: 1.2, frame: "slender", skin: 0xf4f1ea, torso: 0xe2d6bf, arms: 0xf4f1ea, legs: 0x5b5147,
+    face() {},
+    build(rig) {
+      const white=plastic(0xf4f1ea),cream=plastic(0xe2d6bf),dark=plastic(0x282326),talon=plastic(0x292327);
+      rig.head.children.forEach(o=>o.visible=false);
+      rig.head.add(box(0.52,0.54,0.42,white,0,0.3,0),box(0.2,0.22,0.06,dark,-0.13,0.32,0.2),box(0.2,0.22,0.06,dark,0.13,0.32,0.2));
+      for(let s of [-1,1]){const ear=box(0.12,0.48,0.12,cream,s*0.22,0.68,-0.02);ear.rotation.z=s*0.5;}
+      for(let i=0;i<12;i++){const p=box(0.13,0.52,0.08,i%2?cream:white,(i-5.5)*0.12,2.1,-0.2);p.rotation.z=(i-5.5)*0.07;rig.body.add(p);}
+      const arms=[rig.handR,rig.handL];for(const hand of arms){hand.add(box(0.24,0.18,0.24,cream));for(let i=-1;i<=1;i++){const claw=box(0.055,0.06,0.42,talon,i*0.08,-0.08,0.25);claw.rotation.x=-0.2;hand.add(claw);}}
+      const wings=[-1,1].map(s=>{const g=new THREE.Group();g.position.set(s*0.34,2.15,-0.2);rig.body.add(g);g.add(box(0.72,0.14,0.16,white,s*0.34,0,0));for(let i=0;i<6;i++){const p=box(0.12,0.72,0.08,i%2?cream:white,s*(0.16+i*0.1),-0.28,-0.02);p.rotation.z=s*0.3;g.add(p);}return g;});
+      return(f,t)=>{rig.root.visible=!f.dead;const run=Math.min(1,f.speedNow/5),leap=f.busy>0?Math.sin(t*18)*0.2:0;rig.body.position.y=2.1+Math.abs(Math.sin(t*9))*0.08*run+leap;rig.body.rotation.x=run*0.08;wings[0].rotation.z=-0.12-Math.sin(t*5)*0.15;wings[1].rotation.z=0.12+Math.sin(t*5)*0.15;};
+    },
+  },
+  "surv-harpia": {
+    scale: 1.08, frame: "slender", skin: 0xe8d8c8, torso: 0xf4f1ea, arms: 0xf4f1ea, legs: 0xf4f1ea,
+    face() {},
+    build(rig) {
+      rig.body.visible=rig.head.visible=false;
+      const bird=new THREE.Group(),white=plastic(0xf4f1ea),cream=plastic(0xe2d6bf),flesh=plastic(0xe8d8c8),gold=plastic(0xb88a32,{metalness:0.8});
+      bird.add(box(0.5,0.72,0.46,white,0,1.05));
+      const head=new THREE.Group();head.position.set(0,1.62,0.18);head.add(box(0.34,0.4,0.32,flesh),box(0.42,0.14,0.38,cream,0,0.23,-0.02));
+      for(let s of [-1,1])head.add(box(0.07,0.045,0.03,gold,s*0.08,0.04,0.17),box(0.025,0.14,0.02,plastic(0x8f0d16),s*0.08,-0.08,0.18));
+      bird.add(head);
+      const wings=[-1,1].map(s=>{const g=new THREE.Group();g.position.set(s*0.25,1.35,-0.1);g.add(box(0.72,0.14,0.16,white,s*0.35,0,0));for(let i=0;i<7;i++){const p=box(0.13,0.9,0.07,i%2?cream:white,s*(0.16+i*0.1),-0.36,-0.02);p.rotation.z=s*0.28;g.add(p);}bird.add(g);return g;});
+      const bell=new THREE.Group();bell.position.set(0,0.5,0.3);bell.add(new THREE.Mesh(new THREE.CylinderGeometry(0.1,0.22,0.3,10),gold));bird.add(bell);
+      rig.root.add(bird);
+      return(f,t)=>{rig.root.visible=!f.dead;bird.position.y=1.1+Math.sin(t*3.4)*0.14;const flap=Math.sin(t*6.5)*0.22;wings[0].rotation.z=-0.2-flap;wings[1].rotation.z=0.2+flap;head.rotation.y=Math.sin(t*1.4)*0.16;bell.rotation.z=Math.sin(t*2.8)*0.22+(f.busy>0?Math.sin(t*16)*0.5:0);};
+    },
+  },
+  "surv-horuspex": {
+    scale: 1.42, frame: "strong", skin: 0xf4f1ea, torso: 0x2b2729, arms: 0xe2d6bf, legs: 0x211d1f,
+    face() {},
+    build(rig) {
+      const white=plastic(0xf4f1ea),cream=plastic(0xe2d6bf),iron=plastic(0x4b4f57,{metalness:0.85}),dark=plastic(0x211d20);
+      rig.head.children.forEach(o=>o.visible=false);
+      rig.head.add(box(0.58,0.58,0.48,white,0,0.3,0),box(0.18,0.2,0.04,dark,-0.15,0.32,0.23),box(0.18,0.2,0.04,dark,0.15,0.32,0.23));
+      for(let i=-3;i<=3;i++){const p=box(0.12,0.52,0.08,i%2?cream:white,i*0.1,0.72,-0.08);p.rotation.z=i*0.16;rig.head.add(p);}
+      for(let i=0;i<5;i++){const chain=box(0.055,1.0,0.055,iron,0,2.05-i*0.12,-0.32);chain.rotation.z=(i-2)*0.1;rig.body.add(chain);}
+      const chains:THREE.Group[]=[];for(let s of [-1,1]){const g=new THREE.Group();g.position.set(s*0.14,0,0);rig.handL.add(g);for(let i=0;i<5;i++)g.add(box(0.07,0.12,0.07,iron,s*0.02,-i*0.13,0));g.add(box(0.2,0.22,0.2,iron,0,-0.72,0));chains.push(g);}
+      rig.handR.add(box(0.08,0.08,1.7,dark,0,0,0.5),box(0.2,0.08,0.52,iron,0.25,0,1.25));
+      return(f,t)=>{rig.root.visible=!f.dead;chains.forEach((g,i)=>{g.rotation.x=Math.sin(t*4+i)*0.3;g.rotation.z=Math.cos(t*3+i)*0.2;});rig.head.rotation.y=Math.sin(t*0.8)*0.25;rig.body.rotation.x=Math.sin(t*1.7)*0.035;};
+    },
+  },
+  "surv-chefe-campanario-das-corujas": {
+    scale: 2.25, frame: "strong", skin: 0xf4f1ea, torso: 0xf4f1ea, arms: 0xf4f1ea, legs: 0xf4f1ea,
+    face() {},
+    build(rig) {
+      rig.body.visible=rig.head.visible=false;
+      const beast=new THREE.Group(),white=plastic(0xf4f1ea),silver=plastic(0xaeb2b7,{metalness:0.55}),dark=plastic(0x211d20),blood=plastic(0x8f0d16),red=glow(0xff1a1a);
+      const torso=new THREE.Group();torso.position.set(0,1.2,0);torso.add(box(1.35,1.05,1.7,white),box(1.48,0.7,0.72,silver,0,0.1,0.48));beast.add(torso);
+      const head=new THREE.Group();head.position.set(0,1.85,1.0);head.add(box(0.92,0.8,0.7,white),box(0.22,0.24,0.22,dark,0,-0.12,0.42),box(0.15,0.12,0.04,red,-0.25,0.12,0.37),box(0.15,0.12,0.04,red,0.25,0.12,0.37));
+      for(let s of [-1,1]){const horn=box(0.16,0.72,0.16,dark,s*0.38,0.65,-0.05);horn.rotation.z=s*-0.42;head.add(horn);for(let i=0;i<4;i++){const feather=box(0.12,0.65,0.08,i%2?silver:white,s*(0.36+i*0.08),-0.1-i*0.08,-0.2);feather.rotation.z=s*0.3;head.add(feather);}}
+      beast.add(head);
+      const wings=[-1,1].map(s=>{const g=new THREE.Group();g.position.set(s*0.62,1.65,0);g.add(box(0.24,1.1,0.22,white,s*0.4,0.4,0),box(1.8,0.95,0.12,silver,s*1.2,0.45,-0.2));for(let i=0;i<7;i++){const p=box(0.16,1.05,0.1,i%2?white:silver,s*(0.55+i*0.13),0.25,-0.25);p.rotation.z=s*0.35;g.add(p);}beast.add(g);return g;});
+      const tail=new THREE.Group();tail.position.set(0,0.95,-0.85);for(let i=0;i<5;i++){const p=box(0.12,0.18,0.8,i%2?white:silver,(i-2)*0.1,0,-0.3);p.rotation.y=(i-2)*0.14;tail.add(p);}tail.add(box(0.4,0.42,0.45,blood,0,0,-0.8));beast.add(tail);
+      const legs:THREE.Group[]=[];for(const [x,z] of [[-0.6,0.5],[0.6,0.5],[-0.6,-0.55],[0.6,-0.55]] as [number,number][]){const leg=new THREE.Group();leg.position.set(x,0.95,z);leg.add(box(0.42,0.72,0.42,white,0,-0.3),box(0.32,0.38,0.32,blood,0,-0.75,0.08));for(let i=-1;i<=1;i++)leg.add(box(0.08,0.1,0.42,dark,i*0.12,-0.9,0.28));beast.add(leg);legs.push(leg);}
+      rig.root.add(beast);
+      return(f,t)=>{rig.root.visible=!f.dead;const run=Math.min(1,f.speedNow/5),atk=f.busy>0?1:0;legs.forEach((g,i)=>g.rotation.x=Math.sin(t*9+i*Math.PI)*0.4*run);const flap=Math.sin(t*2.5)*0.12+atk*0.38;wings[0].rotation.z=-0.12-flap;wings[1].rotation.z=0.12+flap;head.rotation.y=Math.sin(t*1.1)*0.12;head.rotation.x=atk*0.18;tail.rotation.y=Math.sin(t*2.2)*0.22;torso.scale.y=1+Math.sin(t*2)*0.025;};
+    },
+  },
+
   // --- SUL: DESCONHECIDO / FALLBACKS ---
   "surv-chefe": roleLook("chefe", "#ffd27a", true),
   "surv-chefe-fosso-infernal": roleLook("chefe", "#ffd27a", true),
