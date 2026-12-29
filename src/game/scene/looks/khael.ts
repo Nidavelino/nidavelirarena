@@ -2,135 +2,249 @@ import * as THREE from "three";
 import { box, plastic, type LookDef } from "../rig";
 import { belt, boots, costume, eyes } from "./helpers";
 
-const WINE = 0x6b0f1f;
-const WINE_DARK = 0x3f0813;
-const BLACK = 0x0c0c10;
-const COAT = 0x131318;
+const SKIN = 0xd9a273;
+const WINE = 0x7c1424;
+const WINE_DARK = 0x450a14;
+const BLACK = 0x0e0e13;
+const COAT = 0x17171d;
 const SILVER = 0xcbd5e1;
+const HAIR_COPPER = 0xa84418;
 
 export const kahelLook: LookDef = {
-  frame: "balanced",
+  frame: "strong",
   scale: 0.92,
-  skin: 0xd9a273,
+  skin: SKIN,
   torso: COAT,
   arms: COAT,
   legs: BLACK,
+
   face(ctx, s) {
-    eyes(ctx, s, "#111111");
-    // Sombra escura do chapéu sobre os olhos
-    ctx.fillStyle = "rgba(0, 0, 0, 0.55)";
-    ctx.fillRect(0, 0, s, s * 0.48);
-    // Sobrancelhas sérias e retas
-    ctx.fillStyle = "#2b090f";
-    ctx.fillRect(s * 0.2, s * 0.34, s * 0.2, s * 0.045);
-    ctx.fillRect(s * 0.6, s * 0.34, s * 0.2, s * 0.045);
-    // Expressão fechada / séria
-    ctx.fillStyle = "#5c3324";
-    ctx.fillRect(s * 0.37, s * 0.69, s * 0.26, s * 0.038);
-  },
-  chest(ctx, s) {
-    // Casaco preto militar de gola alta
-    ctx.fillStyle = "#131318";
+    ctx.fillStyle = "#d9a273";
     ctx.fillRect(0, 0, s, s);
 
-    // Fechamento duplo mais escuro no centro
-    ctx.fillStyle = "#0a0a0e";
-    ctx.fillRect(s * 0.34, 0, s * 0.32, s);
+    // Sobrancelhas ruivas grossas e sérias
+    ctx.fillStyle = "#6e280c";
+    ctx.fillRect(s * 0.14, s * 0.35, s * 0.24, s * 0.055);
+    ctx.fillRect(s * 0.62, s * 0.35, s * 0.24, s * 0.055);
 
-    // Detalhe discreto prateado na gola
-    ctx.fillStyle = "#cbd5e1";
-    ctx.fillRect(s * 0.28, s * 0.02, s * 0.05, s * 0.08);
-    ctx.fillRect(s * 0.67, s * 0.02, s * 0.05, s * 0.08);
-
-    // Botões carmesim do casaco
-    ctx.fillStyle = "#8f1d2c";
-    for (const y of [0.22, 0.4, 0.58]) {
-      ctx.fillRect(s * 0.27, s * y, s * 0.065, s * 0.065);
+    // Olhos claros (branco/prateado) e intensos
+    for (const x of [0.31, 0.69]) {
+      ctx.fillStyle = "#1a1414";
+      ctx.fillRect(s * (x - 0.11), s * 0.42, s * 0.22, s * 0.085);
+      ctx.fillStyle = "#f1f5f9";
+      ctx.fillRect(s * (x - 0.08), s * 0.44, s * 0.16, s * 0.055);
+      ctx.fillStyle = "#64748b";
+      ctx.fillRect(s * (x - 0.025), s * 0.44, s * 0.05, s * 0.055);
     }
 
-    // Faixa diagonal carmesim com borda escura
-    ctx.strokeStyle = "#3f0813";
-    ctx.lineWidth = s * 0.17;
+    // Nariz e boca fechada / séria
+    ctx.fillStyle = "#b8845c";
+    ctx.fillRect(s * 0.47, s * 0.54, s * 0.06, s * 0.1);
+    ctx.fillStyle = "#7a4f3a";
+    ctx.fillRect(s * 0.39, s * 0.72, s * 0.22, s * 0.035);
+
+    // Cabelo ruivo/cobre ondulado emoldurando o rosto
+    ctx.fillStyle = "#9c3c14";
+    ctx.fillRect(0, 0, s, s * 0.24);
+    ctx.fillRect(0, 0, s * 0.15, s * 0.85);
+    ctx.fillRect(s * 0.85, 0, s * 0.15, s * 0.85);
+  },
+
+  chest(ctx, s) {
+    // Casaco preto de gola alta
+    ctx.fillStyle = "#17171d";
+    ctx.fillRect(0, 0, s, s);
+
+    // Gola alta com frisos e pontos vermelhos
+    ctx.fillStyle = "#0c0c10";
+    ctx.fillRect(0, 0, s, s * 0.16);
+    ctx.fillStyle = "#8f1d2c";
+    ctx.fillRect(s * 0.24, s * 0.04, s * 0.06, s * 0.08);
+    ctx.fillRect(s * 0.7, s * 0.04, s * 0.06, s * 0.08);
+
+    // Fechamento central e botões vermelhos no lado esquerdo
+    ctx.fillStyle = "#0c0c10";
+    ctx.fillRect(s * 0.46, s * 0.14, s * 0.08, s * 0.86);
+    ctx.fillStyle = "#9e1b2c";
+    for (const y of [0.24, 0.4, 0.56]) {
+      ctx.fillRect(s * 0.24, s * y, s * 0.06, s * 0.06);
+    }
+
+    // Faixa diagonal carmesim cruzando o peito (ombro direito -> quadril esquerdo)
+    ctx.strokeStyle = "#450a14";
+    ctx.lineWidth = s * 0.18;
     ctx.beginPath();
-    ctx.moveTo(s * 0.1, 0);
-    ctx.lineTo(s * 0.9, s);
+    ctx.moveTo(s * 0.78, s * 0.08);
+    ctx.lineTo(s * 0.22, s * 0.92);
     ctx.stroke();
-    ctx.strokeStyle = "#6b0f1f";
-    ctx.lineWidth = s * 0.11;
+    ctx.strokeStyle = "#7c1424";
+    ctx.lineWidth = s * 0.12;
     ctx.beginPath();
-    ctx.moveTo(s * 0.1, 0);
-    ctx.lineTo(s * 0.9, s);
+    ctx.moveTo(s * 0.78, s * 0.08);
+    ctx.lineTo(s * 0.22, s * 0.92);
     ctx.stroke();
 
-    // Corrente prateada fina sobre a faixa
+    // Correntes prateadas duplas e broche no ombro
     ctx.strokeStyle = "#cbd5e1";
     ctx.lineWidth = s * 0.022;
     ctx.beginPath();
-    ctx.moveTo(s * 0.22, s * 0.08);
-    ctx.lineTo(s * 0.78, s * 0.74);
+    ctx.moveTo(s * 0.72, s * 0.14);
+    ctx.lineTo(s * 0.26, s * 0.82);
+    ctx.moveTo(s * 0.64, s * 0.18);
+    ctx.lineTo(s * 0.24, s * 0.74);
     ctx.stroke();
+
+    // Broche prateado ornamentado no ombro
+    ctx.fillStyle = "#cbd5e1";
+    ctx.fillRect(s * 0.62, s * 0.12, s * 0.14, s * 0.14);
+    ctx.fillStyle = "#17171d";
+    ctx.fillRect(s * 0.66, s * 0.16, s * 0.06, s * 0.06);
   },
+
+  sleeve(ctx, s) {
+    // Mangas pretas com botão/fivela prateada no punho
+    ctx.fillStyle = "#17171d";
+    ctx.fillRect(0, 0, s, s);
+    ctx.fillStyle = "#0c0c10";
+    ctx.fillRect(0, s * 0.55, s, s * 0.45);
+    ctx.fillStyle = "#cbd5e1";
+    ctx.fillRect(s * 0.42, s * 0.25, s * 0.16, s * 0.16);
+  },
+
   build(rig) {
     costume(rig, "kahel", COAT, SILVER);
-    belt(rig, SILVER);
-    boots(rig, BLACK);
 
-    const coat = plastic(COAT);
-    const black = plastic(BLACK);
-    const wine = plastic(WINE, { side: THREE.DoubleSide });
-    const wineDark = plastic(WINE_DARK, { side: THREE.DoubleSide });
+    const coat = plastic(COAT, { roughness: 0.85 });
+    const black = plastic(BLACK, { roughness: 0.85 });
+    const wine = plastic(WINE, { roughness: 0.8 });
+    const wineDark = plastic(WINE_DARK, { roughness: 0.85 });
     const silver = plastic(SILVER, { metalness: 0.75, roughness: 0.25 });
+    const hairMat = plastic(HAIR_COPPER, { roughness: 0.85 });
+    const hairDark = plastic(0x7a2a0e, { roughness: 0.85 });
     const bone = plastic(0xe5e0d5);
     const dark = plastic(0x141013);
 
-    // Gola alta preta com friso prateado
-    rig.body.add(box(0.86, 0.2, 0.5, black, 0, 2.21, -0.02));
-    rig.body.add(box(0.88, 0.04, 0.52, silver, 0, 2.29, -0.02));
+    // --- CABELO COBRE LONGO E ONDULADO ---
+    const locks = new THREE.Group();
+    rig.head.add(locks);
+    locks.add(box(0.8, 0.24, 0.8, hairMat, 0, 0.66, -0.02));
+    locks.add(box(0.76, 0.22, 0.76, hairDark, 0, 0.78, -0.06));
+    // Ondas caindo na franja
+    for (let i = -2; i <= 2; i++) {
+      locks.add(box(0.14, 0.26 + (i % 2) * 0.08, 0.14, hairMat, i * 0.14, 0.55, 0.33));
+    }
+    // Cabelo longo caindo pelas laterais do rosto e ombros
+    for (const side of [-1, 1]) {
+      locks.add(box(0.16, 0.88, 0.28, hairMat, side * 0.42, 0.18, -0.12));
+      locks.add(box(0.14, 0.62, 0.2, hairDark, side * 0.44, -0.16, 0.12));
+    }
+    // Volume longo descendo pelas costas
+    locks.add(box(0.74, 0.95, 0.22, hairDark, 0, 0.1, -0.34));
 
-    // Braçadeiras de couro preto e punhos com botões prateados
-    for (const arm of [rig.armL, rig.armR]) {
-      arm.add(box(0.49, 0.18, 0.49, black, 0, -0.58, 0));
-      arm.add(box(0.5, 0.04, 0.5, silver, 0, -0.68, 0));
-      arm.add(box(0.46, 0.1, 0.46, black, 0, -0.82, 0));
+    // --- GOLA ALTA PRETA COM DETALHES VERMELHOS ---
+    rig.body.add(box(0.84, 0.24, 0.54, black, 0, 2.14, 0));
+    rig.body.add(box(0.1, 0.1, 0.08, wine, -0.22, 2.14, 0.28));
+    rig.body.add(box(0.1, 0.1, 0.08, wine, 0.22, 2.14, 0.28));
+
+    // --- BOTÕES VERMELHOS NO PEITO ---
+    for (const y of [1.88, 1.68, 1.48]) {
+      rig.body.add(box(0.1, 0.1, 0.06, wine, -0.26, y, 0.28));
     }
 
-    // Faixa diagonal 3D carmesim + corrente e broche prateados
-    const sash = box(0.17, 1.4, 0.05, wine, 0, 1.68, 0.255);
-    sash.rotation.z = -0.62;
-    const chain = box(0.035, 1.15, 0.03, silver, -0.05, 1.64, 0.285);
-    chain.rotation.z = -0.62;
-    const clasp = box(0.14, 0.14, 0.06, silver, -0.34, 2.08, 0.27);
+    // --- FAIXA DIAGONAL CARMESIM + CORRENTES + BROCHE ---
+    const sash = box(0.22, 1.35, 0.06, wine, 0, 1.62, 0.27);
+    sash.rotation.z = 0.62;
+    rig.body.add(sash);
+
+    // Borda escura da faixa
+    const sashEdge = box(0.28, 1.35, 0.04, wineDark, 0, 1.62, 0.26);
+    sashEdge.rotation.z = 0.62;
+    rig.body.add(sashEdge);
+
+    // Correntes prateadas sobre a faixa
+    const chain1 = box(0.035, 1.25, 0.04, silver, -0.03, 1.62, 0.3);
+    chain1.rotation.z = 0.62;
+    const chain2 = box(0.03, 1.15, 0.04, silver, -0.08, 1.6, 0.31);
+    chain2.rotation.z = 0.58;
+    rig.body.add(chain1, chain2);
+
+    // Broche ornamentado no ombro
+    const clasp = box(0.18, 0.18, 0.08, silver, 0.26, 2.02, 0.28);
     clasp.rotation.z = Math.PI / 4;
-    rig.body.add(sash, chain, clasp);
+    rig.body.add(clasp);
 
-    // Abas assimétricas do casaco preto na cintura
-    rig.body.add(box(0.28, 0.72, 0.06, black, -0.44, 0.88, 0.02));
-    rig.body.add(box(0.28, 0.62, 0.06, black, 0.44, 0.92, -0.08));
+    // Pingente pontiagudo caindo do broche
+    rig.body.add(box(0.04, 0.22, 0.04, silver, 0.28, 1.84, 0.32));
+    rig.body.add(box(0.08, 0.12, 0.06, wine, 0.28, 1.72, 0.32));
 
-    // Capa vermelho-escura jogada nas costas (lado esquerdo)
-    const cape = box(0.92, 1.82, 0.06, wineDark, -0.14, 1.28, -0.34);
-    cape.add(box(0.88, 1.76, 0.03, wine, 0, 0, -0.035));
+    // --- ABAS DO CASACO E SAIA/MANTO LONGO ---
+    rig.body.add(box(0.28, 0.7, 0.08, coat, -0.32, 0.86, 0.22));
+    rig.body.add(box(0.28, 0.7, 0.08, coat, -0.32, 0.86, -0.22));
+    rig.body.add(box(0.28, 0.6, 0.08, coat, 0.34, 0.9, 0.22));
+    rig.body.add(box(0.56, 0.95, 0.12, coat, 0.16, 0.65, -0.26)); // Aba longa lateral esquerda
+
+    // --- CAPA VERMELHO-ESCURA ---
+    const cape = new THREE.Group();
+    cape.position.set(0.22, 2.02, -0.34);
+    cape.add(box(0.72, 1.45, 0.07, wineDark, 0, -0.72, 0));
+    cape.add(box(0.66, 1.38, 0.04, wine, 0, -0.72, 0.04));
+    // Tiras inferiores da capa
+    cape.add(box(0.22, 0.42, 0.06, wineDark, 0.18, -1.62, 0));
+    cape.add(box(0.2, 0.3, 0.06, wineDark, -0.18, -1.56, 0));
     rig.body.add(cape);
 
-    // Chapéu preto grande e inclinado para baixo cobrindo os olhos
-    const hat = new THREE.Group();
-    hat.position.set(0, 0.36, 0.04);
-    hat.add(
-      box(1.16, 0.06, 1.12, black, 0, 0, 0), // aba larga preta
-      box(0.58, 0.07, 0.56, wine, 0, 0.055, 0), // faixa vinho discreta
-      box(0.56, 0.32, 0.54, black, 0, 0.22, -0.02), // copa alta preta
-      box(0.48, 0.035, 0.46, silver, 0, 0.385, -0.02), // friso prateado no topo
-    );
-    hat.scale.setScalar(1.1); // aumente ou diminua aqui
-    hat.rotation.x = 0.14; // inclina a aba frontal sobre os olhos
-    rig.head.add(hat);
+    // --- BRAÇADEIRAS E PUNHOS ---
+    for (const arm of [rig.armL, rig.armR]) {
+      arm.add(box(0.51, 0.22, 0.51, black, 0, -0.56, 0));
+      arm.add(box(0.52, 0.06, 0.52, coat, 0, -0.64, 0));
+      arm.add(box(0.12, 0.1, 0.06, silver, 0, -0.56, 0.28));
+    }
 
-    // Bengala preta com caveira prateada/osso na mão direita
+    // --- CINTOS DUPLOS, BOLSA VERMELHA E ADAGA ---
+    rig.body.add(box(0.98, 0.12, 0.58, black, 0, 1.06, 0));
+    rig.body.add(box(0.18, 0.16, 0.6, silver, 0.1, 1.06, 0.01));
+
+    const belt2 = box(0.96, 0.1, 0.58, coat, 0, 0.94, 0);
+    belt2.rotation.z = -0.08;
+    rig.body.add(belt2);
+    rig.body.add(box(0.16, 0.14, 0.6, silver, 0, 0.94, 0.01));
+
+    // Bolsa/faixa vermelha no quadril esquerdo + corrente prateada com ponta
+    rig.body.add(box(0.28, 0.32, 0.16, wine, -0.42, 0.84, 0.22));
+    rig.body.add(box(0.04, 0.42, 0.04, silver, -0.2, 0.78, 0.3));
+    rig.body.add(box(0.08, 0.12, 0.06, silver, -0.2, 0.56, 0.3));
+
+    // Punhal/adaga presa na coxa direita com corrente
+    rig.body.add(box(0.1, 0.32, 0.06, silver, 0.3, 0.82, 0.28));
+    rig.body.add(box(0.08, 0.14, 0.08, wine, 0.3, 0.98, 0.28));
+    const thighChain = box(0.28, 0.05, 0.05, silver, 0.3, 0.72, 0.3);
+    rig.body.add(thighChain);
+
+    // --- CALÇA E BOTAS ALTAS COM CADARÇO CRUZADO ---
+    for (const leg of [rig.legL, rig.legR]) {
+      leg.add(box(0.5, 0.64, 0.5, black, 0, -0.3, 0));
+      leg.add(box(0.54, 0.5, 0.56, black, 0, -0.78, 0.02));
+      leg.add(box(0.56, 0.1, 0.6, coat, 0, -0.94, 0.04));
+
+      // Cadarço cruzado em X bem visível na frente da bota
+      for (let i = 0; i < 4; i++) {
+        const y = -0.58 - i * 0.1;
+        const laceA = box(0.28, 0.04, 0.04, silver, 0, y, 0.3);
+        laceA.rotation.z = 0.42;
+        const laceB = box(0.28, 0.04, 0.04, silver, 0, y, 0.3);
+        laceB.rotation.z = -0.42;
+        leg.add(laceA, laceB);
+      }
+      // Fivela lateral
+      leg.add(box(0.06, 0.1, 0.1, silver, 0.27, -0.68, 0.12));
+    }
+
+    // --- BENGALA PRETA COM CAVEIRA PRATEADA NA MÃO DIREITA ---
     const cane = new THREE.Group();
     cane.add(
-      box(0.065, 0.065, 1.85, black, 0, 0, 0.88), // haste preta
-      box(0.085, 0.085, 0.14, silver, 0, 0, 1.8), // ponteira prateada
-      box(0.11, 0.11, 0.08, silver, 0, 0, 0.06), // colar sob a caveira
+      box(0.065, 0.065, 1.85, black, 0, 0, 0.88),
+      box(0.085, 0.085, 0.14, silver, 0, 0, 1.8),
+      box(0.11, 0.11, 0.08, silver, 0, 0, 0.06),
     );
 
     const skull = new THREE.Group();
@@ -146,12 +260,11 @@ export const kahelLook: LookDef = {
     );
     cane.add(skull);
 
-    // Começa na vertical (apoiada no chão)
     cane.rotation.x = Math.PI / 2;
     cane.position.set(0, 0, 0.15);
     rig.handR.add(cane);
 
-    // Prancha de surf escura/prateada (aparece só na esquiva "surf")
+    // --- PRANCHA DE SURF (Esquiva "surf") ---
     const board = new THREE.Group();
     board.add(box(0.8, 0.12, 2.3, black));
     board.add(box(0.12, 0.14, 2.4, silver, 0, 0.03, 0));
@@ -164,7 +277,9 @@ export const kahelLook: LookDef = {
       const surf = f.anim.name === "surf";
       board.visible = surf;
       board.position.set(0, 0.08, 0);
+
       cape.rotation.x = 0.08 + f.speedNow * 0.035;
+      locks.rotation.z = Math.sin(time * 2.2) * 0.025;
 
       const attacking = f.anim.name === "slash" || f.anim.name === "spin" || f.anim.name === "throw";
       cane.rotation.x = attacking ? 0 : Math.PI / 2;
