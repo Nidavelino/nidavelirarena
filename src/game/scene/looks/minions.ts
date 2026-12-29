@@ -216,12 +216,28 @@ export const formigaLook: LookDef = {
       phase += dt * (2 + f.speedNow * 1.5);
       const run = Math.min(1, f.speedNow / 5);
       const swing = Math.sin(phase) * run;
-      const hit = f.anim.name === "slash" ? Math.sin(Math.min(1, f.anim.t / f.anim.dur) * Math.PI) : 0;
+      // Attacks: arms go up overhead, chop down, then recover. The dash holds them raised.
+      const name = f.anim.name;
+      const k = Math.min(1, f.anim.t / Math.max(0.001, f.anim.dur));
+      let lift = 0;
+      let lean = 0;
+      if (name === "slash" || name === "slash2" || name === "heavy") {
+        lift = k < 0.3 ? 2.9 * (k / 0.3) : k < 0.55 ? 2.9 - 1.9 * ((k - 0.3) / 0.25) : 1 - (k - 0.55) / 0.45;
+        lean = k < 0.3 ? -0.15 * (k / 0.3) : 0.3 * Math.sin(((k - 0.3) / 0.7) * Math.PI);
+      } else if (name === "dash") {
+        const hold = Math.min(1, k * 5, (1 - k) * 5);
+        lift = 2.5 * hold;
+        lean = 0.45 * hold;
+      }
+      // Odd hits of the combo lead with the small arms instead of the big ones.
+      const big = name === "slash2" ? 0.65 : 1;
+      const small = name === "slash2" ? 1 : 0.7;
+      const still = lift > 0 ? 0 : 1;
       legsUp.forEach((p, i) => { p.rotation.x = swing * (i ? -0.7 : 0.7); });
-      upper.forEach((p, i) => { p.rotation.x = swing * (i ? 0.5 : -0.5) - hit * 1.9; });
-      lower.forEach((p, i) => { p.rotation.x = swing * (i ? -0.3 : 0.3) - hit * 1.3; });
+      upper.forEach((p, i) => { p.rotation.x = swing * still * (i ? 0.5 : -0.5) - lift * big; });
+      lower.forEach((p, i) => { p.rotation.x = swing * still * (i ? -0.3 : 0.3) - lift * small; });
       wings.forEach((p) => { p.rotation.x = 0.14 + run * 0.35 + Math.sin(time * 14) * 0.05 * run; });
-      torso.rotation.x = 0.08 + run * 0.12 + hit * 0.2;
+      torso.rotation.x = 0.08 + run * 0.12 + lean;
       head.rotation.y = Math.sin(time * 1.7 + f.id) * 0.15;
       red.emissiveIntensity = 0.6 + Math.sin(time * 6 + f.id) * 0.2;
     };
