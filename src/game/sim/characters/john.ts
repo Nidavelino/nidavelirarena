@@ -66,7 +66,21 @@ export const john: CharacterDef = {
   color: 0x38bdf8,
   maxHp: 105,
   speed: 7.3,
-  defense: { kind: "block", name: "Escudo de Gelo", description: "Segure para erguer um pequeno escudo de gelo que barra a maior parte do dano.", anim: "guard", color: 0x9be7ff },
+  defense: (f) => {
+    const elem = elementOf(f);
+    const e = ELEMENTS[elem] ?? ELEMENTS[0];
+    if (elem === 0) return { kind: "block", name: "Escudo de Gelo", description: "O gelo ergue uma proteção sólida que barra a maior parte do dano.", anim: "guard", color: e.color };
+    return {
+      kind: "dodge",
+      name: elem === 1 ? "Propulsão de Fogo" : elem === 2 ? "Impulso de Água" : "Propulsão Elétrica",
+      description: elem === 1 ? "Uma pequena explosão de fogo o lança para longe." : elem === 2 ? "Um jato de água o impulsiona para o lado." : "Uma descarga elétrica o arremessa para fora do perigo.",
+      anim: "dash", color: e.color,
+      onDodge(world, fighter) {
+        if (fighter.dash) fighter.dash.speed = elem === 3 ? 32 : 29;
+        emit(world, { type: "burst", x: fighter.x, y: 0.6, z: fighter.z, radius: elem === 2 ? 2.1 : 1.6, color: e.color, kind: "ring" });
+      },
+    };
+  },
   basic: { name: "Golpe Elemental", damage: 9, range: 2.8, arc: 1.2, cooldown: 0.45, hitDelay: 0.13, kb: 3, anim: "slash" },
   onSpawn(_world, f) {
     setElement(f, 0);
