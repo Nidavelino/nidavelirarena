@@ -1,6 +1,7 @@
 import type { AbilityDef, CharacterDef, Fighter, World } from "../types";
 import {
   after,
+  bleed,
   clampToArena,
   emit,
   explode,
@@ -151,7 +152,7 @@ function dragon(world: World, f: Fighter): void {
   });
 }
 
-const SEED_NAMES = ["Gato Preto Fumaçento", "Cão Negro", "A Risonha", "Formiga de Fogo"];
+const SEED_NAMES = ["Moscas", "Cão Negro", "A Risonha", "Formiga de Fogo"];
 
 /** What grows from the seed at each charge level, weakest first. */
 function hatch(world: World, f: Fighter, tier: number, x: number, z: number): void {
@@ -159,25 +160,21 @@ function hatch(world: World, f: Fighter, tier: number, x: number, z: number): vo
   const target = nearestEnemy(world, f);
   const yaw = yawTo(x, z, target, f.yaw);
   if (tier === 0) {
-    spawnProjectile(world, f, {
-      kind: "blackcat",
-      from: { x, z, yaw },
-      speed: 23,
-      radius: 0.72,
-      damage: 7,
-      kb: 2,
-      life: 1.5,
-      height: 0.9,
-      color: 0x09090b,
-      onHit(w, p, target) {
-        stun(target, 0.48, "Atordoado", "#a78bfa");
-        spawnZone(w, f, {
-          kind: "black-smoke", x: p.x, z: p.z, radius: 1.15, life: 0.55, interval: 99,
-          color: 0x09090b, onTick() {},
-        });
-        emit(w, { type: "burst", x: p.x, y: 0.45, z: p.z, radius: 1.1, color: 0x17121f, kind: "ring" });
-      },
-    });
+    // Three overlapping swarms spread slightly, like a cloud of biting flies.
+    for (const angle of [-0.22, 0, 0.22]) {
+      spawnProjectile(world, f, {
+        kind: "swarm",
+        from: { x, z, yaw },
+        angle,
+        speed: 26,
+        radius: 0.9,
+        damage: 4,
+        life: 1.2,
+        height: 1.3,
+        color: HELL,
+        onHit: (_w, _p, target) => bleed(target, f, 4, 4),
+      });
+    }
   } else if (tier === 1) {
     spawnFighter(world, hound, f.team, x, z, yaw, { life: 8 });
   } else if (tier === 2) {
@@ -224,7 +221,7 @@ export const severino: CharacterDef = {
       id: "semente-demonio",
       name: "Semente Demoníaca",
       description:
-        "Planta uma semente que nasce em 1 segundo. Quanto mais segurar, mais forte: um gato de fumaça que atordoa ao acertar, um cão negro aliado, a Risonha que atrai os ataques ou uma Formiga de Fogo.",
+        "Planta uma semente que nasce em 1 segundo. Quanto mais segurar, mais forte: um enxame de moscas que causa sangramento, um cão negro aliado, a Risonha que atrai os ataques ou uma Formiga de Fogo.",
       icon: "skull",
       cooldown: 6,
       ai: { type: "buff", range: 22 },
