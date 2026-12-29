@@ -11,12 +11,13 @@ export const guts: CharacterDef = {
   maxHp: 135,
   speed: 6.6,
   defense: {
-    kind: "block",
-    name: "Guarda do Espadão",
-    description: "Segure para se proteger atrás do espadão: quase todo o dano é barrado e nada o empurra.",
-    anim: "guard",
+    kind: "dodge",
+    name: "Passo Largo",
+    description: "Dá um passo amplo e pesado na direção escolhida para escapar do golpe.",
+    anim: "dash",
     color: 0x4cc9ff,
-    resist: 0.15,
+    cooldown: 2.2,
+    onDodge(_world, f) { if (f.dash) f.dash.speed = 30; },
   },
   basic: { name: "Espadão", damage: 13, range: 3.4, arc: 1.2, cooldown: 0.62, hitDelay: 0.2, kb: 4, anim: "slash" },
   abilities: [
