@@ -639,6 +639,39 @@ export class Fx {
       };
     },
 
+    "black-smoke": (z) => {
+      const g = new THREE.Group();
+      const mat = this.haze(0x08070d, 0.62);
+      const disc = new THREE.Mesh(this.geo.disc, mat);
+      disc.rotation.x = -Math.PI / 2;
+      disc.position.y = 0.06;
+      disc.scale.setScalar(z.radius * 0.72);
+      g.add(disc);
+      const puffs: THREE.Mesh[] = [];
+      for (let i = 0; i < 7; i++) {
+        const a = (i / 7) * Math.PI * 2;
+        const puff = this.part(
+          mat, 1.15, 0.85, 1.15,
+          Math.sin(a) * z.radius * 0.42,
+          0.35 + (i % 3) * 0.22,
+          Math.cos(a) * z.radius * 0.42,
+        );
+        g.add(puff);
+        puffs.push(puff);
+      }
+      return {
+        object: g,
+        update: (zn, time) => {
+          const fade = Math.min(1, zn.life / 0.18, (zn.dur - zn.life) / 0.16);
+          mat.opacity = 0.62 * Math.max(0, fade);
+          puffs.forEach((puff, i) => {
+            puff.position.y = 0.3 + (i % 3) * 0.18 + Math.sin(time * 9 + i) * 0.09;
+            puff.scale.setScalar(0.75 + Math.sin(time * 8 + i) * 0.16);
+          });
+          g.rotation.y = time * 0.7;
+        },
+      };
+    },
     smoke: (z) => {
       const g = new THREE.Group();
       const mat = this.haze(0xd4d4d8, 0.2);
