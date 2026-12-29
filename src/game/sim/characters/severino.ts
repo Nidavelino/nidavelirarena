@@ -1,7 +1,6 @@
 import type { AbilityDef, CharacterDef, Fighter, World } from "../types";
 import {
   after,
-  bleed,
   clampToArena,
   emit,
   explode,
@@ -12,6 +11,7 @@ import {
   spawnProjectile,
   spawnZone,
   startDash,
+  stun,
   tierOf,
 } from "../world";
 
@@ -57,10 +57,10 @@ export const bocas: CharacterDef = {
   },
 };
 
-/** Fourth seed: the devil that hatches from the egg. Basic attack, dash and leap. */
-export const diabo: CharacterDef = {
-  id: "diabo",
-  name: "Diabo",
+/** Fourth seed: a fire ant warrior. Basic attack, dash and leap. */
+export const formigaFogo: CharacterDef = {
+  id: "formiga-fogo",
+  name: "Formiga de Fogo",
   title: "Semente",
   color: HELL,
   maxHp: 70,
@@ -68,7 +68,7 @@ export const diabo: CharacterDef = {
   basic: { name: "Garras", damage: 9, range: 2.6, arc: 1.2, cooldown: 0.6, hitDelay: 0.18, kb: 3, anim: "slash" },
   abilities: [
     {
-      id: "diabo-dash",
+      id: "formiga-fogo-dash",
       name: "Investida",
       description: "",
       icon: "dash",
@@ -82,7 +82,7 @@ export const diabo: CharacterDef = {
       },
     },
     {
-      id: "diabo-salto",
+      id: "formiga-fogo-salto",
       name: "Salto",
       description: "",
       icon: "rocket",
@@ -151,7 +151,7 @@ function dragon(world: World, f: Fighter): void {
   });
 }
 
-const SEED_NAMES = ["Insetos", "Cão Negro", "A Risonha", "Ovo do Diabo"];
+const SEED_NAMES = ["Gato Preto Fumaçento", "Cão Negro", "A Risonha", "Formiga de Fogo"];
 
 /** What grows from the seed at each charge level, weakest first. */
 function hatch(world: World, f: Fighter, tier: number, x: number, z: number): void {
@@ -159,20 +159,25 @@ function hatch(world: World, f: Fighter, tier: number, x: number, z: number): vo
   const target = nearestEnemy(world, f);
   const yaw = yawTo(x, z, target, f.yaw);
   if (tier === 0) {
-    for (const angle of [-0.22, 0, 0.22]) {
-      spawnProjectile(world, f, {
-        kind: "swarm",
-        from: { x, z, yaw },
-        angle,
-        speed: 26,
-        radius: 0.9,
-        damage: 4,
-        life: 1.2,
-        height: 1.3,
-        color: HELL,
-        onHit: (_w, _p, t) => bleed(t, f, 4, 4),
-      });
-    }
+    spawnProjectile(world, f, {
+      kind: "blackcat",
+      from: { x, z, yaw },
+      speed: 23,
+      radius: 0.72,
+      damage: 7,
+      kb: 2,
+      life: 1.5,
+      height: 0.9,
+      color: 0x09090b,
+      onHit(w, p, target) {
+        stun(target, 0.48, "Atordoado", "#a78bfa");
+        spawnZone(w, f, {
+          kind: "smoke", x: p.x, z: p.z, radius: 1.15, life: 0.55, interval: 99,
+          color: 0x09090b, onTick() {},
+        });
+        emit(w, { type: "burst", x: p.x, y: 0.45, z: p.z, radius: 1.1, color: 0x17121f, kind: "ring" });
+      },
+    });
   } else if (tier === 1) {
     spawnFighter(world, hound, f.team, x, z, yaw, { life: 8 });
   } else if (tier === 2) {
@@ -183,7 +188,7 @@ function hatch(world: World, f: Fighter, tier: number, x: number, z: number): vo
     };
     laugh();
   } else {
-    spawnFighter(world, diabo, f.team, x, z, yaw, { life: 12, allowed: [0, 1] });
+    spawnFighter(world, formigaFogo, f.team, x, z, yaw, { life: 12, allowed: [0, 1] });
   }
 }
 
@@ -220,7 +225,7 @@ export const severino: CharacterDef = {
       id: "semente-demonio",
       name: "Semente Demoníaca",
       description:
-        "Planta uma semente que nasce em 1 segundo. Quanto mais segurar, mais forte: insetos que fazem sangrar, um cão negro aliado, a Risonha que atrai os ataques, ou um ovo que choca um diabo.",
+        "Planta uma semente que nasce em 1 segundo. Quanto mais segurar, mais forte: um gato de fumaça que atordoa ao acertar, um cão negro aliado, a Risonha que atrai os ataques ou uma Formiga de Fogo.",
       icon: "skull",
       cooldown: 6,
       ai: { type: "buff", range: 22 },
@@ -238,7 +243,7 @@ export const severino: CharacterDef = {
           const z = f.z + Math.cos(f.yaw) * 1.8;
           emit(world, { type: "text", fighterId: f.id, text: `${SEED_NAMES[tier] ?? ""}!`, color: "#f87171" });
           spawnZone(world, f, {
-            kind: tier === 3 ? "egg" : "demonseed",
+            kind: tier === 3 ? "fire-ant-nest" : "demonseed",
             x,
             z,
             radius: 1,
