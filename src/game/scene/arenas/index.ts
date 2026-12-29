@@ -20,6 +20,6 @@ export const ARENA_THEMES: Record<string, ArenaTheme> = {
     lighting: { ambient: 0.82, directional: 1.35, directionalColor: 0xdbe5f0 },
     build: buildOperacaoGeadaVermelha,
     update: updateOperacaoGeadaVermelha,
-    covers: ARENA_COVERS["operacao-geada-vermelha"],
+    covers: ARENA_COVERS["operacao-geada-vermelha"] ?? [],
   },
 };
