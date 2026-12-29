@@ -3,9 +3,10 @@ import { box, canvasTexture, plastic, type LookDef } from "../rig";
 import { costume } from "./helpers";
 
 const SKIN = 0xf3dcd4;
-const COAT = 0x4a0f22;
-const HAIR = 0xdc143c;
-const BLOOD = 0xff2d55;
+const COAT = 0x3b162e;       // Roxo escuro do vestido
+const HAIR = 0xb81d3a;       // Vermelho mais profundo
+const BLOOD = 0xff1e3c;
+const CRYSTAL = 0xe6193e;    // Vermelho cristalino
 
 function veins(ctx: CanvasRenderingContext2D, s: number, seed: number, count: number): void {
   let a = seed;
@@ -16,18 +17,18 @@ function veins(ctx: CanvasRenderingContext2D, s: number, seed: number, count: nu
   ctx.lineCap = "round";
   for (let i = 0; i < count; i++) {
     let x = rnd() * s;
-    let y = rnd() * s * 0.3;
-    ctx.strokeStyle = i % 2 ? "rgba(190,20,50,0.85)" : "rgba(120,10,60,0.7)";
-    ctx.lineWidth = s * 0.022;
+    let y = rnd() * s * 0.25;
+    ctx.strokeStyle = i % 2 ? "rgba(210,20,40,0.9)" : "rgba(130,10,50,0.75)";
+    ctx.lineWidth = s * 0.02;
     ctx.beginPath();
     ctx.moveTo(x, y);
-    for (let j = 0; j < 7; j++) {
-      x += (rnd() - 0.5) * s * 0.22;
-      y += s * 0.13;
+    for (let j = 0; j < 8; j++) {
+      x += (rnd() - 0.5) * s * 0.24;
+      y += s * 0.11;
       ctx.lineTo(x, y);
-      if (rnd() < 0.4) {
+      if (rnd() < 0.45) {
         ctx.moveTo(x, y);
-        ctx.lineTo(x + (rnd() - 0.5) * s * 0.25, y + s * 0.08);
+        ctx.lineTo(x + (rnd() - 0.5) * s * 0.22, y + s * 0.07);
         ctx.moveTo(x, y);
       }
     }
@@ -39,15 +40,14 @@ function runeTexture(): THREE.CanvasTexture {
   return canvasTexture(256, (ctx, s) => {
     ctx.clearRect(0, 0, s, s);
     const c = s / 2;
-    ctx.strokeStyle = "#ffffff";
-    ctx.fillStyle = "#ffffff";
-    ctx.lineWidth = 7;
-    for (const r of [0.46, 0.36]) {
+    ctx.strokeStyle = "#f5d77f";
+    ctx.fillStyle = "#f5d77f";
+    ctx.lineWidth = 8;
+    for (const r of [0.46, 0.34]) {
       ctx.beginPath();
       ctx.arc(c, c, s * r, 0, Math.PI * 2);
       ctx.stroke();
     }
-    // Two triangles: the alchemical star.
     for (const rot of [-Math.PI / 2, Math.PI / 2]) {
       ctx.beginPath();
       for (let i = 0; i < 3; i++) {
@@ -61,17 +61,8 @@ function runeTexture(): THREE.CanvasTexture {
       ctx.stroke();
     }
     ctx.beginPath();
-    ctx.arc(c, c, s * 0.09, 0, Math.PI * 2);
+    ctx.arc(c, c, s * 0.08, 0, Math.PI * 2);
     ctx.fill();
-    // Glyph ticks between the rings.
-    ctx.lineWidth = 5;
-    for (let i = 0; i < 16; i++) {
-      const an = (i / 16) * Math.PI * 2;
-      ctx.beginPath();
-      ctx.moveTo(c + Math.cos(an) * s * 0.38, c + Math.sin(an) * s * 0.38);
-      ctx.lineTo(c + Math.cos(an + 0.12) * s * 0.44, c + Math.sin(an + 0.12) * s * 0.44);
-      ctx.stroke();
-    }
   });
 }
 
@@ -80,104 +71,272 @@ export const claireLook: LookDef = {
   scale: 0.8,
   skin: SKIN,
   torso: COAT,
-  arms: SKIN,
+  arms: SKIN, // Braços nus como na imagem
   legs: 0x1c1420,
   face(ctx, s) {
-    veins(ctx, s, 11, 3);
-    // Cover the middle so the veins stay at the temples and jaw.
+    // Rosto normal (sem veias na forma base)
     ctx.fillStyle = "#f3dcd4";
-    ctx.fillRect(s * 0.22, s * 0.2, s * 0.56, s * 0.62);
-    ctx.fillStyle = "#dc143c";
-    ctx.fillRect(0, 0, s, s * 0.2);
-    ctx.fillRect(0, 0, s * 0.14, s * 0.55);
-    ctx.fillRect(s * 0.86, 0, s * 0.14, s * 0.55);
-    for (const x of [0.3, 0.7]) {
+    ctx.fillRect(0, 0, s, s);
+    // Sobrancelhas sérias
+    ctx.fillStyle = "#6e111e";
+    ctx.fillRect(s * 0.2, s * 0.34, s * 0.22, s * 0.05);
+    ctx.fillRect(s * 0.58, s * 0.34, s * 0.22, s * 0.05);
+    // Olhos âmbar
+    for (const x of [0.31, 0.69]) {
       ctx.fillStyle = "#1a0a10";
-      ctx.fillRect(s * (x - 0.1), s * 0.4, s * 0.2, s * 0.16);
-      ctx.fillStyle = "#ff2d55";
-      ctx.fillRect(s * (x - 0.06), s * 0.43, s * 0.12, s * 0.12);
-      ctx.fillStyle = "#fff";
-      ctx.fillRect(s * (x - 0.05), s * 0.44, s * 0.04, s * 0.04);
+      ctx.fillRect(s * (x - 0.11), s * 0.41, s * 0.22, s * 0.14);
+      ctx.fillStyle = "#f5a623";
+      ctx.fillRect(s * (x - 0.08), s * 0.43, s * 0.16, s * 0.10);
+      ctx.fillStyle = "#1a0a10";
+      ctx.fillRect(s * (x - 0.02), s * 0.44, s * 0.04, s * 0.08);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(s * (x - 0.06), s * 0.44, s * 0.03, s * 0.03);
     }
-    ctx.strokeStyle = "#7a1028";
-    ctx.lineWidth = s * 0.035;
+    // Boca neutra
+    ctx.strokeStyle = "#9e4b4b";
+    ctx.lineWidth = s * 0.025;
     ctx.beginPath();
-    ctx.moveTo(s * 0.38, s * 0.74);
-    ctx.quadraticCurveTo(s * 0.52, s * 0.8, s * 0.66, s * 0.7);
+    ctx.moveTo(s * 0.4, s * 0.72);
+    ctx.lineTo(s * 0.6, s * 0.72);
     ctx.stroke();
+    // Cabelo frontal
+    ctx.fillStyle = "#b81d3a";
+    ctx.fillRect(0, 0, s, s * 0.26);
+    ctx.fillRect(0, 0, s * 0.15, s * 0.62);
+    ctx.fillRect(s * 0.85, 0, s * 0.15, s * 0.62);
   },
   chest(ctx, s) {
-    ctx.fillStyle = "#2a0713";
-    ctx.fillRect(s * 0.42, 0, s * 0.16, s);
-    ctx.fillStyle = "#e9c46a";
-    for (let i = 0; i < 4; i++) ctx.fillRect(s * 0.47, s * (0.14 + i * 0.2), s * 0.06, s * 0.06);
-    ctx.fillRect(0, s * 0.8, s, s * 0.07);
+    // Decote do vestido roxo
+    ctx.fillStyle = "#3b162e";
+    ctx.fillRect(0, 0, s, s);
     ctx.fillStyle = "#f3dcd4";
     ctx.beginPath();
-    ctx.moveTo(s * 0.34, 0);
-    ctx.lineTo(s * 0.5, s * 0.2);
-    ctx.lineTo(s * 0.66, 0);
+    ctx.moveTo(s * 0.32, 0);
+    ctx.lineTo(s * 0.5, s * 0.26);
+    ctx.lineTo(s * 0.68, 0);
     ctx.fill();
-    ctx.strokeStyle = "#e9c46a";
-    ctx.lineWidth = s * 0.03;
-    ctx.strokeRect(s * 0.02, s * 0.02, s * 0.96, s * 0.96);
+    // Pele das laterais/ombros
+    ctx.fillStyle = "#f3dcd4";
+    ctx.fillRect(0, 0, s * 0.14, s * 0.35);
+    ctx.fillRect(s * 0.86, 0, s * 0.14, s * 0.35);
   },
   sleeve(ctx, s) {
-    veins(ctx, s, 5, 5);
+    // Na forma Ultimate as veias aparecem nos braços
+    veins(ctx, s, 5, 6);
   },
   build(rig) {
-    costume(rig, "claire", 0x4a0f22, 0x9f6c58);
-    const hair = plastic(HAIR);
-    const under = plastic(0xa80f2d);
-    const coat = plastic(COAT);
-    const gold = plastic(0xe9c46a, { metalness: 0.6, roughness: 0.3 });
-    const glow = new THREE.MeshStandardMaterial({
-      color: 0x300008,
-      emissive: BLOOD,
-      emissiveIntensity: 2.2,
+    costume(rig, "claire", COAT, 0x9f6c58);
+
+    const hairMat = plastic(HAIR);
+    const whiteHairMat = plastic(0xf0eef2); // Mechas brancas na Ultimate
+    const coatMat = plastic(COAT);
+    const leatherMat = plastic(0x5c3a21, { roughness: 0.8 });
+    const gold = plastic(0xe6c25a, { metalness: 0.7, roughness: 0.25 });
+    const glassMat = plastic(0xffffff, { transparent: true, opacity: 0.45, roughness: 0.1 });
+    const glowRed = new THREE.MeshStandardMaterial({
+      color: 0x400008,
+      emissive: 0xff1a3c,
+      emissiveIntensity: 2.4,
+      roughness: 0.2,
+    });
+    const glowYellow = new THREE.MeshStandardMaterial({
+      color: 0x403000,
+      emissive: 0xffc400,
+      emissiveIntensity: 2.0,
+      roughness: 0.2,
     });
 
-    // Material de cristal vermelho para a Ultimate
-    const crystal = new THREE.MeshStandardMaterial({
-      color: 0xb3002d,
-      emissive: 0xff1a4b,
-      emissiveIntensity: 0.9,
+    // --- CABELO BASE (Curto / Bob) ---
+    const hairGroup = new THREE.Group();
+    rig.head.add(hairGroup);
+    hairGroup.add(box(0.72, 0.18, 0.72, hairMat, 0, 0.65, 0));
+    hairGroup.add(box(0.72, 0.58, 0.15, hairMat, 0, 0.34, -0.3));
+    hairGroup.add(box(0.12, 0.52, 0.58, hairMat, -0.34, 0.36, -0.02));
+    hairGroup.add(box(0.12, 0.52, 0.58, hairMat, 0.34, 0.36, -0.02));
+    // Franja
+    const fringe = box(0.52, 0.14, 0.08, hairMat, 0, 0.54, 0.26);
+    hairGroup.add(fringe);
+
+    // --- ELEMENTOS EXCLUSIVOS DA ULTIMATE ---
+    const ultimateGroup = new THREE.Group();
+    rig.head.add(ultimateGroup);
+
+    // Cabelo selvagem + mechas brancas
+    const wildHair = plastic(0xa8132e);
+    ultimateGroup.add(box(0.82, 0.24, 0.82, wildHair, 0, 0.72, -0.04));
+    ultimateGroup.add(box(0.80, 0.75, 0.2, wildHair, 0, 0.28, -0.34));
+    for (const side of [-1, 1]) {
+      // Mechas brancas laterais
+      const whiteStreak = box(0.14, 0.52, 0.64, whiteHairMat, side * 0.36, 0.32, 0.02);
+      ultimateGroup.add(whiteStreak);
+      // Espetos de cabelo
+      for (let i = 0; i < 3; i++) {
+        const spike = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.36, 4), wildHair);
+        spike.position.set(side * (0.34 + i * 0.04), 0.45 - i * 0.12, -0.22);
+        spike.rotation.z = side * (0.5 + i * 0.25);
+        spike.rotation.x = -0.3;
+        ultimateGroup.add(spike);
+      }
+    }
+
+    // Presas e boca monstruosa
+    const boneMat = plastic(0xf5ebe6);
+    const teethGroup = new THREE.Group();
+    rig.head.add(teethGroup);
+    // Fileira de dentes superiores e inferiores
+    for (const x of [-0.12, -0.04, 0.04, 0.12]) {
+      const upperTooth = new THREE.Mesh(new THREE.ConeGeometry(0.022, 0.09, 4), boneMat);
+      upperTooth.position.set(x, 0.16, 0.255);
+      upperTooth.rotation.z = Math.PI;
+      teethGroup.add(upperTooth);
+
+      const lowerTooth = new THREE.Mesh(new THREE.ConeGeometry(0.02, 0.08, 4), boneMat);
+      lowerTooth.position.set(x, 0.07, 0.255);
+      teethGroup.add(lowerTooth);
+    }
+    // Presas caninas maiores
+    for (const x of [-0.09, 0.09]) {
+      const fang = new THREE.Mesh(new THREE.ConeGeometry(0.028, 0.14, 4), boneMat);
+      fang.position.set(x, 0.14, 0.265);
+      fang.rotation.z = Math.PI;
+      teethGroup.add(fang);
+    }
+
+    // Boca escura atrás dos dentes
+    const mouthBg = box(0.34, 0.16, 0.04, plastic(0x1f0508), 0, 0.11, 0.245);
+    teethGroup.add(mouthBg);
+
+    // --- GARRAS DE CRISTAL VERMELHO (Ultimate) ---
+    const crystalMat = new THREE.MeshStandardMaterial({
+      color: CRYSTAL,
+      emissive: 0x800018,
+      emissiveIntensity: 1.4,
       roughness: 0.15,
       metalness: 0.3,
-      transparent: true,
-      opacity: 0.92,
     });
 
-    // Hair: a blunt bob with a gold/red ribbon.
-    rig.head.add(box(0.7, 0.16, 0.7, hair, 0, 0.66, 0));
-    rig.head.add(box(0.7, 0.62, 0.14, hair, 0, 0.33, -0.3));
-    rig.head.add(box(0.1, 0.5, 0.56, hair, -0.33, 0.36, -0.02));
-    rig.head.add(box(0.1, 0.5, 0.56, hair, 0.33, 0.36, -0.02));
-    rig.head.add(box(0.24, 0.1, 0.1, gold, 0.2, 0.74, 0.18));
-    rig.head.add(
-      box(0.5, 0.13, 0.07, under, 0, 0.55, 0.25),
-      box(0.64, 0.2, 0.1, under, 0, 0.07, -0.31),
-    );
-    for (const side of [-1, 1]) {
-      const tuft = box(0.11, 0.36, 0.08, hair, side * 0.25, 0.42, 0.24);
-      tuft.rotation.z = side * 0.14;
-      rig.head.add(tuft);
+    const clawsGroup = new THREE.Group();
+    rig.body.add(clawsGroup);
+
+    function buildCrystalArm(side: number, hand: THREE.Object3D, arm: THREE.Object3D) {
+      const g = new THREE.Group();
+      arm.add(g);
+
+      // Placas de cristal subindo pelo antebraço
+      for (let i = 0; i < 4; i++) {
+        const spike = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.28, 4), crystalMat);
+        spike.position.set(side * (0.08 + (i % 2) * 0.06), -0.18 - i * 0.12, -0.04);
+        spike.rotation.z = -side * 1.1;
+        spike.rotation.x = -0.4;
+        g.add(spike);
+      }
+
+      // Garras principais nos dedos (4 garras grandes curvadas)
+      for (let f = 0; f < 4; f++) {
+        const zOff = -0.12 + f * 0.09;
+        const claw = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.38, 4), crystalMat);
+        claw.position.set(side * 0.04, -0.26, zOff);
+        claw.rotation.x = Math.PI * 0.62; // Curvatura para frente
+        claw.rotation.z = -side * 0.25;
+        g.add(claw);
+
+        // Fragmento menor na base do dedo
+        const knuckle = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.18, 4), crystalMat);
+        knuckle.position.set(side * 0.12, -0.14, zOff);
+        knuckle.rotation.z = -side * 1.3;
+        g.add(knuckle);
+      }
+      // Poça/cristal no dorso da mão
+      const backCrystal = new THREE.Mesh(new THREE.OctahedronGeometry(0.11, 0), crystalMat);
+      backCrystal.position.set(0, -0.05, 0.05);
+      backCrystal.scale.set(1, 1.2, 0.8);
+      g.add(backCrystal);
+
+      return g;
     }
 
-    // Coat: short sleeves, collar, tails and a belt of glowing vials.
-    rig.armL.add(box(0.56, 0.36, 0.56, coat, 0, -0.16, 0));
-    rig.armR.add(box(0.56, 0.36, 0.56, coat, 0, -0.16, 0));
-    rig.body.add(box(1.06, 0.14, 0.56, coat, 0, 1.96, 0));
-    rig.body.add(box(1.04, 0.62, 0.1, coat, 0, 0.76, -0.27));
-    rig.body.add(box(1.06, 0.1, 0.56, gold, 0, 1.12, 0));
-    for (const x of [-0.34, -0.12, 0.12, 0.34]) {
-      rig.body.add(box(0.1, 0.2, 0.1, glow, x, 1.06, 0.3));
-    }
-    rig.legL.add(box(0.54, 0.34, 0.54, plastic(0x2a0713), 0, -0.84, 0));
-    rig.legR.add(box(0.54, 0.34, 0.54, plastic(0x2a0713), 0, -0.84, 0));
+    const clawArmL = buildCrystalArm(-1, rig.handL, rig.armL);
+    const clawArmR = buildCrystalArm(1, rig.handR, rig.armR);
 
-    // Blood-red tattoo on the back of the left hand.
-    const runeMat = plastic(0x9f102d, {
+    // --- CAUDA DE CRISTAL SEGMENTADA (Ultimate) ---
+    const tailGroup = new THREE.Group();
+    tailGroup.position.set(0, 0.95, -0.28); // Base na lombar
+    rig.body.add(tailGroup);
+
+    let currentParent: THREE.Object3D = tailGroup;
+    for (let i = 0; i < 7; i++) {
+      const seg = new THREE.Group();
+      seg.position.set(0, 0, -0.16);
+      if (i > 0) {
+        seg.rotation.x = 0.18; // Curva natural para baixo
+        seg.rotation.y = 0.15; // Curva lateral em S
+      }
+      const size = 0.14 - i * 0.012;
+      const core = new THREE.Mesh(new THREE.OctahedronGeometry(size, 0), crystalMat);
+      core.scale.set(1, 0.9, 1.5);
+      seg.add(core);
+
+      // Espinhos de cristal na cauda
+      if (i % 2 === 0) {
+        const tSpike = new THREE.Mesh(new THREE.ConeGeometry(0.04, 0.18, 4), crystalMat);
+        tSpike.position.set(0, 0.08, -0.05);
+        tSpike.rotation.x = -0.5;
+        seg.add(tSpike);
+      }
+      currentParent.add(seg);
+      currentParent = seg;
+    }
+    // Ferrão na ponta da cauda
+    const tailTip = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.35, 4), crystalMat);
+    tailTip.position.set(0, 0.02, -0.16);
+    tailTip.rotation.x = -Math.PI / 2;
+    currentParent.add(tailTip);
+
+    // --- ACESSÓRIOS DO CINTO (Sempre visíveis) ---
+    // Cinto de couro
+    rig.body.add(box(1.08, 0.12, 0.58, leatherMat, 0, 1.1, 0));
+    // Fivela
+    rig.body.add(box(0.16, 0.14, 0.6, gold, 0, 1.1, 0));
+    // Bolsa lateral esquerda
+    rig.body.add(box(0.22, 0.26, 0.16, leatherMat, -0.44, 1.0, 0.18));
+    // Pingente estrela de 6 pontas (Hexagrama) + frasco pequeno
+    const runeMat = plastic(0xf5d77f, {
+      map: runeTexture(),
+      transparent: true,
+      alphaTest: 0.15,
+      side: THREE.DoubleSide,
+    });
+    const runePendant = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 0.22), runeMat);
+    runePendant.position.set(-0.14, 0.92, 0.31);
+    rig.body.add(runePendant);
+    rig.body.add(box(0.05, 0.14, 0.05, glowRed, -0.14, 0.74, 0.31));
+
+    // Frascos de poção brilhantes na direita (Vermelho, Laranja, Amarelo)
+    const vialColors = [glowRed, glowYellow, glowYellow];
+    vialColors.forEach((mat, idx) => {
+      const vx = 0.16 + idx * 0.11;
+      rig.body.add(box(0.09, 0.18, 0.09, mat, vx, 0.96, 0.31));
+      rig.body.add(box(0.06, 0.08, 0.06, glassMat, vx, 1.09, 0.31)); // Gargalo
+      rig.body.add(box(0.08, 0.04, 0.08, leatherMat, vx, 1.14, 0.31)); // Tampa
+    });
+
+    // Faixa vermelha pendurada na cintura (lado direito)
+    rig.body.add(box(0.18, 0.68, 0.06, plastic(0x7a1222), 0.42, 0.72, 0.24));
+    rig.body.add(box(0.18, 0.68, 0.06, plastic(0x7a1222), 0.42, 0.72, -0.24));
+
+    // --- MEIAS E BOTAS ---
+    for (const leg of [rig.legL, rig.legR]) {
+      // Meia arrastão/rendada
+      leg.add(box(0.54, 0.45, 0.54, plastic(0x3a2e35), 0, -0.55, 0));
+      // Bota preta alta com fivelas
+      leg.add(box(0.56, 0.48, 0.58, plastic(0x18141c), 0, -0.82, 0.02));
+      leg.add(box(0.6, 0.08, 0.62, plastic(0x221c28), 0, -0.62, 0.02));
+      leg.add(box(0.6, 0.08, 0.62, plastic(0x221c28), 0, -0.82, 0.02));
+      leg.add(box(0.16, 0.1, 0.06, gold, 0, -0.72, 0.3));
+    }
+
+    // --- FERRAMENTAS DE MÃO (Forma Humana) ---
+    const runeHandMat = plastic(0x9f102d, {
       map: runeTexture(),
       transparent: true,
       alphaTest: 0.15,
@@ -185,149 +344,88 @@ export const claireLook: LookDef = {
       polygonOffsetFactor: -1,
       polygonOffsetUnits: -1,
     });
-    const rune = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.2), runeMat);
-    rune.position.set(0, -0.06, 0.091);
-    rig.handL.add(rune);
+    const handRune = new THREE.Mesh(new THREE.PlaneGeometry(0.20, 0.20), runeHandMat);
+    handRune.position.set(0, -0.06, 0.11);
+    rig.handL.add(handRune);
 
-    // Syringe scalpel in the right hand.
     const tool = new THREE.Group();
-    tool.add(
-      box(0.12, 0.12, 0.5, plastic(0xdfe7ee, { metalness: 0.5, roughness: 0.2 }), 0, 0, 0.2),
-      box(0.08, 0.08, 0.3, glow, 0, 0, 0.2),
-      box(0.04, 0.1, 0.5, plastic(0xffffff, { metalness: 0.9, roughness: 0.15 }), 0, 0, 0.68),
-    );
+    tool.add(box(0.12, 0.12, 0.5, plastic(0xdfe7ee, { metalness: 0.5, roughness: 0.2 }), 0, 0, 0.2));
+    tool.add(box(0.08, 0.08, 0.3, glowRed, 0, 0, 0.2));
+    tool.add(box(0.04, 0.1, 0.5, plastic(0xffffff, { metalness: 0.9, roughness: 0.15 }), 0, 0, 0.68));
     rig.handR.add(tool);
 
-    // The glowing flask she shows off before a fight.
     const flask = new THREE.Group();
     flask.add(
-      box(0.2, 0.26, 0.2, glow, 0, -0.14, 0.1),
+      box(0.2, 0.26, 0.2, glowRed, 0, -0.14, 0.1),
       box(0.09, 0.12, 0.09, plastic(0xdfe7ee), 0, 0.05, 0.1),
-      box(0.11, 0.05, 0.11, plastic(0x7a5230), 0, 0.13, 0.1),
+      box(0.11, 0.05, 0.11, plastic(0x7a5230), 0, 0.13, 0.1)
     );
     rig.handR.add(flask);
 
-    // --- PARTES EXCLUSIVAS DA ULTIMATE (FORMA CRISTAL / CHIMERA) ---
-    const chimeraParts: THREE.Object3D[] = [];
-
-    // 1. Dentes afiados
-    const bone = plastic(0xf0d9cb);
-    for (const x of [-0.08, 0.08]) {
-      const tooth = new THREE.Mesh(new THREE.ConeGeometry(0.028, 0.14, 4), bone);
-      tooth.position.set(x, 0.13, 0.249);
-      tooth.rotation.z = Math.PI;
-      rig.head.add(tooth);
-      chimeraParts.push(tooth);
-    }
-
-    // 2. Mechas grandes brancas e ruivas (cabelo selvagem da ultimate)
-    const whiteHair = plastic(0xefeef2);
-    for (const side of [-1, 1]) {
-      const streakFront = box(0.1, 0.56, 0.09, whiteHair, side * 0.31, 0.24, 0.22);
-      streakFront.rotation.z = side * 0.18;
-      rig.head.add(streakFront);
-      chimeraParts.push(streakFront);
-
-      const maneSide = box(0.13, 0.68, 0.18, hair, side * 0.38, 0.16, -0.06);
-      maneSide.rotation.z = side * 0.22;
-      rig.head.add(maneSide);
-      chimeraParts.push(maneSide);
-    }
-    const maneBack = box(0.76, 0.52, 0.14, hair, 0, -0.08, -0.34);
-    rig.head.add(maneBack);
-    chimeraParts.push(maneBack);
-
-    // 3. Garras de cristal vermelho e espinhos nos antebraços
-    for (const hand of [rig.handL, rig.handR]) {
-      for (const x of [-0.09, 0, 0.09]) {
-        const claw = new THREE.Mesh(new THREE.ConeGeometry(0.042, 0.42, 4), crystal);
-        claw.position.set(x, -0.32, 0.08);
-        claw.rotation.x = Math.PI * 0.85;
-        hand.add(claw);
-        chimeraParts.push(claw);
-      }
-    }
-    for (const arm of [rig.armL, rig.armR]) {
-      const isLeft = arm === rig.armL;
-      const side = isLeft ? -1 : 1;
-      for (let i = 0; i < 2; i++) {
-        const spike = new THREE.Mesh(new THREE.ConeGeometry(0.065, 0.28, 4), crystal);
-        spike.position.set(side * 0.32, -0.45 - i * 0.24, 0.02);
-        spike.rotation.z = -side * 1.15;
-        arm.add(spike);
-        chimeraParts.push(spike);
-      }
-    }
-
-    // 4. Cauda segmentada de cristal vermelho
-    const tail = new THREE.Group();
-    tail.position.set(0, 0.92, -0.28);
-    rig.body.add(tail);
-    chimeraParts.push(tail);
-
-    const segments = 6;
-    for (let i = 0; i < segments; i++) {
-      const t = i / (segments - 1);
-      const size = 0.2 - t * 0.09;
-      const seg = box(size, size, size * 1.35, crystal, 0, t * 0.45 + i * 0.06, -(i * 0.22 + 0.14));
-      seg.rotation.x = 0.35 + t * 0.45;
-      tail.add(seg);
-
-      // Espinho dorsal de cristal em cada segmento
-      const ridge = new THREE.Mesh(new THREE.ConeGeometry(size * 0.35, size * 1.2, 4), crystal);
-      ridge.position.set(0, t * 0.45 + i * 0.06 + size * 0.65, -(i * 0.22 + 0.14));
-      ridge.rotation.x = -0.35;
-      tail.add(ridge);
-    }
-    // Ponta afiada da cauda
-    const tailTip = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.42, 4), crystal);
-    tailTip.position.set(0, 1.02, -1.48);
-    tailTip.rotation.x = -Math.PI * 0.35;
-    tail.add(tailTip);
-
-    // Cores para transição de pele
+    // --- CONTROLE DE ANIMAÇÃO / TRANSIÇÃO ---
     const baseSkin = new THREE.Color(SKIN);
-    const wolfSkin = new THREE.Color(0xc2283e);
-    let mix = 0;
-    let small = 0;
+    const ultSkin = new THREE.Color(0xd9384a);
+    const baseHairColor = new THREE.Color(HAIR);
+
+    let mix = 0;   // 0 = Humana, 1 = Ultimate (Chimera)
+    let small = 0; // Estado criança
 
     return (f, time, dt) => {
-      const isWolf = f.statuses.some((s) => s.kind === "wolf");
+      const isWolf = f.statuses.some((s) => s.kind === "wolf"); // Status da Ultimate
       const isChild = f.statuses.some((s) => s.kind === "child");
-      mix += ((isWolf ? 1 : 0) - mix) * (1 - Math.exp(-8 * dt));
+
+      mix += ((isWolf ? 1 : 0) - mix) * (1 - Math.exp(-9 * dt));
       small += ((isChild ? 1 : 0) - small) * (1 - Math.exp(-10 * dt));
 
-      const showUltimate = mix > 0.25;
-      for (const part of chimeraParts) part.visible = showUltimate;
-
-      // Movimento sutil da cauda de cristal na ultimate
-      if (showUltimate) {
-        tail.rotation.y = Math.sin(time * 3.2) * 0.22;
-        tail.rotation.x = Math.cos(time * 2.1) * 0.08;
-      }
-
+      const ultActive = mix > 0.05;
       const posing = f.vars["versus"] === 1;
-      tool.visible = mix < 0.3 && !posing;
-      flask.visible = posing;
 
-      // Pulso do brilho dos frascos e dos cristais
-      const pulse = Math.sin(time * 4);
-      glow.emissiveIntensity = 2.2 + pulse * 0.5;
-      crystal.emissiveIntensity = 0.85 + pulse * 0.35;
+      // Escala suave dos elementos da Ultimate (crescem em vez de piscar)
+      const ultScale = Math.max(0.001, mix);
+      teethGroup.visible = ultActive;
+      teethGroup.scale.setScalar(ultScale);
 
-      // Escalas das 3 formas: Base (1), Ultimate (+48% altura e mais forte), Criancinha (-42% altura, cabeça maior)
-      rig.grow = (1 + mix * 0.48) * (1 - small * 0.42);
+      ultimateGroup.visible = ultActive;
+      ultimateGroup.scale.setScalar(ultScale);
+
+      clawArmL.visible = ultActive;
+      clawArmL.scale.setScalar(ultScale);
+      clawArmR.visible = ultActive;
+      clawArmR.scale.setScalar(ultScale);
+
+      tailGroup.visible = ultActive;
+      tailGroup.scale.setScalar(ultScale);
+
+      // Balanço orgânico da cauda e pulso do brilho
+      tailGroup.rotation.y = Math.sin(time * 3.5) * 0.18 * mix;
+      tailGroup.rotation.x = Math.sin(time * 2.0) * 0.1 * mix;
+      crystalMat.emissiveIntensity = 1.3 + Math.sin(time * 5) * 0.45;
+
+      // Ferramentas somem na Ultimate
+      tool.visible = mix < 0.25 && !posing;
+      flask.visible = posing && mix < 0.25;
+
+      // Proporções corporais na Ultimate (mais alta, ombros e braços mais largos)
+      rig.grow = (1 + mix * 0.42) * (1 - small * 0.42);
       rig.head.scale.setScalar(1 + small * 0.35);
       tool.scale.setScalar(1 - small * 0.5);
-      rig.torso.scale.set(1 + mix * 0.3, 1 + mix * 0.08, 1 + mix * 0.22);
-      rig.armL.scale.set(1 + mix * 0.42, 1 + mix * 0.1, 1 + mix * 0.42);
+
+      // Tórax mais definido na Ultimate
+      rig.torso.scale.set(1 + mix * 0.24, 1 + mix * 0.06, 1 + mix * 0.18);
+      rig.armL.scale.set(1 + mix * 0.38, 1 + mix * 0.08, 1 + mix * 0.38);
       rig.armR.scale.copy(rig.armL.scale);
 
+      // Gradiente de cor da pele para o tom avermelhado da Ultimate
       for (const m of rig.skinMats) {
-        m.color
-          .copy(m.map ? new THREE.Color(0xffffff) : baseSkin)
-          .lerp(wolfSkin, mix * (m.map ? 0.55 : 1));
+        if (m.map) {
+          m.color.setHex(0xffffff).lerp(new THREE.Color(0xffb8c0), mix * 0.55);
+        } else {
+          m.color.copy(baseSkin).lerp(ultSkin, mix);
+        }
       }
+
+      // Cabelo transita para um tom mais escuro/sangue na Ultimate
+      hairMat.color.copy(baseHairColor).lerp(new THREE.Color(0x7a0c22), mix);
     };
   },
 };
