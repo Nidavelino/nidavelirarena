@@ -796,6 +796,7 @@ export function enemyDef(enemy: SurvivalEnemy, power: number, storyId: string, r
     "baba-yaga": { name: "Golpe de Facão", damage: d(14), range: 3.1, cooldown: 0.78, hitDelay: 0.16, anim: "slash" },
   };
   const keepRange = slug === "caveirinha-atiradora" ? 13 : slug === "stalker" ? 16 : slug === "harpia" ? 15 : st.keep;
+  const owlCultistBasic = slug === "cultista-suindara" || slug === "cultista-de-mascara-de-coruja";
   const isBabaBoss = isGeada && enemy.role === "chefe";
   return {
     id,
@@ -813,6 +814,17 @@ export function enemyDef(enemy: SurvivalEnemy, power: number, storyId: string, r
       hitDelay: isOwlBoss ? 0.22 : 0.25,
       kb: st.kb,
       anim: "slash",
+      ...(owlCultistBasic ? {
+        name: "Faca Sangrenta",
+        damage: d(4),
+        range: 2.45,
+        cooldown: 1.05,
+        hitDelay: 0.2,
+        anim: "slash",
+        onHit: (_world, source, target) => addStatus(target, {
+          kind: "bleed", label: "Sangramento", color: "#dc2626", t: 3, dps: 2.5, acc: 0, srcId: source.id,
+        }),
+      } : {}),
       ...(isGeada ? geadaBasic[slug] ?? (isBabaBoss ? geadaBasic["baba-yaga"]! : {}) : {}),
     },
     abilities: [skills[0] ?? none, skills[1] ?? none, skills[2] ?? none, skills[3] ?? none, skills[4] ?? none],
