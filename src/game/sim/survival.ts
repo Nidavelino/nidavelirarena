@@ -717,6 +717,10 @@ const CUSTOM_IDS = new Set([
   "cabeca-de-chumbo",
   // Leste: Campanário das Corujas
   "cultista-de-mascara-de-coruja",
+  "cultista-suindara",
+  "suindara",
+  "harpia",
+  "horuspex",
   "coruja-carniceira",
   "carrasco-de-plumas",
   "pregador-do-sino",
@@ -749,15 +753,15 @@ export function enemyDef(enemy: SurvivalEnemy, power: number, storyId: string, r
 
   // Ataques exclusivos das criaturas do Campanário das Corujas
   if (storyId === "campanario-das-corujas") {
-    if (slug === "cultista-de-mascara-de-coruja") {
+    if (slug === "cultista-de-mascara-de-coruja" || slug === "cultista-suindara") {
       skills = [cultKnifeDash(d(6))];
     } else if (slug === "coruja-carniceira") {
       skills = [lunge(d(5)), slam(d(4), 2.5, 0xc9a25a)];
-    } else if (slug === "carrasco-de-plumas") {
+    } else if (slug === "carrasco-de-plumas" || slug === "suindara") {
       skills = [slam(d(8), 4.0, 0x94a3b8), lunge(d(7))];
-    } else if (slug === "pregador-do-sino") {
+    } else if (slug === "pregador-do-sino" || slug === "harpia") {
       skills = [sonicWave(d(7), 0xd4a64a), mend(d(8))];
-    } else if (slug === "o-vigia-do-campanario") {
+    } else if (slug === "o-vigia-do-campanario" || slug === "horuspex") {
       skills = [haruspexHook(d(8)), haruspexSummonOwl(), slam(d(10), 4.8, 0xdc2626), lunge(d(8))];
     } else if (enemy.role === "chefe") {
       skills = [
@@ -791,7 +795,7 @@ export function enemyDef(enemy: SurvivalEnemy, power: number, storyId: string, r
     "cabeca-de-chumbo": { name: "Pancada de Metralhadora", damage: d(11), range: 3.0, cooldown: 1.35, hitDelay: 0.28, anim: "heavy" },
     "baba-yaga": { name: "Golpe de Facão", damage: d(14), range: 3.1, cooldown: 0.78, hitDelay: 0.16, anim: "slash" },
   };
-  const keepRange = slug === "caveirinha-atiradora" ? 13 : slug === "stalker" ? 16 : st.keep;
+  const keepRange = slug === "caveirinha-atiradora" ? 13 : slug === "stalker" ? 16 : slug === "harpia" ? 15 : st.keep;
   const isBabaBoss = isGeada && enemy.role === "chefe";
   return {
     id,
