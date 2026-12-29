@@ -24,6 +24,8 @@ export const yukio: CharacterDef = {
     anim: "dash", color: BLUE, cooldown: 2.1, hop: 2.2,
     onDodge(world, f) {
       if (f.dash) f.dash.speed = 31;
+      // Reuse the existing board status so Yukio's 3D look shows his fire board during the dodge.
+      addStatus(f, { kind: "prancha", label: "Prancha de Fogo Azul", color: "#38bdf8", t: 0.42, hover: 1.1 });
       emit(world, { type: "burst", x: f.x, y: 0.5, z: f.z, radius: 2, color: BLUE, kind: "ring" });
     },
   },
