@@ -50,7 +50,7 @@ export const draellaLook: LookDef = {
       [0.28, 0.61],
       [0.72, 0.58],
       [0.78, 0.61],
-    ]) {
+    ] as const) {
       ctx.fillRect(s * fx, s * fy, s * 0.025, s * 0.025);
     }
 
