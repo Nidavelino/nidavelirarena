@@ -813,28 +813,130 @@ export class Fx {
       const hole = new THREE.Mesh(this.geo.disc, this.solid(0x1a0006, 1));
       hole.scale.setScalar(2.1);
       hole.position.set(0, 2.2, -0.05);
+
+      // Cabeça do dragão que emerge do portal.
       const head = new THREE.Group();
       const hide = this.shared.hide;
-      const jaw = this.part(hide, 1.2, 0.3, 1.5, 0, -0.6, 0.1);
-      head.add(this.part(hide, 1.3, 1, 1.7), jaw);
-      head.add(
-        this.part(this.solid(0xffe066, 3), 0.2, 0.16, 0.1, -0.4, 0.2, 0.86),
-        this.part(this.solid(0xffe066, 3), 0.2, 0.16, 0.1, 0.4, 0.2, 0.86),
-      );
-      head.add(this.part(hide, 0.18, 0.7, 0.18, -0.5, 0.8, -0.5), this.part(hide, 0.18, 0.7, 0.18, 0.5, 0.8, -0.5));
-      for (let i = 0; i < 4; i++)
-        head.add(this.part(this.solid(0xf5f5f4, 1.1), 0.12, 0.22, 0.12, -0.42 + i * 0.28, -0.38, 0.75));
+      const bone = this.solid(0xd6c7a1, 0.4);
+      const teeth = this.solid(0xf5f5f4, 1.1);
+      const red = this.solid(0xdc2626, 1.2);
+      const ember = this.solid(0xff6a00, 2.5);
+      const eye = this.solid(0xffe066, 3);
+      const pupil = this.solid(0x1a0500, 0.1);
+
+      const piece = (
+        parent: THREE.Object3D,
+        mat: THREE.Material,
+        w: number,
+        h: number,
+        d: number,
+        x: number,
+        y: number,
+        z: number,
+        rx = 0,
+        rz = 0,
+      ) => {
+        const m = this.part(mat, w, h, d, x, y, z);
+        m.rotation.x = rx;
+        m.rotation.z = rz;
+        parent.add(m);
+        return m;
+      };
+
+      // Crânio e focinho afinando para a frente.
+      piece(head, hide, 1.3, 0.85, 1.1, 0, 0.05, -0.25);
+      piece(head, hide, 0.95, 0.5, 0.8, 0, -0.08, 0.65);
+      piece(head, hide, 0.7, 0.36, 0.45, 0, -0.1, 1.2);
+      piece(head, red, 0.16, 0.14, 0.9, 0, 0.22, 0.75);
+
+      for (const s of [-1, 1]) {
+        // Sobrancelha inclinada, olhos com pupila em fenda e narinas.
+        piece(head, hide, 0.6, 0.18, 0.5, s * 0.42, 0.42, 0.2, 0, s * 0.35);
+        piece(head, eye, 0.28, 0.14, 0.08, s * 0.4, 0.2, 0.32);
+        piece(head, pupil, 0.05, 0.14, 0.04, s * 0.4, 0.2, 0.37);
+        piece(head, ember, 0.1, 0.08, 0.05, s * 0.18, 0.05, 1.43);
+        // Chifres grandes curvados para trás, em três partes.
+        piece(head, bone, 0.26, 0.26, 0.6, s * 0.5, 0.58, -0.6, 0.45);
+        piece(head, bone, 0.18, 0.18, 0.55, s * 0.62, 0.86, -1.05, 0.55);
+        piece(head, bone, 0.09, 0.09, 0.5, s * 0.7, 1.02, -1.5, 0.15);
+        // Barbatanas da bochecha.
+        piece(head, red, 0.5, 0.08, 0.12, s * 0.85, 0, -0.5, 0, s * 0.35);
+        piece(head, red, 0.4, 0.08, 0.12, s * 0.8, -0.3, -0.5, 0, -s * 0.25);
+        // Presas de cima.
+        piece(head, teeth, 0.12, 0.38, 0.12, s * 0.3, -0.44, 1.3);
+        for (let i = 0; i < 3; i++) piece(head, teeth, 0.09, 0.2, 0.09, s * 0.4, -0.4, 0.95 - i * 0.27);
+      }
+
+      // Mandíbula com dobradiça atrás.
+      const jaw = new THREE.Group();
+      jaw.position.set(0, -0.45, -0.3);
+      piece(jaw, hide, 0.9, 0.24, 1.0, 0, -0.14, 0.4);
+      piece(jaw, hide, 0.65, 0.2, 0.65, 0, -0.14, 1.2);
+      piece(jaw, red, 0.45, 0.06, 1.3, 0, 0, 0.75);
+      for (const s of [-1, 1]) {
+        piece(jaw, teeth, 0.1, 0.3, 0.1, s * 0.25, 0.1, 1.4);
+        for (let i = 0; i < 3; i++) piece(jaw, teeth, 0.08, 0.16, 0.08, s * 0.34, 0.05, 1.05 - i * 0.28);
+      }
+      head.add(jaw);
+
+      // Pescoço segmentado com espinhos e brasas entre as placas.
+      const neck: THREE.Group[] = [];
+      for (let i = 0; i < 4; i++) {
+        const seg = new THREE.Group();
+        const size = 1.05 - i * 0.08;
+        seg.position.set(0, -0.1 - i * 0.08, -0.95 - i * 0.42);
+        piece(seg, hide, size, size * 0.8, 0.36, 0, 0, 0);
+        piece(seg, ember, size * 0.75, size * 0.55, 0.12, 0, 0, -0.22);
+        piece(seg, red, 0.12, 0.45 - i * 0.06, 0.2, 0, size * 0.5, 0, -0.5);
+        head.add(seg);
+        neck.push(seg);
+      }
+
+      // Fogo em camadas que só aparece durante a baforada.
+      const fire = new THREE.Group();
+      fire.position.set(0, -0.5, 1.4);
+      [0xfff3a0, 0xffb020, 0xff6a00, 0xdc2626].forEach((color, i) => {
+        const size = 0.3 + i * 0.25;
+        piece(fire, this.solid(color, 3), size, size, 0.55, 0, 0, 0.3 + i * 0.55);
+      });
+      fire.visible = false;
+      head.add(fire);
+
       head.position.set(0, 2.2, 0);
       inner.add(hoop, hole, head);
       g.add(inner);
       return {
         object: g,
         update: (zn, time) => {
-          const k = Math.min(1, zn.life / 0.4, (zn.dur - zn.life) / 0.3);
+          const k = Math.max(0, Math.min(1, zn.life / 0.4, (zn.dur - zn.life) / 0.3));
+          const p = zn.life / zn.dur;
+
           inner.scale.setScalar(0.01 + k);
           hoop.rotation.z = time * 2;
-          head.position.z = 1.4 * k + Math.sin(time * 5) * 0.15;
-          jaw.rotation.x = 0.3 + Math.sin(time * 9) * 0.25;
+
+          // Recua, dá o bote e depois cospe fogo.
+          const back = p > 0.2 && p < 0.35 ? Math.sin(((p - 0.2) / 0.15) * Math.PI / 2) : 0;
+          const bite = p >= 0.35 && p < 0.5 ? Math.sin(((p - 0.35) / 0.15) * Math.PI) : 0;
+          const breath = p >= 0.55;
+
+          head.position.z = 1.4 * k - back * 0.6 + bite * 1.3 + Math.sin(time * 5) * 0.1;
+          head.position.y = 2.2 + Math.sin(time * 3) * 0.12 + back * 0.35;
+          head.rotation.x = -back * 0.25 + (breath ? 0.12 : 0);
+
+          jaw.rotation.x = breath
+            ? 0.65 + Math.sin(time * 30) * 0.05
+            : p >= 0.43 && p < 0.5 ? 0.02 : 0.2 + back * 0.5 + bite * 0.6;
+
+          neck.forEach((seg, i) => {
+            seg.position.x = Math.sin(time * 4 - i * 0.9) * 0.08 * (i + 1);
+          });
+
+          fire.visible = breath;
+          fire.children.forEach((c, i) => {
+            c.position.x = Math.sin(time * 22 + i * 2) * 0.06 * i;
+            c.rotation.z = time * (6 + i);
+          });
+          fire.scale.z = 1 + Math.sin(time * 18) * 0.15;
         },
       };
     },
