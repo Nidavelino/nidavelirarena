@@ -320,6 +320,59 @@ export class Fx {
     shark: this.beast("shark", 0x64748b),
     jelly: this.beast("jelly", 0xf0abfc),
     whale: this.beast("whale", 0x1e40af),
+    blackcat: (p) => {
+      const g = new THREE.Group();
+      const fur = this.solid(0x08070d, 0.85);
+      const shadow = this.haze(0x171321, 0.18);
+      const eye = this.solid(0xc4a5ff, 3.2);
+      const body = new THREE.Group();
+      body.add(
+        this.part(fur, 0.72, 0.42, 1.05, 0, 0, 0),
+        this.part(fur, 0.38, 0.42, 0.42, 0, 0.16, 0.58),
+        this.part(fur, 0.13, 0.3, 0.12, -0.14, 0.48, 0.62),
+        this.part(fur, 0.13, 0.3, 0.12, 0.14, 0.48, 0.62),
+        this.part(eye, 0.075, 0.055, 0.035, -0.1, 0.2, 0.79),
+        this.part(eye, 0.075, 0.055, 0.035, 0.1, 0.2, 0.79),
+      );
+      const tail = new THREE.Group();
+      tail.position.set(0, 0.05, -0.45);
+      for (let i = 0; i < 5; i++) {
+        const tuft = this.part(i % 2 ? shadow : fur, 0.16 - i * 0.018, 0.16 - i * 0.012, 0.34, 0, 0.02 + i * 0.055, -i * 0.2);
+        tuft.rotation.x = -0.35;
+        tail.add(tuft);
+      }
+      body.add(tail);
+      const paws: THREE.Group[] = [];
+      for (const x of [-0.22, 0.22]) for (const z of [-0.3, 0.34]) {
+        const paw = new THREE.Group();
+        paw.position.set(x, -0.16, z);
+        paw.add(this.part(fur, 0.14, 0.34, 0.14, 0, -0.12, 0));
+        body.add(paw);
+        paws.push(paw);
+      }
+      g.add(body);
+      const wisps: THREE.Mesh[] = [];
+      for (let i = 0; i < 7; i++) {
+        const wisp = this.part(shadow, 0.22, 0.34, 0.22, Math.sin(i * 2.4) * 0.38, Math.cos(i * 1.8) * 0.24, -0.25 - i * 0.12);
+        wisps.push(wisp);
+        g.add(wisp);
+      }
+      g.scale.setScalar(p.radius * 1.15);
+      return {
+        object: g,
+        update: (pr, time, fx) => {
+          body.rotation.x = Math.sin(time * 13) * 0.08;
+          body.rotation.z = Math.sin(time * 9) * 0.06;
+          tail.rotation.y = Math.sin(time * 14) * 0.45;
+          paws.forEach((paw, i) => { paw.rotation.x = Math.sin(time * 18 + i * Math.PI) * 0.55; });
+          wisps.forEach((w, i) => {
+            w.position.y = Math.cos(time * 5 + i) * 0.12;
+            w.scale.setScalar(0.7 + Math.sin(time * 8 + i) * 0.2);
+          });
+          fx.sparks(pr.x, pr.y, pr.z, 0x211a2d, 1, 2, 0.2);
+        },
+      };
+    },
     swarm: () => {
       const g = new THREE.Group();
       const bugs: THREE.Mesh[] = [];
@@ -940,7 +993,7 @@ export class Fx {
         },
       };
     },
-    egg: () => {
+    "fire-ant-nest": () => {
       const g = new THREE.Group();
       const shell = new THREE.Mesh(this.geo.sphere, this.shared.hide);
       shell.scale.set(0.55, 0.75, 0.55);
