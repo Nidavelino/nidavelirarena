@@ -670,6 +670,7 @@ function dodge(world: World, f: Fighter, d: DefenseDef): void {
     setAnim(f, d.anim, DODGE_TIME);
     f.busy = Math.max(f.busy, DODGE_TIME);
   }
+  d.onDodge?.(world, f);
   if (d.hop !== undefined && f.grounded) {
     f.vy = d.hop;
     f.grounded = false;
