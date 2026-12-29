@@ -12,7 +12,6 @@ import {
   spawnProjectile,
   spawnZone,
   startDash,
-  stun,
   tierOf,
 } from "../world";
 
