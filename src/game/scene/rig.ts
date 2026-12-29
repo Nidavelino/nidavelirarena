@@ -308,8 +308,11 @@ export class Rig {
         headX = 0.1;
         break;
       case "guts":
-        bx = -0.8 + swing * 0.25;
-        bz = -0.3;
+        // Both arms stay forward and angle inward to support the greatsword grip.
+        ax = -1.18 + swing * 0.08;
+        bx = -1.22 + swing * 0.08;
+        az = -0.34;
+        bz = 0.34;
         lean += 0.06;
         break;
       case "wanheada":
