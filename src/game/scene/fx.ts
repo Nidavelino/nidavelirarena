@@ -909,7 +909,8 @@ export class Fx {
         object: g,
         update: (zn, time) => {
           const k = Math.max(0, Math.min(1, zn.life / 0.4, (zn.dur - zn.life) / 0.3));
-          const p = zn.life / zn.dur;
+          // Zone.life é tempo restante; invertemos para obter progresso 0 → 1.
+          const p = 1 - zn.life / zn.dur;
 
           inner.scale.setScalar(0.01 + k);
           hoop.rotation.z = time * 2;
