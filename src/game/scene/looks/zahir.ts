@@ -296,7 +296,7 @@ export const zahirLook: LookDef = {
       [-0.26, 0.26],
       [0, 0.26],
       [0.26, 0.26],
-    ]) {
+    ] as const) {
       const tGroup = new THREE.Group();
       tGroup.position.set(tx, 0.05, tz);
       for (let seg = 0; seg < 4; seg++) {
@@ -453,6 +453,7 @@ export const zahirLook: LookDef = {
         jelly.rotation.y = time * 0.8;
         for (let i = 0; i < tentacles.length; i++) {
           const tGroup = tentacles[i];
+          if (!tGroup) continue;
           tGroup.rotation.x = Math.sin(time * 5 + i * 0.9) * 0.22;
           tGroup.rotation.z = Math.cos(time * 4 + i * 0.7) * 0.22;
         }
@@ -475,6 +476,7 @@ export const zahirLook: LookDef = {
         whaleTail.rotation.x = Math.sin(time * 3.5) * 0.28;
         for (let i = 0; i < spoutMeshes.length; i++) {
           const drop = spoutMeshes[i];
+          if (!drop) continue;
           const life = (time * 1.6 + i * 0.2) % 1;
           const angle = (i / spoutMeshes.length) * Math.PI;
           drop.position.set(Math.cos(angle) * life * 0.45, 0.8 + life * 0.75, 0.85 + Math.sin(angle) * life * 0.2);
