@@ -19,13 +19,12 @@ export const yukio: CharacterDef = {
   maxHp: 110,
   speed: 7.8,
   defense: {
-    kind: "block",
-    name: "Muralha de Fogo Azul",
-    description: "Segure para se cobrir de fogo azul: barra a maior parte do dano e queima quem bate de perto.",
-    anim: "guard",
-    color: BLUE,
-    onBlocked(_w, f, src) {
-      if (Math.hypot(src.x - f.x, src.z - f.z) < 4.5) burn(src, f, 4, 2, "Queimando", "#38bdf8");
+    kind: "dodge", name: "Prancha de Fogo Azul",
+    description: "Sobe na prancha e desliza rapidamente para escapar do ataque.",
+    anim: "dash", color: BLUE, cooldown: 2.1, hop: 2.2,
+    onDodge(world, f) {
+      if (f.dash) f.dash.speed = 31;
+      emit(world, { type: "burst", x: f.x, y: 0.5, z: f.z, radius: 2, color: BLUE, kind: "ring" });
     },
   },
   basic: {
