@@ -149,10 +149,10 @@ export const STORIES: SurvivalStory[] = [
     title: "O Campanário das Corujas",
     summary: "Ilha isolada na neblina onde cultistas adoram corujas devoradoras de humanos.",
     palette: { sky: "#15161c", fog: "#5c606b", ground: "#3a3b40", accent: "#c9a25a" },
-    basics: [e("Cultista de Máscara de Coruja", "basico"), e("Coruja Carniceira", "basico")],
-    specialists: [e("Carrasco de Plumas", "assassino"), e("Pregador do Sino", "suporte")],
-    tank: e("O Vigia do Campanário", "tanque"),
-    boss: e("A Grande Coruja Devoradora", "chefe"),
+    basics: [e("Cultista Suindara", "basico"), e("Coruja Carniceira", "basico")],
+    specialists: [e("Suindara", "assassino"), e("Harpia", "suporte")],
+    tank: e("Horuspex", "tanque"),
+    boss: e("Rasga Mortalha", "chefe"),
   },
 ];
 
