@@ -180,24 +180,26 @@ function AccountPanel() {
         <button type="button" aria-pressed={mode === "signin"} onClick={() => setMode("signin")} className={mode === "signin" ? "flex-1 border-b-2 border-primary px-2 py-2 font-display text-xs uppercase tracking-widest text-primary" : "flex-1 border-b-2 border-transparent px-2 py-2 font-display text-xs uppercase tracking-widest text-muted-foreground"}>Entrar</button>
         <button type="button" aria-pressed={mode === "signup"} onClick={() => setMode("signup")} className={mode === "signup" ? "flex-1 border-b-2 border-primary px-2 py-2 font-display text-xs uppercase tracking-widest text-primary" : "flex-1 border-b-2 border-transparent px-2 py-2 font-display text-xs uppercase tracking-widest text-muted-foreground"}>Criar conta</button>
       </div>
-      {mode === "signup" && (
-        <label className="text-xs text-muted-foreground">
-          Nome de jogador
-          <input value={username} onChange={(event) => setUsername(event.target.value)} minLength={3} maxLength={24} required className="mt-1 w-full border border-border bg-background px-3 py-2 text-sm text-foreground" placeholder="Como aparecerá na Arena" />
-        </label>
+      {mode === "signup" ? (
+        <p role="status" className="rounded border border-destructive/40 bg-destructive/10 p-3 text-sm font-medium text-destructive">
+          Cadastro indisponível no momento. O serviço de contas do Supabase está temporariamente indisponível.
+        </p>
+      ) : (
+        <>
+          <label className="text-xs text-muted-foreground">
+            E-mail
+            <input type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} required className="mt-1 w-full border border-border bg-background px-3 py-2 text-sm text-foreground" placeholder="voce@email.com" />
+          </label>
+          <label className="text-xs text-muted-foreground">
+            Senha
+            <input type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} minLength={6} required className="mt-1 w-full border border-border bg-background px-3 py-2 text-sm text-foreground" placeholder="Mínimo de 6 caracteres" />
+          </label>
+          {account.message && <p role="status" className="text-xs text-muted-foreground">{account.message}</p>}
+          <button type="submit" disabled={busy || account.loading} className="mode-button px-4 py-3 font-display text-sm uppercase tracking-widest disabled:opacity-50">
+            {busy || account.loading ? "Conectando..." : "Entrar na Arena"}
+          </button>
+        </>
       )}
-      <label className="text-xs text-muted-foreground">
-        E-mail
-        <input type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} required className="mt-1 w-full border border-border bg-background px-3 py-2 text-sm text-foreground" placeholder="voce@email.com" />
-      </label>
-      <label className="text-xs text-muted-foreground">
-        Senha
-        <input type="password" autoComplete={mode === "signup" ? "new-password" : "current-password"} value={password} onChange={(event) => setPassword(event.target.value)} minLength={6} required className="mt-1 w-full border border-border bg-background px-3 py-2 text-sm text-foreground" placeholder="Mínimo de 6 caracteres" />
-      </label>
-      {account.message && <p role="status" className="text-xs text-muted-foreground">{account.message}</p>}
-      <button type="submit" disabled={busy || account.loading} className="mode-button px-4 py-3 font-display text-sm uppercase tracking-widest disabled:opacity-50">
-        {busy || account.loading ? "Conectando..." : mode === "signup" ? "Criar conta" : "Entrar na Arena"}
-      </button>
     </form>
   );
 }
