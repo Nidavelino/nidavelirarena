@@ -344,9 +344,18 @@ export function Menu({
                 </div>
               </div>
             )}
+            {!arcade && (
+              <div className="panel flex flex-col gap-2 p-3">
+                <label htmlFor="duel-arena" className="font-display text-xs uppercase tracking-[0.2em] text-muted-foreground">Arena</label>
+                <select id="duel-arena" value={selectedArena} onChange={(event) => setArena(event.target.value)} className="w-full border border-border bg-background px-3 py-2 text-sm text-foreground">
+                  {arenaOptions.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+                </select>
+                {ownedArenaItems.length === 0 && <p className="text-[11px] text-muted-foreground">Novas arenas podem ser adquiridas na Taverna.</p>}
+              </div>
+            )}
             <button
               type="button"
-              onClick={() => onStart({ player, enemy, difficulty })}
+              onClick={() => onStart({ player, enemy, difficulty, ...(arcade ? {} : { arena: selectedArena }), ...(playerSkin ? { playerSkin } : {}), ...(enemySkin ? { enemySkin } : {}) })}
               className="border border-primary bg-primary/10 px-6 py-4 font-display text-xl uppercase tracking-[0.25em] text-primary transition hover:bg-primary/20 active:bg-primary/30 sm:text-2xl"
             >
               {survival ? "Sobreviver" : arcade ? "Escolher torre" : "Lutar"}
