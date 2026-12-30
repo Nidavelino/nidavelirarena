@@ -55,6 +55,9 @@ Deno.serve(async (request: Request) => {
     if (!supabaseUrl || !secretKey || !publishableKey) {
       return response({ error: "O Supabase ainda não disponibilizou as chaves necessárias para a função." }, 500);
     }
+    if (request.headers.get("apikey") !== publishableKey) {
+      return response({ error: "Chave pública inválida." }, 401);
+    }
 
     const admin = createClient(supabaseUrl, secretKey, {
       auth: { autoRefreshToken: false, persistSession: false, detectSessionInUrl: false },
