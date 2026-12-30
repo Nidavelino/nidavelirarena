@@ -75,7 +75,7 @@ const CORE_ITEMS: TavernItem[] = [
   { id: "music:battle-alt", category: "music", name: "Ritmo de Combate Alternativo", description: "Libera a trilha alternativa para as lutas comuns.", price: 350, targetId: "battleAlt" },
 ];
 
-/** Add new entries here: the Tavern UI and preview system discover them automatically. */
+/** Add new entries inside CORE_ITEMS: the Tavern UI discovers them automatically. */
 export const TAVERN_ITEMS: readonly TavernItem[] = CORE_ITEMS;
 
 export const SKIN_PALETTES: Record<string, SkinPalette> = {
