@@ -26,6 +26,14 @@ export const ARENA_THEMES: Record<string, ArenaTheme> = {
     build: buildColiseu,
     update: updateColiseu,
   },
+  glando: {
+    background: 0x65717f,
+    fog: { color: 0x9aa6b4, near: 18, far: 125 },
+    lighting: { ambient: 0.82, directional: 1.35, directionalColor: 0xdbe5f0 },
+    build: buildOperacaoGeadaVermelha,
+    update: updateOperacaoGeadaVermelha,
+    covers: ARENA_COVERS.glando ?? ARENA_COVERS["operacao-geada-vermelha"] ?? [],
+  },
   "operacao-geada-vermelha": {
     background: 0x65717f,
     fog: { color: 0x9aa6b4, near: 18, far: 125 },
