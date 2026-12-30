@@ -49,6 +49,19 @@ export function Tavern({ onBack }: { onBack: () => void }) {
     }
   };
 
+  const restoreDefaultSkin = async (item: TavernItem) => {
+    if (!item.characterId || busyItem) return;
+    setBusyItem(item.id);
+    setFeedback("");
+    try {
+      await equipTavernSkin(item.characterId, "default");
+      setFeedback("Aparência original restaurada.");
+    } catch (error) {
+      setFeedback(error instanceof Error ? error.message : "Não foi possível restaurar a aparência.");
+    } finally {
+      setBusyItem(null);
+    }
+  };
   return (
     <div className="menu-sky fixed inset-0 overflow-y-auto">
       <div className="mx-auto flex min-h-full w-full max-w-5xl flex-col gap-5 px-4 py-5 sm:px-6">
@@ -131,6 +144,16 @@ export function Tavern({ onBack }: { onBack: () => void }) {
                         {isBusy ? "..." : actionLabel}
                       </button>
                     </div>
+                    {equipped && item.category === "skins" && item.characterId && (
+                      <button
+                        type="button"
+                        disabled={account.loading || busyItem !== null}
+                        onClick={() => void restoreDefaultSkin(item)}
+                        className="border border-border px-3 py-2 text-xs uppercase tracking-wider text-muted-foreground hover:border-primary hover:text-primary disabled:opacity-50"
+                      >
+                        Usar aparência original
+                      </button>
+                    )}
                   </article>
                 );
               })}
