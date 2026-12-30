@@ -890,6 +890,69 @@ function bossClaws(dmg: number): AbilityDef {
   };
 }
 
+
+function blackbeardCut(dmg: number): AbilityDef {
+  return {
+    id: "blackbeard-cut", name: "Corte do Capitão",
+    description: "Um golpe pesado de sabre que alcança uma área à frente.",
+    icon: "slash", cooldown: 4.8, ai: { type: "melee", range: 4.2 },
+    cast(world, f) {
+      face(world, f, 15); setAnim(f, "heavy", 0.82); f.busy = 0.82;
+      after(world, f, 0.48, () => melee(world, f, { range: 4.1, arc: 1.55, damage: dmg, kb: 5, heavy: true, color: 0xd4a63a }));
+    },
+  };
+}
+
+function blackbeardPistol(dmg: number): AbilityDef {
+  return {
+    id: "blackbeard-pistol", name: "Pistolas do Corsário",
+    description: "Dispara três tiros rápidos na direção do jogador.",
+    icon: "crosshair", cooldown: 5.8, ai: { type: "ranged", range: 22, minRange: 5 },
+    cast(world, f) {
+      face(world, f, 28); setAnim(f, "shoot", 0.55); f.busy = 0.55;
+      after(world, f, 0.25, () => {
+        for (let i = -1; i <= 1; i++) spawnProjectile(world, f, {
+          kind: "shadoworb", angle: i * 0.16, speed: 24, radius: 0.42,
+          damage: dmg, kb: 3, life: 1.5, color: 0xffb347,
+        });
+      });
+    },
+  };
+}
+
+function blackbeardBroadside(dmg: number): AbilityDef {
+  return {
+    id: "blackbeard-broadside", name: "Salva de Canhões",
+    description: "Marca o convés e provoca uma sequência de explosões ao redor do alvo.",
+    icon: "burst", cooldown: 9, ai: { type: "zone", range: 24 },
+    cast(world, f) {
+      const target = world.fighters.find(t => t.team !== f.team && !t.dead);
+      if (!target) return;
+      const tx = target.x, tz = target.z;
+      face(world, f, 25); setAnim(f, "cast", 0.75); f.busy = 0.85;
+      for (let i = 0; i < 3; i++) {
+        const x = tx + Math.cos(i * 2.1) * (1.8 + i * 1.15);
+        const z = tz + Math.sin(i * 2.1) * (1.8 + i * 1.15);
+        emit(world, { type: "burst", x, y: 0.2, z, radius: 2.8, color: 0xff8a36, kind: "ring" });
+        after(world, f, 0.55 + i * 0.22, () => explode(world, f, f.team, x, z, { radius: 2.8, damage: dmg, kb: 7, kbUp: 3, color: 0xff8a36 }));
+      }
+    },
+  };
+}
+
+function blackbeardTide(dmg: number): AbilityDef {
+  return {
+    id: "blackbeard-tide", name: "Maré Amaldiçoada",
+    description: "Libera uma onda escura que empurra e fere quem estiver perto.",
+    icon: "waves", cooldown: 11, ai: { type: "melee", range: 8 },
+    cast(world, f) {
+      setAnim(f, "heavy", 1); f.busy = 1;
+      emit(world, { type: "burst", x: f.x, y: 0.6, z: f.z, radius: 9, color: 0x286b83, kind: "ring" });
+      after(world, f, 0.62, () => explode(world, f, f.team, f.x, f.z, { radius: 9, damage: dmg, kb: 11, kbUp: 4, color: 0x286b83 }));
+    },
+  };
+}
+
 function enemySlug(name: string): string {
   return name
     .normalize("NFD")
@@ -900,7 +963,7 @@ function enemySlug(name: string): string {
 }
 
 const CUSTOM_IDS = new Set([
-  // Norte: Operação Geada Vermelha
+  // Oeste: Navio Pirata\n  "barba-negra",\n  // Norte: Operação Geada Vermelha
   "caveirinha-atiradora",
   "zumbi-da-tela-vermelha",
   "stalker",
@@ -975,7 +1038,7 @@ export function enemyDef(enemy: SurvivalEnemy, power: number, storyId: string, r
   const id =
     enemy.role === "chefe" ? `surv-chefe-${storyId}` : CUSTOM_IDS.has(slug) ? (slug === "cultista" ? "surv-cultista-suindara" : `surv-${slug}`) : `surv-${enemy.role}`;
 
-  const isGeada = storyId === "operacao-geada-vermelha";
+  const isBlackbeard = storyId === "templo-submarino" && enemy.role === "chefe";\n  if (isBlackbeard) skills = [blackbeardCut(d(17)), blackbeardPistol(d(9)), blackbeardBroadside(d(13)), blackbeardTide(d(18))];\n\n  const isGeada = storyId === "operacao-geada-vermelha";
   if (isGeada) {
     if (slug === "caveirinha-atiradora") skills = [leadBullet(d(10))];
     else if (slug === "zumbi-da-tela-vermelha") skills = [lunge(d(4)), screamShred(d(5))];
@@ -1000,14 +1063,14 @@ export function enemyDef(enemy: SurvivalEnemy, power: number, storyId: string, r
     name: isGeada && slug === "zumbi-da-tela-vermelha" ? "Old Boy" : (slug === "cultista-suindara" || slug === "cultista-de-mascara-de-coruja" ? "Cultista" : enemy.name),
     title: style.label,
     color: isGeada ? 0xff003c : color,
-    maxHp: Math.round((isBabaBoss ? 420 : style.hp) * power),
-    speed: isOwlBoss ? 8.2 : isCarrasco ? 9.6 : slug === "cao-de-guerra" ? 10 : isBabaBoss ? 8.5 : st.speed,
+    maxHp: Math.round((isBabaBoss ? 420 : isBlackbeard ? 460 : style.hp) * power),
+    speed: isOwlBoss ? 8.2 : isCarrasco ? 9.6 : slug === "cao-de-guerra" ? 10 : isBabaBoss ? 8.5 : isBlackbeard ? 6.8 : st.speed,
     basic: {
-      name: isCarrasco ? "Corte de Duas Facas" : isOwlBoss ? "Garras da Mortalha" : "Golpe",
-      damage: isCarrasco ? d(3) : isOwlBoss ? d(14) : d(st.damage),
-      range: isCarrasco ? 2.55 : isOwlBoss ? 3.8 : st.range,
+      name: isCarrasco ? "Corte de Duas Facas" : isOwlBoss ? "Garras da Mortalha" : isBlackbeard ? "Sabre do Barba Negra" : "Golpe",
+      damage: isCarrasco ? d(3) : isOwlBoss ? d(14) : isBlackbeard ? d(15) : d(st.damage),
+      range: isCarrasco ? 2.55 : isOwlBoss ? 3.8 : isBlackbeard ? 3.8 : st.range,
       arc: isCarrasco ? 1.3 : isOwlBoss ? 1.4 : 1.2,
-      cooldown: isCarrasco ? 0.52 : isOwlBoss ? 0.85 : st.cooldown,
+      cooldown: isCarrasco ? 0.52 : isOwlBoss ? 0.85 : isBlackbeard ? 0.92 : st.cooldown,
       hitDelay: isCarrasco ? 0.12 : isOwlBoss ? 0.22 : 0.25,
       kb: isCarrasco ? 1.2 : st.kb,
       anim: isCarrasco ? "slash" : isOwlBoss ? "claw" : "slash",
@@ -1029,7 +1092,7 @@ export function enemyDef(enemy: SurvivalEnemy, power: number, storyId: string, r
     ...(keepRange !== undefined ? { keepRange } : {}),
     ...(storyId === "campanario-das-corujas" && slug === "coruja-carniceira" ? { maxHp: Math.round(style.hp * power * 0.62), onSpawn: (_w: World, f: Fighter) => addStatus(f, { kind: "owl-flight", label: "Voo", color: "#e5e7eb", t: 999, hover: 1.85 }) } : {}),
     
-    ...(isOwlBoss ? { onSpawn: (_w: World, f: Fighter) => { f.vars["mortalhaPhase"] = 1; f.vars["bloodLevel"] = 1; } } : {}),
+    ...(isBlackbeard ? { onSpawn: (_w: World, f: Fighter) => { f.vars["blackbeardPhase"] = 1; } } : {}),\n    ...(isOwlBoss ? { onSpawn: (_w: World, f: Fighter) => { f.vars["mortalhaPhase"] = 1; f.vars["bloodLevel"] = 1; } } : {}),
   };
 }
 
