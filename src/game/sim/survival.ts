@@ -208,6 +208,7 @@ function sonicWave(dmg: number, color = 0xc9a25a): AbilityDef {
           kb: 4,
           life: 1.2,
           color,
+          onHit: (_w, _p, target) => { if (f.vars["mortalhaPhase"] === 2) bleed(target, 3.5, 3.5, f.id); },
         });
       });
     },
@@ -272,7 +273,7 @@ function haruspexHook(dmg: number): AbilityDef {
           kb: -12,
           life: 0.9,
           color: 0xdc2626,
-          onHit: (_w, _p, target) => bleed(target, 4, 4, f.id),
+          onHit: (_w, _p, target) => { bleed(target, 4, 4, f.id); stun(target, 0.75, "Puxado pelo Gancho", "#dc2626"); },
         });
       });
     },
@@ -337,7 +338,8 @@ function owlDive(dmg: number, radius: number): AbilityDef {
         f.x = tx;
         f.z = tz;
         f.y = 0;
-        explode(world, f, f.team, tx, tz, { radius, damage: dmg, kb: 10, kbUp: 6, color: 0xdc2626 });
+        explode(world, f, f.team, tx, tz, { radius, damage: dmg * (f.vars["mortalhaPhase"] === 2 ? 1.35 : 1), kb: 10, kbUp: 6, color: 0xdc2626 });
+        if (f.vars["mortalhaPhase"] === 2) for (const target of world.fighters) if (target.team !== f.team && !target.dead && Math.hypot(target.x-tx,target.z-tz) <= radius) bleed(target, 4, 4, f.id);
       });
     },
   };
@@ -964,14 +966,15 @@ export function enemyDef(enemy: SurvivalEnemy, power: number, storyId: string, r
     maxHp: Math.round((isBabaBoss ? 420 : style.hp) * power),
     speed: isOwlBoss ? 8.2 : slug === "cao-de-guerra" ? 10 : isBabaBoss ? 8.5 : st.speed,
     basic: {
-      name: "Golpe",
+      name: isOwlBoss ? "Garras da Mortalha" : "Golpe",
       damage: isOwlBoss ? d(14) : d(st.damage),
       range: isOwlBoss ? 3.8 : st.range,
       arc: isOwlBoss ? 1.4 : 1.2,
       cooldown: isOwlBoss ? 0.85 : st.cooldown,
       hitDelay: isOwlBoss ? 0.22 : 0.25,
       kb: st.kb,
-      anim: "slash",
+      anim: isOwlBoss ? "claw" : "slash",
+      ...(isOwlBoss ? { onHit: (_w, source, target) => bleed(target, source.vars["mortalhaPhase"] === 2 ? 5 : 2.5, 3.5, source.id) } : {}),
       ...(owlCultistBasic ? {
         name: "Faca Sangrenta",
         damage: d(4),
@@ -1082,6 +1085,13 @@ export function stepSurvival(world: World, dt: number): void {
   for (const boss of foes(world)) {
     if (boss.def.id !== "surv-chefe-campanario-das-corujas") continue;
 
+    if (boss.vars["mortalhaPhase"] !== 2 && boss.hp > 0 && boss.hp <= boss.maxHp * 0.5) {
+      boss.vars["mortalhaPhase"] = 2;
+      boss.vars["bloodLevel"] = 3;
+      addStatus(boss, { kind: "mortalha-rage", label: "Bocarra Desperta", color: "#ff003c", t: 999, damage: 1.38 });
+      emit(world, { type: "burst", x: boss.x, y: 2.1, z: boss.z, radius: 7, color: 0xff003c, kind: "blast" });
+      emit(world, { type: "text", fighterId: boss.id, text: "A BOCA SE ABRE", color: "#ff003c" });
+    }
     if (boss.vars["owlUltUsed"] !== 1 && boss.hp > 0 && boss.hp <= boss.maxHp * 0.5) {
       boss.def.abilities[4]?.cast(world, boss);
       continue;
