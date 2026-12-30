@@ -37,6 +37,7 @@ values
   ('skin:john:storm', 'skins', 'Olho da Tempestade', 'Azul elétrico e grafite para o Avatar.', 300, 'skin:john:storm', 'john'),
   ('skin:john:earth', 'skins', 'Guardião da Terra', 'Verde mineral, areia e pedra.', 300, 'skin:john:earth', 'john'),
   ('skin:john:avatar', 'skins', 'Avatar Jhon', 'O Avatar Elemental desperta com túnica sagrada, cajado, construtos de pedra e asas de fogo.', 700, 'skin:john:avatar', 'john'),
+  ('skin:john:lucy', 'skins', 'Lucy', 'Cabelos loiros longos, vestido preto com renda, gargantilha e cruzes prateadas, com efeitos elementais.', 300, 'skin:john:lucy', 'john'),
   ('skin:bruce:iron', 'skins', 'Punho de Ferro', 'Aço frio e couro negro para o veterano.', 300, 'skin:bruce:iron', 'bruce'),
   ('skin:bruce:veteran', 'skins', 'Cicatrizes de Guerra', 'Tons militares gastos pelo tempo.', 300, 'skin:bruce:veteran', 'bruce'),
   ('skin:kryde:chrono', 'skins', 'Cronarca', 'O Senhor do Tempo assume tons de bronze e azul.', 300, 'skin:kryde:chrono', 'kryde'),
