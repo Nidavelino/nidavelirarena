@@ -33,6 +33,14 @@ export function hasLineOfSight(ax: number, az: number, bx: number, bz: number, c
 }
 
 export const ARENA_COVERS: Record<string, readonly ArenaCover[]> = {
+  glando: [
+    { id: "cargo-west", minX: -10, maxX: -5.8, minZ: -5.6, maxZ: -2.2, height: 2.45 },
+    { id: "cargo-center-east", minX: 5.3, maxX: 9.1, minZ: -3.1, maxZ: 0.7, height: 2.35 },
+    { id: "cargo-center-north", minX: -2.1, maxX: 2.1, minZ: 4.0, maxZ: 7.7, height: 2.5 },
+    { id: "cargo-rear-west", minX: -14.2, maxX: -10.7, minZ: 10.0, maxZ: 14.2, height: 2.3 },
+    { id: "cargo-south-east", minX: 10.8, maxX: 15.1, minZ: -14.8, maxZ: -11.8, height: 2.55 },
+    { id: "cargo-north-west", minX: -6.0, maxX: -2.8, minZ: 15.0, maxZ: 18.0, height: 2.2 },
+  ],
   "operacao-geada-vermelha": [
     { id: "cargo-west", minX: -10, maxX: -5.8, minZ: -5.6, maxZ: -2.2, height: 2.45 },
     { id: "cargo-center-east", minX: 5.3, maxX: 9.1, minZ: -3.1, maxZ: 0.7, height: 2.35 },
