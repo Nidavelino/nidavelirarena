@@ -1181,6 +1181,17 @@ export function stepSurvival(world: World, dt: number): void {
     }
   }
 
+  // O Barba Negra entra em fúria quando perde metade da vida.
+  for (const boss of foes(world)) {
+    if (boss.def.id !== "surv-chefe-templo-submarino") continue;
+    if (boss.vars["blackbeardPhase"] !== 2 && boss.hp > 0 && boss.hp <= boss.maxHp * 0.5) {
+      boss.vars["blackbeardPhase"] = 2;
+      addStatus(boss, { kind: "blackbeard-rage", label: "Fúria do Corsário", color: "#ffb347", t: 999, damage: 1.22, speed: 1.12 });
+      emit(world, { type: "burst", x: boss.x, y: 2, z: boss.z, radius: 7, color: 0xff8a36, kind: "blast" });
+      emit(world, { type: "text", fighterId: boss.id, text: "MARÉ DE SANGUE!", color: "#ffb347" });
+    }
+  }
+
   // Ultimate do Dragão-Coruja: dispara 1x abaixo de 50% de vida e cai causando 60 de dano
   for (const boss of foes(world)) {
     if (boss.def.id !== "surv-chefe-campanario-das-corujas") continue;
