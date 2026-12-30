@@ -763,7 +763,7 @@ function owlBleedRush(dmg: number): AbilityDef {
           onHit: (target) => bleed(target, 3, 3, f.id),
         });
         addStatus(f, { kind: "owl-exposed", label: "Exposta", color: "#fca5a5", t: 1.15, resist: 1.55 });
-        after(world, f, 1.2, () => addStatus(f, { kind: "owl-flight", label: "Voo", color: "#e5e7eb", t: 999, hover: 5.2 }));
+        after(world, f, 1.2, () => addStatus(f, { kind: "owl-flight", label: "Voo", color: "#e5e7eb", t: 999, hover: 1.85 }));
       });
     },
   };
@@ -789,21 +789,25 @@ function cultistMendStrike(dmg: number): AbilityDef {
 function owlHeavyDive(dmg: number): AbilityDef {
   return {
     id: "owl-heavy-dive", name: "Mergulho Rasgante",
-    description: "Desce lentamente e rasga o alvo; fica vulnerável ao aterrissar.",
+    description: "Baixa o voo e avança em uma trajetória rasante; fica vulnerável ao aterrissar.",
     icon: "burst", cooldown: 7, ai: { type: "melee", range: 9 },
     cast(world, f) {
       const target = world.fighters.find(o => o.team !== f.team && !o.dead);
       if (!target) return;
-      face(world, f, 18); setAnim(f, "jump", 0.95); f.busy = 0.95;
+      face(world, f, 18);
       f.statuses = f.statuses.filter(st => st.kind !== "owl-flight");
-      f.y = 4.5;
+      f.y = 1.35;
+      setAnim(f, "dash", 0.56);
+      f.busy = 0.72;
       emit(world, { type: "burst", x: target.x, y: 0.2, z: target.z, radius: 2.5, color: 0x8f0d16, kind: "ring" });
-      after(world, f, 0.72, () => {
-        f.x = target.x - Math.sin(f.yaw) * 1.3; f.z = target.z - Math.cos(f.yaw) * 1.3; f.y = 0;
-        melee(world, f, { range: 3.2, arc: 1.35, damage: dmg, kb: 5, heavy: true, color: 0x8f0d16,
+      // A investida percorre o espaço entre a coruja e o alvo; não reposiciona a criatura.
+      startDash(f, { speed: 19, time: 0.56, damage: dmg * 0.72, kb: 4, radius: 1.5 });
+      after(world, f, 0.58, () => {
+        f.y = 0.45;
+        melee(world, f, { range: 3.2, arc: 1.35, damage: dmg * 0.28, kb: 5, heavy: true, color: 0x8f0d16,
           onHit: (t) => bleed(t, 3.2, 3.5, f.id) });
         addStatus(f, { kind: "owl-exposed", label: "Exposta", color: "#fca5a5", t: 1.15, resist: 1.55 });
-        after(world, f, 1.2, () => addStatus(f, { kind: "owl-flight", label: "Voo", color: "#e5e7eb", t: 999, hover: 5.2 }));
+        after(world, f, 1.2, () => addStatus(f, { kind: "owl-flight", label: "Voo", color: "#e5e7eb", t: 999, hover: 1.85 }));
       });
     },
   };
@@ -1023,7 +1027,7 @@ export function enemyDef(enemy: SurvivalEnemy, power: number, storyId: string, r
     },
     abilities: [skills[0] ?? none, skills[1] ?? none, skills[2] ?? none, skills[3] ?? none, skills[4] ?? none],
     ...(keepRange !== undefined ? { keepRange } : {}),
-    ...(storyId === "campanario-das-corujas" && slug === "coruja-carniceira" ? { maxHp: Math.round(style.hp * power * 0.62), onSpawn: (_w: World, f: Fighter) => addStatus(f, { kind: "owl-flight", label: "Voo", color: "#e5e7eb", t: 999, hover: 5.2 }) } : {}),
+    ...(storyId === "campanario-das-corujas" && slug === "coruja-carniceira" ? { maxHp: Math.round(style.hp * power * 0.62), onSpawn: (_w: World, f: Fighter) => addStatus(f, { kind: "owl-flight", label: "Voo", color: "#e5e7eb", t: 999, hover: 1.85 }) } : {}),
     
     ...(isOwlBoss ? { onSpawn: (_w: World, f: Fighter) => { f.vars["mortalhaPhase"] = 1; f.vars["bloodLevel"] = 1; } } : {}),
   };
