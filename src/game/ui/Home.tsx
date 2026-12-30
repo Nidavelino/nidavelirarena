@@ -2,6 +2,7 @@ import { ArrowLeft, Coins, UserRound } from "lucide-react";
 import { useState } from "react";
 import { setSettings, useSettings } from "../settings";
 import { createAccount, signIn, signOut, useAccount } from "../account";
+import { OnlinePanel } from "./Online";
 
 type Panel = "modes" | "arcade" | "online" | "settings" | "account";
 
@@ -289,7 +290,7 @@ export function Home({
           </div>
           {panel === "settings" && <SettingsPanel />}
           {panel === "account" && <AccountPanel />}
-          {panel === "online" && <p className="text-center text-sm text-muted-foreground">O multiplayer está em preparação.</p>}
+          {panel === "online" && <OnlinePanel />}
         </section>
       )}
     </div>
