@@ -12,7 +12,6 @@ const AVATARS = new Set([
   "ember", "glando", "kahel", "kryde", "brunj", "misty", "lucifer",
   "john", "bruce", "draella", "yukio", "valefor", "inosuke",
 ]);
-const ACCOUNT_DOMAIN = "players.arenadeaurin.invalid";
 
 function keyFromEnvironment(name: string, legacyName?: string): string {
   const raw = Deno.env.get(name);
@@ -36,8 +35,9 @@ function response(body: Record<string, unknown>, status = 200): Response {
   });
 }
 
-function accountEmail(username: string): string {
-  return `${username.trim().toLowerCase()}@${ACCOUNT_DOMAIN}`;
+function accountEmail(username: string, supabaseUrl: string): string {
+  const projectDomain = new URL(supabaseUrl).hostname;
+  return `${username.trim().toLowerCase()}@${projectDomain}`;
 }
 
 Deno.serve(async (request: Request) => {
@@ -96,7 +96,7 @@ Deno.serve(async (request: Request) => {
         return response({ error: "Esse nome já está sendo usado. Escolha outro." }, 409);
       }
 
-      email = accountEmail(username);
+      email = accountEmail(username, supabaseUrl);
       const { error: createError } = await admin.auth.admin.createUser({
         email,
         password,
@@ -121,7 +121,7 @@ Deno.serve(async (request: Request) => {
         if (!USERNAME_PATTERN.test(identifier)) {
           return response({ error: "Informe um nome de jogador válido." }, 400);
         }
-        email = accountEmail(identifier);
+        email = accountEmail(identifier, supabaseUrl);
       }
     } else {
       return response({ error: "Ação de conta inválida." }, 400);
