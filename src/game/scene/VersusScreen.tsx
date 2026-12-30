@@ -72,7 +72,7 @@ function Duo({ player, enemy, playerSkin, enemySkin }: { player: string; enemy: 
 function Card({ id, side, skinId }: { id: string; side: "left" | "right"; skinId?: string | undefined }) {
   const def = getCharacter(id);
   const entry = entryOf(id);
-  const displayName = skinId === "skin:john:lucy" ? "Lucy" : skinId === "skin:john:avatar" ? "Avatar Aang" : def.name;
+  const displayName = skinId === "skin:john:lucy" ? "Lucy" : skinId === "skin:john:avatar" ? "Avatar Jhon" : def.name;
   const displayTitle = skinId === "skin:john:lucy"
     ? "Feiticeira Elemental"
     : skinId === "skin:john:avatar"
