@@ -280,7 +280,7 @@ function Match() {
       else if (enemy === "misty") track = "bossMisty";
       else if (enemy === "glando") track = "bossGlando";
       else if (enemy === "lucifer") track = "bossLucifer";
-      else track = account.equippedMusic === "battleAlt" ? "battleAlt" : "battle";
+      else track = (account.equippedMusic === "battleAlt" || account.equippedMusic === "bossBrunj" || account.equippedMusic === "bossMisty" || account.equippedMusic === "bossGlando" || account.equippedMusic === "bossLucifer") ? account.equippedMusic : "battle";
     }
     music.current?.play(track);
   }, [session, config.enemy, config.survival, account.equippedMusic]);
