@@ -926,7 +926,7 @@ export function enemyDef(enemy: SurvivalEnemy, power: number, storyId: string, r
     } else if (slug === "coruja-carniceira") {
       skills = [owlBleedRush(d(6)), owlHeavyDive(d(9))];
     } else if (slug === "carrasco-de-plumas" || slug === "suindara") {
-      skills = [cultKnifeDash(d(8)), suindaraFlightStrike(d(10))];
+      skills = [{ ...cultKnifeDash(d(8)), id: "suindara-blood-dash", name: "Investida Predatória", description: "Avança com as garras e provoca sangramento." }, suindaraFlightStrike(d(10))];
     } else if (slug === "pregador-do-sino" || slug === "harpia") {
       skills = [sonicWave(d(7), 0xd4a64a), sonicScreech(d(9))];
     } else if (slug === "o-vigia-do-campanario" || slug === "horuspex") {
