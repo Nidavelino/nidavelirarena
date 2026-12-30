@@ -50,6 +50,7 @@ const CORE_ITEMS: TavernItem[] = [
   { id: "skin:john:storm", category: "skins", name: "Olho da Tempestade", description: "Azul elétrico e grafite para o Avatar.", price: 300, targetId: "skin:john:storm", characterId: "john" },
   { id: "skin:john:earth", category: "skins", name: "Guardião da Terra", description: "Verde mineral, areia e pedra.", price: 300, targetId: "skin:john:earth", characterId: "john" },
   { id: "skin:john:avatar", category: "skins", name: "Avatar Jhon", description: "O Avatar Elemental desperta com túnica sagrada, cajado, construtos de pedra e asas de fogo.", price: SKIN_RARITY_PRICES.legendary, targetId: "skin:john:avatar", characterId: "john", rarity: "legendary" },
+  { id: "skin:john:lucy", category: "skins", name: "Lucy", description: "Cabelos loiros longos, vestido preto com renda, gargantilha e cruzes prateadas, com efeitos elementais.", price: SKIN_RARITY_PRICES.special, targetId: "skin:john:lucy", characterId: "john", rarity: "special" },
   { id: "skin:bruce:iron", category: "skins", name: "Punho de Ferro", description: "Aço frio e couro negro para o veterano.", price: 300, targetId: "skin:bruce:iron", characterId: "bruce" },
   { id: "skin:bruce:veteran", category: "skins", name: "Cicatrizes de Guerra", description: "Tons militares gastos pelo tempo.", price: 300, targetId: "skin:bruce:veteran", characterId: "bruce" },
   { id: "skin:kryde:chrono", category: "skins", name: "Cronarca", description: "O Senhor do Tempo assume tons de bronze e azul.", price: 300, targetId: "skin:kryde:chrono", characterId: "kryde" },
