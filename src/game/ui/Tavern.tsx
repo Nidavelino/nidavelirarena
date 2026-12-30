@@ -40,6 +40,7 @@ export function Tavern({ onBack }: { onBack: () => void }) {
   const ownsItem = (item: TavernItem) =>
     account.inventory.includes(item.id) ||
     (item.category === "arenas" && item.price === 0) ||
+    (item.category === "music" && item.price === 0) ||
     (item.category === "characters" && localUnlocks.includes(item.targetId));
 
   const runItemAction = async (item: TavernItem) => {
