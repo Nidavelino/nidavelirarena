@@ -73,10 +73,15 @@ function Card({ id, side, skinId }: { id: string; side: "left" | "right"; skinId
   const def = getCharacter(id);
   const entry = entryOf(id);
   const displayName = skinId === "skin:john:lucy" ? "Lucy" : skinId === "skin:john:avatar" ? "Avatar Aang" : def.name;
+  const displayTitle = skinId === "skin:john:lucy"
+    ? "Feiticeira Elemental"
+    : skinId === "skin:john:avatar"
+      ? "Mestre dos Quatro Elementos"
+      : def.title;
   return (
     <div className={`versus-card versus-${side}`}>
       <p className="title-ink font-display text-4xl leading-none text-primary sm:text-6xl">{displayName}</p>
-      <p className="font-display text-xs uppercase tracking-[0.3em] text-foreground/80 sm:text-sm">{def.title}</p>
+      <p className="font-display text-xs uppercase tracking-[0.3em] text-foreground/80 sm:text-sm">{displayTitle}</p>
       {entry && <p className="mt-1 max-w-[24ch] text-sm italic text-muted-foreground">“{entry.quote}”</p>}
     </div>
   );
