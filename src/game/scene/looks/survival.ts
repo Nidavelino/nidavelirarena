@@ -3,6 +3,7 @@ import { ROLE_STYLE, type EnemyRole } from "../../../data/survivalStories";
 import { box, plastic, type LookDef } from "../rig";
 import { aimed, eyes, glow, hair } from "./helpers";
 import { CAMPANARIO_LOOKS } from "./campanario";
+import { pix, slat } from "./campanario/kit";
 
 type O = THREE.Object3D;
 type M = THREE.Material;
@@ -97,6 +98,22 @@ function roleLook(role: EnemyRole, eye: string, strong: boolean, extra?: LookDef
     },
   };
 }
+
+
+/** Esconde apenas as malhas diretas do rig, preservando os grupos de articulação. */
+const strip = (o: O) => o.children.forEach((c) => { if (c instanceof THREE.Mesh) c.visible = false; });
+const v3 = (...p: V) => new THREE.Vector3(...p);
+const Y = v3(0, 1, 0);
+/** Mecha ondulada: blocos afinando ao longo dos pontos, com a ponta colorida. */
+const lock = (p: O, pts: V[], w: number, m: M, tip: M) => {
+  for (let i = 0; i < pts.length - 1; i++) {
+    const a = v3(...pts[i]!), d = v3(...pts[i + 1]!).sub(a);
+    const k = w * (1 - (i / pts.length) * 0.65);
+    const seg = B(p, k, d.length() + k * 0.45, k * 0.7, i === pts.length - 2 ? tip : m);
+    seg.position.copy(a).addScaledVector(d, 0.5);
+    seg.quaternion.setFromUnitVectors(Y, d.normalize());
+  }
+};
 
 export const SURVIVAL_LOOKS: Record<string, LookDef> = {
   // --- FALLBACKS POR FUNÇÃO ---
@@ -381,224 +398,285 @@ export const SURVIVAL_LOOKS: Record<string, LookDef> = {
   },
 
   "surv-chefe-operacao-geada-vermelha": {
-    scale: 1.48,
-    frame: "balanced",
-    skin: 0x080709,
-    torso: 0xf1eee9,
-    arms: 0xe8e4df,
-    legs: 0x171419,
-    face(ctx, s) {
-      ctx.fillStyle = "#080709";
-      ctx.fillRect(0, 0, s, s);
-      ctx.fillStyle = "#ff1738";
-      ctx.fillRect(s * 0.19, s * 0.39, s * 0.2, s * 0.13);
-      ctx.fillRect(s * 0.61, s * 0.39, s * 0.2, s * 0.13);
-      ctx.fillStyle = "#ffb3bd";
-      ctx.fillRect(s * 0.24, s * 0.42, s * 0.07, s * 0.05);
-      ctx.fillRect(s * 0.66, s * 0.42, s * 0.07, s * 0.05);
-    },
+    scale: 1.75, frame: "slender", skin: 0xe8c9b6, torso: 0x1b1719, arms: 0xe8e4df, legs: 0x151316,
+    face() {},
     build(rig) {
-      rig.body.visible = true;
-      rig.head.visible = true;
-      rig.handR.visible = true;
-      rig.handL.visible = true;
+      const skin = pix(["#e8c9b6", "#ddb9a6", "#f2d8c8"], 3);
+      const coat = pix(["#ece8e8", "#d8d2d4", "#f8f6f6"], 7, 1);
+      const stain = pix(["#ece8e8", "#d8d2d4", "#f8f6f6"], 61, 4);
+      const hem = pix(["#ece8e8", "#d8d2d4", "#f8f6f6"], 89, 3, true);
+      const white = pix(["#e9e6ea", "#d5d0d8", "#f8f7fa", "#c4bec8"], 13);
+      const shirt = pix(["#1d191b", "#2a2426", "#141112"], 17);
+      const bloodShirt = pix(["#1d191b", "#2a2426", "#141112"], 19, 3);
+      const armor = pix(["#55565d", "#3f4047", "#6d6e76", "#2f3036"], 23);
+      const gunM = pix(["#2e3036", "#22242a", "#42454d"], 29);
+      const wood = pix(["#6b432c", "#532f1e", "#825438"], 31);
+      const leather = pix(["#3a2620", "#281a17", "#4b332a"], 37);
+      const boot = pix(["#231a19", "#171112", "#312422"], 41, 1);
+      const steelB = pix(["#9aa0a8", "#7b8089", "#c2c6cc"], 43, 5);
+      const black = plastic(0x0e0c0e), red = plastic(0x8e0f17), crimson = plastic(0xb3121f);
+      const tooth = plastic(0xf4ecdc), lip = plastic(0x8c2a33);
+      const steel = plastic(0x8b9099, { metalness: 0.8 });
+      const lamp = glow(0xff2a20), lens = glow(0xe8141c), shine = glow(0xff9a90);
 
-      const coat = plastic(0xe8e4df, { side: THREE.DoubleSide });
-      const coatShadow = plastic(0xbcb5b0, { side: THREE.DoubleSide });
-      const blood = plastic(0x65101b);
-      const darkMetal = plastic(0x15171d, { metalness: 0.78 });
-      const steel = plastic(0x858b96, { metalness: 0.82 });
-      const redGlow = glow(0xff1744);
-      const vialGlow = new THREE.MeshStandardMaterial({
-        color: 0x300008,
-        emissive: 0xff2d55,
-        emissiveIntensity: 2.2,
+      strip(rig.body);
+      strip(rig.head);
+
+      // Rosto: óculos redondos e gargalhada.
+      const head = G(rig.head);
+      B(head, 0.4, 0.38, 0.38, skin, 0, 0.31);
+      B(head, 0.32, 0.09, 0.34, skin, 0, 0.09, 0.01);
+      B(head, 0.04, 0.07, 0.04, skin, 0, 0.255, 0.205);
+      for (const s of [-1, 1]) {
+        const g = G(head, s * 0.105, 0.33, 0.215);
+        const glass = new THREE.Mesh(new THREE.CylinderGeometry(0.077, 0.077, 0.02, 8), lens);
+        glass.rotation.x = Math.PI / 2;
+        const frame = new THREE.Mesh(new THREE.TorusGeometry(0.08, 0.014, 4, 8), black);
+        g.add(glass, frame);
+        B(g, 0.022, 0.085, 0.006, shine, -0.012, 0.01, 0.015).rotation.z = -0.7;
+        B(g, 0.012, 0.012, 0.22, black, s * 0.09, 0.01, -0.1);
+        B(head, 0.13, 0.022, 0.012, leather, s * 0.11, 0.43, 0.196).rotation.z = s * 0.18;
+        B(head, 0.03, 0.028, 0.012, lip, s * 0.125, 0.2, 0.203).rotation.z = s * 0.7;
+      }
+      B(head, 0.05, 0.016, 0.016, black, 0, 0.345, 0.222);
+      B(head, 0.24, 0.12, 0.012, lip, 0, 0.14, 0.194);
+      B(head, 0.21, 0.095, 0.012, black, 0, 0.14, 0.2);
+      B(head, 0.09, 0.025, 0.012, crimson, 0, 0.105, 0.206);
+      for (let i = -3; i <= 3; i++) {
+        B(head, 0.026, 0.03, 0.012, tooth, i * 0.029, 0.173, 0.209);
+        B(head, 0.022, 0.018, 0.012, tooth, i * 0.026, 0.1, 0.212);
+      }
+      for (const s of [-1, 1])
+        for (const [y, dir] of [[0.155, Math.PI], [0.12, 0]] as const) {
+          const fang = new THREE.Mesh(new THREE.ConeGeometry(0.018, dir ? 0.07 : 0.045, 4), tooth);
+          fang.position.set(s * 0.07, y, 0.218);
+          fang.rotation.x = dir;
+          head.add(fang);
+        }
+
+      // Cabelo branco ondulado, com pontas vermelhas.
+      B(head, 0.47, 0.11, 0.45, white, 0, 0.53, -0.03);
+      B(head, 0.45, 0.46, 0.12, white, 0, 0.31, -0.21);
+      for (const s of [-1, 1]) {
+        B(head, 0.21, 0.07, 0.4, white, s * 0.115, 0.6, -0.02).rotation.z = -s * 0.16;
+        lock(head, [[s * 0.03, 0.57, 0.18], [s * 0.18, 0.51, 0.23], [s * 0.23, 0.34, 0.22], [s * 0.19, 0.19, 0.25], [s * 0.27, 0.02, 0.27], [s * 0.2, -0.13, 0.31], [s * 0.23, -0.27, 0.32]], 0.13, white, crimson);
+        lock(head, [[s * 0.18, 0.55, 0.04], [s * 0.3, 0.38, 0.06], [s * 0.26, 0.2, 0.08], [s * 0.36, 0.03, 0.12], [s * 0.31, -0.14, 0.2], [s * 0.37, -0.29, 0.23]], 0.15, white, crimson);
+        lock(head, [[s * 0.2, 0.5, -0.1], [s * 0.3, 0.26, -0.12], [s * 0.25, 0.07, -0.06], [s * 0.38, -0.1, -0.08]], 0.15, white, white);
+      }
+      const back = G(head, 0, 0.4, -0.25);
+      for (let i = -3; i <= 3; i++) {
+        const x = i * 0.1, w = i % 2 ? 0.09 : -0.09, len = 1.05 + (Math.abs(i) % 2) * 0.2;
+        lock(back, [[x * 0.7, 0.1, 0], [x + w, -len * 0.25, -0.1], [x - w, -len * 0.5, -0.14], [x * 1.4 + w, -len * 0.75, -0.13], [x * 1.6, -len, -0.16]], 0.15, white, i % 2 ? crimson : white);
+      }
+      lock(back, [[0.24, -0.1, 0], [0.5, -0.28, -0.02], [0.53, -0.47, 0.03], [0.72, -0.57, 0], [0.76, -0.73, 0.03]], 0.11, white, crimson);
+      lock(back, [[0.28, -0.4, -0.04], [0.46, -0.63, 0], [0.43, -0.82, 0.02], [0.57, -1, 0]], 0.09, white, crimson);
+      B(rig.body, 0.16, 0.18, 0.16, skin, 0, 2.4);
+
+      // Blusa preta com detalhes vermelhos.
+      B(rig.body, 0.54, 0.34, 0.34, shirt, 0, 2.15);
+      B(rig.body, 0.5, 0.28, 0.32, bloodShirt, 0, 1.86);
+      B(rig.body, 0.42, 0.3, 0.3, shirt, 0, 1.58);
+      B(rig.body, 0.5, 0.26, 0.32, shirt, 0, 1.3);
+      B(rig.body, 0.13, 0.13, 0.01, skin, 0, 2.27, 0.172).rotation.z = Math.PI / 4;
+      for (const s of [-1, 1]) {
+        B(rig.body, 0.035, 0.34, 0.015, red, s * 0.07, 2.17, 0.182).rotation.z = -s * 0.55;
+        B(rig.body, 0.07, 0.2, 0.2, shirt, s * 0.12, 2.4, 0.02).rotation.z = -s * 0.25;
+        B(rig.body, 0.025, 0.2, 0.19, red, s * 0.085, 2.4, 0.03).rotation.z = -s * 0.25;
+        for (const y of [1.98, 1.82, 1.66]) B(rig.body, 0.035, 0.035, 0.02, steel, s * 0.11, y, 0.172);
+        const flap = G(rig.body, s * 0.09, 1.16, 0.17);
+        B(flap, 0.15, 0.26, 0.04, shirt, 0, -0.12);
+        B(flap, 0.155, 0.025, 0.046, red, 0, -0.25);
+        B(flap, 0.02, 0.26, 0.046, red, -s * 0.07, -0.12);
+      }
+
+      // Cinto e frascos.
+      B(rig.body, 0.66, 0.11, 0.44, leather, 0, 1.22);
+      B(rig.body, 0.2, 0.15, 0.03, steel, 0, 1.22, 0.235);
+      B(rig.body, 0.12, 0.08, 0.035, black, 0, 1.22, 0.238);
+      B(rig.body, 0.03, 0.15, 0.04, steel, 0, 1.22, 0.24);
+      const vials: O[] = [];
+      for (const s of [-1, 1])
+        for (let i = 0; i < 3; i++) {
+          const x = s * (0.17 + i * 0.075), z = 0.265 - i * 0.012;
+          vials.push(B(rig.body, 0.055, 0.19, 0.055, lamp, x, 1.14, z));
+          B(rig.body, 0.065, 0.045, 0.065, red, x, 1.255, z);
+        }
+
+      // Jaleco rasgado e ensanguentado.
+      B(rig.body, 0.66, 1.08, 0.07, stain, 0, 1.77, -0.21);
+      for (const s of [-1, 1]) {
+        B(rig.body, 0.18, 1.0, 0.09, stain, s * 0.27, 1.79, 0.16);
+        B(rig.body, 0.08, 1.02, 0.34, coat, s * 0.33, 1.77, -0.03);
+        B(rig.body, 0.11, 0.52, 0.04, coat, s * 0.2, 2.02, 0.22).rotation.z = -s * 0.2;
+        B(rig.body, 0.14, 0.14, 0.05, coat, s * 0.22, 2.31, 0.19).rotation.z = s * 0.5;
+      }
+      const tails = ([
+        [-0.3, 0.2, 0, 0.28, -0.11], [0.3, 0.2, 0, 0.28, 0.11],
+        [-0.38, -0.02, Math.PI / 2, 0.36, -0.13], [0.38, -0.02, Math.PI / 2, 0.36, 0.13],
+        [-0.17, -0.23, 0, 0.34, -0.05], [0.17, -0.23, 0, 0.34, 0.05],
+      ] as const).map(([x, z, turn, w, flare], i) => {
+        const pivot = G(rig.body, x, 1.28, z);
+        pivot.rotation.z = flare;
+        const cloth = G(pivot);
+        const face = G(cloth);
+        face.rotation.y = turn;
+        B(face, w, 0.42, 0.055, coat, 0, -0.2);
+        B(face, w * 1.08, 0.34, 0.05, stain, 0, -0.56);
+        for (let k = 0; k < 4; k++)
+          slat(face, 0.24 + ((k * 3 + i) % 4) * 0.07, w / 3.6, hem, [(k - 1.5) * w * 0.27, -0.7, (k % 2) * 0.012], (k - 1.5) * 0.05);
+        if (i < 2) {
+          B(face, 0.2, 0.19, 0.025, coat, 0, -0.34, 0.04);
+          B(face, 0.22, 0.055, 0.04, white, 0, -0.23, 0.045);
+        }
+        return cloth;
       });
 
-      // Deterministic pixel-blood texture: the same seed always gives the same stains.
-      const bloody = (seed: number, splats = 3, hem = false) => {
-        const canvas = document.createElement("canvas");
-        canvas.width = canvas.height = 32;
-        const ctx = canvas.getContext("2d");
-        if (!ctx) return coat;
-        let state = seed;
-        const rnd = () => ((state = (state * 16807) % 2147483647) / 2147483647);
-        ctx.fillStyle = "#eeebe8";
-        ctx.fillRect(0, 0, 32, 32);
-        ctx.fillStyle = "#74151b";
-        for (let s = 0; s < splats; s++) {
-          const x = 4 + rnd() * 24;
-          const y = 4 + rnd() * 24;
-          ctx.fillRect(x | 0, y | 0, 3, 3);
-          for (let i = 0; i < 28; i++) {
-            const a = rnd() * Math.PI * 2;
-            const radius = rnd() * rnd() * 10;
-            ctx.fillRect((x + Math.cos(a) * radius) | 0, (y + Math.sin(a) * radius) | 0, radius < 4 ? 2 : 1, radius < 4 ? 2 : 1);
+      // Ombreiras com luzes.
+      for (const s of [-1, 1]) {
+        const pad = G(rig.body, s * 0.43, 2.33, 0);
+        pad.rotation.z = -s * 0.25;
+        B(pad, 0.3, 0.17, 0.4, armor, 0, 0.06);
+        B(pad, 0.24, 0.07, 0.34, armor, -s * 0.02, 0.17);
+        for (let k = 0; k < 3; k++) {
+          B(pad, 0.29 - k * 0.04, 0.075, 0.42 - k * 0.04, armor, s * (0.08 + k * 0.045), -0.05 - k * 0.085);
+          for (const z of [-0.12, 0.12]) B(pad, 0.05, 0.05, 0.06, armor, s * (0.2 + k * 0.035), -0.11 - k * 0.085, z);
+        }
+        B(pad, 0.075, 0.075, 0.02, black, s * 0.02, 0.05, 0.205);
+        B(pad, 0.045, 0.045, 0.02, lamp, s * 0.02, 0.05, 0.216);
+        B(rig.body, 0.08, 0.6, 0.05, leather, s * 0.34, 2.02, 0.215).rotation.z = s * 0.15;
+      }
+
+      // Braços do rig e braçadeiras.
+      for (const hand of [rig.handR, rig.handL]) {
+        const arm = hand.parent!;
+        const len = Math.abs(hand.position.y) || 0.95;
+        B(arm, 0.38, 0.08, 0.38, leather, 0, -len * 0.3);
+        for (const y of [0.62, 0.8]) {
+          B(arm, 0.39, 0.13, 0.39, armor, 0, -len * y);
+          for (let k = 0; k < 4; k++) {
+            const side = G(arm, 0, -len * y);
+            side.rotation.y = (k * Math.PI) / 2;
+            B(side, 0.06, 0.06, 0.012, lamp, 0, 0, 0.2);
           }
         }
-        if (hem) {
-          for (let x = 0; x < 32; x += 2) ctx.fillRect(x, 28 - ((rnd() * 4) | 0), 2, 8);
-        }
-        const map = new THREE.CanvasTexture(canvas);
-        map.colorSpace = THREE.SRGBColorSpace;
-        map.magFilter = THREE.NearestFilter;
-        return plastic(0xffffff, { map });
-      };
-
-      // Cabelo preto longo e cacheado, usando o mesmo sistema de mechas da Wanheada.
-      hair(rig, 0x111014, 1.9, { curly: true });
-
-      // White, blood-spattered long coat with lapels, collar, pockets and a dark inner shirt.
-      rig.body.add(
-        box(0.72, 0.88, 0.48, bloody(7, 4), 0, 1.68, 0.015),
-        box(0.16, 0.34, 0.035, darkMetal, 0, 2.04, 0.25),
-        box(0.18, 0.26, 0.08, coat, -0.2, 2.2, 0.19),
-        box(0.18, 0.26, 0.08, coat, 0.2, 2.2, 0.19),
-        box(0.36, 1.34, 0.1, bloody(60, 6, true), 0, 0.75, -0.25),
-      );
-      for (const side of [-1, 1]) {
-        const lapel = box(0.18, 0.68, 0.07, bloody(20 + side, 3), side * 0.2, 1.87, 0.27);
-        lapel.rotation.z = -side * 0.28;
-        rig.body.add(
-          lapel,
-          box(0.36, 1.25, 0.1, bloody(40 + side, 5, true), side * 0.34, 0.77, 0.22),
-          box(0.08, 1.2, 0.38, bloody(50 + side, 3, true), side * 0.55, 0.77, -0.015),
-          box(0.2, 0.2, 0.04, coatShadow, side * 0.43, 0.9, 0.29),
-          box(0.22, 0.06, 0.05, coat, side * 0.43, 1.02, 0.3),
-        );
-      }
-      for (const y of [1.75, 1.92, 2.09]) {
-        rig.body.add(box(0.045, 0.045, 0.035, steel, -0.08, y, 0.25));
-        rig.body.add(box(0.045, 0.045, 0.035, steel, 0.08, y, 0.25));
       }
 
-      // Claire-style belt with a dark leather band and four vivid blood vials.
-      rig.body.add(
-        box(1.08, 0.12, 0.54, plastic(0x2b2224), 0, 1.12, 0),
-        box(0.2, 0.15, 0.05, steel, 0, 1.12, 0.3),
-      );
-      for (const x of [-0.34, -0.12, 0.12, 0.34]) {
-        rig.body.add(
-          box(0.1, 0.2, 0.1, vialGlow, x, 1.06, 0.3),
-          box(0.065, 0.045, 0.065, plastic(0x6b442d), x, 1.185, 0.3),
-        );
-      }
-
-      // Olhos vermelhos e sorriso largo, escuro e cheio de presas.
-      const eyeL = box(0.17, 0.12, 0.08, redGlow, -0.14, 0.43, 0.26);
-      const eyeR = box(0.17, 0.12, 0.08, redGlow, 0.14, 0.43, 0.26);
-      rig.head.add(eyeL, eyeR);
-      const grin = new THREE.Group();
-      grin.add(box(0.43, 0.17, 0.045, plastic(0x160508), 0, 0.105, 0.27));
-      const ivory = plastic(0xf1e7d5);
-      for (let i = -3; i <= 3; i++) {
-        grin.add(box(0.045, 0.055, 0.035, ivory, i * 0.055, 0.16, 0.3));
-        grin.add(box(0.045, 0.045, 0.035, ivory, i * 0.055, 0.055, 0.3));
-      }
-      for (const side of [-1, 1]) {
-        const fang = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.2, 5), ivory);
-        fang.position.set(side * 0.145, 0.105, 0.31);
-        fang.rotation.z = Math.PI;
-        grin.add(fang);
-      }
-      rig.head.add(grin);
-
-      // A bloody ampoule held in the off-hand when she is not bracing a firearm.
-      const bloodAmpoule = new THREE.Group();
-      bloodAmpoule.add(
-        box(0.14, 0.24, 0.14, vialGlow, 0, 0, 0.08),
-        box(0.1, 0.07, 0.1, plastic(0x6b442d), 0, 0.15, 0.08),
-      );
-      rig.handL.add(bloodAmpoule);
-
-      // More substantial shotgun: receiver, twin barrels, rib, front sight, pump and stock.
+      // Espingarda com baioneta.
       const shotgun = new THREE.Group();
-      shotgun.add(
-        box(0.22, 0.24, 0.52, darkMetal, 0, 0.02, 0.18),
-        box(0.075, 0.075, 1.08, darkMetal, -0.055, 0.08, 0.86),
-        box(0.075, 0.075, 1.08, darkMetal, 0.055, 0.08, 0.86),
-        box(0.16, 0.045, 0.86, steel, 0, 0.14, 0.82),
-        box(0.24, 0.16, 0.34, plastic(0x38251e), 0, -0.01, 0.48),
-        box(0.17, 0.18, 0.48, plastic(0x38251e), 0, -0.02, -0.34),
-        box(0.09, 0.12, 0.22, darkMetal, 0, -0.17, 0.12),
-        box(0.07, 0.12, 0.12, steel, 0, 0.18, 1.38),
-      );
+      B(shotgun, 0.11, 0.17, 0.3, wood, 0, -0.04, -0.34);
+      B(shotgun, 0.12, 0.25, 0.13, wood, 0, -0.08, -0.53);
+      B(shotgun, 0.13, 0.27, 0.035, black, 0, -0.08, -0.61);
+      B(shotgun, 0.08, 0.11, 0.2, wood, 0, -0.02, -0.11);
+      B(shotgun, 0.14, 0.19, 0.4, gunM, 0, 0.05, 0.17);
+      B(shotgun, 0.146, 0.065, 0.17, black, 0, 0.07, 0.19);
+      B(shotgun, 0.05, 0.02, 0.12, steel, 0.076, 0.07, 0.19);
+      for (let i = 0; i < 6; i++) B(shotgun, 0.07, 0.035, 0.035, gunM, 0, 0.16, 0.04 + i * 0.055);
+      B(shotgun, 0.02, 0.02, 0.17, gunM, 0, -0.12, 0.11);
+      B(shotgun, 0.02, 0.09, 0.025, gunM, 0, -0.08, 0.19);
+      B(shotgun, 0.075, 0.075, 0.82, gunM, 0, 0.09, 0.77);
+      B(shotgun, 0.07, 0.07, 0.68, gunM, 0, 0.005, 0.7);
+      B(shotgun, 0.11, 0.11, 0.3, wood, 0, 0.005, 0.6);
+      for (let i = 0; i < 5; i++) B(shotgun, 0.122, 0.122, 0.018, leather, 0, 0.005, 0.49 + i * 0.055);
+      B(shotgun, 0.1, 0.1, 0.05, gunM, 0, 0.09, 1.18);
+      B(shotgun, 0.025, 0.07, 0.04, steel, 0, 0.16, 1.11);
+      B(shotgun, 0.11, 0.2, 0.07, gunM, 0, 0.01, 1.05);
+      for (let i = 0; i < 6; i++) B(shotgun, 0.035, 0.11 - i * 0.007, 0.13, i > 2 ? crimson : steelB, 0, -0.06 - i * 0.008, 1.14 + i * 0.12);
+      for (const [y, z] of [[-0.13, 1.7], [-0.09, 1.86], [-0.16, 1.8]] as const) B(shotgun, 0.03, 0.028, 0.09, red, 0, y, z);
 
-      // Detailed rifle with optic, magazine, handguard and muzzle.
       const rifle = new THREE.Group();
-      rifle.add(
-        box(0.18, 0.2, 0.7, darkMetal, 0, 0.02, 0.18),
-        box(0.13, 0.15, 0.82, darkMetal, 0, 0.04, 0.88),
-        box(0.08, 0.08, 0.68, steel, 0, 0.08, 1.58),
-        box(0.1, 0.12, 0.14, redGlow, 0, 0.15, 1.98),
-        box(0.12, 0.34, 0.2, darkMetal, 0, -0.22, 0.46),
-        box(0.22, 0.16, 0.44, plastic(0x38251e), 0, 0.02, -0.38),
-        box(0.14, 0.16, 0.34, darkMetal, 0, 0.24, 0.36),
-        box(0.2, 0.12, 0.18, steel, 0, 0.24, 0.36),
-      );
+      B(rifle, 0.13, 0.17, 0.34, wood, 0, -0.02, -0.34);
+      B(rifle, 0.15, 0.19, 0.55, gunM, 0, 0.04, 0.13);
+      B(rifle, 0.1, 0.3, 0.14, gunM, 0, -0.17, 0.22);
+      B(rifle, 0.13, 0.13, 0.38, armor, 0, 0.04, 0.59);
+      B(rifle, 0.07, 0.07, 0.62, steel, 0, 0.06, 1.08);
+      B(rifle, 0.12, 0.12, 0.4, gunM, 0, 0.22, 0.18);
+      B(rifle, 0.08, 0.08, 0.02, lamp, 0, 0.22, 0.39);
+      B(rifle, 0.1, 0.1, 0.11, gunM, 0, 0.06, 1.42);
 
-      // Facão with a broad, slightly tapered blade and wrapped grip.
-      const machete = new THREE.Group();
-      machete.add(
-        box(0.1, 0.12, 0.28, plastic(0x4a3026), 0, 0, 0.02),
-        box(0.08, 0.16, 0.16, steel, 0, 0, 0.23),
-        box(0.1, 0.16, 1.12, steel, 0, 0.02, 0.86),
-        box(0.12, 0.05, 0.82, plastic(0xb7c0cc, { metalness: 0.82 }), 0, 0.1, 0.92),
-      );
+      const machete = G(rig.handR);
+      B(machete, 0.08, 0.1, 0.3, leather, 0, 0, 0);
+      B(machete, 0.1, 0.2, 0.05, gunM, 0, 0, 0.17);
+      B(machete, 0.035, 0.21, 0.85, steelB, 0, 0.02, 0.62);
+      B(machete, 0.033, 0.13, 0.17, steelB, 0, 0.05, 1.12);
+      B(machete, 0.042, 0.04, 0.6, crimson, 0, -0.08, 0.72);
+      const ampoule = G(rig.handL);
+      B(ampoule, 0.1, 0.19, 0.1, lamp, 0, 0.14, 0.02);
+      B(ampoule, 0.07, 0.05, 0.07, leather, 0, 0.26, 0.02);
 
-      // The rifle and shotgun are aligned with the right arm; left hand is kept on the fore-end.
-      rig.handR.add(aimed(shotgun), aimed(rifle), machete);
-      const supportHand = new THREE.Group();
-      supportHand.add(
-        box(0.2, 0.18, 0.22, coat, 0, -0.02, 0.38),
-        box(0.13, 0.13, 0.3, darkMetal, 0, 0.02, 0.48),
-      );
-      rig.handL.add(supportHand);
+      rig.handR.add(aimed(shotgun), aimed(rifle));
+      const support = G(rig.handL);
+      B(support, 0.2, 0.18, 0.22, coat, 0, -0.02, 0.38);
+      B(support, 0.14, 0.13, 0.18, skin, 0, 0.02, 0.52);
+      const lasers = [shotgun, rifle].map((g) => B(g, 0.018, 0.018, 14, lamp, 0, 0.09, 8.3));
 
-      // Red aura with a faint vertical shell and two rings, without casting red light on the scene.
-      const aura = new THREE.Group();
-      const shellMat = new THREE.MeshBasicMaterial({
-        color: 0xff1738,
-        transparent: true,
-        opacity: 0.09,
-        side: THREE.DoubleSide,
-        depthWrite: false,
-      });
-      const ringMat = new THREE.MeshBasicMaterial({
-        color: 0xff1738,
-        transparent: true,
-        opacity: 0.72,
-        depthWrite: false,
-      });
-      const shell = new THREE.Mesh(new THREE.CylinderGeometry(0.82, 1.12, 2.7, 12, 1, true), shellMat);
+      // Calça preta e coturnos.
+      for (const leg of legsOf(rig.body)) {
+        strip(leg);
+        B(leg, 0.25, 0.42, 0.27, shirt, 0, -0.2);
+        B(leg, 0.23, 0.36, 0.25, shirt, 0, -0.57);
+        B(leg, 0.29, 0.1, 0.31, black, 0, -0.73);
+        B(leg, 0.26, 0.28, 0.28, boot, 0, -0.9);
+        B(leg, 0.28, 0.14, 0.42, boot, 0, -1.02, 0.08);
+        B(leg, 0.3, 0.05, 0.45, black, 0, -1.085, 0.085);
+        for (let i = 0; i < 5; i++) B(leg, 0.31, 0.03, 0.045, black, 0, -1.11, -0.1 + i * 0.095);
+        for (let i = 0; i < 3; i++) B(leg, 0.14, 0.022, 0.02, leather, 0, -0.8 - i * 0.065, 0.148);
+      }
+
+      // Fagulhas, névoa e aura.
+      const embers = Array.from({ length: 28 }, (_, i) =>
+        B(rig.root, 0.025 + (i % 3) * 0.012, 0.025 + (i % 3) * 0.012, 0.025, i % 4 ? lamp : red));
+      const mistM = new THREE.MeshBasicMaterial({ color: 0x4a060c, transparent: true, opacity: 0.22, depthWrite: false });
+      const mist = Array.from({ length: 10 }, () => B(rig.root, 0.22, 0.14, 0.22, mistM));
+      const auraM = new THREE.MeshBasicMaterial({ color: 0xff1738, transparent: true, opacity: 0.12, side: THREE.DoubleSide, depthWrite: false });
+      const aura = G(rig.root);
+      const shell = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 1.12, 2.7, 12, 1, true), auraM);
       shell.position.y = 1.42;
-      const lowerRing = new THREE.Mesh(new THREE.TorusGeometry(1.1, 0.05, 6, 32), ringMat);
-      lowerRing.rotation.x = Math.PI / 2;
-      lowerRing.position.y = 0.1;
-      const upperRing = new THREE.Mesh(new THREE.TorusGeometry(0.88, 0.035, 6, 32), ringMat);
-      upperRing.rotation.x = Math.PI / 2;
-      upperRing.position.y = 2.65;
-      aura.add(shell, lowerRing, upperRing);
-      rig.root.add(aura);
+      aura.add(shell);
+      for (const [r, y] of [[1.1, 0.1], [0.9, 2.7]] as const) {
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(r, 0.045, 6, 32), lamp);
+        ring.rotation.x = Math.PI / 2;
+        ring.position.y = y;
+        aura.add(ring);
+      }
 
       return (f, time) => {
         rig.root.visible = !f.dead;
         const weapon = f.vars["babaWeapon"] ?? 0;
-        const melee = weapon === 1 || f.anim.name === "slash";
-        machete.visible = melee;
+        const slash = f.anim.name === "slash";
+        const melee = weapon === 1 || slash;
         shotgun.visible = !melee && (weapon === 0 || weapon === 2);
         rifle.visible = !melee && weapon === 3;
-        supportHand.visible = !melee && (shotgun.visible || rifle.visible);
-        bloodAmpoule.visible = !supportHand.visible;
+        const armed = shotgun.visible || rifle.visible;
+        machete.visible = melee;
+        ampoule.visible = !armed;
 
+        support.visible = armed;
+        const aiming = armed && f.anim.name === "shoot" && f.busy > 0.6;
+        lasers.forEach((l) => (l.visible = aiming));
+
+        const run = Math.min(1, f.speedNow / 5);
         const empowered = f.vars["babaBuff"] === 1 || f.vars["babaUltActive"] === 1;
-        const pulse = empowered ? 1.45 + Math.sin(time * 12) * 0.3 : 1;
-        eyeL.scale.set(pulse, pulse, 1);
-        eyeR.scale.set(pulse, pulse, 1);
+        const pulse = empowered ? 1.2 + Math.sin(time * 12) * 0.2 : 1;
+        vials.forEach((vial) => vial.scale.set(pulse, 1, pulse));
+        head.rotation.z = Math.sin(time * 1.3) * 0.07;
+        head.rotation.x = -Math.abs(Math.sin(time * 11)) * 0.035 * (empowered ? 2.5 : 1);
+        back.rotation.x = run * 0.35 + Math.sin(time * 3) * 0.04;
+        tails.forEach((t, i) => (t.rotation.x = (i < 2 ? -1 : 1) * run * 0.22 + Math.sin(time * (3 + run * 6) + i) * (0.025 + run * 0.08)));
+
+        embers.forEach((e, i) => {
+          const h = (time * (0.3 + (i % 5) * 0.08) * (empowered ? 2 : 1) + i * 0.137) % 1;
+          const a = i * 2.4 + time * 0.35, r = 0.7 + (i % 4) * 0.14;
+          e.position.set(Math.cos(a) * r, 0.2 + h * 2.5, Math.sin(a) * r);
+          e.scale.setScalar(1 - h * 0.7);
+        });
+        mist.forEach((m, i) => {
+          const a = (i / mist.length) * Math.PI * 2 + time * 0.5;
+          m.position.set(Math.cos(a) * 0.62, 0.45 + Math.sin(time * 1.8 + i) * 0.16, Math.sin(a) * 0.48);
+          m.rotation.y = time + i;
+        });
+        aura.visible = empowered;
         aura.rotation.y = time * 0.2;
-        shellMat.opacity = empowered ? 0.15 : 0.09;
-        ringMat.opacity = empowered ? 0.95 : 0.72;
-        aura.scale.setScalar(empowered ? 1.08 : 1);
+        aura.scale.setScalar(1 + Math.sin(time * 6) * 0.03);
       };
     },
   },
