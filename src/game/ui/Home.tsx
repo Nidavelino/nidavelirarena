@@ -1,8 +1,9 @@
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Coins, UserRound } from "lucide-react";
 import { useState } from "react";
 import { setSettings, useSettings } from "../settings";
+import { createAccount, signIn, signOut, useAccount } from "../account";
 
-type Panel = "modes" | "arcade" | "online" | "settings";
+type Panel = "modes" | "online" | "settings" | "account";
 
 function Toggle({
   label,
@@ -107,11 +108,107 @@ function SettingsPanel() {
   );
 }
 
-const MODES: { id: Panel | "duel" | "debug" | "survival"; label: string }[] = [
+
+function AccountPanel() {
+  const account = useAccount();
+  const [mode, setMode] = useState<"signin" | "signup">("signin");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [username, setUsername] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  if (!account.configured) {
+    return (
+      <div className="setting-row p-4 text-sm text-muted-foreground">
+        <p className="font-display text-base text-primary">Contas ainda não configuradas</p>
+        <p className="mt-2">Configure VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY no ambiente do jogo e execute SUPABASE_PROFILE_SETUP.sql no Supabase.</p>
+      </div>
+    );
+  }
+
+  if (account.user) {
+    return (
+      <div className="flex flex-col gap-3">
+        <div className="setting-row p-4">
+          <div className="flex items-center gap-2 font-display text-lg text-foreground">
+            <UserRound className="size-5 text-primary" />
+            {account.username || account.user.email}
+          </div>
+          <p className="mt-1 text-xs text-muted-foreground">{account.user.email}</p>
+          <div className="mt-4 grid grid-cols-3 gap-2">
+            <div className="border border-border bg-background/60 p-2 text-center">
+              <Coins className="mx-auto size-4 text-primary" />
+              <p className="mt-1 font-display text-lg text-primary">{account.gold}</p>
+              <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Ouro</p>
+            </div>
+            <div className="border border-border bg-background/60 p-2 text-center">
+              <p className="font-display text-lg text-foreground">{account.wins}</p>
+              <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Vitórias</p>
+            </div>
+            <div className="border border-border bg-background/60 p-2 text-center">
+              <p className="font-display text-lg text-foreground">{account.losses}</p>
+              <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Derrotas</p>
+            </div>
+          </div>
+        </div>
+        {account.message && <p className="text-xs text-muted-foreground">{account.message}</p>}
+        <button type="button" disabled={busy} onClick={() => void signOut()} className="preview-control">
+          Sair da conta
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <form
+      className="flex flex-col gap-3"
+      onSubmit={async (event) => {
+        event.preventDefault();
+        setBusy(true);
+        try {
+          if (mode === "signup") await createAccount(email, password, username);
+          else await signIn(email, password);
+        } catch {
+          // The account store exposes the Supabase error message below.
+        } finally {
+          setBusy(false);
+        }
+      }}
+    >
+      <p className="text-sm text-muted-foreground">Crie uma conta para salvar ouro, skins, personagens e seu progresso em outros dispositivos.</p>
+      <div className="flex border-b border-border">
+        <button type="button" aria-pressed={mode === "signin"} onClick={() => setMode("signin")} className={mode === "signin" ? "flex-1 border-b-2 border-primary px-2 py-2 font-display text-xs uppercase tracking-widest text-primary" : "flex-1 border-b-2 border-transparent px-2 py-2 font-display text-xs uppercase tracking-widest text-muted-foreground"}>Entrar</button>
+        <button type="button" aria-pressed={mode === "signup"} onClick={() => setMode("signup")} className={mode === "signup" ? "flex-1 border-b-2 border-primary px-2 py-2 font-display text-xs uppercase tracking-widest text-primary" : "flex-1 border-b-2 border-transparent px-2 py-2 font-display text-xs uppercase tracking-widest text-muted-foreground"}>Criar conta</button>
+      </div>
+      {mode === "signup" && (
+        <label className="text-xs text-muted-foreground">
+          Nome de jogador
+          <input value={username} onChange={(event) => setUsername(event.target.value)} minLength={3} maxLength={24} required className="mt-1 w-full border border-border bg-background px-3 py-2 text-sm text-foreground" placeholder="Como aparecerá na Arena" />
+        </label>
+      )}
+      <label className="text-xs text-muted-foreground">
+        E-mail
+        <input type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} required className="mt-1 w-full border border-border bg-background px-3 py-2 text-sm text-foreground" placeholder="voce@email.com" />
+      </label>
+      <label className="text-xs text-muted-foreground">
+        Senha
+        <input type="password" autoComplete={mode === "signup" ? "new-password" : "current-password"} value={password} onChange={(event) => setPassword(event.target.value)} minLength={6} required className="mt-1 w-full border border-border bg-background px-3 py-2 text-sm text-foreground" placeholder="Mínimo de 6 caracteres" />
+      </label>
+      {account.message && <p role="status" className="text-xs text-muted-foreground">{account.message}</p>}
+      <button type="submit" disabled={busy || account.loading} className="mode-button px-4 py-3 font-display text-sm uppercase tracking-widest disabled:opacity-50">
+        {busy || account.loading ? "Conectando..." : mode === "signup" ? "Criar conta" : "Entrar na Arena"}
+      </button>
+    </form>
+  );
+}
+
+const MODES: { id: Panel | "duel" | "debug" | "survival" | "tavern"; label: string }[] = [
   { id: "duel", label: "1x1" },
   { id: "arcade", label: "Arcade" },
   { id: "survival", label: "Survival" },
+  { id: "tavern", label: "Taverna" },
   { id: "online", label: "Online" },
+  { id: "account", label: "Conta" },
   { id: "debug", label: "Debug" },
   { id: "settings", label: "Configurações" },
 ];
@@ -122,13 +219,16 @@ export function Home({
   onArcade,
   onSurvival,
   onDebug,
+  onTavern,
 }: {
   onDuel: () => void;
   onArcade: () => void;
   onSurvival: () => void;
   onDebug: () => void;
+  onTavern: () => void;
 }) {
   const [panel, setPanel] = useState<Panel>("modes");
+  const account = useAccount();
   return (
     <div className="mx-auto flex min-h-full w-full max-w-md flex-col justify-center gap-12 px-6 py-10">
       <header className="text-center">
@@ -156,7 +256,9 @@ export function Home({
                       ? onSurvival()
                       : m.id === "debug"
                         ? onDebug()
-                        : setPanel(m.id)
+                        : m.id === "tavern"
+                          ? onTavern()
+                          : setPanel(m.id)
               }
               className="mode-button px-4 py-4 text-center font-display text-xl"
             >
@@ -176,11 +278,12 @@ export function Home({
               Voltar
             </button>
             <h2 className="truncate font-display text-2xl uppercase tracking-widest text-primary">
-              {panel === "online" ? "Online" : "Configurações"}
+              {panel === "online" ? "Online" : panel === "account" ? "Conta do jogador" : "Configurações"}
             </h2>
           </div>
           {panel === "settings" && <SettingsPanel />}
-          {panel === "online" && <p className="text-center text-sm text-muted-foreground">Em breve.</p>}
+          {panel === "account" && <AccountPanel />}
+          {panel === "online" && <p className="text-center text-sm text-muted-foreground">O multiplayer está em preparação.</p>}
         </section>
       )}
     </div>
