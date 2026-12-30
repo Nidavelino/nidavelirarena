@@ -102,7 +102,7 @@ export const YOUTUBE_TRACKS: Record<Exclude<MusicTrack, "custom">, string> = {
   bossMisty: "89cJMTeqBEM",
   bossGlando: "S5jROs3A6F8",
   bossLucifer: "0I6A6byp2Hc",
-  bossRasgaMortalha: "hFjoOOPU6Xo",
+  bossRasgaMortalha: "CkaE237oiwE",
   bossBabaYaga: "6ODNxy3YOPU",
   campanario: "CkaE237oiwE",
   geada: "xX7V3ReOI8c",
