@@ -157,7 +157,7 @@ export const STORIES: SurvivalStory[] = [
 ];
 
 /** Stories whose waves can be played today; the others show "Em breve". */
-export const PLAYABLE: readonly string[] = ["operacao-geada-vermelha", "fosso-infernal", "templo-submarino", "campanario-das-corujas"];
+export const PLAYABLE: readonly string[] = ["operacao-geada-vermelha", "campanario-das-corujas"];
 
 export const storiesOf = (region: RegionId) => STORIES.filter((s) => s.region === region);
 
