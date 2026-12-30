@@ -8,6 +8,8 @@ export interface TavernItem {
   price: number;
   targetId: string;
   characterId?: string;
+  youtubeId?: string;
+  origin?: string;
 }
 
 export interface SkinPalette {
@@ -74,11 +76,15 @@ const CORE_ITEMS: TavernItem[] = [
   { id: "arena:misty", category: "arenas", name: "Santuário de Misty", description: "Um campo branco e futurista banhado em luz azul.", price: 700, targetId: "misty" },
   { id: "arena:lucifer", category: "arenas", name: "Trono de Lúcifer", description: "Um cenário infernal que se transforma em cosmos.", price: 900, targetId: "lucifer" },
 
-  { id: "music:battle-alt", category: "music", name: "Ritmo de Combate Alternativo", description: "Libera a trilha alternativa para as lutas comuns.", price: 350, targetId: "battleAlt" },
-  { id: "music:boss-brunj", category: "music", name: "Tema de Brunj — JoJo", description: "Trilha de JoJo associada ao confronto contra Brunj. Pode ser usada nas lutas comuns após adquirir.", price: 10, targetId: "bossBrunj" },
-  { id: "music:boss-misty", category: "music", name: "Tema de Misty", description: "Trilha do confronto contra Misty. Pode ser usada nas lutas comuns após adquirir.", price: 10, targetId: "bossMisty" },
-  { id: "music:boss-glando", category: "music", name: "Tema de Glando", description: "Trilha do confronto contra Glando. Pode ser usada nas lutas comuns após adquirir.", price: 10, targetId: "bossGlando" },
-  { id: "music:boss-lucifer", category: "music", name: "Tema de Lúcifer", description: "Trilha do confronto contra Lúcifer. Pode ser usada nas lutas comuns após adquirir.", price: 10, targetId: "bossLucifer" },
+  { id: "music:battle-alt", category: "music", name: "Ritmo de Combate Alternativo", description: "Trilha alternativa para as lutas comuns.", price: 10, targetId: "battleAlt", youtubeId: "W-gN-rUxtio", origin: "Trilha alternativa do jogo" },
+  { id: "music:boss-brunj", category: "music", name: "Tema de Brunj — JoJo", description: "Tema de JoJo associado ao confronto contra Brunj.", price: 10, targetId: "bossBrunj", youtubeId: "NFjE5A4UAJI", origin: "JoJo’s Bizarre Adventure" },
+  { id: "music:boss-misty", category: "music", name: "Tema de Misty", description: "Trilha do confronto contra Misty.", price: 10, targetId: "bossMisty", youtubeId: "89cJMTeqBEM", origin: "Trilha de chefe do jogo" },
+  { id: "music:boss-glando", category: "music", name: "Tema de Glando", description: "Trilha do confronto contra Glando.", price: 10, targetId: "bossGlando", youtubeId: "S5jROs3A6F8", origin: "Trilha de chefe do jogo" },
+  { id: "music:boss-lucifer", category: "music", name: "Tema de Lúcifer", description: "Trilha do confronto contra Lúcifer.", price: 10, targetId: "bossLucifer", youtubeId: "0I6A6byp2Hc", origin: "Trilha de chefe do jogo" },
+  { id: "music:boss-rasga-mortalha", category: "music", name: "Raining Blood — Rasga Mortalha", description: "Slayer • Reign in Blood (1986). Tema de Rasga Mortalha.", price: 10, targetId: "bossRasgaMortalha", youtubeId: "hFjoOOPU6Xo", origin: "Slayer — Reign in Blood (1986)" },
+  { id: "music:boss-baba-yaga", category: "music", name: "Refuse / Resist — Baba Yaga", description: "Sepultura • Chaos A.D. (1993). Tema de Baba Yaga.", price: 10, targetId: "bossBabaYaga", youtubeId: "6ODNxy3YOPU", origin: "Sepultura — Chaos A.D. (1993)" },
+  { id: "music:campanario", category: "music", name: "Campanário das Corujas", description: "Trilha associada à missão de Rasga Mortalha.", price: 10, targetId: "campanario", youtubeId: "CkaE237oiwE", origin: "Trilha da missão Campanário das Corujas" },
+  { id: "music:geada", category: "music", name: "Operação Geada Vermelha", description: "Trilha associada à missão de Baba Yaga.", price: 10, targetId: "geada", youtubeId: "xX7V3ReOI8c", origin: "Trilha da missão Operação Geada Vermelha" },
 ];
 
 /** Add new entries inside CORE_ITEMS: the Tavern UI discovers them automatically. */
