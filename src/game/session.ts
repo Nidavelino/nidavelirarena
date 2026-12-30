@@ -77,6 +77,7 @@ export class GameSession {
     this.world = createWorld({
       p1: getCharacter(config.player),
       p2: getCharacter(config.enemy),
+      ...(config.arena || config.survival ? { arena: config.arena ?? config.survival } : {}),
       seed: Math.floor(Math.random() * 1e9),
       ...(config.winsNeeded !== undefined ? { winsNeeded: config.winsNeeded } : {}),
       ...(config.roundTime !== undefined ? { roundTime: config.roundTime } : {}),
