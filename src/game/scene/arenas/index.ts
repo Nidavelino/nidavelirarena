@@ -5,6 +5,7 @@ import { buildOperacaoGeadaVermelha, updateOperacaoGeadaVermelha } from "./opera
 import { buildColiseu, updateColiseu } from "./coliseu";
 import { buildCampanarios, updateCampanarios } from "./campanarios";
 import { buildNavioPirata, updateNavioPirata } from "./navioPirata";
+import { buildBiblioteca, updateBiblioteca } from "./biblioteca";
 import { buildEmptyArenaTemplate, emptyArenaPalette } from "./templates";
 
 export interface ArenaTheme {
@@ -46,6 +47,13 @@ export const ARENA_THEMES: Record<string, ArenaTheme> = {
     lighting: { ambient: 0.78, directional: 1.32, directionalColor: 0xffd0a0 },
     build: buildNavioPirata,
     update: updateNavioPirata,
+  },
+  misty: {
+    background: 0x120b16,
+    fog: { color: 0x241a2c, near: 28, far: 135 },
+    lighting: { ambient: 0.72, directional: 1.18, directionalColor: 0xffd99a },
+    build: buildBiblioteca,
+    update: updateBiblioteca,
   },
   "arena-ruinas-01": {
     background: emptyArenaPalette(0).sky,
