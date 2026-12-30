@@ -922,7 +922,7 @@ export function enemyDef(enemy: SurvivalEnemy, power: number, storyId: string, r
     } else if (slug === "pregador-do-sino" || slug === "harpia") {
       skills = [sonicWave(d(7), 0xd4a64a), sonicScreech(d(9))];
     } else if (slug === "o-vigia-do-campanario" || slug === "horuspex") {
-      skills = [haruspexHook(d(8)), haruspexSpin(d(7)), haruspexBleed(d(9)), haruspexBite(d(10)), haruspexSummonOwl()];
+      skills = [haruspexHook(d(8)), haruspexSpin(d(7)), haruspexBleed(d(9)), haruspexBite(d(10))];
     } else if (enemy.role === "chefe") {
       skills = [
         bossBite(d(18)), // 1. Mordida que cura
@@ -936,7 +936,7 @@ export function enemyDef(enemy: SurvivalEnemy, power: number, storyId: string, r
 
   const isOwlBoss = storyId === "campanario-das-corujas" && enemy.role === "chefe";
   const id =
-    enemy.role === "chefe" ? `surv-chefe-${storyId}` : CUSTOM_IDS.has(slug) ? `surv-${slug}` : `surv-${enemy.role}`;
+    enemy.role === "chefe" ? `surv-chefe-${storyId}` : CUSTOM_IDS.has(slug) ? (slug === "cultista" ? "surv-cultista-suindara" : `surv-${slug}`) : `surv-${enemy.role}`;
 
   const isGeada = storyId === "operacao-geada-vermelha";
   if (isGeada) {
