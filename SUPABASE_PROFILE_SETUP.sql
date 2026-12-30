@@ -146,6 +146,7 @@ values
   ('arena:brunj', 'arenas', 'Torre de Brunj', 'Uma torre sob o brilho frio da lua azul.', 700, 'brunj', null),
   ('arena:misty', 'arenas', 'Santuário de Misty', 'Um campo branco e futurista banhado em luz azul.', 700, 'misty', null),
   ('arena:lucifer', 'arenas', 'Trono de Lúcifer', 'Um cenário infernal que se transforma em cosmos.', 900, 'lucifer', null),
+  ('music:battle-default', 'music', 'Trilha Padrão de Batalha', 'A música padrão das lutas, já liberada para todos.', 0, 'battle', null),
   ('music:battle-alt', 'music', 'Ritmo de Combate Alternativo', 'Trilha alternativa para as lutas comuns.', 10, 'battleAlt', null),
   ('music:boss-brunj', 'music', 'Tema de Brunj — JoJo', 'Tema de JoJo associado ao confronto contra Brunj.', 10, 'bossBrunj', null),
   ('music:boss-misty', 'music', 'Tema de Misty', 'Trilha do confronto contra Misty.', 10, 'bossMisty', null),
@@ -308,3 +309,29 @@ grant execute on function public.equip_tavern_skin(text, text) to authenticated;
 grant execute on function public.equip_tavern_music(text) to authenticated;
 grant execute on function public.claim_match_reward(text, integer, boolean) to authenticated;
 grant execute on function public.claim_tower_character(text, text) to authenticated;
+
+
+-- Permite equipar trilhas gratuitas sem exigir uma compra/inventário.
+create or replace function public.equip_tavern_music(p_track_id text)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_user uuid := auth.uid();
+  v_item text;
+  v_price integer;
+begin
+  if v_user is null then raise exception 'Entre na sua conta para equipar músicas.'; end if;
+  select item_id, price into v_item, v_price from public.tavern_catalog
+    where category = 'music' and target_id = p_track_id and active = true;
+  if not found then raise exception 'Música não encontrada.'; end if;
+  if v_price > 0 and not exists (select 1 from public.player_inventory where user_id = v_user and item_id = v_item) then
+    raise exception 'Você ainda não possui esta música.';
+  end if;
+  update public.player_profiles set equipped_music = p_track_id, updated_at = now() where user_id = v_user;
+end;
+$$;
+revoke all on function public.equip_tavern_music(text) from public;
+grant execute on function public.equip_tavern_music(text) to authenticated;
