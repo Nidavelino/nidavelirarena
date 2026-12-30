@@ -8,7 +8,7 @@ import { createWorld, defenseOf } from "../sim/world";
 import { abilityIcon } from "./icons";
 import { CharacterPreview, usePortrait } from "../scene/CharacterPreview";
 import { useUnlocks } from "../unlocks";
-import { useAccount } from "../account";
+import { equipTavernArena, useAccount } from "../account";
 import { TAVERN_ITEMS } from "../tavernCatalog";
 
 const DIFFICULTIES: { id: Difficulty; label: string }[] = [
@@ -87,12 +87,14 @@ export function Menu({
   const [enemy, setEnemy] = useState(() => valid(initial.enemy, valid(initial.player)));
   const [picking, setPicking] = useState<"p1" | "p2">("p1");
   const [difficulty, setDifficulty] = useState<Difficulty>(initial.difficulty);
-  const [arena, setArena] = useState(initial.arena ?? "aurin");
+  const [arena, setArena] = useState(initial.arena ?? account.selectedArena ?? "aurin");
   const playerSkin = account.loadouts[player];
   const enemySkin = account.loadouts[enemy];
-  const ownedArenaItems = TAVERN_ITEMS.filter((item) => item.category === "arenas" && account.inventory.includes(item.id));
-  const arenaOptions = [{ id: "aurin", name: "Pátio de Aurin" }, ...ownedArenaItems.map((item) => ({ id: item.targetId, name: item.name }))];
-  const selectedArena = arenaOptions.some((item) => item.id === arena) ? arena : "aurin";
+  const arenaOptions = TAVERN_ITEMS.filter((item) => item.category === "arenas" && (item.price === 0 || account.inventory.includes(item.id))).map((item) => ({ id: item.targetId, name: item.name }));
+  const selectedArena = arenaOptions.some((item) => item.id === arena) ? arena : (account.selectedArena || "aurin");
+  useEffect(() => {
+    if (!initial.arena && account.selectedArena) setArena(account.selectedArena);
+  }, [account.selectedArena, initial.arena]);
   const wide = useWide();
   const def = getCharacter(player);
 
@@ -347,10 +349,10 @@ export function Menu({
             {!arcade && (
               <div className="panel flex flex-col gap-2 p-3">
                 <label htmlFor="duel-arena" className="font-display text-xs uppercase tracking-[0.2em] text-muted-foreground">Arena</label>
-                <select id="duel-arena" value={selectedArena} onChange={(event) => setArena(event.target.value)} className="w-full border border-border bg-background px-3 py-2 text-sm text-foreground">
+                <select id="duel-arena" value={selectedArena} onChange={(event) => { const next = event.target.value; setArena(next); void equipTavernArena(next); }} className="w-full border border-border bg-background px-3 py-2 text-sm text-foreground">
                   {arenaOptions.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
                 </select>
-                {ownedArenaItems.length === 0 && <p className="text-[11px] text-muted-foreground">Novas arenas podem ser adquiridas na Taverna.</p>}
+                {arenaOptions.length <= 5 && <p className="text-[11px] text-muted-foreground">Novos campos de batalha serão adicionados pela Taverna.</p>}
               </div>
             )}
             <button
