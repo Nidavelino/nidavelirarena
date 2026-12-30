@@ -279,6 +279,8 @@ export async function signOut(): Promise<void> {
         headers: { apikey: PUBLIC_KEY, Authorization: `Bearer ${active.access_token}` },
       });
     }
+  } catch {
+    // A sessão local é encerrada mesmo quando o Supabase estiver temporariamente offline.
   } finally {
     saveSession(null);
     publish({ user: null, username: "", gold: 0, wins: 0, losses: 0, inventory: [], loadouts: {}, equippedMusic: "battle", avatarId: "claire", loading: false, message: "Você saiu da conta." });
@@ -331,6 +333,7 @@ export async function claimMatchGold(sourceId: string, amount: number, won: bool
   try {
     await rpc("claim_match_reward", { p_source_id: sourceId, p_amount: amount, p_won: won });
     await loadProfile();
+    publish({ message: `+${amount} moedas pela ${won ? "vitória" : "partida"}!` });
   } catch (error) {
     publish({ loading: false, message: error instanceof Error ? `Não foi possível salvar o ouro: ${error.message}` : "Não foi possível salvar o ouro." });
   }
