@@ -617,8 +617,13 @@ export function spawnZone(world: World, f: Fighter, o: ZoneOpts): Zone {
 }
 
 export function enemiesInZone(world: World, zone: Zone): Fighter[] {
+  const coverKey = world.arena ?? world.survival?.storyId;
+  const covers = coverKey ? ARENA_COVERS[coverKey] ?? [] : [];
+
   return enemiesOf(world, zone).filter(
-    (e) => Math.hypot(e.x - zone.x, e.z - zone.z) <= zone.radius + FIGHTER_RADIUS * 0.5,
+    (e) =>
+      Math.hypot(e.x - zone.x, e.z - zone.z) <= zone.radius + FIGHTER_RADIUS * 0.5 &&
+      (!covers.length || hasLineOfSight(zone.x, zone.z, e.x, e.z, covers)),
   );
 }
 
@@ -743,7 +748,8 @@ export function explode(
   emit(world, { type: "burst", x, y: 1, z, radius: o.radius, color: o.color, kind: o.kind ?? "blast" });
   for (const e of enemiesOf(world, { team })) {
     if (Math.hypot(e.x - x, e.z - z) > o.radius + FIGHTER_RADIUS * 0.5) continue;
-    const covers = world.arena ? ARENA_COVERS[world.arena] ?? [] : [];
+    const coverKey = world.arena ?? world.survival?.storyId;
+    const covers = coverKey ? ARENA_COVERS[coverKey] ?? [] : [];
     if (covers.length && !hasLineOfSight(x, z, e.x, e.z, covers)) continue;
     const opts: DamageOpts = { fromX: x, fromZ: z, heavy: true, color: o.color };
     if (o.kb !== undefined) opts.kb = o.kb;
