@@ -171,6 +171,8 @@ export function thinkBots(world: World, dt: number, difficulty: Difficulty | Tun
 
     // A Carniceira permanece no alto e faz círculos largos; só desce durante os mergulhos.
     if (world.survival?.storyId === "campanario-das-corujas" && f.def.id === "surv-coruja-carniceira") {
+      // A cabeça e o corpo permanecem voltados para o jogador mesmo durante a órbita.
+      f.yaw = Math.atan2(dx, dz);
       const orbit = dist > 9 ? 0.22 : dist < 5.5 ? -0.42 : 0;
       const side = ai.strafe || (f.id % 2 ? 1 : -1);
       it.attack = false;
