@@ -17,13 +17,39 @@ export interface SkinPalette {
   legs?: number;
 }
 
-/** First shop collection. New entries can be added without changing the shop UI. */
-export const TAVERN_ITEMS: readonly TavernItem[] = [
+const CORE_ITEMS: TavernItem[] = [
   { id: "skin:claire:crimson", category: "skins", name: "Nêmesis Carmesim", description: "Uma paleta rubra para a alquimista de sangue.", price: 300, targetId: "skin:claire:crimson", characterId: "claire" },
   { id: "skin:guts:ashen", category: "skins", name: "Lobo Cinzento", description: "A armadura de Guts ganha tons de cinza e aço frio.", price: 300, targetId: "skin:guts:ashen", characterId: "guts" },
   { id: "skin:severino:watcher", category: "skins", name: "Vigia Carmesim", description: "Tons escuros e vinho inspirados no observador.", price: 350, targetId: "skin:severino:watcher", characterId: "severino" },
   { id: "skin:darkkano:void", category: "skins", name: "Vazio Violeta", description: "Uma presença violeta para o samurai negro.", price: 300, targetId: "skin:darkkano:void", characterId: "darkkano" },
   { id: "skin:ember:blueflame", category: "skins", name: "Chama Azul", description: "O prodígio do fogo assume uma paleta de chamas azuis.", price: 300, targetId: "skin:ember:blueflame", characterId: "ember" },
+
+  { id: "skin:claire:ivory", category: "skins", name: "Voto de Marfim", description: "Véus claros e tons de porcelana para a alquimista.", price: 320, targetId: "skin:claire:ivory", characterId: "claire" },
+  { id: "skin:guts:berserker", category: "skins", name: "Fúria Escarlate", description: "Aço escurecido e detalhes de vermelho profundo.", price: 320, targetId: "skin:guts:berserker", characterId: "guts" },
+  { id: "skin:severino:ivory", category: "skins", name: "Oráculo de Marfim", description: "Uma variação pálida e dourada do Rei Demônio.", price: 350, targetId: "skin:severino:ivory", characterId: "severino" },
+  { id: "skin:darkkano:eclipse", category: "skins", name: "Eclipse Carmesim", description: "Violeta profundo, carvão e marcas rubras.", price: 320, targetId: "skin:darkkano:eclipse", characterId: "darkkano" },
+  { id: "skin:ember:ash", category: "skins", name: "Cinzas do Dragão", description: "Uma armadura de carvão com brasas alaranjadas.", price: 320, targetId: "skin:ember:ash", characterId: "ember" },
+
+  { id: "skin:kahel:abyss", category: "skins", name: "Abismo Vivo", description: "Uma presença sombria marcada por tons de violeta.", price: 350, targetId: "skin:kahel:abyss", characterId: "kahel" },
+  { id: "skin:kahel:ashen", category: "skins", name: "Príncipe das Cinzas", description: "Cinza, osso e bronze envelhecido.", price: 350, targetId: "skin:kahel:ashen", characterId: "kahel" },
+  { id: "skin:wanheada:obsidian", category: "skins", name: "Obsidiana", description: "Uma paleta escura com reflexos de brasa.", price: 300, targetId: "skin:wanheada:obsidian", characterId: "wanheada" },
+  { id: "skin:wanheada:ember", category: "skins", name: "Dança das Brasas", description: "Vermelho vivo e cobre incandescente.", price: 300, targetId: "skin:wanheada:ember", characterId: "wanheada" },
+  { id: "skin:zahir:royal", category: "skins", name: "Realeza Turquesa", description: "Uma variação régia em azul e ouro.", price: 300, targetId: "skin:zahir:royal", characterId: "zahir" },
+  { id: "skin:zahir:reef", category: "skins", name: "Náufrago do Recife", description: "Tons oceânicos e couro desgastado.", price: 300, targetId: "skin:zahir:reef", characterId: "zahir" },
+  { id: "skin:john:storm", category: "skins", name: "Olho da Tempestade", description: "Azul elétrico e grafite para o Avatar.", price: 300, targetId: "skin:john:storm", characterId: "john" },
+  { id: "skin:john:earth", category: "skins", name: "Guardião da Terra", description: "Verde mineral, areia e pedra.", price: 300, targetId: "skin:john:earth", characterId: "john" },
+  { id: "skin:bruce:iron", category: "skins", name: "Punho de Ferro", description: "Aço frio e couro negro para o veterano.", price: 300, targetId: "skin:bruce:iron", characterId: "bruce" },
+  { id: "skin:bruce:veteran", category: "skins", name: "Cicatrizes de Guerra", description: "Tons militares gastos pelo tempo.", price: 300, targetId: "skin:bruce:veteran", characterId: "bruce" },
+  { id: "skin:kryde:chrono", category: "skins", name: "Cronarca", description: "O Senhor do Tempo assume tons de bronze e azul.", price: 350, targetId: "skin:kryde:chrono", characterId: "kryde" },
+  { id: "skin:kryde:ghost", category: "skins", name: "Fantasma de Aço", description: "Uma silhueta fria em branco e chumbo.", price: 350, targetId: "skin:kryde:ghost", characterId: "kryde" },
+  { id: "skin:draella:moon", category: "skins", name: "Caçadora Lunar", description: "Prata, azul noturno e couro escuro.", price: 300, targetId: "skin:draella:moon", characterId: "draella" },
+  { id: "skin:draella:thorn", category: "skins", name: "Espinhos da Mata", description: "Verde profundo e tons terrosos.", price: 300, targetId: "skin:draella:thorn", characterId: "draella" },
+  { id: "skin:yukio:midnight", category: "skins", name: "Chama da Meia-Noite", description: "O fogo azul contrasta com uma armadura escura.", price: 300, targetId: "skin:yukio:midnight", characterId: "yukio" },
+  { id: "skin:yukio:crystal", category: "skins", name: "Cristal Boreal", description: "Branco, azul glacial e brilho de gelo.", price: 300, targetId: "skin:yukio:crystal", characterId: "yukio" },
+  { id: "skin:valefor:twilight", category: "skins", name: "Crepúsculo", description: "Uma mistura de luz pálida e sombra violeta.", price: 350, targetId: "skin:valefor:twilight", characterId: "valefor" },
+  { id: "skin:valefor:golden", category: "skins", name: "Aurora Dourada", description: "Dourado antigo e vinho para Luz e Sombra.", price: 350, targetId: "skin:valefor:golden", characterId: "valefor" },
+  { id: "skin:inosuke:boar", category: "skins", name: "Fera das Montanhas", description: "Uma paleta selvagem de pedra e couro.", price: 300, targetId: "skin:inosuke:boar", characterId: "inosuke" },
+  { id: "skin:inosuke:scarlet", category: "skins", name: "Javali Escarlate", description: "Marrom escuro com detalhes vermelhos.", price: 300, targetId: "skin:inosuke:scarlet", characterId: "inosuke" },
 
   { id: "character:kahel", category: "characters", name: "Khael", description: "Desbloqueia o Lado Sombrio para todos os modos compatíveis.", price: 850, targetId: "kahel" },
   { id: "character:kryde", category: "characters", name: "Kryde", description: "Desbloqueia o Senhor do Tempo.", price: 950, targetId: "kryde" },
@@ -32,20 +58,52 @@ export const TAVERN_ITEMS: readonly TavernItem[] = [
   { id: "character:misty", category: "characters", name: "Misty", description: "Desbloqueia a Arqueira Dourada.", price: 1200, targetId: "misty" },
   { id: "character:lucifer", category: "characters", name: "Lúcifer", description: "Desbloqueia o Anjo Caído.", price: 1600, targetId: "lucifer" },
 
+  { id: "arena:aurin", category: "arenas", name: "Pátio de Aurin", description: "A arena clássica do reino. Mantida como a experiência padrão.", price: 0, targetId: "aurin" },
+  { id: "arena:geada-vermelha", category: "arenas", name: "Operação Geada Vermelha", description: "O pátio coberto de neve usado na missão da milícia morta-viva.", price: 0, targetId: "operacao-geada-vermelha" },
+  { id: "arena:ruinas-01", category: "arenas", name: "Espaço de Modelagem I", description: "Base vazia reservada para uma futura arena de ruínas.", price: 0, targetId: "arena-ruinas-01" },
+  { id: "arena:astral-02", category: "arenas", name: "Espaço de Modelagem II", description: "Base vazia reservada para uma futura arena astral.", price: 0, targetId: "arena-astral-02" },
+  { id: "arena:industrial-03", category: "arenas", name: "Espaço de Modelagem III", description: "Base vazia reservada para uma futura arena industrial.", price: 0, targetId: "arena-industrial-03" },
   { id: "arena:brunj", category: "arenas", name: "Torre de Brunj", description: "Uma torre sob o brilho frio da lua azul.", price: 700, targetId: "brunj" },
   { id: "arena:misty", category: "arenas", name: "Santuário de Misty", description: "Um campo branco e futurista banhado em luz azul.", price: 700, targetId: "misty" },
   { id: "arena:lucifer", category: "arenas", name: "Trono de Lúcifer", description: "Um cenário infernal que se transforma em cosmos.", price: 900, targetId: "lucifer" },
 
   { id: "music:battle-alt", category: "music", name: "Ritmo de Combate Alternativo", description: "Libera a trilha alternativa para as lutas comuns.", price: 350, targetId: "battleAlt" },
-] as const;
+];
 
-/** Palette overrides affect the core 3D body while preserving each model's silhouette and accessories. */
+/** Add new entries here: the Tavern UI and preview system discover them automatically. */
+export const TAVERN_ITEMS: readonly TavernItem[] = CORE_ITEMS;
+
 export const SKIN_PALETTES: Record<string, SkinPalette> = {
   "skin:claire:crimson": { skin: 0xf0d1ce, torso: 0x5c0b1a, arms: 0x87142a, legs: 0x211018 },
   "skin:guts:ashen": { skin: 0xcab9aa, torso: 0x343943, arms: 0x4a4650, legs: 0x151c2a },
   "skin:severino:watcher": { skin: 0xe5c9b8, torso: 0x25111a, arms: 0x4f1429, legs: 0x100b14 },
   "skin:darkkano:void": { skin: 0xe0c7b3, torso: 0x32164b, arms: 0x55216f, legs: 0x180c25 },
   "skin:ember:blueflame": { skin: 0xe0cdbd, torso: 0x123c70, arms: 0x246cb5, legs: 0x0a1832 },
+  "skin:claire:ivory": { skin: 0xf4dfd5, torso: 0xe8dfd0, arms: 0xcdbda8, legs: 0x3a2430 },
+  "skin:guts:berserker": { skin: 0xd7c5b5, torso: 0x571923, arms: 0x76232b, legs: 0x171319 },
+  "skin:severino:ivory": { skin: 0xf0d8bd, torso: 0xd8d0bd, arms: 0x9e8050, legs: 0x24202a },
+  "skin:darkkano:eclipse": { skin: 0xcdb7a7, torso: 0x25111a, arms: 0x7d1d3a, legs: 0x09090d },
+  "skin:ember:ash": { skin: 0xdac7b7, torso: 0x3c3434, arms: 0x9b3c1d, legs: 0x171a20 },
+  "skin:kahel:abyss": { skin: 0xd8ae94, torso: 0x25133f, arms: 0x51236d, legs: 0x120d20 },
+  "skin:kahel:ashen": { skin: 0xcab9aa, torso: 0x45434a, arms: 0x77717a, legs: 0x1b1b22 },
+  "skin:wanheada:obsidian": { skin: 0x704228, torso: 0x17151d, arms: 0x3d1b2a, legs: 0x0d0d12 },
+  "skin:wanheada:ember": { skin: 0x875234, torso: 0x6f1b16, arms: 0xc04a1b, legs: 0x28121a },
+  "skin:zahir:royal": { skin: 0xd9a273, torso: 0x124d63, arms: 0x1b8ba0, legs: 0x14283a },
+  "skin:zahir:reef": { skin: 0xc98c62, torso: 0x1c5552, arms: 0x3b7d70, legs: 0x202b30 },
+  "skin:john:storm": { skin: 0xe3c7ad, torso: 0x173e7a, arms: 0x3274bf, legs: 0x12182a },
+  "skin:john:earth": { skin: 0xd8b996, torso: 0x465b32, arms: 0x7c7542, legs: 0x29291d },
+  "skin:bruce:iron": { skin: 0xe0c4aa, torso: 0x343d49, arms: 0x707985, legs: 0x171b22 },
+  "skin:bruce:veteran": { skin: 0xd4b79c, torso: 0x4c5039, arms: 0x73704a, legs: 0x24251f },
+  "skin:kryde:chrono": { skin: 0xe1c5a8, torso: 0x5b4b2c, arms: 0x9e8550, legs: 0x182b3a },
+  "skin:kryde:ghost": { skin: 0xe1d9d0, torso: 0xb8c1c9, arms: 0x7a8795, legs: 0x20242b },
+  "skin:draella:moon": { skin: 0xf0d7c4, torso: 0x26324c, arms: 0x667b9c, legs: 0x151c2a },
+  "skin:draella:thorn": { skin: 0xe1c9b0, torso: 0x294331, arms: 0x6c7342, legs: 0x28251a },
+  "skin:yukio:midnight": { skin: 0xe7d9d1, torso: 0x182b4c, arms: 0x205b91, legs: 0x0d1526 },
+  "skin:yukio:crystal": { skin: 0xf3e9e3, torso: 0xc9e2ee, arms: 0x76b7d5, legs: 0x263b53 },
+  "skin:valefor:twilight": { skin: 0x916342, torso: 0x2d224a, arms: 0x62508c, legs: 0x171526 },
+  "skin:valefor:golden": { skin: 0x9c6b43, torso: 0x74602e, arms: 0xb79a4f, legs: 0x3b1a24 },
+  "skin:inosuke:boar": { skin: 0xe9e4dc, torso: 0x51483d, arms: 0x8a8f98, legs: 0x2d261f },
+  "skin:inosuke:scarlet": { skin: 0xe5ded4, torso: 0x67222b, arms: 0x9f3840, legs: 0x261c20 },
 };
 
 export function getSkinPalette(skinId?: string): SkinPalette | undefined {
