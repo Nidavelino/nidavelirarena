@@ -148,7 +148,7 @@ function Match() {
       if (session.world.phase === "matchEnd" && !claimed) {
         claimed = true;
         const won = session.world.matchWinner === session.player.team;
-        const amount = config.survival ? (won ? 60 : 15) : config.arcade ? (config.arcade.kind === "final" ? 80 : 35) : won ? 30 : 10;
+        const amount = config.survival ? (won ? 60 : 15) : config.arcade ? (won ? (config.arcade.kind === "final" ? 80 : 35) : 10) : won ? 30 : 10;
         const sourceId = typeof crypto !== "undefined" && "randomUUID" in crypto
           ? crypto.randomUUID()
           : "match-" + Date.now() + "-" + Math.random().toString(36).slice(2);
