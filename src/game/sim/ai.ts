@@ -115,8 +115,7 @@ export function thinkBots(world: World, dt: number, difficulty: Difficulty | Tun
         if (carrasco) {
           ai.mode = "approach";
           ai.modeT = 0.32;
-        } else
-        if (hurt && world.rng() < tune.retreat * 3) {
+        } else if (hurt && world.rng() < tune.retreat * 3) {
           ai.mode = "retreat";
           ai.modeT = 0.8 + world.rng() * 0.8;
         } else if (dist <= reach * 1.3 && world.rng() < 0.35) {
