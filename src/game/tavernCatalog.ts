@@ -76,6 +76,7 @@ const CORE_ITEMS: TavernItem[] = [
   { id: "arena:misty", category: "arenas", name: "Santuário de Misty", description: "Um campo branco e futurista banhado em luz azul.", price: 700, targetId: "misty" },
   { id: "arena:lucifer", category: "arenas", name: "Trono de Lúcifer", description: "Um cenário infernal que se transforma em cosmos.", price: 900, targetId: "lucifer" },
 
+  { id: "music:battle-default", category: "music", name: "Trilha Padrão de Batalha", description: "A música padrão das lutas, já liberada para todos.", price: 0, targetId: "battle", youtubeId: "VVPUjo87jdc", origin: "Trilha padrão do jogo" },
   { id: "music:battle-alt", category: "music", name: "Ritmo de Combate Alternativo", description: "Trilha alternativa para as lutas comuns.", price: 10, targetId: "battleAlt", youtubeId: "W-gN-rUxtio", origin: "Trilha alternativa do jogo" },
   { id: "music:boss-brunj", category: "music", name: "Tema de Brunj — JoJo", description: "Tema de JoJo associado ao confronto contra Brunj.", price: 10, targetId: "bossBrunj", youtubeId: "NFjE5A4UAJI", origin: "JoJo’s Bizarre Adventure" },
   { id: "music:boss-misty", category: "music", name: "Tema de Misty", description: "Trilha do confronto contra Misty.", price: 10, targetId: "bossMisty", youtubeId: "89cJMTeqBEM", origin: "Trilha de chefe do jogo" },
