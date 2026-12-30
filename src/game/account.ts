@@ -83,8 +83,16 @@ function readLocalProfile(): LocalPlayerProfile {
   }
 }
 
+function hasStoredGuestProfile(): boolean {
+  try {
+    return typeof window !== "undefined" && window.localStorage.getItem(LOCAL_PROFILE_KEY) !== null;
+  } catch {
+    return false;
+  }
+}
+
 let guestProfile = readLocalProfile();
-let guestDirty = typeof window !== "undefined" && window.localStorage.getItem(LOCAL_PROFILE_KEY) !== null;
+let guestDirty = hasStoredGuestProfile();
 let session: AuthSession | null = null;
 let snapshot: AccountSnapshot = {
   configured,
@@ -361,12 +369,14 @@ export async function restoreAccount(): Promise<void> {
       session = readStoredSession();
       if (session) {
         await loadProfile();
-        try {
-          const active = await freshSession();
-          await migrateGuestProfile(active.user.id, active.access_token);
-          if (guestDirty === false) await loadProfile();
-        } catch {
-          // The guest copy remains on this device when the transfer is unavailable.
+        if (guestDirty) {
+          try {
+            const active = await freshSession();
+            await migrateGuestProfile(active.user.id, active.access_token);
+            await loadProfile();
+          } catch {
+            // The guest copy remains on this device when the transfer is unavailable.
+          }
         }
       } else {
         publishGuest();
