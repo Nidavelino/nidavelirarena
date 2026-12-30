@@ -150,7 +150,13 @@ function Match() {
         claimed = true;
         rewardedSessions.current.add(session);
         const won = session.world.matchWinner === session.player.team;
-        const amount = config.survival ? (won ? 60 : 15) : config.arcade ? (won ? (config.arcade.kind === "final" ? 80 : 35) : 10) : won ? 30 : 10;
+        const waveReached = (session.world.survival?.wave ?? 0) + 1;
+        const arcadeFloor = (run?.stage ?? 0) + 1;
+        const amount = config.survival
+          ? 12 + waveReached * 12 + (won && session.world.survival?.done ? 50 : 0)
+          : config.arcade
+            ? 10 + arcadeFloor * 8 + (won && config.arcade.kind === "final" ? 50 : 0)
+            : won ? 30 : 10;
         const sourceId = typeof crypto !== "undefined" && "randomUUID" in crypto
           ? crypto.randomUUID()
           : "match-" + Date.now() + "-" + Math.random().toString(36).slice(2);
@@ -160,7 +166,7 @@ function Match() {
     };
     frame = requestAnimationFrame(watchResult);
     return () => cancelAnimationFrame(frame);
-  }, [session, account.user?.id, config.arcade?.kind, config.survival]);
+  }, [session, account.user?.id, config.arcade?.kind, config.survival, run?.stage]);
 
   // Pause when the tab is hidden.
   useEffect(() => {
@@ -495,6 +501,13 @@ function Match() {
           setScreen(config.debug ? "debug-select" : "select");
         }}
         {...(arcade ? { arcade } : {})}
+        goldReward={
+          config.survival
+            ? 12 + ((session.world.survival?.wave ?? 0) + 1) * 12 + (session.world.survival?.done && session.world.matchWinner === session.player.team ? 50 : 0)
+            : config.arcade
+              ? 10 + ((run?.stage ?? 0) + 1) * 8 + (config.arcade.kind === "final" && session.world.matchWinner === session.player.team ? 50 : 0)
+              : 0
+        }
       />
       {!ready && (
         <div className="menu-sky absolute inset-0 flex items-center justify-center">
