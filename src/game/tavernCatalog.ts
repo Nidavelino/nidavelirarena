@@ -51,6 +51,11 @@ const CORE_ITEMS: TavernItem[] = [
   { id: "skin:inosuke:boar", category: "skins", name: "Fera das Montanhas", description: "Uma paleta selvagem de pedra e couro.", price: 300, targetId: "skin:inosuke:boar", characterId: "inosuke" },
   { id: "skin:inosuke:scarlet", category: "skins", name: "Javali Escarlate", description: "Marrom escuro com detalhes vermelhos.", price: 300, targetId: "skin:inosuke:scarlet", characterId: "inosuke" },
 
+  { id: "skin:glando:frostbite", category: "skins", name: "Mordida Boreal", description: "Gelo profundo e azul glacial para o Coração de Gelo.", price: 350, targetId: "skin:glando:frostbite", characterId: "glando" },
+  { id: "skin:brunj:nebula", category: "skins", name: "Corsário Nebular", description: "Branco estelar e azul cósmico para o pirata espacial.", price: 350, targetId: "skin:brunj:nebula", characterId: "brunj" },
+  { id: "skin:misty:golden-dawn", category: "skins", name: "Aurora Dourada", description: "Ouro claro e tons solares para a Arqueira Dourada.", price: 350, targetId: "skin:misty:golden-dawn", characterId: "misty" },
+  { id: "skin:lucifer:fallen-angel", category: "skins", name: "Anjo Caído", description: "Marfim queimado e vermelho infernal para Lúcifer.", price: 400, targetId: "skin:lucifer:fallen-angel", characterId: "lucifer" },
+
   { id: "character:kahel", category: "characters", name: "Khael", description: "Desbloqueia o Lado Sombrio para todos os modos compatíveis.", price: 850, targetId: "kahel" },
   { id: "character:kryde", category: "characters", name: "Kryde", description: "Desbloqueia o Senhor do Tempo.", price: 950, targetId: "kryde" },
   { id: "character:glando", category: "characters", name: "Glando", description: "Desbloqueia o Coração de Gelo.", price: 1200, targetId: "glando" },
@@ -104,6 +109,10 @@ export const SKIN_PALETTES: Record<string, SkinPalette> = {
   "skin:valefor:golden": { skin: 0x9c6b43, torso: 0x74602e, arms: 0xb79a4f, legs: 0x3b1a24 },
   "skin:inosuke:boar": { skin: 0xe9e4dc, torso: 0x51483d, arms: 0x8a8f98, legs: 0x2d261f },
   "skin:inosuke:scarlet": { skin: 0xe5ded4, torso: 0x67222b, arms: 0x9f3840, legs: 0x261c20 },
+  "skin:glando:frostbite": { skin: 0x6d4b94, torso: 0x162d55, arms: 0x3978b8, legs: 0x10182b },
+  "skin:brunj:nebula": { skin: 0x4f8f3d, torso: 0x18294b, arms: 0x486c9d, legs: 0x101624 },
+  "skin:misty:golden-dawn": { skin: 0xf1e2d6, torso: 0x8b6a22, arms: 0xd1ad48, legs: 0x332614 },
+  "skin:lucifer:fallen-angel": { skin: 0xf1ddcc, torso: 0x5b111d, arms: 0x8a2431, legs: 0x211014 },
 };
 
 export function getSkinPalette(skinId?: string): SkinPalette | undefined {
