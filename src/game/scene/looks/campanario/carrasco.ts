@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { plastic, type LookDef } from "../../rig";
 import { B, G, collar, legsOf, pix, slat, tether, smoother, type O, type M, type V } from "./kit";
 
-/** -1 ou 1: lado esfolado. 1 = direita de quem olha (igual à imagem). /
+/** -1 ou 1: lado esfolado. 1 = direita de quem olha (igual à imagem). */
 const LADO: 1 | -1 = 1;
 /* false = só a venda, sem o elmo de ferro. */
 const ELMO = true;
