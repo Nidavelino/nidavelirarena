@@ -59,6 +59,7 @@ values
   ('character:misty', 'characters', 'Misty', 'Desbloqueia a Arqueira Dourada.', 1200, 'misty', null),
   ('character:lucifer', 'characters', 'Lúcifer', 'Desbloqueia o Anjo Caído.', 1600, 'lucifer', null),
   ('arena:aurin', 'arenas', 'Pátio de Aurin', 'A arena clássica do reino. Mantida como a experiência padrão.', 0, 'aurin', null),
+  ('arena:coliseu', 'arenas', 'Coliseu de Aurin', 'Um anfiteatro de areia, pedra, arquibancadas e tochas acesas.', 0, 'coliseu', null),
   ('arena:geada-vermelha', 'arenas', 'Operação Geada Vermelha', 'O pátio coberto de neve usado na missão da milícia morta-viva.', 0, 'operacao-geada-vermelha', null),
   ('arena:ruinas-01', 'arenas', 'Espaço de Modelagem I', 'Base vazia reservada para uma futura arena de ruínas.', 0, 'arena-ruinas-01', null),
   ('arena:astral-02', 'arenas', 'Espaço de Modelagem II', 'Base vazia reservada para uma futura arena astral.', 0, 'arena-astral-02', null),
