@@ -1,20 +1,20 @@
 import type { CharacterDef, Fighter, World } from "../types";
 import {
-  addStatus,
   after,
   damage,
   emit,
   enemiesOf,
   explode,
   face,
+  melee,
   setAnim,
   spawnProjectile,
   spawnZone,
   startDash,
+  stun,
 } from "../world";
 
 const ICE = 0x7dd3fc;
-const FUR = 0x92400e;
 
 function icePatch(world: World, f: Fighter, x: number, z: number, radius: number, life: number, tickDmg = 5): void {
   spawnZone(world, f, {
@@ -115,25 +115,31 @@ export const glando: CharacterDef = {
       },
     },
     {
-      id: "Praga-Gelada",
-      name: "Praga Gelada",
-      description:
-        "Ao abraçar o vazio congelante, o usuário rompe seus limites físicos, movendo-se como um vendaval cortante, fica mais rápido e causa mais dano",
-      icon: "thermometer",
-      cooldown: 16,
-      ai: { type: "buff", range: 15 },
+      id: "corte-congelante",
+      name: "Corte Congelante",
+      description: "Um golpe pesado com a espada de gelo. O inimigo atingido fica congelado e atordoado por um instante.",
+      icon: "snowflake",
+      cooldown: 12,
+      ai: { type: "melee", range: 4.2 },
       cast(world, f) {
-        setAnim(f, "cast", 0.45);
-        addStatus(f, {
-          kind: "en Garde",
-          label: "En garde!",
-          color: "#7dd3fc",
-          t: 8,
-          damage: 1.65,
-          speed: 1.25,
-          stacks: 1,
+        const target = face(world, f, 5);
+        setAnim(f, "slash", 0.48);
+        f.busy = 0.38;
+        const fx = f.x + Math.sin(f.yaw) * 1.8;
+        const fz = f.z + Math.cos(f.yaw) * 1.8;
+        emit(world, { type: "burst", x: fx, y: 1.05, z: fz, radius: 2.5, color: ICE, kind: "ring" });
+        melee(world, f, {
+          range: 3.8,
+          arc: 1.42,
+          damage: 16,
+          kb: 4,
+          color: ICE,
+          onHit(enemy) {
+            stun(enemy, 1.15, "Congelado", "#bae6fd");
+            emit(world, { type: "burst", x: enemy.x, y: 0.9, z: enemy.z, radius: 1.65, color: ICE, kind: "ring" });
+          },
         });
-        emit(world, { type: "burst", x: f.x, y: 0, z: f.z, radius: 4, color: FUR, kind: "ring" });
+        if (!target) emit(world, { type: "burst", x: fx, y: 0.35, z: fz, radius: 1.4, color: 0xe0f2fe, kind: "ring" });
       },
     },
     {
