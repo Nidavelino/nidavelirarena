@@ -218,31 +218,10 @@ export async function restoreAccount(): Promise<void> {
   return restorePromise;
 }
 
-export async function createAccount(email: string, password: string, username: string): Promise<void> {
+export async function createAccount(_email: string, _password: string, _username: string): Promise<void> {
   const unavailable = "Cadastro indisponível no momento.";
   publish({ loading: false, message: unavailable });
   throw new Error(unavailable);
-  // Registration remains intentionally disabled until the online account flow is ready.
-  /*
-  publish({ loading: true, message: "" });
-  try {
-    const data = await authRequest<AuthSession>("signup", {
-      email: email.trim(),
-      password,
-      data: { username: username.trim() },
-    });
-    if (!data.access_token) {
-      publish({ loading: false, message: "Conta criada. Confirme o e-mail enviado pelo Supabase e depois entre." });
-      return;
-    }
-    saveSession(sessionFromAuth(data));
-    await loadProfile();
-    publish({ message: "Conta criada com sucesso." });
-  } catch (error) {
-    publish({ loading: false, message: error instanceof Error ? error.message : "Não foi possível criar a conta." });
-    throw error;
-  }
-  */
 }
 
 export async function signIn(email: string, password: string): Promise<void> {
