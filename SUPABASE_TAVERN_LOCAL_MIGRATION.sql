@@ -77,6 +77,7 @@ on conflict (item_id) do update set
 -- às 500 moedas iniciais que a conta também recebe ao ser criada.
 create or replace function public.merge_guest_tavern_state(
   p_migration_id text,
+  p_is_new_account boolean,
   p_guest_gold integer,
   p_guest_wins integer,
   p_guest_losses integer,
@@ -114,12 +115,25 @@ begin
     return;
   end if;
 
-  update public.player_profiles
-    set gold = greatest(0, gold + p_guest_gold - 500),
-        wins = wins + least(coalesce(p_guest_wins, 0), 100000),
-        losses = losses + least(coalesce(p_guest_losses, 0), 100000),
-        updated_at = now()
-    where user_id = v_user;
+  if coalesce(p_is_new_account, false) then
+    -- New account already received its starting 500 coins; replace that
+    -- starter balance with the visitor's final balance (after purchases).
+    update public.player_profiles
+      set gold = p_guest_gold,
+          wins = wins + least(coalesce(p_guest_wins, 0), 100000),
+          losses = losses + least(coalesce(p_guest_losses, 0), 100000),
+          updated_at = now()
+      where user_id = v_user;
+  else
+    -- Existing accounts keep their current balance; only visitor earnings
+    -- above the visitor's original 500 coins are added.
+    update public.player_profiles
+      set gold = gold + greatest(0, p_guest_gold - 500),
+          wins = wins + least(coalesce(p_guest_wins, 0), 100000),
+          losses = losses + least(coalesce(p_guest_losses, 0), 100000),
+          updated_at = now()
+      where user_id = v_user;
+  end if;
 
   insert into public.player_inventory(user_id, item_id)
   select v_user, supplied.item_id
@@ -208,7 +222,7 @@ begin
 end;
 $$;
 
-revoke all on function public.merge_guest_tavern_state(text, integer, integer, integer, text[], jsonb, text, text) from public;
+revoke all on function public.merge_guest_tavern_state(text, boolean, integer, integer, integer, text[], jsonb, text, text) from public;
 revoke all on function public.equip_tavern_arena(text) from public;
 grant execute on function public.merge_guest_tavern_state(text, integer, integer, integer, text[], jsonb, text, text) to authenticated;
 grant execute on function public.equip_tavern_arena(text) to authenticated;
