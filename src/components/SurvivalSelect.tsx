@@ -208,7 +208,7 @@ export function SurvivalSelect({ onPlay, onBack }: { onPlay: (story: SurvivalSto
           >
             <span className="block font-display text-lg tracking-wider text-foreground">
               {s.title}
-              {!PLAYABLE.includes(s.id) && <span className="ml-2 text-xs text-muted-foreground">· Em breve</span>}
+              {!PLAYABLE.includes(s.id) && <span className="ml-2 text-xs font-semibold text-destructive">· Indisponível</span>}
             </span>
             <span className="block text-xs text-muted-foreground">{s.summary}</span>
           </button>
@@ -230,7 +230,7 @@ export function SurvivalSelect({ onPlay, onBack }: { onPlay: (story: SurvivalSto
             </button>
           ) : (
             <p role="status" className="text-center text-sm text-muted-foreground">
-              Em breve.
+              Indisponível no momento.
             </p>
           )}
         </section>
