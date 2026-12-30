@@ -20,7 +20,7 @@ with ranked_names as (
 )
 update public.player_profiles as profile
 set username =
-  left(coalesce(nullif(btrim(profile.username), ''), 'Aventureiro'), 12)
+  left(coalesce(nullif(btrim(profile.username), ''), 'Aventureiro'), 11)
   || '_'
   || left(replace(profile.user_id::text, '-', ''), 6)
 from ranked_names
