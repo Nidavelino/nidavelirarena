@@ -2,6 +2,7 @@ import type * as THREE from "three";
 import type { ArenaCover } from "../../sim/arenaCovers";
 import { ARENA_COVERS } from "../../sim/arenaCovers";
 import { buildOperacaoGeadaVermelha, updateOperacaoGeadaVermelha } from "./operacaoGeadaVermelha";
+import { buildColiseu, updateColiseu } from "./coliseu";
 import { buildEmptyArenaTemplate, emptyArenaPalette } from "./templates";
 
 export interface ArenaTheme {
@@ -15,6 +16,13 @@ export interface ArenaTheme {
 
 /** Register story-specific arenas here; future maps can be added without growing arena.ts. */
 export const ARENA_THEMES: Record<string, ArenaTheme> = {
+  coliseu: {
+    background: 0x8c765c,
+    fog: { color: 0xb8a68a, near: 55, far: 180 },
+    lighting: { ambient: 0.88, directional: 1.28, directionalColor: 0xffe2b8 },
+    build: buildColiseu,
+    update: updateColiseu,
+  },
   "operacao-geada-vermelha": {
     background: 0x65717f,
     fog: { color: 0x9aa6b4, near: 18, far: 125 },
