@@ -217,15 +217,16 @@ export function capturePortrait(id: string, size = 160): string | null {
 
   const look = getLook(id);
   const rig = new Rig(look);
-  rig.root.rotation.y = 0.28;
+  // Portraits are straight-on, so the face reads clearly in the character grid.
+  rig.root.rotation.y = 0;
   scene.add(rig.root);
 
   const scale = look.scale ?? 1;
   const headY = 2.45 * scale;
 
   const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 30);
-  camera.position.set(0.35 * scale, headY + 0.1 * scale, 2.55 * scale);
-  camera.lookAt(0, headY - 0.08 * scale, 0);
+  camera.position.set(0, headY + 0.04 * scale, 2.55 * scale);
+  camera.lookAt(0, headY + 0.02 * scale, 0);
 
   renderer.render(scene, camera);
   const url = renderer.domElement.toDataURL("image/png");
