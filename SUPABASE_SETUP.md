@@ -5,7 +5,7 @@
 3. Em **Authentication → Providers → Email**, mantenha Email habilitado. Para testes, pode desabilitar a confirmação de e-mail; para produção, mantenha-a ativa e configure SMTP.
 4. Crie as variáveis de ambiente no projeto:
    - `VITE_SUPABASE_URL`: Project URL.
-   - `VITE_SUPABASE_ANON_KEY`: chave publicável `sb_publishable_...`.
+   - `VITE_SUPABASE_PUBLISHABLE_KEY`: chave publicável `sb_publishable_...`.
 5. No desenvolvimento local, copie `.env.example` para `.env` e preencha os valores. Na hospedagem, configure as mesmas variáveis no painel de ambiente e faça novo deploy.
 
 A chave publicável é a única chave usada no navegador. A senha do banco e qualquer chave `sb_secret_`/service-role/JWT signing jamais devem ser colocadas em variáveis `VITE_*` nem no GitHub.
