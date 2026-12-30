@@ -9,6 +9,7 @@ import { getLook } from "./looks";
 import { Fx } from "./fx";
 import { ToonPass } from "./ToonPass";
 import { renderBudget, useSettings } from "../settings";
+import { getSkinPalette } from "../tavernCatalog";
 
 const SHOWCASE: Record<string, number> = {
   claire: 4,
@@ -33,12 +34,14 @@ function PreviewStage({
   paused,
   idle,
   abilityIndex,
+  skinId,
 }: {
   id: string;
   cue: number;
   paused: boolean;
   idle: boolean;
   abilityIndex?: number | undefined;
+  skinId?: string | undefined;
 }) {
   const { scene, gl } = useThree();
   const view = useRef<{ rig: Rig; world: World; fx: Fx; age: number; summons: Map<number, Rig> } | null>(null);
@@ -60,7 +63,7 @@ function PreviewStage({
     enemy.isBot = false;
     enemy.hp = enemy.maxHp = 100000;
 
-    const rig = new Rig(getLook(id));
+    const rig = new Rig(getLook(id), getSkinPalette(skinId));
     const fx = new Fx(null);
     scene.add(rig.root, fx.group);
 
@@ -89,7 +92,7 @@ function PreviewStage({
       fx.dispose();
       view.current = null;
     };
-  }, [id, cue, idle, abilityIndex, scene, gl]);
+  }, [id, cue, idle, abilityIndex, skinId, scene, gl]);
 
   useFrame(({ camera, size }, delta) => {
     const v = view.current;
@@ -136,6 +139,7 @@ export function CharacterPreview({
   idle = false,
   abilityIndex,
   caption,
+  skinId,
 }: {
   id: string;
   cue: number;
@@ -143,6 +147,7 @@ export function CharacterPreview({
   idle?: boolean;
   abilityIndex?: number | undefined;
   caption?: string | undefined;
+  skinId?: string | undefined;
 }) {
   const settings = useSettings();
   const budget = renderBudget(settings);
@@ -165,7 +170,7 @@ export function CharacterPreview({
           <ringGeometry args={[2.1, 2.15, 48]} />
           <meshBasicMaterial color="#6f6035" />
         </mesh>
-        <PreviewStage id={id} cue={cue} paused={paused} idle={idle} abilityIndex={abilityIndex} />
+        <PreviewStage id={id} cue={cue} paused={paused} idle={idle} abilityIndex={abilityIndex} skinId={skinId} />
         <ToonPass outline={settings.outlines} scale={budget.scale} />
       </Canvas>
       {!idle && (
@@ -197,8 +202,8 @@ function getPortraitRenderer(size: number): THREE.WebGLRenderer | null {
   return sharedRenderer;
 }
 
-export function capturePortrait(id: string, size = 160): string | null {
-  const key = `${id}:${size}`;
+export function capturePortrait(id: string, size = 160, skinId?: string): string | null {
+  const key = `${id}:${skinId ?? "default"}:${size}`;
   const hit = portraitCache.get(key);
   if (hit) return hit;
 
@@ -216,7 +221,7 @@ export function capturePortrait(id: string, size = 160): string | null {
   scene.add(hemi, keyLight, rimLight);
 
   const look = getLook(id);
-  const rig = new Rig(look);
+  const rig = new Rig(look, getSkinPalette(skinId));
   // Portraits are straight-on, so the face reads clearly in the character grid.
   rig.root.rotation.y = 0;
   scene.add(rig.root);
@@ -238,22 +243,23 @@ export function capturePortrait(id: string, size = 160): string | null {
   return url;
 }
 
-export function usePortrait(id: string, size = 160): string | null {
-  const [url, setUrl] = useState<string | null>(() => portraitCache.get(`${id}:${size}`) ?? null);
+export function usePortrait(id: string, size = 160, skinId?: string): string | null {
+  const key = `${id}:${skinId ?? "default"}:${size}`;
+  const [url, setUrl] = useState<string | null>(() => portraitCache.get(key) ?? null);
 
   useEffect(() => {
-    const key = `${id}:${size}`;
+    const key = `${id}:${skinId ?? "default"}:${size}`;
     const existing = portraitCache.get(key);
     if (existing) {
       setUrl(existing);
       return;
     }
     const raf = window.requestAnimationFrame(() => {
-      const next = capturePortrait(id, size);
+      const next = capturePortrait(id, size, skinId);
       if (next) setUrl(next);
     });
     return () => window.cancelAnimationFrame(raf);
-  }, [id, size]);
+  }, [id, size, skinId]);
 
   return url;
 }
