@@ -42,7 +42,7 @@ function Duo({ player, enemy, playerSkin, enemySkin }: { player: string; enemy: 
       geo.dispose();
       view.current = null;
     };
-  }, [player, enemy, scene]);
+  }, [player, enemy, playerSkin, enemySkin, scene]);
   useFrame(({ camera, size, clock }, delta) => {
     const v = view.current;
     if (!v) return;
