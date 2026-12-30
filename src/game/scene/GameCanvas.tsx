@@ -6,7 +6,7 @@ import * as THREE from "three";
 import type { GameSession } from "../session";
 import { buildArena, type Arena } from "./arena";
 import { Fx } from "./fx";
-import { getLook } from "./looks";
+import { getSkinLook } from "./looks";
 import { Rig } from "./rig";
 import { getSkinPalette } from "../tavernCatalog";
 
@@ -133,7 +133,7 @@ function Stage({
           scene.remove(rig.root);
           rig.dispose();
         }
-        rig = new Rig(getLook(lookId), getSkinPalette(skinId));
+        rig = new Rig(getSkinLook(lookId, skinId), getSkinPalette(skinId));
         v.rigs.set(f.id, rig);
         v.rigLooks.set(f.id, rigKey);
         scene.add(rig.root);
