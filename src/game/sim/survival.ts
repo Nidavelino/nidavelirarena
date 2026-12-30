@@ -809,26 +809,6 @@ function owlHeavyDive(dmg: number): AbilityDef {
   };
 }
 
-function suindaraFlightStrike(dmg: number): AbilityDef {
-  return {
-    id: "suindara-flight-strike", name: "Mergulho do Predador",
-    description: "Despenca do alto em um ataque difícil de interceptar.",
-    icon: "dash", cooldown: 6.2, ai: { type: "dash", range: 15, minRange: 4 },
-    cast(world, f) {
-      face(world, f, 20); f.statuses = f.statuses.filter(st => st.kind !== "suindara-flight");
-      setAnim(f, "jump", 0.72); f.busy = 0.72; f.y = 4;
-      after(world, f, 0.52, () => {
-        startDash(f, { speed: 29, time: 0.25, damage: dmg, kb: 5, radius: 1.45 });
-        after(world, f, 0.3, () => {
-          f.y = 0;
-          addStatus(f, { kind: "suindara-exposed", label: "Exposta", color: "#fca5a5", t: 0.9, resist: 1.4 });
-          after(world, f, 0.95, () => addStatus(f, { kind: "suindara-flight", label: "Voo", color: "#e5e7eb", t: 999, hover: 3.8 }));
-        });
-      });
-    },
-  };
-}
-
 function sonicScreech(dmg: number): AbilityDef {
   return {
     id: "harpy-screech", name: "Grito Repulsor",
