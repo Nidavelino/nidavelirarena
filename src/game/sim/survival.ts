@@ -15,6 +15,7 @@ import {
   spawnProjectile,
   startDash,
   slow,
+  stun,
 } from "./world";
 
 // --- Desbloqueio único por história (salvo no navegador) ---
@@ -722,6 +723,139 @@ function owlBleedRush(dmg: number): AbilityDef {
   };
 }
 
+
+function cultistMendStrike(dmg: number): AbilityDef {
+  return {
+    id: "cultist-mend-strike", name: "Rito de Sangue",
+    description: "Prepara um golpe lento; ao acertar, recupera parte da própria vida.",
+    icon: "heart", cooldown: 8, ai: { type: "melee", range: 3.2 },
+    cast(world, f) {
+      face(world, f, 12); setAnim(f, "heavy", 1.05); f.busy = 1.05;
+      emit(world, { type: "burst", x: f.x, y: 0.7, z: f.z, radius: 1.5, color: 0x8f0d16, kind: "ring" });
+      after(world, f, 0.82, () => {
+        const hit = melee(world, f, { range: 3.1, arc: 1.15, damage: dmg, kb: 3, heavy: true, color: 0x8f0d16 });
+        if (hit > 0) heal(world, f, Math.max(5, hit * 0.55));
+      });
+    },
+  };
+}
+
+function owlHeavyDive(dmg: number): AbilityDef {
+  return {
+    id: "owl-heavy-dive", name: "Mergulho Rasgante",
+    description: "Desce lentamente e rasga o alvo; fica vulnerável ao aterrissar.",
+    icon: "burst", cooldown: 7, ai: { type: "melee", range: 9 },
+    cast(world, f) {
+      const target = world.fighters.find(o => o.team !== f.team && !o.dead);
+      if (!target) return;
+      face(world, f, 18); setAnim(f, "jump", 0.95); f.busy = 0.95;
+      f.statuses = f.statuses.filter(st => st.kind !== "owl-flight");
+      f.y = 4.5;
+      emit(world, { type: "burst", x: target.x, y: 0.2, z: target.z, radius: 2.5, color: 0x8f0d16, kind: "ring" });
+      after(world, f, 0.72, () => {
+        f.x = target.x - Math.sin(f.yaw) * 1.3; f.z = target.z - Math.cos(f.yaw) * 1.3; f.y = 0;
+        melee(world, f, { range: 3.2, arc: 1.35, damage: dmg, kb: 5, heavy: true, color: 0x8f0d16,
+          onHit: (t) => bleed(t, 3.2, 3.5, f.id) });
+        addStatus(f, { kind: "owl-exposed", label: "Exposta", color: "#fca5a5", t: 1.15, resist: 1.55 });
+        after(world, f, 1.2, () => addStatus(f, { kind: "owl-flight", label: "Voo", color: "#e5e7eb", t: 999, hover: 5.2 }));
+      });
+    },
+  };
+}
+
+function suindaraFlightStrike(dmg: number): AbilityDef {
+  return {
+    id: "suindara-flight-strike", name: "Mergulho do Predador",
+    description: "Despenca do alto em um ataque difícil de interceptar.",
+    icon: "dash", cooldown: 6.2, ai: { type: "dash", range: 15, minRange: 4 },
+    cast(world, f) {
+      face(world, f, 20); f.statuses = f.statuses.filter(st => st.kind !== "suindara-flight");
+      setAnim(f, "jump", 0.72); f.busy = 0.72; f.y = 4;
+      after(world, f, 0.52, () => {
+        startDash(f, { speed: 29, time: 0.25, damage: dmg, kb: 5, radius: 1.45 });
+        after(world, f, 0.3, () => addStatus(f, { kind: "suindara-flight", label: "Voo", color: "#e5e7eb", t: 999, hover: 3.8 }));
+      });
+    },
+  };
+}
+
+function sonicScreech(dmg: number): AbilityDef {
+  return {
+    id: "harpy-screech", name: "Grito Repulsor",
+    description: "Um grito em área que causa dano e arremessa inimigos para trás.",
+    icon: "waves", cooldown: 7.5, ai: { type: "melee", range: 8 },
+    cast(world, f) {
+      setAnim(f, "heavy", 0.85); f.busy = 0.82;
+      emit(world, { type: "burst", x: f.x, y: 1.1, z: f.z, radius: 8, color: 0xd4a64a, kind: "blast" });
+      after(world, f, 0.5, () => explode(world, f, f.team, f.x, f.z, { radius: 8, damage: dmg, kb: 13, kbUp: 2, color: 0xd4a64a }));
+    },
+  };
+}
+
+function haruspexSpin(dmg: number): AbilityDef {
+  return {
+    id: "haruspex-spin", name: "Roda de Correntes",
+    description: "Gira três vezes, atingindo inimigos próximos em cada volta.",
+    icon: "burst", cooldown: 8, ai: { type: "melee", range: 4.8 },
+    cast(world, f) {
+      setAnim(f, "spin", 1.05); f.busy = 1.05;
+      for (let i = 0; i < 3; i++) after(world, f, 0.18 + i * 0.29, () => {
+        f.yaw += Math.PI * 0.72;
+        melee(world, f, { range: 4.5, arc: Math.PI, damage: dmg * 0.58, kb: 2.5, color: 0xdc2626 });
+      });
+    },
+  };
+}
+
+function haruspexBleed(dmg: number): AbilityDef {
+  return {
+    id: "haruspex-rend", name: "Correntes Dilacerantes",
+    description: "Um golpe pesado que abre feridas e causa sangramento.",
+    icon: "slash", cooldown: 6.5, ai: { type: "melee", range: 3.8 },
+    cast(world, f) {
+      face(world, f, 14); setAnim(f, "heavy", 0.8); f.busy = 0.76;
+      after(world, f, 0.48, () => melee(world, f, { range: 3.8, arc: 1.35, damage: dmg, kb: 4, heavy: true,
+        onHit: t => bleed(t, 3.5, 4, f.id) }));
+    },
+  };
+}
+
+function haruspexBite(dmg: number): AbilityDef {
+  return {
+    id: "haruspex-bite", name: "Mordida Devoradora",
+    description: "Morde o alvo e recupera vida conforme o dano causado.",
+    icon: "heart", cooldown: 7, ai: { type: "melee", range: 3.2 },
+    cast(world, f) {
+      face(world, f, 12); setAnim(f, "bite", 0.72); f.busy = 0.72;
+      after(world, f, 0.42, () => melee(world, f, { range: 3.2, arc: 1.1, damage: dmg, kb: 2, lifesteal: 0.8, heavy: true }));
+    },
+  };
+}
+
+function bossBite(dmg: number): AbilityDef {
+  return { ...haruspexBite(dmg), id: "mortalha-bite", name: "Mordida da Mortalha",
+    description: "Uma mordida brutal que rouba vida. Na segunda fase, também causa sangramento.",
+    cast(world, f) {
+      face(world, f, 12); setAnim(f, "bite", 0.86); f.busy = 0.86;
+      after(world, f, 0.5, () => melee(world, f, { range: 4.2, arc: 1.2, damage: dmg, kb: 4, lifesteal: 1.05, heavy: true,
+        onHit: t => { if (f.vars["mortalhaPhase"] === 2) bleed(t, 4, 4, f.id); } }));
+    },
+  };
+}
+
+function bossClaws(dmg: number): AbilityDef {
+  return { id: "mortalha-claws", name: "Garras da Mortalha", description: "Dois golpes de garras que causam sangramento.", icon: "slash",
+    cooldown: 5.2, ai: { type: "melee", range: 4.2 },
+    cast(world, f) {
+      face(world, f, 14); setAnim(f, "claw", 0.78); f.busy = 0.78;
+      for (let i = 0; i < 2; i++) after(world, f, 0.25 + i * 0.28, () => melee(world, f, {
+        range: 4, arc: 1.35, damage: dmg * (f.vars["mortalhaPhase"] === 2 ? 0.8 : 0.62), kb: 3, color: 0x8f0d16,
+        onHit: t => bleed(t, f.vars["mortalhaPhase"] === 2 ? 5 : 3, 4, f.id),
+      }));
+    },
+  };
+}
+
 function enemySlug(name: string): string {
   return name
     .normalize("NFD")
@@ -740,6 +874,7 @@ const CUSTOM_IDS = new Set([
   "cabeca-de-chumbo",
   // Leste: Campanário das Corujas
   "cultista-de-mascara-de-coruja",
+  "cultista",
   "cultista-suindara",
   "suindara",
   "harpia",
@@ -776,22 +911,22 @@ export function enemyDef(enemy: SurvivalEnemy, power: number, storyId: string, r
 
   // Ataques exclusivos das criaturas do Campanário das Corujas
   if (storyId === "campanario-das-corujas") {
-    if (slug === "cultista-de-mascara-de-coruja" || slug === "cultista-suindara") {
-      skills = [cultKnifeDash(d(6))];
+    if (slug === "cultista-de-mascara-de-coruja" || slug === "cultista-suindara" || slug === "cultista") {
+      skills = [cultKnifeDash(d(6)), cultistMendStrike(d(8))];
     } else if (slug === "coruja-carniceira") {
-      skills = [owlBleedRush(d(6))];
+      skills = [owlBleedRush(d(6)), owlHeavyDive(d(9))];
     } else if (slug === "carrasco-de-plumas" || slug === "suindara") {
-      skills = [slam(d(8), 4.0, 0x94a3b8), lunge(d(7))];
+      skills = [cultKnifeDash(d(8)), suindaraFlightStrike(d(10))];
     } else if (slug === "pregador-do-sino" || slug === "harpia") {
-      skills = [sonicWave(d(7), 0xd4a64a)];
+      skills = [sonicWave(d(7), 0xd4a64a), sonicScreech(d(9))];
     } else if (slug === "o-vigia-do-campanario" || slug === "horuspex") {
-      skills = [haruspexHook(d(8)), haruspexSummonOwl(), slam(d(10), 4.8, 0xdc2626), lunge(d(8))];
+      skills = [haruspexHook(d(8)), haruspexSpin(d(7)), haruspexBleed(d(9)), haruspexBite(d(10)), haruspexSummonOwl()];
     } else if (enemy.role === "chefe") {
       skills = [
-        owlDive(d(22), 6.5), // 1. Queda Devoradora
-        slam(d(16), 5.6, 0xdc2626), // 2. Impacto em área (perto)
-        sonicWave(d(13), 0xfef08a), // 3. Onda Sônica (rápida)
-        lunge(d(14)), // 4. Investida rápida
+        bossBite(d(18)), // 1. Mordida que cura
+        bossClaws(d(17)), // 2. Garras sangrentas
+        sonicWave(d(13), 0xfef08a), // 3. Projétil sônico
+        owlDive(d(20), 6.5), // 4. Investida aérea
         owlUltimate(60, 10.5), // 5. ULTIMATE (60 de dano fixo na descida)
       ];
     }
@@ -818,12 +953,12 @@ export function enemyDef(enemy: SurvivalEnemy, power: number, storyId: string, r
     "cabeca-de-chumbo": { name: "Pancada de Metralhadora", damage: d(11), range: 3.0, cooldown: 1.35, hitDelay: 0.28, anim: "heavy" },
     "baba-yaga": { name: "Golpe de Facão", damage: d(14), range: 3.1, cooldown: 0.78, hitDelay: 0.16, anim: "slash" },
   };
-  const keepRange = slug === "caveirinha-atiradora" ? 13 : slug === "stalker" ? 16 : slug === "harpia" ? 15 : st.keep;
-  const owlCultistBasic = slug === "cultista-suindara" || slug === "cultista-de-mascara-de-coruja";
+  const keepRange = slug === "caveirinha-atiradora" ? 13 : slug === "stalker" ? 16 : slug === "harpia" ? 18 : st.keep;
+  const owlCultistBasic = slug === "cultista-suindara" || slug === "cultista-de-mascara-de-coruja" || slug === "cultista";
   const isBabaBoss = isGeada && enemy.role === "chefe";
   return {
     id,
-    name: isGeada && slug === "zumbi-da-tela-vermelha" ? "Old Boy" : enemy.name,
+    name: isGeada && slug === "zumbi-da-tela-vermelha" ? "Old Boy" : (slug === "cultista-suindara" || slug === "cultista-de-mascara-de-coruja" ? "Cultista" : enemy.name),
     title: style.label,
     color: isGeada ? 0xff003c : color,
     maxHp: Math.round((isBabaBoss ? 420 : style.hp) * power),
@@ -852,6 +987,9 @@ export function enemyDef(enemy: SurvivalEnemy, power: number, storyId: string, r
     },
     abilities: [skills[0] ?? none, skills[1] ?? none, skills[2] ?? none, skills[3] ?? none, skills[4] ?? none],
     ...(keepRange !== undefined ? { keepRange } : {}),
+    ...(storyId === "campanario-das-corujas" && slug === "coruja-carniceira" ? { maxHp: Math.round(style.hp * power * 0.62), onSpawn: (_w, f) => addStatus(f, { kind: "owl-flight", label: "Voo", color: "#e5e7eb", t: 999, hover: 5.2 }) } : {}),
+    ...(storyId === "campanario-das-corujas" && slug === "suindara" ? { onSpawn: (_w, f) => addStatus(f, { kind: "suindara-flight", label: "Voo", color: "#e5e7eb", t: 999, hover: 3.8 }) } : {}),
+    ...(isOwlBoss ? { onSpawn: (_w, f) => { f.vars["mortalhaPhase"] = 1; f.vars["bloodLevel"] = 1; } } : {}),
   };
 }
 
