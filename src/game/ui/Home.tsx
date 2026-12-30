@@ -121,7 +121,7 @@ function AccountPanel() {
     return (
       <div className="setting-row p-4 text-sm text-muted-foreground">
         <p className="font-display text-base text-primary">Contas ainda não configuradas</p>
-        <p className="mt-2">Configure VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY no ambiente do jogo e execute SUPABASE_PROFILE_SETUP.sql no Supabase.</p>
+        <p className="mt-2">Configure VITE_SUPABASE_URL e VITE_SUPABASE_PUBLISHABLE_KEY no ambiente do jogo e execute SUPABASE_PROFILE_SETUP.sql no Supabase.</p>
       </div>
     );
   }
