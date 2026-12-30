@@ -73,8 +73,8 @@ on conflict (item_id) do update set
   active = true;
 
 -- Transfere o progresso local uma única vez por identificador de migração.
--- O saldo local já considera o ouro gasto: somamos apenas a diferença em relação
--- às 500 moedas iniciais que a conta também recebe ao ser criada.
+-- Em conta nova, preserva o saldo final do visitante; em conta existente,
+-- transfere apenas moedas obtidas em partidas, sem descontar o saldo anterior.
 create or replace function public.merge_guest_tavern_state(
   p_migration_id text,
   p_is_new_account boolean,
@@ -224,5 +224,5 @@ $$;
 
 revoke all on function public.merge_guest_tavern_state(text, boolean, integer, integer, integer, text[], jsonb, text, text) from public;
 revoke all on function public.equip_tavern_arena(text) from public;
-grant execute on function public.merge_guest_tavern_state(text, integer, integer, integer, text[], jsonb, text, text) to authenticated;
+grant execute on function public.merge_guest_tavern_state(text, boolean, integer, integer, integer, text[], jsonb, text, text) to authenticated;
 grant execute on function public.equip_tavern_arena(text) to authenticated;
