@@ -69,12 +69,13 @@ function Duo({ player, enemy, playerSkin, enemySkin }: { player: string; enemy: 
   return null;
 }
 
-function Card({ id, side }: { id: string; side: "left" | "right" }) {
+function Card({ id, side, skinId }: { id: string; side: "left" | "right"; skinId?: string | undefined }) {
   const def = getCharacter(id);
   const entry = entryOf(id);
+  const displayName = skinId === "skin:john:lucy" ? "Lucy" : def.name;
   return (
     <div className={`versus-card versus-${side}`}>
-      <p className="title-ink font-display text-4xl leading-none text-primary sm:text-6xl">{def.name}</p>
+      <p className="title-ink font-display text-4xl leading-none text-primary sm:text-6xl">{displayName}</p>
       <p className="font-display text-xs uppercase tracking-[0.3em] text-foreground/80 sm:text-sm">{def.title}</p>
       {entry && <p className="mt-1 max-w-[24ch] text-sm italic text-muted-foreground">“{entry.quote}”</p>}
     </div>
@@ -106,8 +107,8 @@ export function VersusScreen({ config, onDone }: { config: MatchConfig; onDone: 
         <ToonPass outline={settings.outlines} scale={budget.scale} />
       </Canvas>
       <div className="pointer-events-none absolute inset-0">
-        <Card id={config.player} side="left" />
-        <Card id={config.enemy} side="right" />
+        <Card id={config.player} side="left" skinId={config.playerSkin} />
+        <Card id={config.enemy} side="right" skinId={config.enemySkin} />
         {config.arcade && <p className="absolute inset-x-0 top-4 text-center font-display text-xs uppercase tracking-[0.3em] text-muted-foreground sm:text-sm">{config.arcade.label}</p>}
         <p className="versus-vs font-display" aria-hidden>VS</p>
       </div>
