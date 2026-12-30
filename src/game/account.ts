@@ -25,6 +25,7 @@ interface LocalPlayerProfile {
   avatarId: string;
   selectedArena: string;
   migrationId?: string;
+  migrationNewAccount?: boolean;
 }
 export interface AccountSnapshot {
   configured: boolean;
@@ -77,6 +78,7 @@ function readLocalProfile(): LocalPlayerProfile {
       avatarId: typeof value.avatarId === "string" ? value.avatarId : "claire",
       selectedArena: typeof value.selectedArena === "string" ? value.selectedArena : "aurin",
       ...(typeof value.migrationId === "string" ? { migrationId: value.migrationId } : {}),
+      ...(typeof value.migrationNewAccount === "boolean" ? { migrationNewAccount: value.migrationNewAccount } : {}),
     };
   } catch {
     return defaultLocalProfile();
@@ -277,11 +279,12 @@ function sessionFromAuth(data: AuthSession): AuthSession {
     expires_at: data.expires_at ?? Math.floor(Date.now() / 1000) + (data.expires_in ?? 3600),
   };
 }
-async function migrateGuestProfile(userId: string, accessToken: string): Promise<boolean> {
+async function migrateGuestProfile(userId: string, accessToken: string, isNewAccount = false): Promise<boolean> {
   if (!guestDirty) return true;
   const migrationId = guestProfile.migrationId ?? (`guest-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`);
-  if (!guestProfile.migrationId) {
-    guestProfile = { ...guestProfile, migrationId };
+  const migrationNewAccount = guestProfile.migrationNewAccount ?? isNewAccount;
+  if (!guestProfile.migrationId || guestProfile.migrationNewAccount === undefined) {
+    guestProfile = { ...guestProfile, migrationId, migrationNewAccount };
     try {
       window.localStorage.setItem(LOCAL_PROFILE_KEY, JSON.stringify(guestProfile));
     } catch {
@@ -293,6 +296,7 @@ async function migrateGuestProfile(userId: string, accessToken: string): Promise
     method: "POST",
     body: JSON.stringify({
       p_migration_id: migrationId,
+      p_is_new_account: migrationNewAccount,
       p_guest_gold: guestProfile.gold,
       p_guest_wins: guestProfile.wins,
       p_guest_losses: guestProfile.losses,
@@ -327,11 +331,11 @@ async function playerAuthRequest(action: "signup" | "signin", payload: Record<st
   if (!next?.access_token || !next.refresh_token || !next.user) throw new Error("O serviço de contas retornou uma sessão inválida.");
   return sessionFromAuth(next);
 }
-async function finishAuthentication(next: AuthSession, successMessage: string): Promise<void> {
+async function finishAuthentication(next: AuthSession, successMessage: string, isNewAccount: boolean): Promise<void> {
   saveSession(next);
   let migrationMessage = "";
   try {
-    await migrateGuestProfile(next.user.id, next.access_token);
+    await migrateGuestProfile(next.user.id, next.access_token, isNewAccount);
   } catch (error) {
     migrationMessage = error instanceof Error
       ? ` Seus dados locais continuam salvos neste aparelho; a migração será tentada novamente depois. (${error.message})`
@@ -345,7 +349,7 @@ export async function createAccount(username: string, password: string, avatarId
   publish({ loading: true, message: "" });
   try {
     const next = await playerAuthRequest("signup", { username: username.trim(), password, avatarId });
-    await finishAuthentication(next, "Conta criada! Você recebeu 500 moedas iniciais.");
+    await finishAuthentication(next, "Conta criada! Você recebeu 500 moedas iniciais.", true);
   } catch (error) {
     publish({ loading: false, message: error instanceof Error ? error.message : "Não foi possível criar sua conta." });
     throw error;
@@ -355,7 +359,7 @@ export async function signIn(identifier: string, password: string): Promise<void
   publish({ loading: true, message: "" });
   try {
     const next = await playerAuthRequest("signin", { identifier: identifier.trim(), password });
-    await finishAuthentication(next, "Sessão iniciada.");
+    await finishAuthentication(next, "Sessão iniciada.", false);
   } catch (error) {
     publish({ loading: false, message: error instanceof Error ? error.message : "Não foi possível entrar." });
     throw error;
@@ -372,7 +376,7 @@ export async function restoreAccount(): Promise<void> {
         if (guestDirty) {
           try {
             const active = await freshSession();
-            await migrateGuestProfile(active.user.id, active.access_token);
+            await migrateGuestProfile(active.user.id, active.access_token, guestProfile.migrationNewAccount ?? false);
             await loadProfile();
           } catch {
             // The guest copy remains on this device when the transfer is unavailable.
