@@ -198,6 +198,7 @@ function Match() {
 
   // Debug shortcut: /?debug=valefor or /?debug=valefor,claire opens the empty arena directly.
   useEffect(() => {
+    if (!import.meta.env.DEV) return;
     const [player, enemy] = (new URLSearchParams(window.location.search).get("debug") ?? "").split(",");
     const exists = (id: string) => Object.hasOwn(CHARACTERS, id) || Object.hasOwn(BOSSES, id);
     if (!player || !exists(player)) return;
