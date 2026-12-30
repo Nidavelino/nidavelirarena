@@ -212,13 +212,14 @@ function Match() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const survivalMatch = (player: string, storyId: string): MatchConfig => ({
+  const survivalMatch = (player: string, storyId: string, playerSkin?: string): MatchConfig => ({
     player,
     enemy: player === "claire" ? "guts" : "claire",
     difficulty: "normal",
     tuning: SURVIVAL_TUNING,
     survival: storyId,
     arena: storyId,
+    ...(playerSkin ? { playerSkin } : {}),
     winsNeeded: 1,
     roundTime: 999,
   });
@@ -259,10 +260,10 @@ function Match() {
       else if (enemy === "misty") track = "bossMisty";
       else if (enemy === "glando") track = "bossGlando";
       else if (enemy === "lucifer") track = "bossLucifer";
-      else track = "battle";
+      else track = account.equippedMusic === "battleAlt" ? "battleAlt" : "battle";
     }
     music.current?.play(track);
-  }, [session, config.enemy, config.survival]);
+  }, [session, config.enemy, config.survival, account.equippedMusic]);
 
   // Before every fight the two fighters pose on the versus screen.
   const versus = (cfg: MatchConfig) => {
@@ -289,7 +290,7 @@ function Match() {
     } else {
       const next = { ...run, stage: run.stage + 1 };
       setRun(next);
-      versus(floorMatch(next));
+      versus({ ...floorMatch(next), ...(config.playerSkin ? { playerSkin: config.playerSkin } : {}) });
     }
   };
 
@@ -337,7 +338,7 @@ function Match() {
         <Menu
           mode="survival"
           initial={config}
-          onStart={(cfg) => start(survivalMatch(cfg.player, story))}
+          onStart={(cfg) => start(survivalMatch(cfg.player, story, cfg.playerSkin))}
           onBack={() => setScreen("survival-select")}
         />
       );
@@ -375,7 +376,7 @@ function Match() {
               ? crypto.randomUUID()
               : "tower-" + Date.now() + "-" + Math.random().toString(36).slice(2);
             setRun(climb);
-            versus(floorMatch(climb));
+            versus({ ...floorMatch(climb), ...(config.playerSkin ? { playerSkin: config.playerSkin } : {}) });
           }}
           onBack={() => setScreen("arcade-select")}
         />
