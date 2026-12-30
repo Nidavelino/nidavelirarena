@@ -9,6 +9,9 @@ import { createWorld, step } from "./sim/world";
 export interface MatchConfig {
   player: string;
   enemy: string;
+  /** Cosmetic skin item ids selected by each fighter. */
+  playerSkin?: string;
+  enemySkin?: string;
   difficulty: Difficulty;
   /** Bot skill for this fight; overrides `difficulty` (arcade floors). */
   tuning?: Tuning;
@@ -83,6 +86,8 @@ export class GameSession {
     if (!p || !e) throw new Error("World has no fighters");
     this.player = p;
     this.enemy = e;
+    if (config.playerSkin) p.vars["skinId"] = config.playerSkin;
+    if (config.enemySkin) e.vars["skinId"] = config.enemySkin;
     this.input.onToggleLock = () => {
       this.lockOn = !this.lockOn;
     };
