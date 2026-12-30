@@ -75,6 +75,10 @@ const CORE_ITEMS: TavernItem[] = [
   { id: "arena:lucifer", category: "arenas", name: "Trono de Lúcifer", description: "Um cenário infernal que se transforma em cosmos.", price: 900, targetId: "lucifer" },
 
   { id: "music:battle-alt", category: "music", name: "Ritmo de Combate Alternativo", description: "Libera a trilha alternativa para as lutas comuns.", price: 350, targetId: "battleAlt" },
+  { id: "music:boss-brunj", category: "music", name: "Tema de Brunj — JoJo", description: "Trilha de JoJo associada ao confronto contra Brunj. Pode ser usada nas lutas comuns após adquirir.", price: 10, targetId: "bossBrunj" },
+  { id: "music:boss-misty", category: "music", name: "Tema de Misty", description: "Trilha do confronto contra Misty. Pode ser usada nas lutas comuns após adquirir.", price: 10, targetId: "bossMisty" },
+  { id: "music:boss-glando", category: "music", name: "Tema de Glando", description: "Trilha do confronto contra Glando. Pode ser usada nas lutas comuns após adquirir.", price: 10, targetId: "bossGlando" },
+  { id: "music:boss-lucifer", category: "music", name: "Tema de Lúcifer", description: "Trilha do confronto contra Lúcifer. Pode ser usada nas lutas comuns após adquirir.", price: 10, targetId: "bossLucifer" },
 ];
 
 /** Add new entries inside CORE_ITEMS: the Tavern UI discovers them automatically. */
