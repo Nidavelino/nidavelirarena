@@ -7,6 +7,7 @@ import {
   useAccount,
 } from "../account";
 import { TAVERN_ITEMS, type TavernCategory, type TavernItem } from "../tavernCatalog";
+import { useUnlocks } from "../unlocks";
 
 const CATEGORIES: { id: TavernCategory; label: string }[] = [
   { id: "skins", label: "Skins" },
@@ -21,18 +22,20 @@ function itemOwned(item: TavernItem, inventory: string[]): boolean {
 
 export function Tavern({ onBack }: { onBack: () => void }) {
   const account = useAccount();
+  const localUnlocks = useUnlocks();
   const [category, setCategory] = useState<TavernCategory>("skins");
   const [busyItem, setBusyItem] = useState<string | null>(null);
   const [feedback, setFeedback] = useState("");
 
   const items = TAVERN_ITEMS.filter((item) => item.category === category);
+  const ownsItem = (item: TavernItem) => itemOwned(item, account.inventory) || (item.category === "characters" && localUnlocks.includes(item.targetId));
 
   const runItemAction = async (item: TavernItem) => {
     if (!account.user || busyItem) return;
     setBusyItem(item.id);
     setFeedback("");
     try {
-      if (!itemOwned(item, account.inventory)) {
+      if (!ownsItem(item)) {
         await purchaseTavernItem(item.id);
         setFeedback(item.name + " comprado.");
       } else if (item.category === "skins" && item.characterId) {
@@ -104,7 +107,7 @@ export function Tavern({ onBack }: { onBack: () => void }) {
           ) : (
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {items.map((item) => {
-                const owned = itemOwned(item, account.inventory);
+                const owned = ownsItem(item);
                 const equipped =
                   (item.category === "skins" && item.characterId && account.loadouts[item.characterId] === item.id) ||
                   (item.category === "music" && account.equippedMusic === item.targetId);
