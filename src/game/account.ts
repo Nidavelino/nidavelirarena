@@ -151,6 +151,11 @@ async function freshSession(): Promise<AuthSession> {
   return next;
 }
 
+export async function getAccountAccessToken(): Promise<string> {
+  const active = await freshSession();
+  return active.access_token;
+}
+
 async function loadProfile(): Promise<void> {
   const active = await freshSession();
   const userId = encodeURIComponent(active.user.id);
