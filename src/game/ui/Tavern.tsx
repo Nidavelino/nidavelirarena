@@ -12,6 +12,13 @@ import { useUnlocks } from "../unlocks";
 import { usePortrait } from "../scene/CharacterPreview";
 import { getCharacter } from "../sim/characters";
 
+const SKIN_RARITY_LABELS = {
+  legendary: "Lendária",
+  epic: "Épica",
+  special: "Especial",
+  alternative: "Alternativa",
+} as const;
+
 const CATEGORIES: { id: TavernCategory; label: string }[] = [
   { id: "skins", label: "Skins" },
   { id: "characters", label: "Personagens" },
@@ -154,7 +161,10 @@ export function Tavern({ onBack }: { onBack: () => void }) {
                         />
                       )}
                       <div className="min-w-0">
-                        <h2 className="font-display text-base uppercase tracking-wider text-foreground">{item.name}</h2>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h2 className="font-display text-base uppercase tracking-wider text-foreground">{item.name}</h2>
+                          {item.rarity && <span className="border border-amber-400/40 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-widest text-amber-300">{SKIN_RARITY_LABELS[item.rarity]}</span>}
+                        </div>
                         <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{item.description}</p>
                       </div>
                     </div>
