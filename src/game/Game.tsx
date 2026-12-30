@@ -257,6 +257,10 @@ function Match() {
     }
     let track: MusicTrack = "menu";
     if (session) {
+      if (config.survival === "campanario-das-corujas") {
+        music.current?.play("campanario");
+        return;
+      }
       const enemy = config.enemy.toLowerCase();
       if (enemy === "brunj") track = "bossBrunj";
       else if (enemy === "misty") track = "bossMisty";
