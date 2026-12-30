@@ -17,6 +17,30 @@ const CAM_FOLLOW = 12;
 const FOV_WIDE = 58;
 const FOV_PORTRAIT = 74;
 
+type CameraFadeRecord = {
+  original: THREE.Material | THREE.Material[];
+  faded: THREE.Material | THREE.Material[];
+};
+
+function fadeMaterial(material: THREE.Material): THREE.Material {
+  const faded = material.clone();
+  const adjustable = faded as THREE.Material & { transparent: boolean; opacity: number; depthWrite: boolean };
+  adjustable.transparent = true;
+  adjustable.opacity = 0.22;
+  adjustable.depthWrite = false;
+  faded.needsUpdate = true;
+  return faded;
+}
+
+function releaseCameraFades(records: Map<THREE.Mesh, CameraFadeRecord>): void {
+  for (const [mesh, record] of records) {
+    mesh.material = record.original;
+    const materials = Array.isArray(record.faded) ? record.faded : [record.faded];
+    for (const material of materials) material.dispose();
+  }
+  records.clear();
+}
+
 interface View {
   arena: Arena;
   fx: Fx;
@@ -40,6 +64,8 @@ function Stage({
   const focus = useRef(new THREE.Vector3(session.player.x, 1.8, session.player.z));
   const frames = useRef(0);
   const shakeOff = useRef(new THREE.Vector3());
+  const cameraRay = useRef(new THREE.Raycaster());
+  const fadedMeshes = useRef(new Map<THREE.Mesh, CameraFadeRecord>());
 
   useEffect(() => {
     const arena = buildArena(session.config.arena);
@@ -60,6 +86,7 @@ function Stage({
         scene.remove(rig.root);
         rig.dispose();
       }
+      releaseCameraFades(fadedMeshes.current);
       v.rigLooks.clear();
       view.current = null;
     };
@@ -196,7 +223,43 @@ function Stage({
       focus.current.y + 0.4 + dist * sp,
       focus.current.z - Math.cos(session.camYaw) * dist * cp,
     );
-    cam.lookAt(focus.current.x, focus.current.y + (portrait ? -2.4 : 0.9), focus.current.z);
+    const lookTarget = new THREE.Vector3(
+      focus.current.x,
+      focus.current.y + (portrait ? -2.4 : 0.9),
+      focus.current.z,
+    );
+    cam.lookAt(lookTarget);
+
+    // Keep scenery from hiding the fighter: the nearest opaque arena pieces
+    // crossed by the camera-to-focus ray become translucent, then are restored.
+    const rayDirection = lookTarget.clone().sub(cam.position);
+    const rayDistance = rayDirection.length();
+    cameraRay.current.set(cam.position, rayDirection.normalize());
+    cameraRay.current.far = Math.max(0, rayDistance - 0.45);
+    const blocked = new Set<THREE.Mesh>();
+    for (const hit of cameraRay.current.intersectObjects(v.arena.group.children, true)) {
+      if (hit.point.y < 0.18 || hit.object.userData["cameraNoFade"] === true) continue;
+      const mesh = hit.object as THREE.Mesh;
+      if (!mesh.isMesh || !mesh.material) continue;
+      const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+      if (materials.every((material) => material.transparent || material.opacity < 0.98)) continue;
+      blocked.add(mesh);
+      if (blocked.size >= 4) break;
+    }
+    for (const [mesh, record] of fadedMeshes.current) {
+      if (blocked.has(mesh)) continue;
+      mesh.material = record.original;
+      for (const material of Array.isArray(record.faded) ? record.faded : [record.faded]) material.dispose();
+      fadedMeshes.current.delete(mesh);
+    }
+    for (const mesh of blocked) {
+      if (fadedMeshes.current.has(mesh)) continue;
+      const original = mesh.material;
+      const faded = Array.isArray(original) ? original.map(fadeMaterial) : fadeMaterial(original);
+      fadedMeshes.current.set(mesh, { original, faded });
+      mesh.material = faded;
+    }
+
     // Shake is added after the rig, and replaced each frame, so it never drifts.
     const s = getSettings().shake ? session.shake * session.shake * 0.35 : 0;
     shakeOff.current.set((Math.random() - 0.5) * s, (Math.random() - 0.5) * s, (Math.random() - 0.5) * s);
