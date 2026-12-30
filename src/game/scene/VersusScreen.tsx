@@ -7,7 +7,7 @@ import { renderBudget, useSettings } from "../settings";
 import { getCharacter } from "../sim/characters";
 import type { World } from "../sim/types";
 import { createWorld } from "../sim/world";
-import { getLook } from "./looks";
+import { getSkinLook } from "./looks";
 import { Rig } from "./rig";
 import { ToonPass } from "./ToonPass";
 import { getSkinPalette } from "../tavernCatalog";
@@ -23,7 +23,7 @@ function Duo({ player, enemy, playerSkin, enemySkin }: { player: string; enemy: 
     const world = createWorld({ p1: defs[0], p2: defs[1], seed: 3 });
     const rigs = world.fighters.slice(0, 2).map((f, i) => {
       f.vars["versus"] = 1;
-      const rig = new Rig(getLook(f.def.id), getSkinPalette(i === 0 ? playerSkin : enemySkin));
+      const rig = new Rig(getSkinLook(f.def.id, i === 0 ? playerSkin : enemySkin), getSkinPalette(i === 0 ? playerSkin : enemySkin));
       scene.add(rig.root);
       return rig;
     });
