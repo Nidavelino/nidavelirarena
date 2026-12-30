@@ -375,7 +375,7 @@ export interface ArcadeHud {
   onVictory?: () => void;
 }
 
-export function Hud({ session, touch, muted, onMute, onRematch, onMenu, arcade, goldReward = 0 }: { session: GameSession; touch: boolean; muted: boolean; onMute: () => void; onRematch: () => void; onMenu: () => void; arcade?: ArcadeHud; goldReward?: number }) {
+export function Hud({ session, touch, muted, onMute, onRematch, onMenu, arcade, goldReward }: { session: GameSession; touch: boolean; muted: boolean; onMute: () => void; onRematch: () => void; onMenu: () => void; arcade?: ArcadeHud; goldReward?: () => number }) {
   const [snap, setSnap] = useState(() => snapshot(session));
   useEffect(() => {
     setSnap(snapshot(session));
@@ -480,10 +480,10 @@ export function Hud({ session, touch, muted, onMute, onRematch, onMenu, arcade, 
                 <p className="mt-3 text-sm italic text-muted-foreground">
                   {snap.p.name} {snap.wins[0]} × {snap.wins[1]} {snap.e.name}
                 </p>
-                {goldReward > 0 && (
+                {(goldReward?.() ?? 0) > 0 && (
                   <div className="mx-auto mt-5 inline-flex items-center gap-2 border border-primary/40 bg-primary/10 px-5 py-3 font-display text-lg uppercase tracking-[0.12em] text-primary">
                     <span aria-hidden>◈</span>
-                    +{goldReward} moedas de ouro
+                    +{goldReward?.()} moedas de ouro
                   </div>
                 )}
                 <div className="mx-auto mt-6 flex w-full max-w-xs flex-col gap-2">
