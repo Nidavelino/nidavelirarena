@@ -203,7 +203,7 @@ function getPortraitRenderer(size: number): THREE.WebGLRenderer | null {
 }
 
 export function capturePortrait(id: string, size = 160, skinId?: string): string | null {
-  const key = `face-closeup-v4:${id}:${skinId ?? "default"}:${size}`;
+  const key = `face-closeup-v5:${id}:${skinId ?? "default"}:${size}`;
   const hit = portraitCache.get(key);
   if (hit) return hit;
 
@@ -233,10 +233,15 @@ export function capturePortrait(id: string, size = 160, skinId?: string): string
   portraitFighter.anim = { name: "idle", t: 0, dur: 1 };
   portraitFighter.grounded = true;
   portraitFighter.y = 0;
+  portraitFighter.x = 0;
+  portraitFighter.z = 0;
+  portraitFighter.yaw = 0;
   portraitFighter.speedNow = 0;
   rig.update(portraitFighter, 0, 1 / 60);
-  // Portraits are straight-on, so the face reads clearly in the character grid.
-  rig.root.rotation.y = 0;
+  // Center every fighter at the origin: createWorld normally offsets P1,
+  // which otherwise makes the portrait camera frame the wrong part of the rig.
+  rig.root.position.set(0, 0, 0);
+  rig.root.rotation.set(0, 0, 0);
   scene.add(rig.root);
 
   const scale = look.scale ?? 1;
@@ -245,9 +250,9 @@ export function capturePortrait(id: string, size = 160, skinId?: string): string
   // sem mostrar tronco, pernas ou a pose inteira.
   const headY = 2.63 * scale;
 
-  const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 30);
-  camera.position.set(0, headY, 1.35 * scale);
-  camera.lookAt(0, headY, 0.12 * scale);
+  const camera = new THREE.PerspectiveCamera(24, 1, 0.1, 30);
+  camera.position.set(0, headY + 0.015 * scale, 1.22 * scale);
+  camera.lookAt(0, headY, 0.08 * scale);
 
   renderer.render(scene, camera);
   const url = renderer.domElement.toDataURL("image/png");
@@ -260,11 +265,11 @@ export function capturePortrait(id: string, size = 160, skinId?: string): string
 }
 
 export function usePortrait(id: string, size = 160, skinId?: string): string | null {
-  const key = `face-closeup-v4:${id}:${skinId ?? "default"}:${size}`;
+  const key = `face-closeup-v5:${id}:${skinId ?? "default"}:${size}`;
   const [url, setUrl] = useState<string | null>(() => portraitCache.get(key) ?? null);
 
   useEffect(() => {
-    const key = `face-closeup-v4:${id}:${skinId ?? "default"}:${size}`;
+    const key = `face-closeup-v5:${id}:${skinId ?? "default"}:${size}`;
     const existing = portraitCache.get(key);
     if (existing) {
       setUrl(existing);
