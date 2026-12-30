@@ -203,7 +203,7 @@ function getPortraitRenderer(size: number): THREE.WebGLRenderer | null {
 }
 
 export function capturePortrait(id: string, size = 160, skinId?: string): string | null {
-  const key = `base-v2:${id}:${skinId ?? "default"}:${size}`;
+  const key = `face-closeup-v3:${id}:${skinId ?? "default"}:${size}`;
   const hit = portraitCache.get(key);
   if (hit) return hit;
 
@@ -242,9 +242,10 @@ export function capturePortrait(id: string, size = 160, skinId?: string): string
   const scale = look.scale ?? 1;
   const headY = 2.45 * scale;
 
-  const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 30);
-  camera.position.set(0, headY + 0.04 * scale, 2.55 * scale);
-  camera.lookAt(0, headY + 0.02 * scale, 0);
+  const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 30);
+  // Close-up de luta: enquadra o rosto, deixando só um pouco dos ombros.
+  camera.position.set(0, headY + 0.015 * scale, 1.42 * scale);
+  camera.lookAt(0, headY + 0.015 * scale, 0);
 
   renderer.render(scene, camera);
   const url = renderer.domElement.toDataURL("image/png");
@@ -257,11 +258,11 @@ export function capturePortrait(id: string, size = 160, skinId?: string): string
 }
 
 export function usePortrait(id: string, size = 160, skinId?: string): string | null {
-  const key = `base-v2:${id}:${skinId ?? "default"}:${size}`;
+  const key = `face-closeup-v3:${id}:${skinId ?? "default"}:${size}`;
   const [url, setUrl] = useState<string | null>(() => portraitCache.get(key) ?? null);
 
   useEffect(() => {
-    const key = `${id}:${skinId ?? "default"}:${size}`;
+    const key = `face-closeup-v3:${id}:${skinId ?? "default"}:${size}`;
     const existing = portraitCache.get(key);
     if (existing) {
       setUrl(existing);
