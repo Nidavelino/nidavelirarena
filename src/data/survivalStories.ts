@@ -150,7 +150,7 @@ export const STORIES: SurvivalStory[] = [
     summary: "Ilha isolada na neblina onde cultistas adoram corujas devoradoras de humanos.",
     palette: { sky: "#15161c", fog: "#5c606b", ground: "#3a3b40", accent: "#c9a25a" },
     basics: [e("Cultista", "basico"), e("Coruja Carniceira", "basico")],
-    specialists: [e("Suindara", "assassino"), e("Harpia", "suporte")],
+    specialists: [e("Carrasco", "assassino"), e("Harpia", "suporte")],
     tank: e("Horuspex", "tanque"),
     boss: e("Rasga Mortalha", "chefe"),
   },
