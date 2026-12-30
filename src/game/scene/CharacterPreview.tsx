@@ -203,7 +203,7 @@ function getPortraitRenderer(size: number): THREE.WebGLRenderer | null {
 }
 
 export function capturePortrait(id: string, size = 160, skinId?: string): string | null {
-  const key = `head-bust-v6:${id}:${skinId ?? "default"}:${size}`;
+  const key = `head-bust-v7:${id}:${skinId ?? "default"}:${size}`;
   const hit = portraitCache.get(key);
   if (hit) return hit;
 
@@ -245,12 +245,12 @@ export function capturePortrait(id: string, size = 160, skinId?: string): string
   scene.add(rig.root);
 
   const scale = look.scale ?? 1;
-  // Enquadramento de retrato: cabeça, ombros e parte superior do busto.
-  // O alvo fica entre o rosto e o peito, com espaço suficiente abaixo do queixo.
-  const portraitCenterY = 1.98 * scale;
+  // Enquadramento ligeiramente mais alto: topo do cabelo, rosto e tórax superior.
+  // Mantém os ombros no quadro sem aproximar demais a câmera.
+  const portraitCenterY = 2.18 * scale;
 
-  const camera = new THREE.PerspectiveCamera(27, 1, 0.1, 30);
-  camera.position.set(0, portraitCenterY + 0.08 * scale, 3.55 * scale);
+  const camera = new THREE.PerspectiveCamera(29, 1, 0.1, 30);
+  camera.position.set(0, portraitCenterY + 0.12 * scale, 3.65 * scale);
   camera.lookAt(0, portraitCenterY, 0.08 * scale);
 
   renderer.render(scene, camera);
