@@ -121,7 +121,8 @@ export const johnAvatarLook: LookDef = {
     const robeShadow = plastic(0x9e4d17);
     const gold = plastic(GOLD, { metalness: 0.35 });
     const red = plastic(RED);
-    const blueGlow = glow(BLUE);
+    const arrowGlow = glow(BLUE);
+    const handGlow = glow(BLUE);
     const wood = plastic(0x70421f);
     const woodLight = plastic(0xb17a3d, { metalness: 0.25 });
     const stone = plastic(STONE);
@@ -134,8 +135,8 @@ export const johnAvatarLook: LookDef = {
     // Seta azul tridimensional sobre a cabeça.
     const arrow = new THREE.Group();
     arrow.position.set(0, 0.82, 0);
-    arrow.add(box(0.09, 0.34, 0.09, blueGlow, 0, -0.02, 0));
-    const arrowHead = new THREE.Mesh(new THREE.ConeGeometry(0.19, 0.3, 4), blueGlow);
+    arrow.add(box(0.09, 0.34, 0.09, arrowGlow, 0, -0.02, 0));
+    const arrowHead = new THREE.Mesh(new THREE.ConeGeometry(0.19, 0.3, 4), arrowGlow);
     arrowHead.position.y = 0.22;
     arrow.add(arrowHead);
     rig.head.add(arrow);
@@ -176,7 +177,7 @@ export const johnAvatarLook: LookDef = {
     const crown = new THREE.Group();
     crown.position.y = 1.29;
     crown.add(new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.035, 5, 12), gold));
-    const crystal = new THREE.Mesh(new THREE.OctahedronGeometry(0.14, 0), blueGlow);
+    const crystal = new THREE.Mesh(new THREE.OctahedronGeometry(0.14, 0), arrowGlow);
     crystal.position.y = 0.04;
     crown.add(crystal);
     staff.add(crown);
@@ -191,13 +192,13 @@ export const johnAvatarLook: LookDef = {
     for (const hand of [rig.handL, rig.handR]) {
       const ring = new THREE.Mesh(
         new THREE.TorusGeometry(0.17, 0.035, 6, 16),
-        blueGlow,
+        handGlow,
       );
       ring.rotation.x = Math.PI / 2;
       ring.position.y = 0.02;
       hand.add(ring);
       handRings.push(ring);
-      const cube = box(0.13, 0.13, 0.13, blueGlow, 0, -0.06, 0.2);
+      const cube = box(0.13, 0.13, 0.13, handGlow, 0, -0.06, 0.2);
       hand.add(cube);
       handFx.push(cube);
     }
@@ -275,8 +276,9 @@ export const johnAvatarLook: LookDef = {
 
     // Pequenos cristais orbitais que acompanham a troca de elemento.
     const orbiters: THREE.Mesh[] = [];
+    const orbMaterials = [ice, fire, water, lightning] as const;
     for (let i = 0; i < 4; i++) {
-      const orb = new THREE.Mesh(new THREE.OctahedronGeometry(0.09, 0), [ice, fire, water, lightning][i]);
+      const orb = new THREE.Mesh(new THREE.OctahedronGeometry(0.09, 0), orbMaterials[i]!);
       rig.root.add(orb);
       orbiters.push(orb);
     }
@@ -288,8 +290,8 @@ export const johnAvatarLook: LookDef = {
       const elemental = ELEMENTS[elem] ?? ELEMENTS[0];
       const active = (f.cds[1] ?? 0) > 7.4;
 
-      blueGlow.emissive.set(elemental.color);
-      blueGlow.emissiveIntensity = 1.35 + Math.sin(time * 5) * 0.35;
+      handGlow.emissive.set(elemental.color);
+      handGlow.emissiveIntensity = 1.35 + Math.sin(time * 5) * 0.35;
       handFx.forEach((mesh, i) => {
         mesh.rotation.set(time * (1.4 + i * 0.2), time * 1.7, time * 1.2);
       });
