@@ -29,11 +29,11 @@ function BossPreview({ story }: { story: SurvivalStory }) {
 
     try {
       const width = Math.max(1, host.clientWidth);
-      const height = 256;
+      const height = 420;
       const scene = new THREE.Scene();
       const camera = new THREE.PerspectiveCamera(34, width / height, 0.1, 40);
-      camera.position.set(0, 2.45, 7.8);
-      camera.lookAt(0, 1.35, 0);
+      camera.position.set(0, 3.2, 10.5);
+      camera.lookAt(0, 2.65, 0);
 
       renderer = new THREE.WebGLRenderer({
         alpha: true,
@@ -152,7 +152,7 @@ function BossPreview({ story }: { story: SurvivalStory }) {
         <span className="font-display text-xs tracking-widest text-muted-foreground">CHEFE FINAL</span>
         <span className="text-sm font-semibold text-foreground">{story.boss.name}</span>
       </div>
-      <div ref={hostRef} className="relative h-64 w-full">
+      <div ref={hostRef} className="relative h-[420px] w-full">
         {failed && (
           <div className="flex h-full items-center justify-center px-6 text-center text-sm text-muted-foreground">
             Prévia 3D indisponível neste dispositivo.
