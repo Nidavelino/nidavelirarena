@@ -10,11 +10,12 @@ import { createWorld } from "../sim/world";
 import { getLook } from "./looks";
 import { Rig } from "./rig";
 import { ToonPass } from "./ToonPass";
+import { getSkinPalette } from "../tavernCatalog";
 
 /** Seconds the screen stays before the fight starts by itself. */
 const HOLD = 4.5;
 
-function Duo({ player, enemy }: { player: string; enemy: string }) {
+function Duo({ player, enemy, playerSkin, enemySkin }: { player: string; enemy: string; playerSkin?: string; enemySkin?: string }) {
   const { scene, gl } = useThree();
   const view = useRef<{ rigs: Rig[]; world: World; panels: THREE.Mesh[] } | null>(null);
   useEffect(() => {
@@ -22,7 +23,7 @@ function Duo({ player, enemy }: { player: string; enemy: string }) {
     const world = createWorld({ p1: defs[0], p2: defs[1], seed: 3 });
     const rigs = world.fighters.slice(0, 2).map((f) => {
       f.vars["versus"] = 1;
-      const rig = new Rig(getLook(f.def.id));
+      const rig = new Rig(getLook(f.def.id), getSkinPalette(i === 0 ? playerSkin : enemySkin));
       scene.add(rig.root);
       return rig;
     });
@@ -101,7 +102,7 @@ export function VersusScreen({ config, onDone }: { config: MatchConfig; onDone: 
         <hemisphereLight args={["#8a94a6", "#4c3c30", 0.8]} />
         <directionalLight position={[2, 6, 7]} color="#d6dcea" intensity={2.3} />
         <pointLight position={[0, 1.2, 3]} color="#ff8b42" intensity={9} distance={12} />
-        <Duo player={config.player} enemy={config.enemy} />
+        <Duo player={config.player} enemy={config.enemy} playerSkin={config.playerSkin} enemySkin={config.enemySkin} />
         <ToonPass outline={settings.outlines} scale={budget.scale} />
       </Canvas>
       <div className="pointer-events-none absolute inset-0">
