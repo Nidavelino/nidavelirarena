@@ -24,6 +24,7 @@ interface LocalPlayerProfile {
   equippedMusic: string;
   avatarId: string;
   selectedArena: string;
+  migrationId?: string;
 }
 export interface AccountSnapshot {
   configured: boolean;
@@ -75,6 +76,7 @@ function readLocalProfile(): LocalPlayerProfile {
       equippedMusic: typeof value.equippedMusic === "string" ? value.equippedMusic : "battle",
       avatarId: typeof value.avatarId === "string" ? value.avatarId : "claire",
       selectedArena: typeof value.selectedArena === "string" ? value.selectedArena : "aurin",
+      ...(typeof value.migrationId === "string" ? { migrationId: value.migrationId } : {}),
     };
   } catch {
     return defaultLocalProfile();
@@ -269,11 +271,23 @@ function sessionFromAuth(data: AuthSession): AuthSession {
 }
 async function migrateGuestProfile(userId: string, accessToken: string): Promise<boolean> {
   if (!guestDirty) return true;
+  const migrationId = guestProfile.migrationId ?? (`guest-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`);
+  if (!guestProfile.migrationId) {
+    guestProfile = { ...guestProfile, migrationId };
+    try {
+      window.localStorage.setItem(LOCAL_PROFILE_KEY, JSON.stringify(guestProfile));
+    } catch {
+      // The in-memory migration ID is still reused during this visit.
+    }
+  }
   const items = [...new Set([...guestProfile.inventory, ...getUnlocks().map((id) => `character:${id}`)])];
   await restRequest("rpc/merge_guest_tavern_state", accessToken, {
     method: "POST",
     body: JSON.stringify({
+      p_migration_id: migrationId,
       p_guest_gold: guestProfile.gold,
+      p_guest_wins: guestProfile.wins,
+      p_guest_losses: guestProfile.losses,
       p_item_ids: items,
       p_loadouts: guestProfile.loadouts,
       p_equipped_music: guestProfile.equippedMusic,
