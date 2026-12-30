@@ -28,7 +28,7 @@ export const pix = (tones: [string, ...string[]], seed: number, splats = 0, drip
   const c = document.createElement("canvas");
   c.width = c.height = 32;
   const ctx = c.getContext("2d");
-  if (!ctx) return plastic(tones[0]);
+  if (!ctx) return plastic(parseInt(tones[0].slice(1), 16));
   let s = seed;
   const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
   ctx.fillStyle = tones[0];
