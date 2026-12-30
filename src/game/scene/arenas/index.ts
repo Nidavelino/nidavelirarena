@@ -3,6 +3,7 @@ import type { ArenaCover } from "../../sim/arenaCovers";
 import { ARENA_COVERS } from "../../sim/arenaCovers";
 import { buildOperacaoGeadaVermelha, updateOperacaoGeadaVermelha } from "./operacaoGeadaVermelha";
 import { buildColiseu, updateColiseu } from "./coliseu";
+import { buildCampanarios, updateCampanarios } from "./campanarios";
 import { buildEmptyArenaTemplate, emptyArenaPalette } from "./templates";
 
 export interface ArenaTheme {
@@ -30,6 +31,13 @@ export const ARENA_THEMES: Record<string, ArenaTheme> = {
     build: buildOperacaoGeadaVermelha,
     update: updateOperacaoGeadaVermelha,
     covers: ARENA_COVERS["operacao-geada-vermelha"] ?? [],
+  },
+  "campanario-das-corujas": {
+    background: 0x1c0b33,
+    fog: { color: 0x3b1b59, near: 35, far: 150 },
+    lighting: { ambient: 0.62, directional: 1.05, directionalColor: 0xd8b4fe },
+    build: buildCampanarios,
+    update: updateCampanarios,
   },
   "arena-ruinas-01": {
     background: emptyArenaPalette(0).sky,
