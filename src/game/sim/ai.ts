@@ -165,25 +165,29 @@ export function thinkBots(world: World, dt: number, difficulty: Difficulty | Tun
       continue;
     }
 
-    // A Carniceira caça em órbita: nunca persegue em linha reta; aproxima só para a janela de bote.
+    // A Carniceira permanece no alto e faz círculos largos; só desce durante os mergulhos.
     if (world.survival?.storyId === "campanario-das-corujas" && f.def.id === "surv-coruja-carniceira") {
-      const orbit = dist > 10 ? 0.42 : dist < 6.2 ? -0.62 : 0.02;
+      const orbit = dist > 9 ? 0.22 : dist < 5.5 ? -0.42 : 0;
       const side = ai.strafe || (f.id % 2 ? 1 : -1);
       it.attack = false;
-      it.mx = nz * side * 0.95 + nx * orbit;
-      it.mz = -nx * side * 0.95 + nz * orbit;
-      if (dist >= 5.5 && dist <= 11.5 && f.cds.some((cd, i) => cd <= 0 && f.def.abilities[i]?.id !== "none")) {
-        // Habilidades de bote são escolhidas pelo sistema normal de cooldown.
-      }
+      it.mx = nz * side * 0.78 + nx * orbit;
+      it.mz = -nx * side * 0.78 + nz * orbit;
       continue;
     }
-    // A Harpia é uma atiradora aérea: recua se encurralada e não tenta combate corpo a corpo.
+    // A Suindara caça como assassina: circula no ar e mergulha em janelas curtas.
+    if (world.survival?.storyId === "campanario-das-corujas" && f.def.id === "surv-suindara") {
+      const side = ai.strafe || (f.id % 2 ? 1 : -1);
+      const radial = dist > 10 ? 0.48 : dist < 4.5 ? -0.35 : 0.05;
+      it.attack = false;
+      it.mx = nz * side * 0.9 + nx * radial;
+      it.mz = -nx * side * 0.9 + nz * radial;
+      continue;
+    }
+    // A Harpia é uma torre sônica: não persegue nem circula, mantém posição e dispara.
     if (world.survival?.storyId === "campanario-das-corujas" && f.def.id === "surv-harpia") {
       it.attack = false;
-      const desired = 14.5;
-      const radial = dist > desired + 2 ? 0.7 : dist < desired - 2 ? -0.9 : 0;
-      it.mx = -nx * radial + nz * ai.strafe * 0.32;
-      it.mz = -nz * radial - nx * ai.strafe * 0.32;
+      it.mx = 0;
+      it.mz = 0;
       continue;
     }
 
