@@ -1,0 +1,4 @@
+[functions.player-auth]
+# This function must accept unauthenticated sign-up requests.
+# It validates every input and uses Supabase's server-side secret key internally.
+verify_jwt = false
