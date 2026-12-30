@@ -142,7 +142,7 @@ function Match() {
   // A completed match awards account gold once. The server-side RPC records
   // the source id so retries cannot credit the same result twice.
   useEffect(() => {
-    if (!session || !account.user || rewardedSessions.current.has(session)) return;
+    if (!session || rewardedSessions.current.has(session)) return;
     let frame = 0;
     let claimed = false;
     const watchResult = () => {
