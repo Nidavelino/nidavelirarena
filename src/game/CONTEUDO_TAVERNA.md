@@ -17,6 +17,15 @@ O preview da Taverna e os modelos durante a luta usam automaticamente a paleta
 associada ao ID equipado. A aparência original continua disponível pelo botão
 “Usar aparência original”.
 
+## Adicionar uma skin com modelo 3D próprio
+
+1. Crie o visual em `src/game/scene/looks/<personagem><Skin>.ts`, exportando um `LookDef`.
+2. Registre o ID da skin em `SKIN_LOOKS` dentro de `src/game/scene/looks/index.ts`.
+3. Cadastre o item em `CORE_ITEMS` com `characterId`, `rarity` e o preço da raridade.
+4. Acrescente o mesmo ID e preço em `SUPABASE_TAVERN_LOCAL_MIGRATION.sql`.
+
+A tabela de preços fica em `SKIN_RARITY_PRICES`: lendária = 700 moedas; épica = 300; especial = 300; alternativa = 100. O resolvedor é usado na partida, no preview da Taverna e nos retratos. Skins que não aparecem em `SKIN_LOOKS` continuam usando o modelo-base com a paleta cadastrada.
+
 ## Adicionar uma arena completa
 
 1. Crie a implementação em
