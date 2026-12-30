@@ -15,6 +15,8 @@ import { SurvivalSelect } from "../components/SurvivalSelect";
 import { VersusScreen } from "./scene/VersusScreen";
 import { setSettings, useSettings } from "./settings";
 import { getUnlocks, unlock } from "./unlocks";
+import { claimMatchGold, claimTowerCharacter, restoreAccount, useAccount } from "./account";
+import { Tavern } from "./ui/Tavern";
 
 const TOUCH_LOOK = 1.7;
 const GEADA_MUSIC_VIDEO = "xX7V3ReOI8c";
@@ -96,6 +98,7 @@ function Match() {
     | "arcade-select"
     | "tower"
     | "result"
+    | "tavern"
   >("home");
   /** The tower climb in progress, if any. */
   const [run, setRun] = useState<ArcadeRun | null>(null);
@@ -103,11 +106,17 @@ function Match() {
   /** The survival story picked, while its fighter is chosen. */
   const [story, setStory] = useState<string | null>(null);
   const settings = useSettings();
+  const account = useAccount();
+  const towerRunId = useRef("");
   const muted = !settings.sound;
   const [touch, setTouch] = useState(() => window.matchMedia("(pointer: coarse)").matches);
   const layer = useRef<HTMLDivElement>(null);
   const lookId = useRef(-1);
   const last = useRef({ x: 0, y: 0 });
+
+  useEffect(() => {
+    void restoreAccount();
+  }, []);
 
   const start = useCallback(
     (cfg: MatchConfig) => {
@@ -128,6 +137,28 @@ function Match() {
     if (import.meta.env.DEV) (window as unknown as { __game?: GameSession }).__game = session;
     return detach;
   }, [session]);
+
+  // A completed match awards account gold once. The server-side RPC records
+  // the source id so retries cannot credit the same result twice.
+  useEffect(() => {
+    if (!session || !account.user) return;
+    let frame = 0;
+    let claimed = false;
+    const watchResult = () => {
+      if (session.world.phase === "matchEnd" && !claimed) {
+        claimed = true;
+        const won = session.world.matchWinner === session.player.team;
+        const amount = config.survival ? (won ? 60 : 15) : config.arcade ? (config.arcade.kind === "final" ? 80 : 35) : won ? 30 : 10;
+        const sourceId = typeof crypto !== "undefined" && "randomUUID" in crypto
+          ? crypto.randomUUID()
+          : "match-" + Date.now() + "-" + Math.random().toString(36).slice(2);
+        void claimMatchGold(sourceId, amount, won);
+      }
+      if (!claimed) frame = requestAnimationFrame(watchResult);
+    };
+    frame = requestAnimationFrame(watchResult);
+    return () => cancelAnimationFrame(frame);
+  }, [session, account.user?.id, config.arcade?.kind, config.survival]);
 
   // Pause when the tab is hidden.
   useEffect(() => {
@@ -282,9 +313,14 @@ function Match() {
             music.current?.unlock();
             setScreen("debug-select");
           }}
+          onTavern={() => {
+            music.current?.unlock();
+            setScreen("tavern");
+          }}
         />
       );
     }
+    if (screen === "tavern") return <Tavern onBack={() => setScreen("home")} />;
     if (screen === "survival-select") {
       return (
         <SurvivalSelect
@@ -335,6 +371,9 @@ function Match() {
         <TowerSelect
           onPick={() => {
             const climb = createRun(config.player);
+            towerRunId.current = typeof crypto !== "undefined" && "randomUUID" in crypto
+              ? crypto.randomUUID()
+              : "tower-" + Date.now() + "-" + Math.random().toString(36).slice(2);
             setRun(climb);
             versus(floorMatch(climb));
           }}
@@ -346,10 +385,18 @@ function Match() {
       return (
         <ArcadeResult
           reward={reward}
-          choices={availableTowerRewards(getUnlocks())}
+          choices={availableTowerRewards([
+            ...getUnlocks(),
+            ...account.inventory.filter((item) => item.startsWith("character:")).map((item) => item.slice("character:".length)),
+          ])}
           onPick={(id) => {
-            if (reward !== null || !availableTowerRewards(getUnlocks()).includes(id)) return;
+            const known = [
+              ...getUnlocks(),
+              ...account.inventory.filter((item) => item.startsWith("character:")).map((item) => item.slice("character:".length)),
+            ];
+            if (reward !== null || !availableTowerRewards(known).includes(id)) return;
             unlock(id);
+            void claimTowerCharacter(id, towerRunId.current || "tower-" + Date.now());
             setReward(id);
           }}
           onDone={leaveArcade}
