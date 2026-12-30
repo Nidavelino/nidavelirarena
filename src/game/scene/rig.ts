@@ -440,6 +440,18 @@ export class Rig {
           lean = lerp(-0.3, 0.5, w);
         }
         break;
+      case "bite":
+        bx = lerp(-0.2, -1.15, ease(clamp01(t * 1.35)));
+        ax = lerp(0.1, -0.45, ease(t));
+        lean = 0.28;
+        headX = lerp(0, 0.22, ease(t));
+        break;
+      case "claw":
+        bx = lerp(-2.4, 0.85, ease(clamp01(t * 1.5)));
+        bz = lerp(-0.55, 0.75, ease(clamp01(t * 1.5)));
+        twist = lerp(0.7, -0.65, ease(t));
+        lean = 0.22;
+        break;
       case "spin":
         spin = ease(t) * Math.PI * 4;
         bx = -0.45;
