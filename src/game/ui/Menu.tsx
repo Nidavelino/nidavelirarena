@@ -6,7 +6,7 @@ import type { Difficulty } from "../sim/ai";
 import { getCharacter } from "../sim/characters";
 import { createWorld, defenseOf } from "../sim/world";
 import { abilityIcon } from "./icons";
-import { CharacterPreview } from "../scene/CharacterPreview";
+import { CharacterPreview, usePortrait } from "../scene/CharacterPreview";
 import { useUnlocks } from "../unlocks";
 
 const DIFFICULTIES: { id: Difficulty; label: string }[] = [
@@ -15,23 +15,21 @@ const DIFFICULTIES: { id: Difficulty; label: string }[] = [
   { id: "dificil", label: "Difícil" },
 ];
 
-function BlockHead({ entry, size }: { entry: RosterEntry; size: number }) {
-  const eye = size * 0.14;
+function FighterPortrait({ id, name, size }: { id: string; name: string; size: number }) {
+  const src = usePortrait(id, 160);
   return (
-    <div className="relative shrink-0 overflow-hidden" style={{ width: size, height: size, background: entry.outfit }}>
-      <div
-        className="absolute"
-        style={{ left: "18%", right: "18%", top: "14%", bottom: "8%", background: entry.skin }}
-      />
-      <div
-        className="absolute inset-x-0 top-0"
-        style={{ left: "12%", right: "12%", height: "34%", background: entry.hair }}
-      />
-      <div className="absolute top-0" style={{ left: "12%", width: "12%", height: "66%", background: entry.hair }} />
-      <div className="absolute top-0" style={{ right: "12%", width: "12%", height: "66%", background: entry.hair }} />
-      <div className="absolute" style={{ left: "32%", top: "50%", width: eye, height: eye, background: entry.eyes }} />
-      <div className="absolute" style={{ right: "32%", top: "50%", width: eye, height: eye, background: entry.eyes }} />
-    </div>
+    <span
+      className="relative block shrink-0 overflow-hidden border border-white/10 bg-black/70"
+      style={{ width: size, height: size }}
+    >
+      {src ? (
+        <img src={src} alt={`Retrato frontal de ${name}`} className="h-full w-full object-cover" />
+      ) : (
+        <span className="flex h-full w-full items-center justify-center font-display text-xl text-primary">
+          {name.slice(0, 1)}
+        </span>
+      )}
+    </span>
   );
 }
 
@@ -280,7 +278,7 @@ export function Menu({
                         ?
                       </span>
                     ) : (
-                      <BlockHead entry={r} size={wide ? 68 : 48} />
+                      <FighterPortrait id={r.id} name={r.name} size={wide ? 68 : 48} />
                     )}
                     {p1 && <span className="portrait-tag left-0 bg-primary">P1</span>}
                     {p2 && <span className="portrait-tag right-0 bg-ember">P2</span>}
@@ -308,7 +306,7 @@ export function Menu({
                 <div className="panel flex items-center justify-end gap-3 p-3">
                   <NamePlate id={enemy} align="right" />
                   <div className="portrait" data-p2="true">
-                    <BlockHead entry={enemyEntry} size={56} />
+                    <FighterPortrait id={enemy} name={enemyEntry.name} size={56} />
                   </div>
                 </div>
               )
