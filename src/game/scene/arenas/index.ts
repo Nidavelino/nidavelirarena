@@ -2,6 +2,7 @@ import type * as THREE from "three";
 import type { ArenaCover } from "../../sim/arenaCovers";
 import { ARENA_COVERS } from "../../sim/arenaCovers";
 import { buildOperacaoGeadaVermelha, updateOperacaoGeadaVermelha } from "./operacaoGeadaVermelha";
+import { buildEmptyArenaTemplate, emptyArenaPalette } from "./templates";
 
 export interface ArenaTheme {
   background: number;
@@ -21,5 +22,23 @@ export const ARENA_THEMES: Record<string, ArenaTheme> = {
     build: buildOperacaoGeadaVermelha,
     update: updateOperacaoGeadaVermelha,
     covers: ARENA_COVERS["operacao-geada-vermelha"] ?? [],
+  },
+  "arena-ruinas-01": {
+    background: emptyArenaPalette(0).sky,
+    fog: { color: emptyArenaPalette(0).fog, near: 90, far: 220 },
+    lighting: { ambient: 0.72, directional: 1.3, directionalColor: 0xcac3e8 },
+    build: () => buildEmptyArenaTemplate(0),
+  },
+  "arena-astral-02": {
+    background: emptyArenaPalette(1).sky,
+    fog: { color: emptyArenaPalette(1).fog, near: 90, far: 220 },
+    lighting: { ambient: 0.8, directional: 1.25, directionalColor: 0x9bbdff },
+    build: () => buildEmptyArenaTemplate(1),
+  },
+  "arena-industrial-03": {
+    background: emptyArenaPalette(2).sky,
+    fog: { color: emptyArenaPalette(2).fog, near: 90, far: 220 },
+    lighting: { ambient: 0.78, directional: 1.35, directionalColor: 0xe6c49a },
+    build: () => buildEmptyArenaTemplate(2),
   },
 };
