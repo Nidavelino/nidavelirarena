@@ -3,7 +3,7 @@ import { useState } from "react";
 import { setSettings, useSettings } from "../settings";
 import { createAccount, signIn, signOut, useAccount } from "../account";
 
-type Panel = "modes" | "online" | "settings" | "account";
+type Panel = "modes" | "arcade" | "online" | "settings" | "account";
 
 function Toggle({
   label,
