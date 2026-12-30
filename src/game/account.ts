@@ -26,6 +26,7 @@ interface LocalPlayerProfile {
   selectedArena: string;
   migrationId?: string;
   migrationNewAccount?: boolean;
+  migrationUserId?: string;
 }
 export interface AccountSnapshot {
   configured: boolean;
@@ -79,6 +80,7 @@ function readLocalProfile(): LocalPlayerProfile {
       selectedArena: typeof value.selectedArena === "string" ? value.selectedArena : "aurin",
       ...(typeof value.migrationId === "string" ? { migrationId: value.migrationId } : {}),
       ...(typeof value.migrationNewAccount === "boolean" ? { migrationNewAccount: value.migrationNewAccount } : {}),
+      ...(typeof value.migrationUserId === "string" ? { migrationUserId: value.migrationUserId } : {}),
     };
   } catch {
     return defaultLocalProfile();
@@ -281,10 +283,15 @@ function sessionFromAuth(data: AuthSession): AuthSession {
 }
 async function migrateGuestProfile(userId: string, accessToken: string, isNewAccount = false): Promise<boolean> {
   if (!guestDirty) return true;
-  const migrationId = guestProfile.migrationId ?? (`guest-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`);
-  const migrationNewAccount = guestProfile.migrationNewAccount ?? isNewAccount;
-  if (!guestProfile.migrationId || guestProfile.migrationNewAccount === undefined) {
-    guestProfile = { ...guestProfile, migrationId, migrationNewAccount };
+  const sameMigrationTarget = guestProfile.migrationUserId === userId;
+  const migrationId = sameMigrationTarget && guestProfile.migrationId
+    ? guestProfile.migrationId
+    : `guest-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+  const migrationNewAccount = sameMigrationTarget && guestProfile.migrationNewAccount !== undefined
+    ? guestProfile.migrationNewAccount
+    : isNewAccount;
+  if (!sameMigrationTarget || !guestProfile.migrationId || guestProfile.migrationNewAccount === undefined) {
+    guestProfile = { ...guestProfile, migrationId, migrationNewAccount, migrationUserId: userId };
     try {
       window.localStorage.setItem(LOCAL_PROFILE_KEY, JSON.stringify(guestProfile));
     } catch {
