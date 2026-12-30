@@ -463,7 +463,7 @@ export async function equipTavernSkin(characterId: string, skinId: string): Prom
 export async function equipTavernMusic(trackId: string): Promise<void> {
   if (!snapshot.user) {
     const item = TAVERN_ITEMS.find((entry) => entry.category === "music" && entry.targetId === trackId);
-    if (item && !guestProfile.inventory.includes(item.id)) throw new Error("Você ainda não possui esta música.");
+    if (item && item.price > 0 && !guestProfile.inventory.includes(item.id)) throw new Error("Você ainda não possui esta música.");
     saveGuestProfile({ ...guestProfile, equippedMusic: trackId }, "Trilha salva no aparelho.");
     return;
   }
