@@ -30,7 +30,7 @@ export interface AccountSnapshot {
 }
 
 const URL = (import.meta.env.VITE_SUPABASE_URL ?? "").replace(/\/$/, "");
-const PUBLIC_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY ?? "";
+const PUBLIC_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? import.meta.env.VITE_SUPABASE_ANON_KEY ?? "";
 const SESSION_KEY = "aurin-supabase-session";
 const configured = Boolean(URL && PUBLIC_KEY);
 
