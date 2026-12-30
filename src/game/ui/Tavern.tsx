@@ -8,6 +8,8 @@ import {
 } from "../account";
 import { TAVERN_ITEMS, type TavernCategory, type TavernItem } from "../tavernCatalog";
 import { useUnlocks } from "../unlocks";
+import { usePortrait } from "../scene/CharacterPreview";
+import { getCharacter } from "../sim/characters";
 
 const CATEGORIES: { id: TavernCategory; label: string }[] = [
   { id: "skins", label: "Skins" },
@@ -20,6 +22,14 @@ function itemOwned(item: TavernItem, inventory: string[]): boolean {
   return inventory.includes(item.id);
 }
 
+function TavernPortrait({ id, skinId, name }: { id: string; skinId?: string; name: string }) {
+  const src = usePortrait(id, 128, skinId);
+  return (
+    <span className="block size-16 shrink-0 overflow-hidden border border-white/10 bg-black/60">
+      {src ? <img src={src} alt={"Retrato de " + name} className="h-full w-full object-cover" /> : <span className="flex h-full items-center justify-center font-display text-primary">{name.slice(0, 1)}</span>}
+    </span>
+  );
+}
 export function Tavern({ onBack }: { onBack: () => void }) {
   const account = useAccount();
   const localUnlocks = useUnlocks();
@@ -127,9 +137,18 @@ export function Tavern({ onBack }: { onBack: () => void }) {
                 return (
                   <article key={item.id} className="setting-row flex min-h-44 flex-col gap-3 p-4">
                     <div className="flex items-start justify-between gap-3">
-                      <div>
-                        <h2 className="font-display text-base uppercase tracking-wider text-foreground">{item.name}</h2>
-                        <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{item.description}</p>
+                      <div className="flex min-w-0 items-start gap-3">
+                        {(item.category === "skins" && item.characterId || item.category === "characters") && (
+                          <TavernPortrait
+                            id={item.category === "skins" ? item.characterId! : item.targetId}
+                            skinId={item.category === "skins" ? item.id : undefined}
+                            name={getCharacter(item.category === "skins" ? item.characterId! : item.targetId).name}
+                          />
+                        )}
+                        <div className="min-w-0">
+                          <h2 className="font-display text-base uppercase tracking-wider text-foreground">{item.name}</h2>
+                          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{item.description}</p>
+                        </div>
                       </div>
                       {equipped && <Check className="size-5 shrink-0 text-primary" aria-label="Em uso" />}
                     </div>
