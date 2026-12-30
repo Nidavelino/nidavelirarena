@@ -689,13 +689,18 @@ export const SURVIVAL_LOOKS: Record<string, LookDef> = {
       const beast=new THREE.Group(),white=plastic(0xf4f1ea),silver=plastic(0xaeb2b7,{metalness:0.55}),dark=plastic(0x211d20),blood=plastic(0x8f0d16),red=glow(0xff1a1a);
       const torso=new THREE.Group();torso.position.set(0,1.2,0);torso.add(box(1.35,1.05,1.7,white),box(1.48,0.7,0.72,silver,0,0.1,0.48));beast.add(torso);
       const head=new THREE.Group();head.position.set(0,1.85,1.0);head.add(box(0.92,0.8,0.7,white),box(0.22,0.24,0.22,dark,0,-0.12,0.42),box(0.15,0.12,0.04,red,-0.25,0.12,0.37),box(0.15,0.12,0.04,red,0.25,0.12,0.37));
-      for(let s of [-1,1]){const horn=box(0.16,0.72,0.16,dark,s*0.38,0.65,-0.05);horn.rotation.z=s*-0.42;head.add(horn);for(let i=0;i<4;i++){const feather=box(0.12,0.65,0.08,i%2?silver:white,s*(0.36+i*0.08),-0.1-i*0.08,-0.2);feather.rotation.z=s*0.3;head.add(feather);}}
-      beast.add(head);
+       for(let s of [-1,1]){const horn=box(0.16,0.72,0.16,dark,s*0.38,0.65,-0.05);horn.rotation.z=s*-0.42;head.add(horn);for(let i=0;i<4;i++){const feather=box(0.12,0.65,0.08,i%2?silver:white,s*(0.36+i*0.08),-0.1-i*0.08,-0.2);feather.rotation.z=s*0.3;head.add(feather);}}
+       const maw=new THREE.Group();maw.position.set(0,-0.27,0.43);maw.visible=false;
+       maw.add(box(0.7,0.42,0.12,plastic(0x100306),0,-0.02,0.03));
+       const ivory=plastic(0xf4eee4);
+       for(let i=-4;i<=4;i++){maw.add(box(0.055,0.18,0.07,ivory,i*0.07,0.18,0.1));maw.add(box(0.055,0.16,0.07,ivory,i*0.07,-0.18,0.1));}
+       const jaw=new THREE.Group();jaw.position.set(0,-0.22,0.08);jaw.add(box(0.76,0.16,0.2,blood,0,-0.08,0));maw.add(jaw);head.add(maw);
+       beast.add(head);
       const wings=[-1,1].map(s=>{const g=new THREE.Group();g.position.set(s*0.62,1.65,0);g.add(box(0.24,1.1,0.22,white,s*0.4,0.4,0),box(1.8,0.95,0.12,silver,s*1.2,0.45,-0.2));for(let i=0;i<7;i++){const p=box(0.16,1.05,0.1,i%2?white:silver,s*(0.55+i*0.13),0.25,-0.25);p.rotation.z=s*0.35;g.add(p);}beast.add(g);return g;});
       const tail=new THREE.Group();tail.position.set(0,0.95,-0.85);for(let i=0;i<5;i++){const p=box(0.12,0.18,0.8,i%2?white:silver,(i-2)*0.1,0,-0.3);p.rotation.y=(i-2)*0.14;tail.add(p);}tail.add(box(0.4,0.42,0.45,blood,0,0,-0.8));beast.add(tail);
       const legs:THREE.Group[]=[];for(const [x,z] of [[-0.6,0.5],[0.6,0.5],[-0.6,-0.55],[0.6,-0.55]] as [number,number][]){const leg=new THREE.Group();leg.position.set(x,0.95,z);leg.add(box(0.42,0.72,0.42,white,0,-0.3),box(0.32,0.38,0.32,blood,0,-0.75,0.08));for(let i=-1;i<=1;i++)leg.add(box(0.08,0.1,0.42,dark,i*0.12,-0.9,0.28));beast.add(leg);legs.push(leg);}
       rig.root.add(beast);
-      return(f,t)=>{rig.root.visible=!f.dead;const run=Math.min(1,f.speedNow/5),atk=f.busy>0?1:0;legs.forEach((g,i)=>g.rotation.x=Math.sin(t*9+i*Math.PI)*0.4*run);const flap=Math.sin(t*2.5)*0.12+atk*0.38;wings[0].rotation.z=-0.12-flap;wings[1].rotation.z=0.12+flap;head.rotation.y=Math.sin(t*1.1)*0.12;head.rotation.x=atk*0.18;tail.rotation.y=Math.sin(t*2.2)*0.22;torso.scale.y=1+Math.sin(t*2)*0.025;};
+      return(f,t)=>{rig.root.visible=!f.dead;const run=Math.min(1,f.speedNow/5),atk=f.busy>0?1:0,phase=f.vars["mortalhaPhase"]===2;maw.visible=phase;maw.scale.y=phase?(0.85+Math.abs(Math.sin(t*5))*0.28):0.01;jaw.rotation.x=phase?0.12+Math.abs(Math.sin(t*5))*0.35:0;legs.forEach((g,i)=>g.rotation.x=Math.sin(t*9+i*Math.PI)*0.4*run);const flap=Math.sin(t*2.5)*0.12+atk*0.38;wings[0].rotation.z=-0.12-flap;wings[1].rotation.z=0.12+flap;head.rotation.y=Math.sin(t*1.1)*0.12;head.rotation.x=atk*0.18;tail.rotation.y=Math.sin(t*2.2)*0.22;torso.scale.y=1+Math.sin(t*2)*0.025;};
     },
   },
 
