@@ -242,7 +242,7 @@ function Stage({
       const mesh = hit.object as THREE.Mesh;
       if (!mesh.isMesh || !mesh.material) continue;
       const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
-      if (materials.every((material) => material.transparent || material.opacity < 0.98)) continue;
+      if (!fadedMeshes.current.has(mesh) && materials.every((material) => material.transparent || material.opacity < 0.98)) continue;
       blocked.add(mesh);
       if (blocked.size >= 4) break;
     }
