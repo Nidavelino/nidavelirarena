@@ -239,6 +239,10 @@ export function Home({
           className="mx-auto mt-4 h-px w-40 bg-linear-to-r from-transparent via-primary/60 to-transparent"
           aria-hidden
         />
+        <button type="button" onClick={() => setPanel("account")} className="mx-auto mt-4 inline-flex items-center gap-2 border border-primary/30 bg-black/25 px-3 py-2 text-xs uppercase tracking-wider text-primary">
+          <Coins className="size-4" />
+          {account.user ? account.gold + " ouro" : "Conta do jogador"}
+        </button>
       </header>
 
       {panel === "modes" ? (
