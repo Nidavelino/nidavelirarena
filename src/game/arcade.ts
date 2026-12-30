@@ -4,9 +4,9 @@ import { CHARACTERS } from "./sim/characters";
 import { BOSS_ENTRIES } from "./roster";
 
 /** Random fighters faced before the bosses. */
-export const FLOORS = 7;
-/** The three bosses of Arcanium, in the order they are fought. */
-export const BOSS_ORDER = ["brunj", "misty", "lucifer"];
+export const FLOORS = 6;
+/** The four final opponents of Arcanium, in the order they are fought. */
+export const BOSS_ORDER = ["glando", "brunj", "misty", "lucifer"];
 /** One new fighter may be chosen after each completed tower. */
 export const TOWER_REWARDS = [...BOSS_ENTRIES.map((entry) => entry.id), "kahel", "kryde"];
 
@@ -36,7 +36,7 @@ export interface ArcadeRun {
   stage: number;
 }
 
-/** A new climb: seven different random fighters, then the bosses. */
+/** A new climb: six different random fighters, then Glando and the three Arcanium bosses. */
 export function createRun(player: string, rng: () => number = Math.random): ArcadeRun {
   const pool = Object.keys(CHARACTERS).filter((id) => id !== player && !TOWER_REWARDS.includes(id));
   for (let i = pool.length - 1; i > 0; i--) {
