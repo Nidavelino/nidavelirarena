@@ -312,6 +312,8 @@ export interface World {
   events: GameEvent[];
   nextId: number;
   rng: () => number;
+  /** Arena theme used for cover and line-of-sight checks. */
+  arena?: string;
   /** Set on a survival run (sim/survival.ts). */
   survival?: SurvivalState;
 }
