@@ -127,9 +127,9 @@ export const STORIES: SurvivalStory[] = [
     id: "templo-submarino",
     region: "oeste",
     title: "Navio Pirata",
-    summary: "Em breve...",
-    subtitle: "Em breve...",
-    palette: { sky: "#05090f", fog: "#10202c", ground: "#0e2a33", accent: "#5a6cff" },
+    summary: "Um navio pirata cruza um mar hostil sob o último brilho do pôr do sol. Entre canhões, barris e velas rasgadas, a tripulação prepara o convés para defender o capitão.",
+    subtitle: "O Barba Negra tomou o navio e transformou o convés em seu território. Enfrente a tripulação, sobreviva à artilharia e desafie o capitão antes que o mar engula a embarcação.",
+    palette: { sky: "#e8835a", fog: "#315568", ground: "#8a5a32", accent: "#ffb347" },
     basics: [e("Sombra Rastejante", "basico"), e("Água-Viva Fantasma", "basico")],
     specialists: [e("Sombra Cortante", "assassino"), e("Acólito do Abismo", "suporte")],
     tank: e("Golem de Sombra Abissal", "tanque"),
@@ -161,7 +161,7 @@ export const STORIES: SurvivalStory[] = [
 ];
 
 /** Stories whose waves can be played today; the others show "Em breve". */
-export const PLAYABLE: readonly string[] = ["operacao-geada-vermelha", "campanario-das-corujas"];
+export const PLAYABLE: readonly string[] = ["operacao-geada-vermelha", "campanario-das-corujas", "templo-submarino"];
 
 export const storiesOf = (region: RegionId) => STORIES.filter((s) => s.region === region);
 
