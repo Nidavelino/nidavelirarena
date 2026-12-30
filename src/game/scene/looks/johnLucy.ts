@@ -177,13 +177,13 @@ export const johnLucyLook: LookDef = {
     rig.body.add(box(0.05, 0.22, 0.05, silverMat, 0, 1.66, 0.29));
     rig.body.add(box(0.14, 0.05, 0.05, silverMat, 0, 1.7, 0.29));
 
-    rig.body.add(box(0.8, 0.32, 0.46, skinMat, 0, 1.78, 0));
+    rig.body.add(box(0.8, 0.32, 0.46, skinMat, 0, 1.86, 0));
     for (const side of [-1, 1]) {
-      rig.body.add(box(0.36, 0.24, 0.34, skinMat, side * 0.21, 1.76, 0.24));
-      rig.body.add(box(0.38, 0.28, 0.38, blackMat, side * 0.21, 1.62, 0.28));
-      rig.body.add(box(0.34, 0.14, 0.4, laceMat, side * 0.21, 1.68, 0.29));
-      rig.body.add(box(0.08, 0.36, 0.12, blackMat, side * 0.3, 1.82, 0.06));
-      rig.body.add(box(0.09, 0.26, 0.12, blackMat, side * 0.32, 1.86, 0.2));
+      rig.body.add(box(0.36, 0.24, 0.34, skinMat, side * 0.21, 1.84, 0.24));
+      rig.body.add(box(0.38, 0.28, 0.38, blackMat, side * 0.21, 1.70, 0.28));
+      rig.body.add(box(0.34, 0.14, 0.4, laceMat, side * 0.21, 1.76, 0.29));
+      rig.body.add(box(0.08, 0.36, 0.12, blackMat, side * 0.3, 1.90, 0.06));
+      rig.body.add(box(0.09, 0.26, 0.12, blackMat, side * 0.32, 1.94, 0.2));
     }
 
     rig.body.add(box(0.68, 0.46, 0.42, blackMat, 0, 1.30, 0));
