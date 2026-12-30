@@ -150,12 +150,19 @@ function Match() {
         claimed = true;
         rewardedSessions.current.add(session);
         const won = session.world.matchWinner === session.player.team;
-        const waveReached = (session.world.survival?.wave ?? 0) + 1;
-        const arcadeFloor = (run?.stage ?? 0) + 1;
+        const waveReached = Math.min(5, (session.world.survival?.wave ?? 0) + 1);
+        const survivalWaveRewards = [5, 10, 20, 40, 80];
+        const survivalReward = survivalWaveRewards.slice(0, waveReached).reduce((sum, value) => sum + value, 0);
+        const arcadeStage = run?.stage ?? 0;
+        const arcadeFloorRewards = [6, 8, 10, 12, 16, 18];
+        const arcadeBossRewards: Record<string, number> = { glando: 25, brunj: 25, misty: 25, lucifer: 50 };
+        const arcadeReward = arcadeStage < arcadeFloorRewards.length
+          ? arcadeFloorRewards[arcadeStage] ?? 0
+          : arcadeBossRewards[config.enemy] ?? 0;
         const amount = config.survival
-          ? 12 + waveReached * 12 + (won && session.world.survival?.done ? 50 : 0)
+          ? survivalReward
           : config.arcade
-            ? 10 + arcadeFloor * 8 + (won && config.arcade.kind === "final" ? 50 : 0)
+            ? arcadeReward
             : won ? 30 : 10;
         const sourceId = typeof crypto !== "undefined" && "randomUUID" in crypto
           ? crypto.randomUUID()
@@ -501,13 +508,15 @@ function Match() {
           setScreen(config.debug ? "debug-select" : "select");
         }}
         {...(arcade ? { arcade } : {})}
-        goldReward={() =>
-          config.survival
-            ? 12 + ((session.world.survival?.wave ?? 0) + 1) * 12 + (session.world.survival?.done && session.world.matchWinner === session.player.team ? 50 : 0)
-            : config.arcade
-              ? 10 + ((run?.stage ?? 0) + 1) * 8 + (config.arcade.kind === "final" && session.world.matchWinner === session.player.team ? 50 : 0)
-              : 0
-        }
+        goldReward={() => {
+          const waveReached = Math.min(5, (session.world.survival?.wave ?? 0) + 1);
+          const survivalReward = [5, 10, 20, 40, 80].slice(0, waveReached).reduce((sum, value) => sum + value, 0);
+          const arcadeStage = run?.stage ?? 0;
+          const arcadeReward = arcadeStage < 6
+            ? [6, 8, 10, 12, 16, 18][arcadeStage] ?? 0
+            : ({ glando: 25, brunj: 25, misty: 25, lucifer: 50 } as Record<string, number>)[config.enemy] ?? 0;
+          return config.survival ? survivalReward : config.arcade ? arcadeReward : 0;
+        }}
       />
       {!ready && (
         <div className="menu-sky absolute inset-0 flex items-center justify-center">
