@@ -357,7 +357,7 @@ export const johnAvatarLook: LookDef = {
         wind.rotation.y = time * 1.6;
         wind.rotation.x = Math.sin(time * 2) * 0.12;
         windRings.forEach((ring, i) => {
-          ring.rotation.z += Math.sin(time * 3 + i) * 0.002;
+          ring.rotation.z = i * 0.5 + Math.sin(time * 3 + i) * 0.1;
           ring.scale.setScalar(1 + Math.sin(time * 8 + i) * 0.055);
         });
       }
