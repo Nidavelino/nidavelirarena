@@ -48,6 +48,20 @@ describe("modelos do Campanário", () => {
     });
   }
 
+  it("Suindara foi convertida em Carrasco agressivo com três técnicas", () => {
+    const def = enemyDef(story.specialists[0], 1, story.id, story.region);
+    expect(def.id).toBe("surv-suindara");
+    expect(def.name).toBe("Carrasco");
+    expect(def.speed).toBeGreaterThanOrEqual(9);
+    expect(def.basic.damage).toBe(3);
+    expect(def.basic.cooldown).toBeLessThan(0.6);
+    expect(def.abilities.slice(0, 3).map((ability) => ability.name)).toEqual([
+      "Investida Predatória",
+      "Giro das Duas Facas",
+      "Duas Investidas",
+    ]);
+  });
+
   it("todas as ondas resolvem modelos registrados", () => {
     for (const wave of buildWaves(story)) {
       for (const creature of wave.enemies) {
