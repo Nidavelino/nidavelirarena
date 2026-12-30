@@ -60,7 +60,7 @@ values
   ('character:lucifer', 'characters', 'Lúcifer', 'Desbloqueia o Anjo Caído.', 1600, 'lucifer', null),
   ('arena:aurin', 'arenas', 'Pátio de Aurin', 'A arena clássica do reino. Mantida como a experiência padrão.', 0, 'aurin', null),
   ('arena:coliseu', 'arenas', 'Coliseu de Aurin', 'Um anfiteatro de areia, pedra, arquibancadas e tochas acesas.', 0, 'coliseu', null),
-  ('arena:geada-vermelha', 'arenas', 'Geada', 'Um complexo industrial abandonado, tomado pelo gelo e por uma nevasca intensa.', 0, 'operacao-geada-vermelha', null),
+  ('arena:geada-vermelha', 'arenas', 'Geada', 'Geada: complexo industrial abandonado, com contêineres, gelo, alarmes vermelhos e nevasca dinâmica.', 0, 'operacao-geada-vermelha', null),
   ('arena:ruinas-01', 'arenas', 'Espaço de Modelagem I', 'Base vazia reservada para uma futura arena de ruínas.', 0, 'arena-ruinas-01', null),
   ('arena:astral-02', 'arenas', 'Espaço de Modelagem II', 'Base vazia reservada para uma futura arena astral.', 0, 'arena-astral-02', null),
   ('arena:industrial-03', 'arenas', 'Espaço de Modelagem III', 'Base vazia reservada para uma futura arena industrial.', 0, 'arena-industrial-03', null),
