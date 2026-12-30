@@ -92,6 +92,7 @@ export function thinkBots(world: World, dt: number, difficulty: Difficulty | Tun
     const nx = dx / dist;
     const nz = dz / dist;
     const ai = f.ai;
+    const carrasco = world.survival?.storyId === "campanario-das-corujas" && f.def.id === "surv-suindara";
     const hit = f.def.basic.range * 0.85;
     // A ranged bot holds its distance; the others close to melee.
     const reach = f.def.keepRange ?? hit;
@@ -106,11 +107,15 @@ export function thinkBots(world: World, dt: number, difficulty: Difficulty | Tun
     if (ai.thinkT <= 0) {
       ai.thinkT = tune.react * (0.7 + world.rng() * 0.6);
       ai.attack = false;
-      if (world.rng() < tune.skill) it.ability = pickAbility(world, f, dist);
-      if (it.ability < 0 && f.def.basic.damage > 0 && dist <= hit + 0.4 && world.rng() < tune.attack) ai.attack = true;
+      if (world.rng() < (carrasco ? Math.min(1, tune.skill + 0.28) : tune.skill)) it.ability = pickAbility(world, f, dist);
+      if (it.ability < 0 && f.def.basic.damage > 0 && dist <= hit + 0.4 && world.rng() < (carrasco ? Math.min(1, tune.attack + 0.22) : tune.attack)) ai.attack = true;
 
       if (ai.modeT <= 0) {
         const hurt = f.hp / f.maxHp < 0.35 && !hasStatus(f, "wolf");
+        if (carrasco) {
+          ai.mode = "approach";
+          ai.modeT = 0.32;
+        } else
         if (hurt && world.rng() < tune.retreat * 3) {
           ai.mode = "retreat";
           ai.modeT = 0.8 + world.rng() * 0.8;
@@ -172,15 +177,6 @@ export function thinkBots(world: World, dt: number, difficulty: Difficulty | Tun
       it.attack = false;
       it.mx = nz * side * 0.78 + nx * orbit;
       it.mz = -nx * side * 0.78 + nz * orbit;
-      continue;
-    }
-    // A Suindara caça como assassina: circula no ar e mergulha em janelas curtas.
-    if (world.survival?.storyId === "campanario-das-corujas" && f.def.id === "surv-suindara") {
-      const side = ai.strafe || (f.id % 2 ? 1 : -1);
-      const radial = dist > 10 ? 0.48 : dist < 4.5 ? -0.35 : 0.05;
-      it.attack = false;
-      it.mx = nz * side * 0.9 + nx * radial;
-      it.mz = -nx * side * 0.9 + nz * radial;
       continue;
     }
     // A Harpia é uma torre sônica: não persegue nem circula, mantém posição e dispara.
