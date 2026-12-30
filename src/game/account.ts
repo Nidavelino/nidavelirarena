@@ -26,10 +26,11 @@ export interface AccountSnapshot {
   inventory: string[];
   loadouts: Record<string, string>;
   equippedMusic: string;
+  avatarId: string;
   message: string;
 }
 
-const URL = (import.meta.env.VITE_SUPABASE_URL ?? "").replace(/\/$/, "");
+const URL = (import.meta.env.VITE_SUPABASE_URL ?? "").trim().replace(/\/rest\/v1\/?$/i, "").replace(/\/+$/, "");
 const PUBLIC_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? import.meta.env.VITE_SUPABASE_ANON_KEY ?? "";
 const SESSION_KEY = "aurin-supabase-session";
 const configured = Boolean(URL && PUBLIC_KEY);
@@ -46,6 +47,7 @@ let snapshot: AccountSnapshot = {
   inventory: [],
   loadouts: {},
   equippedMusic: "battle",
+  avatarId: "claire",
   message: "",
 };
 const listeners = new Set<() => void>();
@@ -102,7 +104,7 @@ function messageOf(body: unknown, fallback: string): string {
 }
 
 async function authRequest<T>(path: string, body?: unknown): Promise<T> {
-  if (!configured) throw new Error("Configure VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY para ativar as contas.");
+  if (!configured) throw new Error("Configure VITE_SUPABASE_URL e VITE_SUPABASE_PUBLISHABLE_KEY para ativar as contas.");
   const response = await fetch(`${URL}/auth/v1/${path}`, {
     method: body === undefined ? "GET" : "POST",
     headers: {
@@ -160,8 +162,8 @@ async function loadProfile(): Promise<void> {
   const active = await freshSession();
   const userId = encodeURIComponent(active.user.id);
   const [profiles, inventory, loadouts] = await Promise.all([
-    restRequest<Array<{ username: string; gold: number; wins: number; losses: number; equipped_music: string }>>(
-      `player_profiles?select=username,gold,wins,losses,equipped_music&user_id=eq.${userId}`,
+    restRequest<Array<{ username: string; gold: number; wins: number; losses: number; equipped_music: string; avatar_id?: string }>>(
+      `player_profiles?select=username,gold,wins,losses,equipped_music,avatar_id&user_id=eq.${userId}`,
       active.access_token,
     ),
     restRequest<Array<{ item_id: string }>>(
@@ -185,6 +187,7 @@ async function loadProfile(): Promise<void> {
     inventory: inventory.map((row) => row.item_id),
     loadouts: Object.fromEntries(loadouts.map((row) => [row.character_id, row.skin_id])),
     equippedMusic: profile?.equipped_music ?? "battle",
+    avatarId: profile?.avatar_id ?? String(active.user.user_metadata?.["avatar_id"] ?? "claire"),
     message: "",
   });
 }
@@ -203,7 +206,7 @@ export async function restoreAccount(): Promise<void> {
     try {
       session = readStoredSession();
       if (session) await loadProfile();
-      else publish({ loading: false, user: null, gold: 0, inventory: [], loadouts: {}, wins: 0, losses: 0 });
+      else publish({ loading: false, user: null, gold: 0, inventory: [], loadouts: {}, wins: 0, losses: 0, avatarId: "claire" });
     } catch (error) {
       saveSession(null);
       publish({
@@ -214,6 +217,7 @@ export async function restoreAccount(): Promise<void> {
         loadouts: {},
         wins: 0,
         losses: 0,
+        avatarId: "claire",
         message: error instanceof Error ? error.message : "Não foi possível recuperar a conta.",
       });
     }
@@ -223,17 +227,41 @@ export async function restoreAccount(): Promise<void> {
   return restorePromise;
 }
 
-export async function createAccount(_email: string, _password: string, _username: string): Promise<void> {
-  const unavailable = "Cadastro indisponível no momento.";
-  publish({ loading: false, message: unavailable });
-  throw new Error(unavailable);
+async function playerAuthRequest(action: "signup" | "signin", payload: Record<string, unknown>): Promise<AuthSession> {
+  if (!configured) throw new Error("Configure o Supabase para ativar as contas.");
+  const response = await fetch(`${URL}/functions/v1/player-auth`, {
+    method: "POST",
+    headers: { apikey: PUBLIC_KEY, "Content-Type": "application/json" },
+    body: JSON.stringify({ action, ...payload }),
+  });
+  const raw = await response.text();
+  const data = raw ? (JSON.parse(raw) as Record<string, unknown>) : {};
+  if (!response.ok) throw new Error(messageOf(data, "Não foi possível acessar sua conta."));
+  const next = data["session"] as AuthSession | undefined;
+  if (!next?.access_token || !next.refresh_token || !next.user) {
+    throw new Error("O serviço de contas retornou uma sessão inválida.");
+  }
+  return sessionFromAuth(next);
 }
 
-export async function signIn(email: string, password: string): Promise<void> {
+export async function createAccount(username: string, password: string, avatarId: string): Promise<void> {
   publish({ loading: true, message: "" });
   try {
-    const data = await authRequest<AuthSession>("token?grant_type=password", { email: email.trim(), password });
-    saveSession(sessionFromAuth(data));
+    const next = await playerAuthRequest("signup", { username: username.trim(), password, avatarId });
+    saveSession(next);
+    await loadProfile();
+    publish({ message: "Conta criada! Você recebeu 500 moedas iniciais." });
+  } catch (error) {
+    publish({ loading: false, message: error instanceof Error ? error.message : "Não foi possível criar sua conta." });
+    throw error;
+  }
+}
+
+export async function signIn(identifier: string, password: string): Promise<void> {
+  publish({ loading: true, message: "" });
+  try {
+    const next = await playerAuthRequest("signin", { identifier: identifier.trim(), password });
+    saveSession(next);
     await loadProfile();
     publish({ message: "Sessão iniciada." });
   } catch (error) {
@@ -253,7 +281,7 @@ export async function signOut(): Promise<void> {
     }
   } finally {
     saveSession(null);
-    publish({ user: null, username: "", gold: 0, wins: 0, losses: 0, inventory: [], loadouts: {}, equippedMusic: "battle", loading: false, message: "Você saiu da conta." });
+    publish({ user: null, username: "", gold: 0, wins: 0, losses: 0, inventory: [], loadouts: {}, equippedMusic: "battle", avatarId: "claire", loading: false, message: "Você saiu da conta." });
   }
 }
 
@@ -303,8 +331,8 @@ export async function claimMatchGold(sourceId: string, amount: number, won: bool
   try {
     await rpc("claim_match_reward", { p_source_id: sourceId, p_amount: amount, p_won: won });
     await loadProfile();
-  } catch {
-    // Rewards are best-effort until the profile schema has been installed in Supabase.
+  } catch (error) {
+    publish({ loading: false, message: error instanceof Error ? `Não foi possível salvar o ouro: ${error.message}` : "Não foi possível salvar o ouro." });
   }
 }
 
