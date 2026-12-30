@@ -86,7 +86,7 @@ Deno.serve(async (request: Request) => {
       const { data: existing, error: lookupError } = await admin
         .from("player_profiles")
         .select("user_id")
-        .ilike("username", username)
+        .eq("username", username)
         .maybeSingle();
 
       if (lookupError) {
@@ -105,7 +105,13 @@ Deno.serve(async (request: Request) => {
       });
       if (createError) {
         const message = createError.message.toLowerCase();
-        if (message.includes("already") || message.includes("registered") || message.includes("unique")) {
+        if (
+          message.includes("already") ||
+          message.includes("registered") ||
+          message.includes("unique") ||
+          message.includes("duplicate") ||
+          message.includes("player_profiles_username_ci_unique")
+        ) {
           return response({ error: "Esse nome já está sendo usado. Escolha outro." }, 409);
         }
         return response({ error: createError.message }, 400);
