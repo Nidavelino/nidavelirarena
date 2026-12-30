@@ -45,7 +45,7 @@ function snowLayer(count: number, size: number, speed: number): THREE.Points {
 
 export function buildOperacaoGeadaVermelha(): THREE.Group {
   const group = new THREE.Group();
-  group.name = "arena-operacao-geada-vermelha";
+  group.name = "arena-geada";
 
   const concrete = plastic(0x626c79, { roughness: 0.98 });
   const darkConcrete = plastic(0x303943, { metalness: 0.35, roughness: 0.9 });
