@@ -146,7 +146,11 @@ values
   ('arena:brunj', 'arenas', 'Torre de Brunj', 'Uma torre sob o brilho frio da lua azul.', 700, 'brunj', null),
   ('arena:misty', 'arenas', 'Santuário de Misty', 'Um campo branco e futurista banhado em luz azul.', 700, 'misty', null),
   ('arena:lucifer', 'arenas', 'Trono de Lúcifer', 'Um cenário infernal que se transforma em cosmos.', 900, 'lucifer', null),
-  ('music:battle-alt', 'music', 'Ritmo de Combate Alternativo', 'Libera a trilha alternativa para as lutas comuns.', 350, 'battleAlt', null)
+  ('music:battle-alt', 'music', 'Ritmo de Combate Alternativo', 'Libera a trilha alternativa para as lutas comuns.', 350, 'battleAlt', null),
+  ('music:boss-brunj', 'music', 'Tema de Brunj — JoJo', 'Trilha de JoJo associada ao confronto contra Brunj.', 10, 'bossBrunj', null),
+  ('music:boss-misty', 'music', 'Tema de Misty', 'Trilha do confronto contra Misty.', 10, 'bossMisty', null),
+  ('music:boss-glando', 'music', 'Tema de Glando', 'Trilha do confronto contra Glando.', 10, 'bossGlando', null),
+  ('music:boss-lucifer', 'music', 'Tema de Lúcifer', 'Trilha do confronto contra Lúcifer.', 10, 'bossLucifer', null)
 on conflict (item_id) do update set
   category = excluded.category,
   name = excluded.name,
