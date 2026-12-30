@@ -4,6 +4,7 @@ import { ARENA_COVERS } from "../../sim/arenaCovers";
 import { buildOperacaoGeadaVermelha, updateOperacaoGeadaVermelha } from "./operacaoGeadaVermelha";
 import { buildColiseu, updateColiseu } from "./coliseu";
 import { buildCampanarios, updateCampanarios } from "./campanarios";
+import { buildNavioPirata, updateNavioPirata } from "./navioPirata";
 import { buildEmptyArenaTemplate, emptyArenaPalette } from "./templates";
 
 export interface ArenaTheme {
@@ -38,6 +39,13 @@ export const ARENA_THEMES: Record<string, ArenaTheme> = {
     lighting: { ambient: 0.62, directional: 1.05, directionalColor: 0xd8b4fe },
     build: buildCampanarios,
     update: updateCampanarios,
+  },
+  "templo-submarino": {
+    background: 0xe8835a,
+    fog: { color: 0x315568, near: 32, far: 165 },
+    lighting: { ambient: 0.78, directional: 1.32, directionalColor: 0xffd0a0 },
+    build: buildNavioPirata,
+    update: updateNavioPirata,
   },
   "arena-ruinas-01": {
     background: emptyArenaPalette(0).sky,
