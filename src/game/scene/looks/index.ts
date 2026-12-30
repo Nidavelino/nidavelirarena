@@ -9,6 +9,7 @@ import { krydeLook } from "./kryde";
 import { zahirLook } from "./zahir";
 import { darkkanoLook } from "./darkkano";
 import { johnLook } from "./john";
+import { johnAvatarLook } from "./johnAvatar";
 import { emberLook } from "./ember";
 import { bruceLook } from "./bruce";
 import { draellaLook } from "./draella";
@@ -54,4 +55,17 @@ export function getLook(id: string): LookDef {
   const look = LOOKS[id] ?? (id.startsWith("surv-chefe") ? LOOKS["surv-chefe"] : undefined);
   if (!look) throw new Error(`No look for character: ${id}`);
   return look;
+}
+
+
+/** Resolve a aparência específica de uma skin; skins sem modelo próprio usam a aparência-base. */
+const SKIN_LOOKS: Record<string, Record<string, LookDef>> = {
+  john: {
+    "skin:john:avatar": johnAvatarLook,
+  },
+};
+
+export function getSkinLook(characterId: string, skinId?: string): LookDef {
+  const skinLook = skinId ? SKIN_LOOKS[characterId]?.[skinId] : undefined;
+  return skinLook ?? getLook(characterId);
 }
