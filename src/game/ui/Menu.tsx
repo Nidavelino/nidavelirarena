@@ -8,6 +8,8 @@ import { createWorld, defenseOf } from "../sim/world";
 import { abilityIcon } from "./icons";
 import { CharacterPreview, usePortrait } from "../scene/CharacterPreview";
 import { useUnlocks } from "../unlocks";
+import { useAccount } from "../account";
+import { TAVERN_ITEMS } from "../tavernCatalog";
 
 const DIFFICULTIES: { id: Difficulty; label: string }[] = [
   { id: "facil", label: "Fácil" },
@@ -15,8 +17,8 @@ const DIFFICULTIES: { id: Difficulty; label: string }[] = [
   { id: "dificil", label: "Difícil" },
 ];
 
-function FighterPortrait({ id, name, size }: { id: string; name: string; size: number }) {
-  const src = usePortrait(id, 160);
+function FighterPortrait({ id, name, size, skinId }: { id: string; name: string; size: number; skinId?: string }) {
+  const src = usePortrait(id, 160, skinId);
   return (
     <span
       className="relative block shrink-0 overflow-hidden border border-white/10 bg-black/70"
@@ -67,7 +69,10 @@ export function Menu({
   onBack: () => void;
   mode?: "duel" | "arcade" | "debug" | "survival";
 }) {
-  const unlocked = useUnlocks();
+  const localUnlocks = useUnlocks();
+  const account = useAccount();
+  const accountUnlocks = account.inventory.filter((item) => item.startsWith("character:")).map((item) => item.slice("character:".length));
+  const unlocked = [...new Set([...localUnlocks, ...accountUnlocks])];
   const roster = selectionRoster(mode === "debug");
   const open = (r: RosterEntry) => canSelect(r, mode === "debug", unlocked);
   const playable = roster.filter(open);
