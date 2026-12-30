@@ -501,7 +501,7 @@ function Match() {
           setScreen(config.debug ? "debug-select" : "select");
         }}
         {...(arcade ? { arcade } : {})}
-        goldReward={
+        goldReward={() =>
           config.survival
             ? 12 + ((session.world.survival?.wave ?? 0) + 1) * 12 + (session.world.survival?.done && session.world.matchWinner === session.player.team ? 50 : 0)
             : config.arcade
