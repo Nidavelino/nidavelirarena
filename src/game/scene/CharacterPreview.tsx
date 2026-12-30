@@ -203,7 +203,7 @@ function getPortraitRenderer(size: number): THREE.WebGLRenderer | null {
 }
 
 export function capturePortrait(id: string, size = 160, skinId?: string): string | null {
-  const key = `${id}:${skinId ?? "default"}:${size}`;
+  const key = `base-v2:${id}:${skinId ?? "default"}:${size}`;
   const hit = portraitCache.get(key);
   if (hit) return hit;
 
@@ -222,6 +222,19 @@ export function capturePortrait(id: string, size = 160, skinId?: string): string
 
   const look = getLook(id);
   const rig = new Rig(look, getSkinPalette(skinId));
+  // Portraits always capture the canonical base state, never an Ultimate,
+  // summon/animal form, victory pose, or temporary transformation.
+  const portraitWorld = createWorld({ p1: getCharacter(id), p2: getCharacter("claire"), seed: 14 });
+  const portraitFighter = portraitWorld.fighters[0]!;
+  portraitFighter.ult = 0;
+  portraitFighter.statuses = [];
+  portraitFighter.vars = {};
+  portraitFighter.cds = portraitFighter.cds.map(() => 0);
+  portraitFighter.anim = { name: "idle", t: 0, dur: 1 };
+  portraitFighter.grounded = true;
+  portraitFighter.y = 0;
+  portraitFighter.speedNow = 0;
+  rig.update(portraitFighter, 0, 1 / 60);
   // Portraits are straight-on, so the face reads clearly in the character grid.
   rig.root.rotation.y = 0;
   scene.add(rig.root);
@@ -244,7 +257,7 @@ export function capturePortrait(id: string, size = 160, skinId?: string): string
 }
 
 export function usePortrait(id: string, size = 160, skinId?: string): string | null {
-  const key = `${id}:${skinId ?? "default"}:${size}`;
+  const key = `base-v2:${id}:${skinId ?? "default"}:${size}`;
   const [url, setUrl] = useState<string | null>(() => portraitCache.get(key) ?? null);
 
   useEffect(() => {
