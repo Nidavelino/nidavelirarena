@@ -203,7 +203,7 @@ function getPortraitRenderer(size: number): THREE.WebGLRenderer | null {
 }
 
 export function capturePortrait(id: string, size = 160, skinId?: string): string | null {
-  const key = `face-closeup-v3:${id}:${skinId ?? "default"}:${size}`;
+  const key = `face-closeup-v4:${id}:${skinId ?? "default"}:${size}`;
   const hit = portraitCache.get(key);
   if (hit) return hit;
 
@@ -240,12 +240,14 @@ export function capturePortrait(id: string, size = 160, skinId?: string): string
   scene.add(rig.root);
 
   const scale = look.scale ?? 1;
-  const headY = 2.45 * scale;
+  // Rig.head fica em y=2.32 e o centro do bloco da cabeça em y=2.63.
+  // A câmera fica na altura dos olhos e fecha o enquadramento no crânio,
+  // sem mostrar tronco, pernas ou a pose inteira.
+  const headY = 2.63 * scale;
 
-  const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 30);
-  // Close-up de luta: enquadra o rosto, deixando só um pouco dos ombros.
-  camera.position.set(0, headY + 0.015 * scale, 1.42 * scale);
-  camera.lookAt(0, headY + 0.015 * scale, 0);
+  const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 30);
+  camera.position.set(0, headY, 1.35 * scale);
+  camera.lookAt(0, headY, 0.12 * scale);
 
   renderer.render(scene, camera);
   const url = renderer.domElement.toDataURL("image/png");
@@ -258,11 +260,11 @@ export function capturePortrait(id: string, size = 160, skinId?: string): string
 }
 
 export function usePortrait(id: string, size = 160, skinId?: string): string | null {
-  const key = `face-closeup-v3:${id}:${skinId ?? "default"}:${size}`;
+  const key = `face-closeup-v4:${id}:${skinId ?? "default"}:${size}`;
   const [url, setUrl] = useState<string | null>(() => portraitCache.get(key) ?? null);
 
   useEffect(() => {
-    const key = `face-closeup-v3:${id}:${skinId ?? "default"}:${size}`;
+    const key = `face-closeup-v4:${id}:${skinId ?? "default"}:${size}`;
     const existing = portraitCache.get(key);
     if (existing) {
       setUrl(existing);
