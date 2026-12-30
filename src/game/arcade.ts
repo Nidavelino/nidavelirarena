@@ -23,7 +23,7 @@ export interface Tower {
 }
 
 export const TOWERS: Tower[] = [
-  { id: "arcanium", name: "Arcanium", about: "Sete lutadores, cada um mais difícil, e três chefes.", open: true },
+  { id: "arcanium", name: "Arcanium", about: "Seis lutadores aleatórios, depois Glando, Brunj, Misty e Lucifer.", open: true },
   { id: "correntes-negras", name: "Correntes Negras", about: "Selada. Em breve.", open: false },
   { id: "nidavelir", name: "Nidavelir", about: "A torre dos quatro elementos. Selada. Em breve.", open: false },
 ];
