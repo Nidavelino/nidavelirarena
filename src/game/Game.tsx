@@ -108,6 +108,7 @@ function Match() {
   const settings = useSettings();
   const account = useAccount();
   const towerRunId = useRef("");
+  const rewardedSessions = useRef(new WeakSet<GameSession>());
   const muted = !settings.sound;
   const [touch, setTouch] = useState(() => window.matchMedia("(pointer: coarse)").matches);
   const layer = useRef<HTMLDivElement>(null);
@@ -141,12 +142,13 @@ function Match() {
   // A completed match awards account gold once. The server-side RPC records
   // the source id so retries cannot credit the same result twice.
   useEffect(() => {
-    if (!session || !account.user) return;
+    if (!session || !account.user || rewardedSessions.current.has(session)) return;
     let frame = 0;
     let claimed = false;
     const watchResult = () => {
       if (session.world.phase === "matchEnd" && !claimed) {
         claimed = true;
+        rewardedSessions.current.add(session);
         const won = session.world.matchWinner === session.player.team;
         const amount = config.survival ? (won ? 60 : 15) : config.arcade ? (won ? (config.arcade.kind === "final" ? 80 : 35) : 10) : won ? 30 : 10;
         const sourceId = typeof crypto !== "undefined" && "randomUUID" in crypto
