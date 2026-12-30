@@ -30,6 +30,8 @@ Para não exigir e-mail na tela, a Arena usa uma função segura do Supabase:
 
 A configuração `supabase/config.toml` já contém `verify_jwt = false` para quem publicar pela CLI. Pela tela do Dashboard, ajuste a opção equivalente antes de publicar.
 
+No painel, mantenha **Authentication → Sign In / Providers → Email** habilitado. Embora o jogador não informe e-mail, o Supabase Auth usa internamente uma identidade de e-mail vinculada ao domínio do projeto para autenticar nome e senha. A função confirma a conta no servidor; o fluxo não envia e-mail de confirmação.
+
 A função usa as chaves administrativas fornecidas internamente pelo ambiente do Supabase. **Não coloque chave secreta/service-role em `VITE_*`, no navegador ou no GitHub.** O código também mantém compatibilidade com os nomes antigos das variáveis de chave e com contas antigas que entravam usando e-mail.
 
 **Importante:** as novas contas são identificadas por nome e senha, sem e-mail de recuperação. O jogador precisa guardar os dados de acesso. A opção de recuperação de senha poderá ser adicionada depois, quando definirmos um método de contato.
