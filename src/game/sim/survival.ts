@@ -982,7 +982,7 @@ export function enemyDef(enemy: SurvivalEnemy, power: number, storyId: string, r
       hitDelay: isOwlBoss ? 0.22 : 0.25,
       kb: st.kb,
       anim: isOwlBoss ? "claw" : "slash",
-      ...(isOwlBoss ? { onHit: (_w, source, target) => bleed(target, source.vars["mortalhaPhase"] === 2 ? 5 : 2.5, 3.5, source.id) } : {}),
+      ...(isOwlBoss ? { onHit: (_w: World, source: Fighter, target: Fighter) => bleed(target, source.vars["mortalhaPhase"] === 2 ? 5 : 2.5, 3.5, source.id) } : {}),
       ...(owlCultistBasic ? {
         name: "Faca Sangrenta",
         damage: d(4),
@@ -998,9 +998,9 @@ export function enemyDef(enemy: SurvivalEnemy, power: number, storyId: string, r
     },
     abilities: [skills[0] ?? none, skills[1] ?? none, skills[2] ?? none, skills[3] ?? none, skills[4] ?? none],
     ...(keepRange !== undefined ? { keepRange } : {}),
-    ...(storyId === "campanario-das-corujas" && slug === "coruja-carniceira" ? { maxHp: Math.round(style.hp * power * 0.62), onSpawn: (_w, f) => addStatus(f, { kind: "owl-flight", label: "Voo", color: "#e5e7eb", t: 999, hover: 5.2 }) } : {}),
-    ...(storyId === "campanario-das-corujas" && slug === "suindara" ? { onSpawn: (_w, f) => addStatus(f, { kind: "suindara-flight", label: "Voo", color: "#e5e7eb", t: 999, hover: 3.8 }) } : {}),
-    ...(isOwlBoss ? { onSpawn: (_w, f) => { f.vars["mortalhaPhase"] = 1; f.vars["bloodLevel"] = 1; } } : {}),
+    ...(storyId === "campanario-das-corujas" && slug === "coruja-carniceira" ? { maxHp: Math.round(style.hp * power * 0.62), onSpawn: (_w: World, f: Fighter) => addStatus(f, { kind: "owl-flight", label: "Voo", color: "#e5e7eb", t: 999, hover: 5.2 }) } : {}),
+    ...(storyId === "campanario-das-corujas" && slug === "suindara" ? { onSpawn: (_w: World, f: Fighter) => addStatus(f, { kind: "suindara-flight", label: "Voo", color: "#e5e7eb", t: 999, hover: 3.8 }) } : {}),
+    ...(isOwlBoss ? { onSpawn: (_w: World, f: Fighter) => { f.vars["mortalhaPhase"] = 1; f.vars["bloodLevel"] = 1; } } : {}),
   };
 }
 
