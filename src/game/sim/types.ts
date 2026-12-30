@@ -172,6 +172,8 @@ export interface AiState {
 export interface Fighter {
   id: number;
   def: CharacterDef;
+  /** Cosmetic skin applied by the renderer; does not affect combat rules. */
+  skinId?: string;
   team: number;
   isBot: boolean;
   x: number;
