@@ -1,5 +1,5 @@
 import type { CharacterDef, DefenseDef, Fighter, GameEvent, Projectile, Status, World, Zone } from "./types";
-import { ARENA_COVERS } from "./arenaCovers";
+import { ARENA_COVERS, hasLineOfSight } from "./arenaCovers";
 
 // Feel constants.
 export const ARENA_RADIUS = 23;
@@ -46,6 +46,7 @@ export interface WorldConfig {
   winsNeeded?: number;
   /** Seconds per round; ROUND_TIME when omitted. */
   roundTime?: number;
+  arena?: string;
 }
 
 function makeFighter(
@@ -146,6 +147,7 @@ export function createWorld(cfg: WorldConfig): World {
     events: [],
     nextId: 1,
     rng: mulberry32(cfg.seed ?? 1),
+    ...(cfg.arena ? { arena: cfg.arena } : {}),
   };
   makeFighter(world, cfg.p1, 0, false, 0, -9, 0);
   makeFighter(world, cfg.p2, 1, true, 0, 9, Math.PI);
@@ -741,6 +743,8 @@ export function explode(
   emit(world, { type: "burst", x, y: 1, z, radius: o.radius, color: o.color, kind: o.kind ?? "blast" });
   for (const e of enemiesOf(world, { team })) {
     if (Math.hypot(e.x - x, e.z - z) > o.radius + FIGHTER_RADIUS * 0.5) continue;
+    const covers = world.arena ? ARENA_COVERS[world.arena] ?? [] : [];
+    if (covers.length && !hasLineOfSight(x, z, e.x, e.z, covers)) continue;
     const opts: DamageOpts = { fromX: x, fromZ: z, heavy: true, color: o.color };
     if (o.kb !== undefined) opts.kb = o.kb;
     if (o.kbUp !== undefined) opts.kbUp = o.kbUp;
