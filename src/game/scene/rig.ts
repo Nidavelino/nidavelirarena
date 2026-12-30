@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { hex } from "../colors";
 import type { Fighter } from "../sim/types";
+import type { SkinPalette } from "../tavernCatalog";
 
 /** Draws on a canvas and returns it as a color texture. */
 export function canvasTexture(
@@ -174,13 +175,17 @@ export class Rig {
   private hidden = false;
   private pose = { ax: 0, az: 0, bx: 0, bz: 0, lx: 0, rx: 0, lean: 0, twist: 0, lift: 0, headX: 0, spread: 0 };
 
-  constructor(look: LookDef) {
+  constructor(look: LookDef, palette?: SkinPalette) {
     this.baseScale = look.scale;
-    const skin = plastic(look.skin);
+    const skinColor = palette?.skin ?? look.skin;
+    const torsoColor = palette?.torso ?? look.torso;
+    const armColor = palette?.arms ?? look.arms;
+    const legColor = palette?.legs ?? look.legs;
+    const skin = plastic(skinColor);
     this.skinMats.push(skin);
 
     const faceTex = canvasTexture(256, (ctx, s) => {
-      ctx.fillStyle = hex(look.skin);
+      ctx.fillStyle = hex(skinColor);
       ctx.fillRect(0, 0, s, s);
       look.face(ctx, s);
     });
@@ -189,13 +194,13 @@ export class Rig {
     this.head.position.set(0, 2.32, 0);
     this.head.add(headMesh);
 
-    const torsoMat = plastic(look.torso);
+    const torsoMat = plastic(torsoColor);
     let chestMat: THREE.MeshToonMaterial = torsoMat;
     if (look.chest) {
       const paint = look.chest;
       chestMat = plastic(0xffffff, {
         map: canvasTexture(256, (ctx, s) => {
-          ctx.fillStyle = hex(look.torso);
+          ctx.fillStyle = hex(torsoColor);
           ctx.fillRect(0, 0, s, s);
           paint(ctx, s);
         }),
@@ -210,19 +215,19 @@ export class Rig {
     this.torso.geometry.computeVertexNormals();
     this.body.add(limb(0.21, 0.24, 0.14, skin, 0, 2.28, 0));
 
-    let armMat = plastic(look.arms);
+    let armMat = plastic(armColor);
     if (look.sleeve) {
       const paint = look.sleeve;
       armMat = plastic(0xffffff, {
         map: canvasTexture(256, (ctx, s) => {
-          ctx.fillStyle = hex(look.arms);
+          ctx.fillStyle = hex(armColor);
           ctx.fillRect(0, 0, s, s);
           paint(ctx, s);
         }),
       });
     }
-    if (look.arms === look.skin) this.skinMats.push(armMat);
-    const legMat = plastic(look.legs);
+    if (armColor === skinColor) this.skinMats.push(armMat);
+    const legMat = plastic(legColor);
 
     this.armR.position.set(-width * 0.65, 2.15, 0);
     this.armR.add(limb(0.2, 0.16, 0.55, armMat, 0, -0.27, 0), limb(0.16, 0.11, 0.51, armMat, 0, -0.77, 0));
