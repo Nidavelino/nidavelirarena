@@ -8,6 +8,7 @@ import { buildArena, type Arena } from "./arena";
 import { Fx } from "./fx";
 import { getLook } from "./looks";
 import { Rig } from "./rig";
+import { getSkinPalette } from "../tavernCatalog";
 
 // Camera feel.
 const CAM_DISTANCE = 8.6;
@@ -97,15 +98,17 @@ function Stage({
       const target = targetId > 0 ? world.fighters.find((o) => o.id === targetId) : undefined;
       const lookId = target ? target.def.id : f.def.id;
 
+      const skinId = typeof f.vars["skinId"] === "string" ? f.vars["skinId"] : undefined;
+      const rigKey = `${lookId}:${skinId ?? "default"}`;
       let rig = v.rigs.get(f.id);
-      if (!rig || v.rigLooks.get(f.id) !== lookId) {
+      if (!rig || v.rigLooks.get(f.id) !== rigKey) {
         if (rig) {
           scene.remove(rig.root);
           rig.dispose();
         }
-        rig = new Rig(getLook(lookId));
+        rig = new Rig(getLook(lookId), getSkinPalette(skinId));
         v.rigs.set(f.id, rig);
-        v.rigLooks.set(f.id, lookId);
+        v.rigLooks.set(f.id, rigKey);
         scene.add(rig.root);
       }
       f.vars["entry"] = world.phase === "countdown" ? 1 : 0;
