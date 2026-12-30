@@ -963,7 +963,9 @@ function enemySlug(name: string): string {
 }
 
 const CUSTOM_IDS = new Set([
-  // Oeste: Navio Pirata\n  "barba-negra",\n  // Norte: Operação Geada Vermelha
+  // Oeste: Navio Pirata
+  "barba-negra",
+  // Norte: Operação Geada Vermelha
   "caveirinha-atiradora",
   "zumbi-da-tela-vermelha",
   "stalker",
@@ -1038,7 +1040,10 @@ export function enemyDef(enemy: SurvivalEnemy, power: number, storyId: string, r
   const id =
     enemy.role === "chefe" ? `surv-chefe-${storyId}` : CUSTOM_IDS.has(slug) ? (slug === "cultista" ? "surv-cultista-suindara" : `surv-${slug}`) : `surv-${enemy.role}`;
 
-  const isBlackbeard = storyId === "templo-submarino" && enemy.role === "chefe";\n  if (isBlackbeard) skills = [blackbeardCut(d(17)), blackbeardPistol(d(9)), blackbeardBroadside(d(13)), blackbeardTide(d(18))];\n\n  const isGeada = storyId === "operacao-geada-vermelha";
+  const isBlackbeard = storyId === "templo-submarino" && enemy.role === "chefe";
+  if (isBlackbeard) skills = [blackbeardCut(d(17)), blackbeardPistol(d(9)), blackbeardBroadside(d(13)), blackbeardTide(d(18))];
+
+  const isGeada = storyId === "operacao-geada-vermelha";
   if (isGeada) {
     if (slug === "caveirinha-atiradora") skills = [leadBullet(d(10))];
     else if (slug === "zumbi-da-tela-vermelha") skills = [lunge(d(4)), screamShred(d(5))];
@@ -1092,7 +1097,8 @@ export function enemyDef(enemy: SurvivalEnemy, power: number, storyId: string, r
     ...(keepRange !== undefined ? { keepRange } : {}),
     ...(storyId === "campanario-das-corujas" && slug === "coruja-carniceira" ? { maxHp: Math.round(style.hp * power * 0.62), onSpawn: (_w: World, f: Fighter) => addStatus(f, { kind: "owl-flight", label: "Voo", color: "#e5e7eb", t: 999, hover: 1.85 }) } : {}),
     
-    ...(isBlackbeard ? { onSpawn: (_w: World, f: Fighter) => { f.vars["blackbeardPhase"] = 1; } } : {}),\n    ...(isOwlBoss ? { onSpawn: (_w: World, f: Fighter) => { f.vars["mortalhaPhase"] = 1; f.vars["bloodLevel"] = 1; } } : {}),
+    ...(isBlackbeard ? { onSpawn: (_w: World, f: Fighter) => { f.vars["blackbeardPhase"] = 1; } } : {}),
+    ...(isOwlBoss ? { onSpawn: (_w: World, f: Fighter) => { f.vars["mortalhaPhase"] = 1; f.vars["bloodLevel"] = 1; } } : {}),
   };
 }
 
