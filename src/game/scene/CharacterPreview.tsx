@@ -5,7 +5,7 @@ import { getCharacter } from "../sim/characters";
 import { createWorld, step, tryCast } from "../sim/world";
 import type { World } from "../sim/types";
 import { Rig } from "./rig";
-import { getLook } from "./looks";
+import { getLook, getSkinLook } from "./looks";
 import { Fx } from "./fx";
 import { ToonPass } from "./ToonPass";
 import { renderBudget, useSettings } from "../settings";
@@ -63,7 +63,7 @@ function PreviewStage({
     enemy.isBot = false;
     enemy.hp = enemy.maxHp = 100000;
 
-    const rig = new Rig(getLook(id), getSkinPalette(skinId));
+    const rig = new Rig(getSkinLook(id, skinId), getSkinPalette(skinId));
     const fx = new Fx(null);
     scene.add(rig.root, fx.group);
 
@@ -220,7 +220,7 @@ export function capturePortrait(id: string, size = 160, skinId?: string): string
   rimLight.position.set(-2.2, 2.4, -1.5);
   scene.add(hemi, keyLight, rimLight);
 
-  const look = getLook(id);
+  const look = getSkinLook(id, skinId);
   const rig = new Rig(look, getSkinPalette(skinId));
   // Portraits always capture the canonical base state, never an Ultimate,
   // summon/animal form, victory pose, or temporary transformation.
