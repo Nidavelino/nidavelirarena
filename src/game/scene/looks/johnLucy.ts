@@ -3,360 +3,408 @@ import { box, plastic, type LookDef } from "../rig";
 import { ELEMENTS, elementOf } from "../../sim/characters/john";
 import { glow, ward } from "./helpers";
 
-const SKIN = 0xf3d8c6;
-const HAIR_BLONDE = 0xe6c875;
-const HAIR_LIGHT = 0xf5e3a3;
-const HAIR_DARK = 0xbfa050;
-const DRESS_BLACK = 0x161618;
-const LACE_DARK = 0x26262b;
-const SKIRT_BLACK = 0x121214;
-const STOCKING_BROWN = 0x4a352f;
-const BOOT_BLACK = 0x101014;
+const SKIN = 0xf2d4c4;
+const HAIR = 0xd9ad4f;
+const HAIR_LIGHT = 0xf5d98a;
+const HAIR_SHADE = 0x98723c;
+const BLACK = 0x15151b;
+const VELVET = 0x28212b;
+const LACE = 0x655461;
+const STOCKING = 0x382b35;
 const SILVER = 0xcbd5e1;
 
+/** Skin especial: Lucy, a feiticeira loira de vestido gótico e magia elemental. */
 export const johnLucyLook: LookDef = {
-  frame: "strong",
-  scale: 0.9,
+  frame: "slender",
+  scale: 0.94,
   skin: SKIN,
-  torso: DRESS_BLACK,
+  torso: BLACK,
   arms: SKIN,
-  legs: STOCKING_BROWN,
+  legs: STOCKING,
 
   face(ctx, s) {
-    ctx.fillStyle = "#f3d8c6";
+    ctx.fillStyle = "#f2d4c4";
     ctx.fillRect(0, 0, s, s);
 
-    ctx.fillStyle = "#e6c875";
-    ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.lineTo(s, 0);
-    ctx.lineTo(s, s * 0.78);
-    ctx.lineTo(s * 0.86, s * 0.72);
-    ctx.quadraticCurveTo(s * 0.84, s * 0.25, s * 0.56, s * 0.14);
-    ctx.lineTo(s * 0.5, s * 0.22);
-    ctx.lineTo(s * 0.44, s * 0.14);
-    ctx.quadraticCurveTo(s * 0.16, s * 0.25, s * 0.14, s * 0.72);
-    ctx.lineTo(0, s * 0.78);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.fillStyle = "#f5e3a3";
-    ctx.fillRect(s * 0.06, s * 0.08, s * 0.08, s * 0.55);
-    ctx.fillRect(s * 0.86, s * 0.08, s * 0.08, s * 0.55);
-    ctx.fillStyle = "#bfa050";
-    ctx.fillRect(s * 0.46, s * 0.02, s * 0.08, s * 0.16);
-
-    ctx.fillStyle = "#7a5c38";
-    ctx.beginPath();
-    ctx.moveTo(s * 0.17, s * 0.37);
-    ctx.lineTo(s * 0.4, s * 0.34);
-    ctx.lineTo(s * 0.4, s * 0.385);
-    ctx.lineTo(s * 0.19, s * 0.41);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.moveTo(s * 0.83, s * 0.37);
-    ctx.lineTo(s * 0.6, s * 0.34);
-    ctx.lineTo(s * 0.6, s * 0.385);
-    ctx.lineTo(s * 0.81, s * 0.41);
-    ctx.fill();
-
+    // Maquiagem discreta, olhos azul-violeta e expressão confiante.
+    ctx.fillStyle = "#6e4b39";
+    ctx.fillRect(s * 0.16, s * 0.355, s * 0.25, s * 0.035);
+    ctx.fillRect(s * 0.59, s * 0.355, s * 0.25, s * 0.035);
     for (const x of [0.31, 0.69]) {
-      ctx.fillStyle = "#141418";
-      ctx.fillRect(s * (x - 0.12), s * 0.43, s * 0.24, s * 0.035);
-      ctx.fillRect(s * (x - 0.11), s * 0.46, s * 0.22, s * 0.085);
-      ctx.fillStyle = "#2563eb";
-      ctx.fillRect(s * (x - 0.08), s * 0.475, s * 0.16, s * 0.065);
-      ctx.fillStyle = "#7dd3fc";
-      ctx.fillRect(s * (x - 0.05), s * 0.485, s * 0.1, s * 0.04);
-      ctx.fillStyle = "#e0f2fe";
-      ctx.fillRect(s * (x - 0.035), s * 0.49, s * 0.04, s * 0.03);
-      ctx.fillStyle = "#0f172a";
-      ctx.fillRect(s * (x - 0.018), s * 0.49, s * 0.036, s * 0.05);
+      ctx.fillStyle = "#302432";
+      ctx.fillRect(s * (x - 0.11), s * 0.415, s * 0.22, s * 0.12);
+      ctx.fillStyle = "#6989cc";
+      ctx.fillRect(s * (x - 0.075), s * 0.435, s * 0.15, s * 0.075);
+      ctx.fillStyle = "#d9e7ff";
+      ctx.fillRect(s * (x - 0.045), s * 0.44, s * 0.045, s * 0.04);
+      ctx.fillStyle = "#172033";
+      ctx.fillRect(s * (x - 0.015), s * 0.435, s * 0.035, s * 0.08);
+      ctx.fillStyle = "#352536";
+      ctx.fillRect(s * (x - 0.12), s * 0.405, s * 0.24, s * 0.018);
     }
-
-    ctx.fillStyle = "#d9b8a3";
-    ctx.fillRect(s * 0.48, s * 0.57, s * 0.04, s * 0.08);
-    ctx.fillStyle = "#c29b84";
-    ctx.fillRect(s * 0.45, s * 0.66, s * 0.1, s * 0.025);
-
-    ctx.fillStyle = "#c26d6d";
-    ctx.fillRect(s * 0.39, s * 0.76, s * 0.22, s * 0.03);
-    ctx.fillRect(s * 0.42, s * 0.79, s * 0.16, s * 0.035);
-    ctx.fillStyle = "#e09898";
-    ctx.fillRect(s * 0.45, s * 0.795, s * 0.1, s * 0.015);
-
-    ctx.fillStyle = "#cbd5e1";
-    for (const side of [0.11, 0.89]) {
-      ctx.fillRect(s * (side - 0.01), s * 0.56, s * 0.025, s * 0.12);
-      ctx.fillRect(s * (side - 0.03), s * 0.6, s * 0.065, s * 0.025);
-    }
+    ctx.fillStyle = "#d3a993";
+    ctx.fillRect(s * 0.475, s * 0.56, s * 0.05, s * 0.09);
+    ctx.fillStyle = "#a85c70";
+    ctx.fillRect(s * 0.405, s * 0.715, s * 0.19, s * 0.035);
+    ctx.fillStyle = "#e9a2a9";
+    ctx.fillRect(s * 0.44, s * 0.72, s * 0.12, s * 0.018);
   },
 
   chest(ctx, s) {
-    ctx.fillStyle = "#f3d8c6";
+    ctx.fillStyle = "#15151b";
     ctx.fillRect(0, 0, s, s);
 
-    ctx.fillStyle = "#141418";
-    ctx.fillRect(s * 0.3, s * 0.04, s * 0.4, s * 0.075);
-    ctx.fillStyle = "#cbd5e1";
-    ctx.fillRect(s * 0.49, s * 0.12, s * 0.025, s * 0.14);
-    ctx.fillRect(s * 0.465, s * 0.165, s * 0.075, s * 0.025);
-
-    ctx.fillStyle = "#161618";
+    // Decote em coração, renda na borda e faixa central do corset.
+    ctx.fillStyle = "#f2d4c4";
     ctx.beginPath();
-    ctx.moveTo(s * 0.14, s * 0.46);
-    ctx.quadraticCurveTo(s * 0.31, s * 0.42, s * 0.5, s * 0.56);
-    ctx.quadraticCurveTo(s * 0.69, s * 0.42, s * 0.86, s * 0.46);
-    ctx.lineTo(s, s);
-    ctx.lineTo(0, s);
+    ctx.moveTo(s * 0.32, 0);
+    ctx.quadraticCurveTo(s * 0.4, s * 0.17, s * 0.5, s * 0.11);
+    ctx.quadraticCurveTo(s * 0.6, s * 0.17, s * 0.68, 0);
+    ctx.lineTo(s * 0.62, s * 0.31);
+    ctx.lineTo(s * 0.5, s * 0.39);
+    ctx.lineTo(s * 0.38, s * 0.31);
     ctx.closePath();
     ctx.fill();
 
-    ctx.fillStyle = "#28282e";
-    ctx.fillRect(s * 0.18, s * 0.58, s * 0.64, s * 0.06);
-    ctx.fillRect(s * 0.12, s * 0.76, s * 0.76, s * 0.08);
+    ctx.strokeStyle = "#655461";
+    ctx.lineWidth = s * 0.025;
+    ctx.beginPath();
+    ctx.moveTo(s * 0.16, s * 0.39);
+    ctx.quadraticCurveTo(s * 0.5, s * 0.58, s * 0.84, s * 0.39);
+    ctx.stroke();
 
-    ctx.fillStyle = "#111114";
-    ctx.fillRect(s * 0.47, s * 0.58, s * 0.06, s * 0.42);
-    ctx.fillStyle = "#94a3b8";
-    for (let y = 0.62; y < 0.96; y += 0.09) {
+    ctx.fillStyle = "#3c303f";
+    ctx.fillRect(s * 0.46, s * 0.42, s * 0.08, s * 0.58);
+    ctx.fillStyle = "#cbd5e1";
+    for (let y = 0.49; y < 0.94; y += 0.13) {
       ctx.fillRect(s * 0.485, s * y, s * 0.03, s * 0.025);
     }
   },
 
   sleeve(ctx, s) {
-    ctx.fillStyle = "#f3d8c6";
+    ctx.fillStyle = "#f2d4c4";
     ctx.fillRect(0, 0, s, s);
-    ctx.fillStyle = "#161618";
-    ctx.fillRect(0, 0, s * 0.18, s);
-    ctx.fillRect(s * 0.82, 0, s * 0.18, s);
+    ctx.fillStyle = "#25212b";
+    ctx.fillRect(0, 0, s * 0.2, s);
+    ctx.fillRect(s * 0.8, 0, s * 0.2, s);
+    ctx.fillStyle = "#655461";
+    ctx.fillRect(s * 0.08, s * 0.13, s * 0.84, s * 0.055);
+    ctx.fillRect(s * 0.08, s * 0.82, s * 0.84, s * 0.055);
   },
 
   build(rig) {
+    const hairMat = plastic(HAIR, { roughness: 0.85 });
+    const hairLight = plastic(HAIR_LIGHT, { roughness: 0.8 });
+    const hairShade = plastic(HAIR_SHADE, { roughness: 0.9 });
     const skinMat = plastic(SKIN);
-    const hairMat = plastic(HAIR_BLONDE, { roughness: 0.85 });
-    const hairLightMat = plastic(HAIR_LIGHT, { roughness: 0.8 });
-    const hairDarkMat = plastic(HAIR_DARK, { roughness: 0.9 });
-    const blackMat = plastic(DRESS_BLACK, { roughness: 0.85 });
-    const laceMat = plastic(LACE_DARK, { roughness: 0.9 });
-    const skirtMat = plastic(SKIRT_BLACK, { roughness: 0.9 });
-    const stockingMat = plastic(STOCKING_BROWN, { roughness: 0.88 });
-    const bootMat = plastic(BOOT_BLACK, { roughness: 0.75 });
-    const silverMat = plastic(SILVER, { metalness: 0.8, roughness: 0.25 });
+    const dress = plastic(BLACK, { roughness: 0.9 });
+    const velvet = plastic(VELVET, { roughness: 0.95 });
+    const lace = plastic(LACE, { roughness: 0.95 });
+    const silver = plastic(SILVER, { metalness: 0.8, roughness: 0.28 });
+    const stocking = plastic(STOCKING);
+    const boot = plastic(0x111116);
+    const gem = glow(0x7ca8ff);
+    const handGlow = glow(0x638bff);
 
-    const locks = new THREE.Group();
-    rig.head.add(locks);
-    locks.add(box(0.84, 0.24, 0.82, hairMat, 0, 0.68, -0.02));
-    locks.add(box(0.88, 0.2, 0.76, hairLightMat, 0, 0.78, -0.08));
-    locks.add(box(0.16, 0.24, 0.82, hairDarkMat, 0, 0.7, 0.02));
+    // Cabelo loiro em camadas: coroa cheia, franja lateral e mechas longas.
+    const hairRig = new THREE.Group();
+    rig.head.add(hairRig);
 
-    for (const side of [-1, 1]) {
-      locks.add(box(0.18, 0.56, 0.24, hairMat, side * 0.42, 0.32, 0.24));
-      locks.add(box(0.14, 0.34, 0.18, hairLightMat, side * 0.36, 0.52, 0.34));
-      for (let i = 0; i < 4; i++) {
-        const wave = (i % 2 === 0 ? 1 : -1) * 0.06;
-        locks.add(box(0.2, 0.34, 0.24, i % 2 === 0 ? hairMat : hairLightMat,
-          side * (0.46 + wave), 0.02 - i * 0.26, 0.14 - i * 0.02));
+    const crown = new THREE.Mesh(
+      new THREE.SphereGeometry(0.37, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.62),
+      hairMat,
+    );
+    crown.position.set(0, 0.45, -0.015);
+    crown.scale.set(1.08, 1.02, 1.02);
+    hairRig.add(crown);
+    hairRig.add(box(0.62, 0.34, 0.16, hairShade, 0, 0.24, -0.28));
+    hairRig.add(box(0.58, 0.12, 0.16, hairLight, 0, 0.58, -0.05));
+
+    const hairJoints: { pivot: THREE.Group; phase: number; side: number; row: number }[] = [];
+    const addLock = (side: number, startY: number, startZ: number, length: number, width: number, material: THREE.Material, phase: number) => {
+      const root = new THREE.Group();
+      root.position.set(side * 0.29, startY, startZ);
+      hairRig.add(root);
+      let parent = root;
+      const segments = 5;
+      const step = length / segments;
+      for (let i = 0; i < segments; i++) {
+        const pivot = new THREE.Group();
+        if (i > 0) pivot.position.y = -step;
+        parent.add(pivot);
+        const w = width * (1 - i * 0.085);
+        pivot.add(box(w, step * 1.12, 0.14, i % 2 === 0 ? material : hairLight, 0, -step / 2, 0));
+        hairJoints.push({ pivot, phase, side, row: i });
+        parent = pivot;
       }
-      locks.add(box(0.2, 0.46, 0.44, hairMat, side * 0.44, 0.24, -0.14));
-      locks.add(box(0.18, 0.38, 0.36, hairDarkMat, side * 0.46, -0.1, -0.18));
-    }
+    };
 
+    // Duas cascatas laterais e duas mechas finas que emolduram o rosto.
+    for (const side of [-1, 1]) {
+      addLock(side, 0.34, -0.06, 1.42, 0.2, hairMat, side * 0.7);
+      addLock(side, 0.28, -0.24, 1.2, 0.14, hairShade, side * 1.1);
+      const frontLock = box(0.15, 0.78, 0.12, hairLight, side * 0.34, -0.18, 0.14);
+      frontLock.rotation.z = side * -0.08;
+      hairRig.add(frontLock);
+    }
+    for (let i = 0; i < 4; i++) {
+      const fringe = box(0.19, 0.2 + (i % 2) * 0.04, 0.14, i % 2 ? hairMat : hairLight,
+        -0.29 + i * 0.19, 0.57 - (i % 2) * 0.045, 0.22);
+      fringe.rotation.z = (i - 1.5) * 0.12;
+      hairRig.add(fringe);
+    }
+    // Mechas traseiras longas dão volume visto de lado e por trás.
     for (let i = 0; i < 5; i++) {
-      const w = 0.76 - i * 0.04;
-      locks.add(box(w, 0.32, 0.22, i % 2 === 0 ? hairMat : hairDarkMat,
-        0, 0.38 - i * 0.28, -0.36 - i * 0.03));
+      const backLock = box(0.16, 0.92 - (i % 2) * 0.12, 0.13,
+        i % 2 ? hairShade : hairMat, -0.32 + i * 0.16, -0.22, -0.32);
+      backLock.rotation.z = (i - 2) * 0.07;
+      hairRig.add(backLock);
     }
 
+    // Brincos de prata com uma pequena pedra azul.
     for (const side of [-1, 1]) {
-      rig.head.add(box(0.05, 0.2, 0.05, silverMat, side * 0.37, 0.1, 0.06));
-      rig.head.add(box(0.12, 0.045, 0.045, silverMat, side * 0.37, 0.14, 0.06));
+      rig.head.add(box(0.045, 0.18, 0.045, silver, side * 0.37, 0.02, 0.07));
+      rig.head.add(box(0.11, 0.07, 0.06, gem, side * 0.37, -0.06, 0.09));
     }
 
-    rig.body.add(box(0.54, 0.12, 0.54, blackMat, 0, 1.84, 0));
-    rig.body.add(box(0.05, 0.22, 0.05, silverMat, 0, 1.66, 0.29));
-    rig.body.add(box(0.14, 0.05, 0.05, silverMat, 0, 1.7, 0.29));
-
-    rig.body.add(box(0.8, 0.32, 0.46, skinMat, 0, 1.86, 0));
+    // Gargantilha, pingente de cruz e corset ajustado ao tronco.
+    rig.body.add(box(0.42, 0.075, 0.4, dress, 0, 2.05, 0.02));
+    rig.body.add(box(0.72, 0.68, 0.06, velvet, 0, 1.57, 0.265));
+    rig.body.add(box(0.09, 0.66, 0.045, dress, 0, 1.57, 0.31));
     for (const side of [-1, 1]) {
-      rig.body.add(box(0.36, 0.24, 0.34, skinMat, side * 0.21, 1.84, 0.24));
-      rig.body.add(box(0.38, 0.28, 0.38, blackMat, side * 0.21, 1.70, 0.28));
-      rig.body.add(box(0.34, 0.14, 0.4, laceMat, side * 0.21, 1.76, 0.29));
-      rig.body.add(box(0.08, 0.36, 0.12, blackMat, side * 0.3, 1.90, 0.06));
-      rig.body.add(box(0.09, 0.26, 0.12, blackMat, side * 0.32, 1.94, 0.2));
+      const cup = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 7), dress);
+      cup.scale.set(1.08, 0.66, 0.28);
+      cup.position.set(side * 0.19, 1.83, 0.3);
+      rig.body.add(cup);
+      const laceEdge = box(0.36, 0.055, 0.035, lace, side * 0.19, 1.72, 0.37);
+      laceEdge.rotation.z = side * 0.12;
+      rig.body.add(laceEdge);
+      const strap = box(0.075, 0.34, 0.06, dress, side * 0.29, 1.94, 0.22);
+      strap.rotation.z = side * -0.1;
+      rig.body.add(strap);
+    }
+    rig.body.add(box(0.75, 0.09, 0.06, silver, 0, 2.04, 0.28));
+    rig.body.add(box(0.045, 0.23, 0.05, silver, 0, 1.91, 0.31));
+    rig.body.add(box(0.14, 0.045, 0.05, silver, 0, 1.95, 0.32));
+    rig.body.add(box(0.72, 0.07, 0.065, lace, 0, 1.25, 0.275));
+    rig.body.add(box(0.72, 0.11, 0.08, silver, 0, 1.18, 0.29));
+    for (let y = 1.38; y <= 1.72; y += 0.085) {
+      rig.body.add(box(0.035, 0.035, 0.025, silver, 0, y, 0.34));
     }
 
-    rig.body.add(box(0.68, 0.46, 0.42, blackMat, 0, 1.30, 0));
-    rig.body.add(box(0.72, 0.2, 0.44, laceMat, 0, 1.38, 0));
-    rig.body.add(box(0.72, 0.14, 0.44, laceMat, 0, 1.16, 0));
-    for (let y = 1.10; y <= 1.46; y += 0.1) {
-      rig.body.add(box(0.06, 0.05, 0.06, silverMat, 0, y, 0.23));
+    // Saia em camadas, com frente dividida e renda aparente na barra.
+    const skirtMat = plastic(0x17151c);
+    const skirt = new THREE.Mesh(new THREE.CylinderGeometry(0.39, 0.62, 0.66, 10, 1, false), skirtMat);
+    skirt.position.set(0, 0.88, 0);
+    skirt.scale.z = 0.78;
+    rig.body.add(skirt);
+    const overskirt = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.68, 0.25, 10, 1, true), velvet);
+    overskirt.position.set(0, 0.72, 0);
+    overskirt.scale.z = 0.8;
+    rig.body.add(overskirt);
+    rig.body.add(box(0.14, 0.62, 0.075, dress, -0.12, 0.82, 0.34));
+    rig.body.add(box(0.14, 0.62, 0.075, dress, 0.12, 0.82, 0.34));
+    rig.body.add(box(0.92, 0.055, 0.08, lace, 0, 0.55, 0.02));
+    for (const side of [-1, 1]) {
+      const sidePanel = box(0.19, 0.45, 0.08, velvet, side * 0.42, 0.79, 0.03);
+      sidePanel.rotation.z = side * 0.08;
+      rig.body.add(sidePanel);
     }
 
+    // Mangas curtas de renda, luvas e pulseiras.
     for (const arm of [rig.armL, rig.armR]) {
-      arm.add(box(0.34, 0.72, 0.34, skinMat, 0, -0.34, 0));
-      arm.add(box(0.36, 0.12, 0.36, blackMat, 0, -0.06, 0));
-      arm.add(box(0.35, 0.08, 0.35, blackMat, 0, -0.62, 0));
+      arm.add(box(0.37, 0.26, 0.36, velvet, 0, -0.16, 0));
+      arm.add(box(0.39, 0.07, 0.38, lace, 0, -0.31, 0));
+      arm.add(box(0.34, 0.25, 0.34, dress, 0, -0.67, 0));
+      arm.add(box(0.37, 0.09, 0.37, silver, 0, -0.82, 0));
     }
 
-    rig.body.add(box(0.88, 0.34, 0.52, skirtMat, 0, 0.82, 0));
-    rig.body.add(box(0.94, 0.16, 0.56, blackMat, 0, 0.68, 0));
-    for (const side of [-1, 1]) {
-      rig.body.add(box(0.18, 0.34, 0.5, blackMat, side * 0.46, 0.78, 0.02));
-      rig.body.add(box(0.06, 0.28, 0.06, blackMat, side * 0.24, 0.56, 0.24));
-      rig.body.add(box(0.08, 0.08, 0.08, silverMat, side * 0.24, 0.44, 0.25));
-    }
-
+    // Meias altas, botas de salto e pequenas fivelas prateadas.
     for (const leg of [rig.legL, rig.legR]) {
-      leg.add(box(0.38, 0.34, 0.38, skinMat, 0, -0.16, 0));
-      leg.add(box(0.41, 0.08, 0.41, blackMat, 0, -0.32, 0));
-      leg.add(box(0.09, 0.09, 0.06, silverMat, 0, -0.32, 0.21));
-      leg.add(box(0.4, 0.16, 0.4, blackMat, 0, -0.44, 0));
-      leg.add(box(0.37, 0.34, 0.37, stockingMat, 0, -0.66, 0));
-      leg.add(box(0.39, 0.08, 0.39, laceMat, 0, -0.46, 0));
-      leg.add(box(0.42, 0.34, 0.42, bootMat, 0, -0.78, 0.01));
-      leg.add(box(0.44, 0.08, 0.44, blackMat, 0, -0.68, 0.01));
-      leg.add(box(0.44, 0.08, 0.44, blackMat, 0, -0.84, 0.01));
-      leg.add(box(0.1, 0.08, 0.06, silverMat, 0, -0.74, 0.22));
-      leg.add(box(0.1, 0.08, 0.06, silverMat, 0, -0.82, 0.22));
-      leg.add(box(0.44, 0.12, 0.56, bootMat, 0, -0.94, 0.05));
-      leg.add(box(0.46, 0.06, 0.58, plastic(0x1c1c20), 0, -0.98, 0.05));
+      leg.add(box(0.39, 0.46, 0.39, stocking, 0, -0.27, 0));
+      leg.add(box(0.42, 0.13, 0.42, lace, 0, -0.49, 0));
+      leg.add(box(0.43, 0.48, 0.43, boot, 0, -0.75, 0.02));
+      leg.add(box(0.45, 0.08, 0.49, dress, 0, -0.92, 0.04));
+      leg.add(box(0.1, 0.07, 0.045, silver, 0, -0.73, 0.25));
+      leg.add(box(0.48, 0.1, 0.57, boot, 0, -1.0, 0.1));
     }
 
-    const handMat = glow(0x3b82f6);
-    const handFx: THREE.Mesh[] = [];
-    for (const hand of [rig.handL, rig.handR]) {
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.035, 5, 14), handMat);
-      ring.rotation.x = Math.PI / 2;
-      ring.position.y = 0.02;
-      hand.add(ring);
-      hand.add(box(0.13, 0.13, 0.13, handMat, 0, -0.06, 0.2));
-      handFx.push(ring);
-    }
-
-    const elemCoreMat = glow(0x38bdf8);
-    const stoneLightMat = plastic(0x78716c, { roughness: 0.95 });
-    const stoneDarkMat = plastic(0x57534e, { roughness: 0.95 });
-    const animals: THREE.Group[] = [];
+    // Quatro pequenos familiares pétreos, um para cada elemento de John.
+    const stone = plastic(0x77716b, { roughness: 0.96 });
+    const stoneDark = plastic(0x48444a, { roughness: 0.96 });
+    const ice = glow(0x7dd3fc);
+    const fire = glow(0xf97316);
+    const water = glow(0x3b82f6);
+    const lightning = glow(0xfde047);
 
     const bison = new THREE.Group();
+    bison.add(box(0.6, 0.34, 0.66, stone, 0, 0.35, 0));
+    bison.add(box(0.38, 0.3, 0.34, stoneDark, 0, 0.5, 0.42));
     for (const side of [-1, 1]) {
-      bison.add(box(0.55, 0.17, 0.2, stoneLightMat, side * 0.5, 0.6, 0.1));
-      bison.add(box(0.18, 0.22, 0.18, stoneDarkMat, side * 0.5, 0.45, 0.3));
+      const horn = new THREE.Mesh(new THREE.ConeGeometry(0.075, 0.32, 5), ice);
+      horn.position.set(side * 0.22, 0.73, 0.46);
+      horn.rotation.z = side * -0.45;
+      bison.add(horn);
+      bison.add(box(0.11, 0.34, 0.12, stoneDark, side * 0.2, 0.12, -0.2));
+      bison.add(box(0.11, 0.34, 0.12, stoneDark, side * 0.2, 0.12, 0.22));
     }
-    bison.add(box(0.72, 0.22, 0.22, stoneDarkMat, 0, 0.48, 0.35));
-    bison.add(box(0.22, 0.12, 0.12, elemCoreMat, 0, 0.5, 0.47));
 
-    const wolf = new THREE.Group();
+    const fox = new THREE.Group();
+    fox.add(box(0.3, 0.3, 0.62, stoneDark, 0, 0.34, 0));
+    fox.add(box(0.34, 0.26, 0.32, stone, 0, 0.52, 0.4));
+    fox.add(box(0.2, 0.12, 0.24, fire, 0, 0.38, 0.65));
     for (const side of [-1, 1]) {
-      wolf.add(box(0.18, 0.36, 0.18, stoneDarkMat, side * 0.23, 0.78, 0));
+      const ear = new THREE.Mesh(new THREE.ConeGeometry(0.075, 0.24, 4), stone);
+      ear.position.set(side * 0.12, 0.76, 0.42);
+      fox.add(ear);
+      fox.add(box(0.09, 0.32, 0.1, stone, side * 0.14, 0.12, -0.18));
+      fox.add(box(0.09, 0.32, 0.1, stone, side * 0.14, 0.12, 0.23));
     }
-    wolf.add(box(0.32, 0.22, 0.24, stoneLightMat, 0, 0.2, 0.37));
-    wolf.add(box(0.14, 0.1, 0.1, elemCoreMat, 0, 0.22, 0.5));
+    const foxTail = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.6, 5), fire);
+    foxTail.position.set(0, 0.55, -0.54);
+    foxTail.rotation.x = -Math.PI / 2;
+    fox.add(foxTail);
 
-    const snake = new THREE.Group();
-    snake.add(box(0.52, 0.2, 0.24, stoneLightMat, 0, 0.2, 0.35));
-    snake.add(box(0.16, 0.14, 0.14, stoneDarkMat, 0, 0.24, 0.48));
-    snake.add(box(0.1, 0.08, 0.08, elemCoreMat, 0, 0.26, 0.56));
+    const serpent = new THREE.Group();
+    for (let i = 0; i < 6; i++) {
+      const segment = new THREE.Mesh(new THREE.SphereGeometry(0.12 - i * 0.007, 7, 5), i % 2 ? stone : water);
+      segment.position.set(Math.sin(i * 0.65) * 0.08, 0.2 + Math.sin(i * 0.5) * 0.06, -0.45 + i * 0.18);
+      serpent.add(segment);
+    }
+    serpent.add(box(0.22, 0.17, 0.22, water, 0, 0.34, 0.62));
+    serpent.add(box(0.055, 0.055, 0.035, plastic(0xeaf7ff), -0.075, 0.39, 0.72));
+    serpent.add(box(0.055, 0.055, 0.035, plastic(0xeaf7ff), 0.075, 0.39, 0.72));
+
+    const moth = new THREE.Group();
+    moth.add(new THREE.Mesh(new THREE.OctahedronGeometry(0.17, 0), stoneDark));
+    moth.add(box(0.1, 0.2, 0.1, lightning, 0, 0.24, 0));
     for (const side of [-1, 1]) {
-      snake.add(box(0.06, 0.16, 0.06, stoneDarkMat, side * 0.15, 0.08, 0.47));
+      const wing = new THREE.Mesh(new THREE.SphereGeometry(0.2, 7, 5), lightning);
+      wing.position.set(side * 0.24, 0.18, 0);
+      wing.scale.set(1.2, 0.28, 0.85);
+      moth.add(wing);
     }
 
-    for (const animal of [bison, wolf, snake]) {
-      animal.visible = false;
-      animal.scale.setScalar(0.58);
-      rig.root.add(animal);
-      animals.push(animal);
-    }
+    const familiars = [bison, fox, serpent, moth];
+    familiars.forEach((familiar) => {
+      familiar.scale.setScalar(0.38);
+      familiar.visible = false;
+      rig.root.add(familiar);
+    });
 
-    const particleMat = glow(0x38bdf8);
-    const particlesGroup = new THREE.Group();
-    rig.body.add(particlesGroup);
-    const particles: THREE.Mesh[] = [];
-    const particleData: { angle: number; radius: number; y: number; speed: number; offset: number }[] = [];
-    for (let i = 0; i < 18; i++) {
-      const p = box(0.09, 0.09, 0.09, particleMat, 0, 1.4, 0);
-      particlesGroup.add(p);
-      particles.push(p);
-      particleData.push({
-        angle: (i / 18) * Math.PI * 2,
-        radius: 0.65 + (i % 3) * 0.18,
-        y: 0.9 + (i % 5) * 0.22,
-        speed: 2.2 + (i % 4) * 0.6,
-        offset: i * 0.7,
-      });
-    }
-
-    const fireRedMat = glow(0xef4444);
-    const fireOrangeMat = glow(0xf97316);
-    const fireYellowMat = glow(0xfacc15);
+    // Asas góticas de energia: aparecem apenas durante o voo.
+    const wingRed = glow(0xc42e55);
+    const wingPink = glow(0xff8b9d);
     const wings = new THREE.Group();
+    const wingPivots: THREE.Group[] = [];
     for (const side of [-1, 1]) {
-      const wing = new THREE.Group();
-      const mainFlame = box(1.3, 0.65, 0.14, fireOrangeMat, side * 0.8, 1.85, -0.28);
-      mainFlame.rotation.z = side * 0.28;
-      wing.add(mainFlame);
-      const innerFlame = box(0.85, 0.38, 0.16, fireYellowMat, side * 0.62, 1.78, -0.26);
-      innerFlame.rotation.z = side * 0.22;
-      wing.add(innerFlame);
-      const outerFlame = box(1.55, 0.28, 0.1, fireRedMat, side * 0.98, 1.98, -0.3);
-      outerFlame.rotation.z = side * 0.36;
-      wing.add(outerFlame);
-      for (let j = 0; j < 3; j++) {
-        const tip = box(0.22, 0.42 - j * 0.06, 0.12,
-          j % 2 === 0 ? fireYellowMat : fireOrangeMat,
-          side * (0.55 + j * 0.28), 2.08 + j * 0.1, -0.3);
-        tip.rotation.z = side * (0.35 + j * 0.12);
-        wing.add(tip);
+      const pivot = new THREE.Group();
+      pivot.position.set(side * 0.38, 1.78, -0.32);
+      wings.add(pivot);
+      wingPivots.push(pivot);
+      const upper = box(0.82, 0.18, 0.1, wingRed, side * 0.35, 0.02, 0);
+      upper.rotation.z = side * -0.26;
+      pivot.add(upper);
+      for (let i = 0; i < 4; i++) {
+        const feather = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.62 - i * 0.07, 5), i % 2 ? wingPink : wingRed);
+        feather.position.set(side * (0.12 + i * 0.17), -0.2 - i * 0.04, 0);
+        feather.rotation.z = side * (0.72 + i * 0.08);
+        pivot.add(feather);
       }
-      wings.add(wing);
+      const innerGlow = box(0.48, 0.1, 0.08, wingPink, side * 0.2, -0.05, 0.04);
+      innerGlow.rotation.z = side * -0.2;
+      pivot.add(innerGlow);
     }
     wings.visible = false;
     rig.body.add(wings);
 
-    ward(rig, "pane", 0x78350f, 0xa16207);
+    // Brilhos e cristais elementais orbitam Lucy quando a habilidade está ativa.
+    const particlesGroup = new THREE.Group();
+    rig.body.add(particlesGroup);
+    const particles: THREE.Mesh[] = [];
+    const particleData: { angle: number; radius: number; y: number; speed: number; offset: number }[] = [];
+    const particleMat = glow(0x7ca8ff);
+    for (let i = 0; i < 14; i++) {
+      const particle = new THREE.Mesh(new THREE.OctahedronGeometry(0.055, 0), particleMat);
+      particlesGroup.add(particle);
+      particles.push(particle);
+      particleData.push({
+        angle: (i / 14) * Math.PI * 2,
+        radius: 0.58 + (i % 3) * 0.13,
+        y: 0.95 + (i % 5) * 0.2,
+        speed: 1.8 + (i % 4) * 0.45,
+        offset: i * 0.65,
+      });
+    }
+
+    const handFx: THREE.Mesh[] = [];
+    const handRings: THREE.Mesh[] = [];
+    for (const hand of [rig.handL, rig.handR]) {
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.028, 6, 14), handGlow);
+      ring.rotation.x = Math.PI / 2;
+      ring.position.set(0, 0.02, 0.04);
+      hand.add(ring);
+      handRings.push(ring);
+      const crystal = new THREE.Mesh(new THREE.OctahedronGeometry(0.075, 0), handGlow);
+      crystal.position.set(0, -0.08, 0.18);
+      hand.add(crystal);
+      handFx.push(crystal);
+    }
+
+    ward(rig, "portal", 0x7b5bd6, 0xc8b5ff);
 
     return (f, time) => {
       const elem = elementOf(f);
-      const elemColor = (ELEMENTS[elem] ?? ELEMENTS[0]).color;
-      handMat.emissive.set(elemColor);
-      handMat.emissiveIntensity = 1.5 + Math.sin(time * 5) * 0.4;
-      elemCoreMat.emissive.set(elemColor);
-      elemCoreMat.emissiveIntensity = 1.8 + Math.sin(time * 6) * 0.5;
-      particleMat.emissive.set(elemColor);
-      particleMat.emissiveIntensity = 1.6 + Math.sin(time * 7) * 0.5;
-
+      const elemental = ELEMENTS[elem] ?? ELEMENTS[0];
       const active = (f.cds[1] ?? 0) > 7.4;
-      animals.forEach((animal, i) => {
-        animal.visible = active && i === elem;
-        if (animal.visible) {
-          const angle = time * 1.4 + i * Math.PI * 0.7;
-          animal.position.set(Math.cos(angle) * 1.05, 0.72 + Math.sin(time * 2.8 + i) * 0.12, Math.sin(angle) * 0.82);
-          animal.rotation.y = -angle + Math.PI / 2;
-        }
+
+      handGlow.emissive.set(elemental.color);
+      handGlow.emissiveIntensity = 1.3 + Math.sin(time * 5) * 0.35;
+      particleMat.emissive.set(elemental.color);
+      particleMat.emissiveIntensity = 1.2 + Math.sin(time * 7) * 0.35;
+
+      familiars.forEach((familiar, i) => {
+        familiar.visible = active && i === elem;
+        if (!familiar.visible) return;
+        const angle = time * 1.35 + i * Math.PI * 0.5;
+        familiar.position.set(Math.cos(angle) * 1.02, 0.72 + Math.sin(time * 2.6 + i) * 0.1, Math.sin(angle) * 0.78);
+        familiar.rotation.y = -angle + Math.PI / 2;
       });
 
-      particles.forEach((p, i) => {
-        const d = particleData[i]!;
-        p.visible = active;
-        if (active) {
-          const angle = d.angle + time * d.speed;
-          p.position.set(Math.cos(angle) * d.radius, d.y + Math.sin(time * 3 + d.offset) * 0.2, Math.sin(angle) * d.radius);
-          p.rotation.set(time * 2 + i, time * 1.5, i);
-        }
+      particles.forEach((particle, i) => {
+        const data = particleData[i]!;
+        particle.visible = active;
+        if (!active) return;
+        const angle = data.angle + time * data.speed;
+        particle.position.set(
+          Math.cos(angle) * data.radius,
+          data.y + Math.sin(time * 3 + data.offset) * 0.16,
+          Math.sin(angle) * data.radius,
+        );
+        particle.rotation.set(time * 2 + i, time * 1.5, i);
       });
 
       const flying = f.statuses.some((status) => status.kind === "voo");
       wings.visible = flying;
-      if (flying) {
-        wings.rotation.x = Math.sin(time * 12) * 0.25;
-        wings.children.forEach((wing, i) => {
-          wing.position.y = Math.sin(time * 14 + i) * 0.08;
-        });
-      }
+      wingPivots.forEach((pivot, i) => {
+        pivot.rotation.z = (i === 0 ? -1 : 1) * (0.1 + Math.sin(time * 9) * 0.22);
+        pivot.rotation.x = Math.sin(time * 6 + i) * 0.12;
+      });
 
-      handFx.forEach((mesh, i) => mesh.rotation.set(time * 2, time + i, time * 1.5));
-      locks.rotation.z = Math.sin(time * 2.2) * 0.02;
+      handRings.forEach((ring, i) => {
+        ring.rotation.z = time * (i === 0 ? 1.2 : -1.2);
+      });
+      handFx.forEach((mesh, i) => {
+        mesh.rotation.set(time * (1.6 + i * 0.2), time * 1.8, time);
+      });
+
+      hairRig.rotation.z = Math.sin(time * 2.1) * 0.018;
+      hairJoints.forEach((joint) => {
+        const breeze = Math.sin(time * 2.8 + joint.phase + joint.row * 0.8) * 0.055;
+        const sway = Math.sin(time * 1.7 + joint.phase) * 0.025;
+        joint.pivot.rotation.z = joint.side * (0.025 + sway);
+        joint.pivot.rotation.x = -0.035 + breeze;
+      });
     };
   },
 };
