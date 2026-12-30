@@ -1,14 +1,54 @@
-# Configuração de conta, progresso e Taverna
+# Configuração de conta, progresso, Taverna e Online
 
-1. No Supabase, abra **SQL Editor → New query**.
-2. Cole e execute o conteúdo de `SUPABASE_PROFILE_SETUP.sql`.
-3. Em **Authentication → Providers → Email**, mantenha Email habilitado. Para testes, pode desabilitar a confirmação de e-mail; para produção, mantenha-a ativa e configure SMTP.
-4. Crie as variáveis de ambiente no projeto:
-   - `VITE_SUPABASE_URL`: Project URL.
-   - `VITE_SUPABASE_PUBLISHABLE_KEY`: chave publicável `sb_publishable_...`.
-5. No desenvolvimento local, copie `.env.example` para `.env` e preencha os valores. Na hospedagem, configure as mesmas variáveis no painel de ambiente e faça novo deploy.
-6. Para habilitar as salas privadas do Online, execute também `SUPABASE_ONLINE_SETUP.sql` no SQL Editor, depois do script de perfil.
+## 1. Variáveis do jogo
 
-A chave publicável é a única chave usada no navegador. A senha do banco e qualquer chave `sb_secret_`/service-role/JWT signing jamais devem ser colocadas em variáveis `VITE_*` nem no GitHub.
+No Lovable, mantenha estas variáveis de ambiente:
 
-O script cria perfis com 500 de ouro inicial, inventário, skins equipadas, catálogo e funções transacionais de compra/recompensa. O RPC impede saldo negativo e duplicação do mesmo identificador de recompensa; ainda assim, as recompensas de partidas são uma versão inicial baseada no cliente, não um sistema anti-cheat autoritativo. O servidor de partidas deverá validar resultados antes de tornar a economia competitiva. O script `SUPABASE_ONLINE_SETUP.sql` cria salas privadas com códigos de convite e acesso restrito aos dois participantes. A primeira versão do lobby atualiza a presença por consulta periódica; a sincronização da luta será uma etapa separada.
+- `VITE_SUPABASE_URL`: URL principal do projeto, por exemplo `https://SEU-PROJETO.supabase.co`. **Não acrescente `/rest/v1/`.**
+- `VITE_SUPABASE_PUBLISHABLE_KEY`: chave publicável `sb_publishable_...`.
+
+No desenvolvimento local, copie `.env.example` para `.env` e preencha os valores. Na hospedagem, configure as mesmas variáveis no painel de ambiente e publique novamente.
+
+## 2. Banco de dados de perfis e Taverna
+
+Se ainda não executou, abra **Supabase → SQL Editor → New query** e execute `SUPABASE_PROFILE_SETUP.sql`.
+
+Depois execute também `SUPABASE_USERNAME_ACCOUNTS_SETUP.sql`. Esse segundo script acrescenta o retrato ao perfil, garante nomes de jogador únicos e atualiza o gatilho usado na criação de contas. Se já existirem nomes repetidos, os perfis excedentes recebem um sufixo curto para preservar as contas.
+
+O perfil novo começa com **500 moedas**. A Taverna usa o catálogo do banco e as operações de compra/equipamento são executadas por funções transacionais: o saldo não fica negativo e um item comprado não pode ser cobrado duas vezes para o mesmo jogador.
+
+## 3. Login por nome e senha
+
+Para não exigir e-mail na tela, a Arena usa uma função segura do Supabase:
+
+1. Abra **Supabase → Edge Functions**.
+2. Clique em **Deploy a new function → Via Editor**.
+3. Dê o nome `player-auth`.
+4. No editor, substitua o exemplo pelo conteúdo de `supabase/functions/player-auth/index.ts` deste repositório.
+5. Desative **Verify JWT** para essa função. O jogador ainda não tem sessão quando cria a conta; a própria função valida os campos e chama o Supabase Auth.
+6. Clique em **Deploy function**.
+
+A configuração `supabase/config.toml` já contém `verify_jwt = false` para quem publicar pela CLI. Pela tela do Dashboard, ajuste a opção equivalente antes de publicar.
+
+A função usa as chaves administrativas fornecidas internamente pelo ambiente do Supabase. **Não coloque chave secreta/service-role em `VITE_*`, no navegador ou no GitHub.** O código também mantém compatibilidade com os nomes antigos das variáveis de chave e com contas antigas que entravam usando e-mail.
+
+**Importante:** as novas contas são identificadas por nome e senha, sem e-mail de recuperação. O jogador precisa guardar os dados de acesso. A opção de recuperação de senha poderá ser adicionada depois, quando definirmos um método de contato.
+
+O Dashboard permite criar e publicar Edge Functions diretamente pelo editor do navegador. Consulte também:
+- https://supabase.com/docs/guides/functions/quickstart-dashboard
+- https://supabase.com/docs/guides/functions/secrets
+
+## 4. Salas privadas do Online
+
+Para habilitar as salas privadas, execute `SUPABASE_ONLINE_SETUP.sql` depois dos scripts de perfil. O lobby cria salas com código de convite e permite que o segundo jogador entre. Nesta versão, a luta em si ainda não está sincronizada.
+
+## 5. Recompensas e limites atuais
+
+- Uma conta recém-criada recebe 500 moedas.
+- O jogo solicita moedas ao encerrar uma partida; o histórico evita creditar duas vezes o mesmo identificador.
+- A Taverna consulta o mesmo saldo salvo no perfil.
+- A recompensa de partida ainda é informada pelo cliente e limitada pela função do banco. Portanto, esta economia é adequada para testes e progressão inicial, mas ainda não é anti-cheat autoritativa. Antes de competições ranqueadas, o resultado e a quantidade de moedas devem ser validados por um servidor de partida.
+
+## Segurança
+
+A chave publicável é própria para o navegador quando as políticas RLS estão corretas. Senhas nunca são gravadas no perfil. Chaves secretas/service-role e senhas do banco devem permanecer somente no ambiente seguro do Supabase.
