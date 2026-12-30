@@ -64,6 +64,7 @@ const CORE_ITEMS: TavernItem[] = [
   { id: "character:lucifer", category: "characters", name: "Lúcifer", description: "Desbloqueia o Anjo Caído.", price: 1600, targetId: "lucifer" },
 
   { id: "arena:aurin", category: "arenas", name: "Pátio de Aurin", description: "A arena clássica do reino. Mantida como a experiência padrão.", price: 0, targetId: "aurin" },
+  { id: "arena:coliseu", category: "arenas", name: "Coliseu de Aurin", description: "Um anfiteatro de areia, pedra, arquibancadas e tochas acesas.", price: 0, targetId: "coliseu" },
   { id: "arena:geada-vermelha", category: "arenas", name: "Operação Geada Vermelha", description: "O pátio coberto de neve usado na missão da milícia morta-viva.", price: 0, targetId: "operacao-geada-vermelha" },
   { id: "arena:ruinas-01", category: "arenas", name: "Espaço de Modelagem I", description: "Base vazia reservada para uma futura arena de ruínas.", price: 0, targetId: "arena-ruinas-01" },
   { id: "arena:astral-02", category: "arenas", name: "Espaço de Modelagem II", description: "Base vazia reservada para uma futura arena astral.", price: 0, targetId: "arena-astral-02" },
