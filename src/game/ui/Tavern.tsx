@@ -1,4 +1,4 @@
-import { ArrowLeft, Check, Coins, ShoppingBag } from "lucide-react";
+import { ArrowLeft, Check, Coins, Pause, Play, ShoppingBag } from "lucide-react";
 import { useState } from "react";
 import {
   equipTavernArena,
@@ -34,6 +34,7 @@ export function Tavern({ onBack }: { onBack: () => void }) {
   const [category, setCategory] = useState<TavernCategory>("skins");
   const [busyItem, setBusyItem] = useState<string | null>(null);
   const [feedback, setFeedback] = useState("");
+  const [previewTrackId, setPreviewTrackId] = useState<string | null>(null);
 
   const items = TAVERN_ITEMS.filter((item) => item.category === category);
   const ownsItem = (item: TavernItem) =>
@@ -158,6 +159,31 @@ export function Tavern({ onBack }: { onBack: () => void }) {
                     </div>
                     {equipped && <Check className="size-5 shrink-0 text-primary" aria-label="Em uso" />}
                   </div>
+                  {item.category === "music" && item.youtubeId && (
+                    <div className="flex flex-col gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setPreviewTrackId(previewTrackId === item.id ? null : item.id)}
+                        className="flex items-center justify-center gap-2 border border-primary/50 bg-primary/10 px-3 py-2 font-display text-xs uppercase tracking-wider text-primary transition hover:bg-primary/20"
+                        aria-label={previewTrackId === item.id ? "Parar prévia de " + item.name : "Ouvir prévia de " + item.name}
+                      >
+                        {previewTrackId === item.id ? <Pause className="size-4" /> : <Play className="size-4" />}
+                        {previewTrackId === item.id ? "Parar prévia" : "Ouvir prévia"}
+                      </button>
+                      {previewTrackId === item.id && (
+                        <div className="aspect-video overflow-hidden border border-white/10 bg-black">
+                          <iframe
+                            title={"Prévia: " + item.name}
+                            src={"https://www.youtube-nocookie.com/embed/" + item.youtubeId + "?autoplay=1&controls=1&rel=0"}
+                            className="h-full w-full"
+                            allow="autoplay; encrypted-media; picture-in-picture"
+                            allowFullScreen
+                          />
+                        </div>
+                      )}
+                      {item.origin && <p className="text-[10px] text-muted-foreground">{item.origin}</p>}
+                    </div>
+                  )}
                   <div className="mt-auto flex items-center justify-between gap-3">
                     <span className="inline-flex items-center gap-1 text-sm text-primary">
                       <Coins className="size-4" />
