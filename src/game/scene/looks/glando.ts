@@ -243,8 +243,14 @@ export const glandoLook: LookDef = {
     }
 
     // --- ESPADA DE GELO E CRISTAL FLUTUANTE ---
-    const ice = glow(0x7dd3fc);
-    const bladeMat = plastic(0xe0f2fe);
+    const ice = glow(0x38bdf8);
+    const bladeMat = new THREE.MeshStandardMaterial({
+      color: 0xe0f7ff,
+      emissive: 0x38bdf8,
+      emissiveIntensity: 1.35,
+      metalness: 0.18,
+      roughness: 0.2,
+    });
     const hiltMat = goldMat;
 
     const swordPommel = box(0.12, 0.12, 0.1, hiltMat, 0, 0.02, -0.2);
@@ -256,10 +262,18 @@ export const glandoLook: LookDef = {
 
     rig.handR.add(swordPommel, swordHandle, swordGuard, swordBlade, swordCore, swordTip);
 
-    // Cristal flutuante de gelo no ombro
+    // Cristais facetados flutuantes: ombro e costas, com brilho de gelo vivo.
     const shard = box(0.16, 0.34, 0.16, ice, -0.68, 0.55, 0);
     shard.rotation.z = 0.25;
     rig.torso.add(shard);
+    const iceShards: THREE.Mesh[] = [];
+    for (let i = 0; i < 5; i++) {
+      const crystal = new THREE.Mesh(new THREE.OctahedronGeometry(0.16 + (i % 2) * 0.045, 0), ice);
+      crystal.position.set(Math.cos((i / 5) * Math.PI * 2) * 0.48, 0.28 + (i % 3) * 0.2, Math.sin((i / 5) * Math.PI * 2) * 0.32);
+      crystal.rotation.set(i * 0.7, i * 1.1, i * 0.45);
+      rig.torso.add(crystal);
+      iceShards.push(crystal);
+    }
 
     // --- PARTÍCULAS DE GELO/FAÍSCAS NA MÃO ESQUERDA ---
     const sparkMat = new THREE.MeshStandardMaterial({
@@ -269,7 +283,7 @@ export const glandoLook: LookDef = {
       roughness: 0.1,
     });
     const frostSparks: THREE.Mesh[] = [];
-    for (let i = 0; i < 10; i++) {
+    for (let i = 0; i < 16; i++) {
       const sMesh = box(0.06, 0.06, 0.06, sparkMat);
       rig.handL.add(sMesh);
       frostSparks.push(sMesh);
@@ -303,17 +317,27 @@ export const glandoLook: LookDef = {
 
       head.rotation.y = Math.sin(time * 1.8) * 0.2;
       tail.rotation.y = Math.sin(time * 4) * 0.22;
-      ice.emissiveIntensity = (enraged ? 2.6 : 1.1) + Math.sin(time * (enraged ? 12 : 5)) * 0.3;
+      ice.emissiveIntensity = (enraged ? 3.8 : 2.1) + Math.sin(time * (enraged ? 12 : 5)) * 0.45;
+      bladeMat.emissiveIntensity = 1.1 + Math.sin(time * 4.5) * 0.35;
 
       shard.position.y = 0.55 + Math.sin(time * 3.5) * 0.08;
       shard.rotation.y = time * (enraged ? 3.2 : 1.1);
+      iceShards.forEach((crystal, i) => {
+        const a = time * 0.8 + (i / iceShards.length) * Math.PI * 2;
+        crystal.position.x = Math.cos(a) * 0.48;
+        crystal.position.z = Math.sin(a) * 0.32;
+        crystal.position.y = 0.28 + (i % 3) * 0.2 + Math.sin(time * 2.8 + i) * 0.09;
+        crystal.rotation.x += 0.012;
+        crystal.rotation.y += 0.018;
+        crystal.scale.setScalar(0.88 + Math.sin(time * 5 + i) * 0.12);
+      });
 
       // Faíscas de gelo orbitando a mão esquerda
       for (let i = 0; i < frostSparks.length; i++) {
         const sp = frostSparks[i];
         if (!sp) continue;
         const a = time * 2.4 + (i / frostSparks.length) * Math.PI * 2;
-        const r = 0.28 + (i % 3) * 0.08 + (enraged ? 0.12 : 0);
+        const r = 0.32 + (i % 4) * 0.075 + (enraged ? 0.14 : 0);
         sp.position.set(Math.cos(a) * r, Math.sin(time * 3 + i) * 0.22, Math.sin(a) * r);
         sp.scale.setScalar((0.7 + Math.sin(time * 8 + i) * 0.3) * (enraged ? 1.4 : 1));
       }
