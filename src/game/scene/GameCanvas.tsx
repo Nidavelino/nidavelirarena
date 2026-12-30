@@ -98,7 +98,7 @@ function Stage({
       const target = targetId > 0 ? world.fighters.find((o) => o.id === targetId) : undefined;
       const lookId = target ? target.def.id : f.def.id;
 
-      const skinId = typeof f.vars["skinId"] === "string" ? f.vars["skinId"] : undefined;
+      const skinId = f.skinId;
       const rigKey = `${lookId}:${skinId ?? "default"}`;
       let rig = v.rigs.get(f.id);
       if (!rig || v.rigLooks.get(f.id) !== rigKey) {
