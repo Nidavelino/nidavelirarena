@@ -1,0 +1,298 @@
+-- Arena de Aurin: contas, progresso e Taverna
+-- Execute uma única vez no Supabase SQL Editor.
+-- Esta configuração usa somente a chave publicável no navegador. Nunca exponha service_role/secret keys.
+
+create extension if not exists pgcrypto;
+
+create table if not exists public.player_profiles (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  username text not null,
+  gold integer not null default 500 check (gold >= 0),
+  wins integer not null default 0 check (wins >= 0),
+  losses integer not null default 0 check (losses >= 0),
+  equipped_music text not null default 'battle',
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.player_inventory (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  item_id text not null,
+  acquired_at timestamptz not null default now(),
+  primary key (user_id, item_id)
+);
+
+create table if not exists public.player_loadouts (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  character_id text not null,
+  skin_id text not null default 'default',
+  updated_at timestamptz not null default now(),
+  primary key (user_id, character_id)
+);
+
+create table if not exists public.tavern_catalog (
+  item_id text primary key,
+  category text not null check (category in ('skins', 'characters', 'arenas', 'music')),
+  name text not null,
+  description text not null default '',
+  price integer not null check (price >= 0),
+  target_id text not null,
+  character_id text,
+  active boolean not null default true
+);
+
+create table if not exists public.player_match_rewards (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  source_id text not null,
+  amount integer not null check (amount between 0 and 100),
+  won boolean not null default false,
+  created_at timestamptz not null default now(),
+  primary key (user_id, source_id)
+);
+
+create table if not exists public.player_tower_rewards (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  run_id text not null,
+  character_id text not null,
+  created_at timestamptz not null default now(),
+  primary key (user_id, run_id)
+);
+
+alter table public.player_profiles enable row level security;
+alter table public.player_inventory enable row level security;
+alter table public.player_loadouts enable row level security;
+alter table public.tavern_catalog enable row level security;
+alter table public.player_match_rewards enable row level security;
+alter table public.player_tower_rewards enable row level security;
+
+drop policy if exists "Players can read their profile" on public.player_profiles;
+create policy "Players can read their profile" on public.player_profiles
+  for select to authenticated using (user_id = auth.uid());
+
+drop policy if exists "Players can read their inventory" on public.player_inventory;
+create policy "Players can read their inventory" on public.player_inventory
+  for select to authenticated using (user_id = auth.uid());
+
+drop policy if exists "Players can read their loadouts" on public.player_loadouts;
+create policy "Players can read their loadouts" on public.player_loadouts
+  for select to authenticated using (user_id = auth.uid());
+
+drop policy if exists "Anyone can read active Tavern items" on public.tavern_catalog;
+create policy "Anyone can read active Tavern items" on public.tavern_catalog
+  for select to anon, authenticated using (active = true);
+
+drop policy if exists "Players can read their match rewards" on public.player_match_rewards;
+create policy "Players can read their match rewards" on public.player_match_rewards
+  for select to authenticated using (user_id = auth.uid());
+
+drop policy if exists "Players can read their tower rewards" on public.player_tower_rewards;
+create policy "Players can read their tower rewards" on public.player_tower_rewards
+  for select to authenticated using (user_id = auth.uid());
+
+grant select on public.player_profiles, public.player_inventory, public.player_loadouts,
+  public.player_match_rewards, public.player_tower_rewards to authenticated;
+grant select on public.tavern_catalog to anon, authenticated;
+revoke insert, update, delete on public.player_profiles, public.player_inventory,
+  public.player_loadouts, public.player_match_rewards, public.player_tower_rewards from anon, authenticated;
+
+create or replace function public.handle_new_aurin_player()
+returns trigger
+language plpgsql
+security definer
+set search_path = public, auth
+as $$
+declare
+  chosen_name text;
+begin
+  chosen_name := coalesce(
+    nullif(btrim(new.raw_user_meta_data ->> 'username'), ''),
+    nullif(split_part(coalesce(new.email, 'aventureiro'), '@', 1), ''),
+    'Aventureiro'
+  );
+  insert into public.player_profiles(user_id, username, gold)
+  values (new.id, chosen_name, 500)
+  on conflict (user_id) do nothing;
+  return new;
+end;
+$$;
+
+drop trigger if exists on_auth_user_created_aurin on auth.users;
+create trigger on_auth_user_created_aurin
+  after insert on auth.users
+  for each row execute procedure public.handle_new_aurin_player();
+
+-- Also create profiles for accounts that already existed before this script.
+insert into public.player_profiles(user_id, username, gold)
+select
+  u.id,
+  coalesce(nullif(btrim(u.raw_user_meta_data ->> 'username'), ''), nullif(split_part(coalesce(u.email, 'aventureiro'), '@', 1), ''), 'Aventureiro'),
+  500
+from auth.users u
+on conflict (user_id) do nothing;
+
+insert into public.tavern_catalog(item_id, category, name, description, price, target_id, character_id)
+values
+  ('skin:claire:crimson', 'skins', 'Nêmesis Carmesim', 'Uma paleta rubra para a alquimista de sangue.', 300, 'skin:claire:crimson', 'claire'),
+  ('skin:guts:ashen', 'skins', 'Lobo Cinzento', 'A armadura de Guts ganha tons de cinza e aço frio.', 300, 'skin:guts:ashen', 'guts'),
+  ('skin:severino:watcher', 'skins', 'Vigia Carmesim', 'Tons escuros e vinho inspirados no observador.', 350, 'skin:severino:watcher', 'severino'),
+  ('skin:darkkano:void', 'skins', 'Vazio Violeta', 'Uma presença violeta para o samurai negro.', 300, 'skin:darkkano:void', 'darkkano'),
+  ('skin:ember:blueflame', 'skins', 'Chama Azul', 'O prodígio do fogo assume uma paleta de chamas azuis.', 300, 'skin:ember:blueflame', 'ember'),
+  ('character:kahel', 'characters', 'Khael', 'Desbloqueia o Lado Sombrio.', 850, 'kahel', null),
+  ('character:kryde', 'characters', 'Kryde', 'Desbloqueia o Senhor do Tempo.', 950, 'kryde', null),
+  ('character:glando', 'characters', 'Glando', 'Desbloqueia o Coração de Gelo.', 1200, 'glando', null),
+  ('character:brunj', 'characters', 'Brunj', 'Desbloqueia o Pirata do Espaço.', 1200, 'brunj', null),
+  ('character:misty', 'characters', 'Misty', 'Desbloqueia a Arqueira Dourada.', 1200, 'misty', null),
+  ('character:lucifer', 'characters', 'Lúcifer', 'Desbloqueia o Anjo Caído.', 1600, 'lucifer', null),
+  ('arena:brunj', 'arenas', 'Torre de Brunj', 'Uma torre sob o brilho frio da lua azul.', 700, 'brunj', null),
+  ('arena:misty', 'arenas', 'Santuário de Misty', 'Um campo branco e futurista banhado em luz azul.', 700, 'misty', null),
+  ('arena:lucifer', 'arenas', 'Trono de Lúcifer', 'Um cenário infernal que se transforma em cosmos.', 900, 'lucifer', null),
+  ('music:battle-alt', 'music', 'Ritmo de Combate Alternativo', 'Libera a trilha alternativa para as lutas comuns.', 350, 'battleAlt', null)
+on conflict (item_id) do update set
+  category = excluded.category,
+  name = excluded.name,
+  description = excluded.description,
+  price = excluded.price,
+  target_id = excluded.target_id,
+  character_id = excluded.character_id,
+  active = true;
+
+create or replace function public.purchase_tavern_item(p_item_id text)
+returns table (gold integer, item_id text)
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_user uuid := auth.uid();
+  v_item public.tavern_catalog%rowtype;
+  v_gold integer;
+begin
+  if v_user is null then raise exception 'Entre na sua conta para comprar.'; end if;
+  select * into v_item from public.tavern_catalog where tavern_catalog.item_id = p_item_id and active = true for share;
+  if not found then raise exception 'Este item não está disponível.'; end if;
+  if exists (select 1 from public.player_inventory i where i.user_id = v_user and i.item_id = p_item_id) then
+    raise exception 'Você já possui este item.';
+  end if;
+  update public.player_profiles p
+    set gold = p.gold - v_item.price, updated_at = now()
+    where p.user_id = v_user and p.gold >= v_item.price
+    returning p.gold into v_gold;
+  if not found then raise exception 'Ouro insuficiente.'; end if;
+  insert into public.player_inventory(user_id, item_id) values (v_user, p_item_id);
+  return query select v_gold, p_item_id;
+end;
+$$;
+
+create or replace function public.equip_tavern_skin(p_character_id text, p_skin_id text)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_user uuid := auth.uid();
+  v_character text;
+begin
+  if v_user is null then raise exception 'Entre na sua conta para equipar uma skin.'; end if;
+  if p_skin_id <> 'default' then
+    select character_id into v_character
+      from public.tavern_catalog
+      where item_id = p_skin_id and category = 'skins' and active = true;
+    if not found or v_character <> p_character_id then raise exception 'Skin inválida para este personagem.'; end if;
+    if not exists (select 1 from public.player_inventory where user_id = v_user and item_id = p_skin_id) then
+      raise exception 'Você ainda não possui esta skin.';
+    end if;
+  end if;
+  insert into public.player_loadouts(user_id, character_id, skin_id)
+  values (v_user, p_character_id, p_skin_id)
+  on conflict (user_id, character_id) do update
+    set skin_id = excluded.skin_id, updated_at = now();
+end;
+$$;
+
+create or replace function public.equip_tavern_music(p_track_id text)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_user uuid := auth.uid();
+  v_item text;
+begin
+  if v_user is null then raise exception 'Entre na sua conta para equipar músicas.'; end if;
+  select item_id into v_item from public.tavern_catalog
+    where category = 'music' and target_id = p_track_id and active = true;
+  if not found or not exists (select 1 from public.player_inventory where user_id = v_user and item_id = v_item) then
+    raise exception 'Você ainda não possui esta música.';
+  end if;
+  update public.player_profiles set equipped_music = p_track_id, updated_at = now() where user_id = v_user;
+end;
+$$;
+
+create or replace function public.claim_match_reward(p_source_id text, p_amount integer, p_won boolean)
+returns integer
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_user uuid := auth.uid();
+  v_gold integer;
+begin
+  if v_user is null then raise exception 'Entre na sua conta para salvar recompensas.'; end if;
+  if p_source_id is null or length(p_source_id) < 8 then raise exception 'Identificador de partida inválido.'; end if;
+  if p_amount < 0 or p_amount > 100 then raise exception 'Recompensa fora do limite.'; end if;
+  insert into public.player_match_rewards(user_id, source_id, amount, won)
+  values (v_user, p_source_id, p_amount, coalesce(p_won, false))
+  on conflict (user_id, source_id) do nothing;
+  if not found then
+    select gold into v_gold from public.player_profiles where user_id = v_user;
+    return v_gold;
+  end if;
+  update public.player_profiles
+    set gold = gold + p_amount,
+        wins = wins + case when p_won then 1 else 0 end,
+        losses = losses + case when p_won then 0 else 1 end,
+        updated_at = now()
+    where user_id = v_user
+    returning gold into v_gold;
+  return v_gold;
+end;
+$$;
+
+create or replace function public.claim_tower_character(p_character_id text, p_run_id text)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_user uuid := auth.uid();
+  v_item text := 'character:' || p_character_id;
+begin
+  if v_user is null then raise exception 'Entre na sua conta para salvar desbloqueios.'; end if;
+  if p_run_id is null or length(p_run_id) < 8 then raise exception 'Identificador da torre inválido.'; end if;
+  if not exists (select 1 from public.tavern_catalog where item_id = v_item and category = 'characters' and active = true) then
+    raise exception 'Personagem não é uma recompensa válida.';
+  end if;
+  insert into public.player_tower_rewards(user_id, run_id, character_id)
+  values (v_user, p_run_id, p_character_id)
+  on conflict (user_id, run_id) do nothing;
+  if found then
+    insert into public.player_inventory(user_id, item_id)
+    values (v_user, v_item) on conflict do nothing;
+  end if;
+end;
+$$;
+
+revoke all on function public.purchase_tavern_item(text) from public;
+revoke all on function public.equip_tavern_skin(text, text) from public;
+revoke all on function public.equip_tavern_music(text) from public;
+revoke all on function public.claim_match_reward(text, integer, boolean) from public;
+revoke all on function public.claim_tower_character(text, text) from public;
+grant execute on function public.purchase_tavern_item(text) to authenticated;
+grant execute on function public.equip_tavern_skin(text, text) to authenticated;
+grant execute on function public.equip_tavern_music(text) to authenticated;
+grant execute on function public.claim_match_reward(text, integer, boolean) to authenticated;
+grant execute on function public.claim_tower_character(text, text) to authenticated;
