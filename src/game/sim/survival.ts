@@ -1136,6 +1136,13 @@ export function stepSurvival(world: World, dt: number): void {
           kbUp: 8,
           color: 0xff003c,
         });
+        if (boss.vars["mortalhaPhase"] === 2) {
+          for (const target of world.fighters) {
+            if (target.team !== boss.team && !target.dead && Math.hypot(target.x - tx, target.z - tz) <= r) {
+              bleed(target, 5, 4, boss.id);
+            }
+          }
+        }
       }
     }
   }
