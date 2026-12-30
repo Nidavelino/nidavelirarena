@@ -87,6 +87,12 @@ export function Menu({
   const [enemy, setEnemy] = useState(() => valid(initial.enemy, valid(initial.player)));
   const [picking, setPicking] = useState<"p1" | "p2">("p1");
   const [difficulty, setDifficulty] = useState<Difficulty>(initial.difficulty);
+  const [arena, setArena] = useState(initial.arena ?? "aurin");
+  const playerSkin = account.loadouts[player];
+  const enemySkin = account.loadouts[enemy];
+  const ownedArenaItems = TAVERN_ITEMS.filter((item) => item.category === "arenas" && account.inventory.includes(item.id));
+  const arenaOptions = [{ id: "aurin", name: "Pátio de Aurin" }, ...ownedArenaItems.map((item) => ({ id: item.targetId, name: item.name }))];
+  const selectedArena = arenaOptions.some((item) => item.id === arena) ? arena : "aurin";
   const wide = useWide();
   const def = getCharacter(player);
 
@@ -156,6 +162,7 @@ export function Menu({
               cue={cue}
               paused={paused}
               abilityIndex={previewAbility}
+              skinId={playerSkin}
               caption={activeAbility ? activeAbility.name.toUpperCase() : undefined}
             />
             <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3">
@@ -283,7 +290,7 @@ export function Menu({
                         ?
                       </span>
                     ) : (
-                      <FighterPortrait id={r.id} name={r.name} size={wide ? 68 : 48} />
+                      <FighterPortrait id={r.id} name={r.name} size={wide ? 68 : 48} skinId={account.loadouts[r.id]} />
                     )}
                     {p1 && <span className="portrait-tag left-0 bg-primary">P1</span>}
                     {p2 && <span className="portrait-tag right-0 bg-ember">P2</span>}
@@ -305,13 +312,13 @@ export function Menu({
                 </p>
               </div>
             ) : wide ? (
-              <CharacterPreview id={enemy} cue={0} paused={paused} idle />
+              <CharacterPreview id={enemy} cue={0} paused={paused} idle skinId={enemySkin} />
             ) : (
               enemyEntry && (
                 <div className="panel flex items-center justify-end gap-3 p-3">
                   <NamePlate id={enemy} align="right" />
                   <div className="portrait" data-p2="true">
-                    <FighterPortrait id={enemy} name={enemyEntry.name} size={56} />
+                    <FighterPortrait id={enemy} name={enemyEntry.name} size={56} skinId={enemySkin} />
                   </div>
                 </div>
               )
