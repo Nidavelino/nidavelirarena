@@ -173,7 +173,7 @@ async function loadProfile(): Promise<void> {
     configured,
     loading: false,
     user: active.user,
-    username: profile?.username ?? String(active.user.user_metadata?.username ?? active.user.email ?? "Jogador"),
+    username: profile?.username ?? String(active.user.user_metadata?.["username"] ?? active.user.email ?? "Jogador"),
     gold: profile?.gold ?? 0,
     wins: profile?.wins ?? 0,
     losses: profile?.losses ?? 0,

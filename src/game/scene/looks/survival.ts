@@ -634,7 +634,7 @@ export const SURVIVAL_LOOKS: Record<string, LookDef> = {
       const wings=[-1,1].map(s=>{const g=new THREE.Group();g.position.set(s*0.25,0.92,0);g.add(box(0.9,0.16,0.2,white,s*0.4,0,0));for(let i=0;i<5;i++){const p=box(0.14,0.62,0.07,i%2?cream:white,s*(0.18+i*0.12),-0.24,-0.02);p.rotation.z=s*0.28;g.add(p);}owl.add(g);return g;});
       for(let s of [-1,1]){owl.add(box(0.1,0.22,0.12,cream,s*0.16,0.42,0.15),box(0.05,0.22,0.05,dark,s*0.16,0.28,0.22));}
       rig.root.add(owl);
-      return(f,t)=>{rig.root.visible=!f.dead;owl.position.y=0.72+Math.sin(t*5)*0.12;owl.rotation.z=Math.sin(t*1.4)*0.07;head.rotation.y=Math.sin(t*2.1)*0.3;wings[0].rotation.z=-0.28+Math.sin(t*7)*0.32;wings[1].rotation.z=0.28-Math.sin(t*7)*0.32;};
+      return(f,t)=>{rig.root.visible=!f.dead;owl.position.y=0.72+Math.sin(t*5)*0.12;owl.rotation.z=Math.sin(t*1.4)*0.07;head.rotation.y=Math.sin(t*2.1)*0.3;wings.forEach((wing,i)=>{wing.rotation.z=(i===0?1:-1)*(-0.28+Math.sin(t*7)*0.32);});};
     },
   },
   "surv-suindara": {
@@ -644,11 +644,11 @@ export const SURVIVAL_LOOKS: Record<string, LookDef> = {
       const white=plastic(0xf4f1ea),cream=plastic(0xe2d6bf),dark=plastic(0x282326),talon=plastic(0x292327);
       rig.head.children.forEach(o=>o.visible=false);
       rig.head.add(box(0.52,0.54,0.42,white,0,0.3,0),box(0.2,0.22,0.06,dark,-0.13,0.32,0.2),box(0.2,0.22,0.06,dark,0.13,0.32,0.2));
-      for(let s of [-1,1]){const ear=box(0.12,0.48,0.12,cream,s*0.22,0.68,-0.02);ear.rotation.z=s*0.5;}
+      for(let s of [-1,1]){const ear=box(0.12,0.48,0.12,cream,s*0.22,0.68,-0.02);ear.rotation.z=s*0.5;rig.head.add(ear);}
       for(let i=0;i<12;i++){const p=box(0.13,0.52,0.08,i%2?cream:white,(i-5.5)*0.12,2.1,-0.2);p.rotation.z=(i-5.5)*0.07;rig.body.add(p);}
       const arms=[rig.handR,rig.handL];for(const hand of arms){hand.add(box(0.24,0.18,0.24,cream));for(let i=-1;i<=1;i++){const claw=box(0.055,0.06,0.42,talon,i*0.08,-0.08,0.25);claw.rotation.x=-0.2;hand.add(claw);}}
       const wings=[-1,1].map(s=>{const g=new THREE.Group();g.position.set(s*0.34,2.15,-0.2);rig.body.add(g);g.add(box(0.72,0.14,0.16,white,s*0.34,0,0));for(let i=0;i<6;i++){const p=box(0.12,0.72,0.08,i%2?cream:white,s*(0.16+i*0.1),-0.28,-0.02);p.rotation.z=s*0.3;g.add(p);}return g;});
-      return(f,t)=>{rig.root.visible=!f.dead;const run=Math.min(1,f.speedNow/5),leap=f.busy>0?Math.sin(t*18)*0.2:0;rig.body.position.y=2.1+Math.abs(Math.sin(t*9))*0.08*run+leap;rig.body.rotation.x=run*0.08;wings[0].rotation.z=-0.12-Math.sin(t*5)*0.15;wings[1].rotation.z=0.12+Math.sin(t*5)*0.15;};
+      return(f,t)=>{rig.root.visible=!f.dead;const run=Math.min(1,f.speedNow/5),leap=f.busy>0?Math.sin(t*18)*0.2:0;rig.body.position.y=2.1+Math.abs(Math.sin(t*9))*0.08*run+leap;rig.body.rotation.x=run*0.08;wings.forEach((wing,i)=>{wing.rotation.z=(i===0?-1:1)*(0.12+Math.sin(t*5)*0.15);});};
     },
   },
   "surv-harpia": {
@@ -664,7 +664,7 @@ export const SURVIVAL_LOOKS: Record<string, LookDef> = {
       const wings=[-1,1].map(s=>{const g=new THREE.Group();g.position.set(s*0.25,1.35,-0.1);g.add(box(0.72,0.14,0.16,white,s*0.35,0,0));for(let i=0;i<7;i++){const p=box(0.13,0.9,0.07,i%2?cream:white,s*(0.16+i*0.1),-0.36,-0.02);p.rotation.z=s*0.28;g.add(p);}bird.add(g);return g;});
       const bell=new THREE.Group();bell.position.set(0,0.5,0.3);bell.add(new THREE.Mesh(new THREE.CylinderGeometry(0.1,0.22,0.3,10),gold));bird.add(bell);
       rig.root.add(bird);
-      return(f,t)=>{rig.root.visible=!f.dead;bird.position.y=1.1+Math.sin(t*3.4)*0.14;const flap=Math.sin(t*6.5)*0.22;wings[0].rotation.z=-0.2-flap;wings[1].rotation.z=0.2+flap;head.rotation.y=Math.sin(t*1.4)*0.16;bell.rotation.z=Math.sin(t*2.8)*0.22+(f.busy>0?Math.sin(t*16)*0.5:0);};
+      return(f,t)=>{rig.root.visible=!f.dead;bird.position.y=1.1+Math.sin(t*3.4)*0.14;const flap=Math.sin(t*6.5)*0.22;wings.forEach((wing,i)=>{wing.rotation.z=(i===0?-1:1)*(0.2+flap);});head.rotation.y=Math.sin(t*1.4)*0.16;bell.rotation.z=Math.sin(t*2.8)*0.22+(f.busy>0?Math.sin(t*16)*0.5:0);};
     },
   },
   "surv-horuspex": {
@@ -700,7 +700,7 @@ export const SURVIVAL_LOOKS: Record<string, LookDef> = {
       const tail=new THREE.Group();tail.position.set(0,0.95,-0.85);for(let i=0;i<5;i++){const p=box(0.12,0.18,0.8,i%2?white:silver,(i-2)*0.1,0,-0.3);p.rotation.y=(i-2)*0.14;tail.add(p);}tail.add(box(0.4,0.42,0.45,blood,0,0,-0.8));beast.add(tail);
       const legs:THREE.Group[]=[];for(const [x,z] of [[-0.6,0.5],[0.6,0.5],[-0.6,-0.55],[0.6,-0.55]] as [number,number][]){const leg=new THREE.Group();leg.position.set(x,0.95,z);leg.add(box(0.42,0.72,0.42,white,0,-0.3),box(0.32,0.38,0.32,blood,0,-0.75,0.08));for(let i=-1;i<=1;i++)leg.add(box(0.08,0.1,0.42,dark,i*0.12,-0.9,0.28));beast.add(leg);legs.push(leg);}
       rig.root.add(beast);
-      return(f,t)=>{rig.root.visible=!f.dead;const run=Math.min(1,f.speedNow/5),atk=f.busy>0?1:0,phase=f.vars["mortalhaPhase"]===2,biting=f.anim.name==="bite";maw.visible=phase;maw.scale.y=phase?(0.85+Math.abs(Math.sin(t*5))*0.28):0.01;jaw.rotation.x=phase?(biting?0.95:0.12+Math.abs(Math.sin(t*5))*0.35):0;legs.forEach((g,i)=>g.rotation.x=Math.sin(t*9+i*Math.PI)*0.4*run);const flap=Math.sin(t*2.5)*0.12+atk*0.38;wings[0].rotation.z=-0.12-flap;wings[1].rotation.z=0.12+flap;head.rotation.y=Math.sin(t*1.1)*0.12;head.rotation.x=atk*0.18;tail.rotation.y=Math.sin(t*2.2)*0.22;torso.scale.y=1+Math.sin(t*2)*0.025;};
+      return(f,t)=>{rig.root.visible=!f.dead;const run=Math.min(1,f.speedNow/5),atk=f.busy>0?1:0,phase=f.vars["mortalhaPhase"]===2,biting=f.anim.name==="bite";maw.visible=phase;maw.scale.y=phase?(0.85+Math.abs(Math.sin(t*5))*0.28):0.01;jaw.rotation.x=phase?(biting?0.95:0.12+Math.abs(Math.sin(t*5))*0.35):0;legs.forEach((g,i)=>g.rotation.x=Math.sin(t*9+i*Math.PI)*0.4*run);const flap=Math.sin(t*2.5)*0.12+atk*0.38;wings.forEach((wing,i)=>{wing.rotation.z=(i===0?-1:1)*(0.12+flap);});head.rotation.y=Math.sin(t*1.1)*0.12;head.rotation.x=atk*0.18;tail.rotation.y=Math.sin(t*2.2)*0.22;torso.scale.y=1+Math.sin(t*2)*0.025;};
     },
   },
 

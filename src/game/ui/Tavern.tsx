@@ -22,7 +22,7 @@ function itemOwned(item: TavernItem, inventory: string[]): boolean {
   return inventory.includes(item.id);
 }
 
-function TavernPortrait({ id, skinId, name }: { id: string; skinId?: string; name: string }) {
+function TavernPortrait({ id, skinId, name }: { id: string; skinId?: string | undefined; name: string }) {
   const src = usePortrait(id, 128, skinId);
   return (
     <span className="block size-16 shrink-0 overflow-hidden border border-white/10 bg-black/60">

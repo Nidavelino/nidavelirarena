@@ -17,7 +17,7 @@ const DIFFICULTIES: { id: Difficulty; label: string }[] = [
   { id: "dificil", label: "Difícil" },
 ];
 
-function FighterPortrait({ id, name, size, skinId }: { id: string; name: string; size: number; skinId?: string }) {
+function FighterPortrait({ id, name, size, skinId }: { id: string; name: string; size: number; skinId?: string | undefined }) {
   const src = usePortrait(id, 160, skinId);
   return (
     <span

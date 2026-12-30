@@ -28,3 +28,7 @@ Detalhes das etapas: memória `feature/atualizacao-etapas.md`. Estilo: memória 
 - [x] Base: dados das 4 regiões e 8 histórias (`src/data/survivalStories.ts`), tela Região → História → Jogar e botão no menu.
 - [ ] Ondas: carregar a paleta da história na arena e rodar as 5 ondas com inimigos placeholder por função (próxima etapa).
 - [ ] Depois: modelos 3D dos inimigos e perigos ambientais de cada região.
+
+## Visuais do Campanário
+- [x] Localizar os seis modelos existentes e corrigir os erros de animação que impedem a compilação.
+- [x] Testar montagem/animação dos seis modelos e abrir a missão no navegador, conferindo os IDs nas cinco ondas.

@@ -15,13 +15,13 @@ import { getSkinPalette } from "../tavernCatalog";
 /** Seconds the screen stays before the fight starts by itself. */
 const HOLD = 4.5;
 
-function Duo({ player, enemy, playerSkin, enemySkin }: { player: string; enemy: string; playerSkin?: string; enemySkin?: string }) {
+function Duo({ player, enemy, playerSkin, enemySkin }: { player: string; enemy: string; playerSkin?: string | undefined; enemySkin?: string | undefined }) {
   const { scene, gl } = useThree();
   const view = useRef<{ rigs: Rig[]; world: World; panels: THREE.Mesh[] } | null>(null);
   useEffect(() => {
     const defs = [getCharacter(player), getCharacter(enemy)] as const;
     const world = createWorld({ p1: defs[0], p2: defs[1], seed: 3 });
-    const rigs = world.fighters.slice(0, 2).map((f) => {
+    const rigs = world.fighters.slice(0, 2).map((f, i) => {
       f.vars["versus"] = 1;
       const rig = new Rig(getLook(f.def.id), getSkinPalette(i === 0 ? playerSkin : enemySkin));
       scene.add(rig.root);
