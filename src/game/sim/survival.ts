@@ -252,6 +252,46 @@ function cultKnifeDash(dmg: number): AbilityDef {
   };
 }
 
+function carrascoSpin(dmg: number): AbilityDef {
+  return {
+    id: "carrasco-spin", name: "Giro das Duas Facas",
+    description: "Gira violentamente e corta ao redor com as duas facas.",
+    icon: "burst", cooldown: 6.2, ai: { type: "melee", range: 4.2 },
+    cast(world, f) {
+      face(world, f, 16); setAnim(f, "spin", 0.92); f.busy = 0.92;
+      emit(world, { type: "burst", x: f.x, y: 0.8, z: f.z, radius: 2.8, color: 0x8f0d16, kind: "ring" });
+      for (let i = 0; i < 2; i++) after(world, f, 0.28 + i * 0.3, () => {
+        f.yaw += Math.PI * 0.72;
+        melee(world, f, { range: 4.1, arc: Math.PI, damage: dmg * 0.48, kb: 2.2, color: 0x8f0d16 });
+      });
+    },
+  };
+}
+
+function carrascoDoubleRush(dmg: number): AbilityDef {
+  return {
+    id: "carrasco-double-rush", name: "Duas Investidas",
+    description: "Salta duas vezes em sequência, cortando e causando sangramento a cada impacto.",
+    icon: "dash", cooldown: 8.2, ai: { type: "dash", range: 16, minRange: 3 },
+    cast(world, f) {
+      face(world, f, 18); f.busy = 0.98; setAnim(f, "dash", 0.3);
+      startDash(f, { speed: 27, time: 0.26, damage: dmg * 0.58, kb: 3, radius: 1.35 });
+      after(world, f, 0.28, () => melee(world, f, {
+        range: 2.6, arc: 1.45, damage: 0, kb: 0,
+        onHit: (target) => bleed(target, 2.5, 3.2, f.id),
+      }));
+      after(world, f, 0.43, () => {
+        face(world, f, 18); setAnim(f, "dash", 0.3);
+        startDash(f, { speed: 29, time: 0.28, damage: dmg * 0.68, kb: 4, radius: 1.4 });
+      });
+      after(world, f, 0.73, () => melee(world, f, {
+        range: 2.8, arc: 1.5, damage: 0, kb: 0,
+        onHit: (target) => bleed(target, 3.2, 3.6, f.id),
+      }));
+    },
+  };
+}
+
 function haruspexHook(dmg: number): AbilityDef {
   return {
     id: "haruspex-hook",
@@ -904,7 +944,7 @@ export function enemyDef(enemy: SurvivalEnemy, power: number, storyId: string, r
   const d = (n: number) => Math.round(n * power * 10) / 10;
   // O nome de exibição mudou para Old Boy, mas o ID visual/habilidades permanece estável.
   const rawSlug = enemySlug(enemy.name);
-  const slug = rawSlug === "old-boy" ? "zumbi-da-tela-vermelha" : rawSlug;
+  const slug = rawSlug === "old-boy" ? "zumbi-da-tela-vermelha" : rawSlug === "carrasco" ? "suindara" : rawSlug;
 
   let skills: AbilityDef[] =
     enemy.role === "atirador"
@@ -926,7 +966,11 @@ export function enemyDef(enemy: SurvivalEnemy, power: number, storyId: string, r
     } else if (slug === "coruja-carniceira") {
       skills = [owlBleedRush(d(6)), owlHeavyDive(d(9))];
     } else if (slug === "carrasco-de-plumas" || slug === "suindara") {
-      skills = [{ ...cultKnifeDash(d(8)), id: "suindara-blood-dash", name: "Investida Predatória", description: "Avança com as garras e provoca sangramento." }, suindaraFlightStrike(d(10))];
+      skills = [
+        { ...cultKnifeDash(d(8)), id: "carrasco-lunge", name: "Investida Predatória", description: "Avança com as duas facas e provoca sangramento." },
+        carrascoSpin(d(8)),
+        carrascoDoubleRush(d(10)),
+      ];
     } else if (slug === "pregador-do-sino" || slug === "harpia") {
       skills = [sonicWave(d(7), 0xd4a64a), sonicScreech(d(9))];
     } else if (slug === "o-vigia-do-campanario" || slug === "horuspex") {
@@ -943,6 +987,7 @@ export function enemyDef(enemy: SurvivalEnemy, power: number, storyId: string, r
   }
 
   const isOwlBoss = storyId === "campanario-das-corujas" && enemy.role === "chefe";
+  const isCarrasco = storyId === "campanario-das-corujas" && slug === "suindara";
   const id =
     enemy.role === "chefe" ? `surv-chefe-${storyId}` : CUSTOM_IDS.has(slug) ? (slug === "cultista" ? "surv-cultista-suindara" : `surv-${slug}`) : `surv-${enemy.role}`;
 
@@ -972,16 +1017,16 @@ export function enemyDef(enemy: SurvivalEnemy, power: number, storyId: string, r
     title: style.label,
     color: isGeada ? 0xff003c : color,
     maxHp: Math.round((isBabaBoss ? 420 : style.hp) * power),
-    speed: isOwlBoss ? 8.2 : slug === "cao-de-guerra" ? 10 : isBabaBoss ? 8.5 : st.speed,
+    speed: isOwlBoss ? 8.2 : isCarrasco ? 9.6 : slug === "cao-de-guerra" ? 10 : isBabaBoss ? 8.5 : st.speed,
     basic: {
-      name: isOwlBoss ? "Garras da Mortalha" : "Golpe",
-      damage: isOwlBoss ? d(14) : d(st.damage),
-      range: isOwlBoss ? 3.8 : st.range,
-      arc: isOwlBoss ? 1.4 : 1.2,
-      cooldown: isOwlBoss ? 0.85 : st.cooldown,
-      hitDelay: isOwlBoss ? 0.22 : 0.25,
-      kb: st.kb,
-      anim: isOwlBoss ? "claw" : "slash",
+      name: isCarrasco ? "Corte de Duas Facas" : isOwlBoss ? "Garras da Mortalha" : "Golpe",
+      damage: isCarrasco ? d(3) : isOwlBoss ? d(14) : d(st.damage),
+      range: isCarrasco ? 2.55 : isOwlBoss ? 3.8 : st.range,
+      arc: isCarrasco ? 1.3 : isOwlBoss ? 1.4 : 1.2,
+      cooldown: isCarrasco ? 0.52 : isOwlBoss ? 0.85 : st.cooldown,
+      hitDelay: isCarrasco ? 0.12 : isOwlBoss ? 0.22 : 0.25,
+      kb: isCarrasco ? 1.2 : st.kb,
+      anim: isCarrasco ? "slash" : isOwlBoss ? "claw" : "slash",
       ...(isOwlBoss ? { onHit: (_w: World, source: Fighter, target: Fighter) => bleed(target, source.vars["mortalhaPhase"] === 2 ? 5 : 2.5, 3.5, source.id) } : {}),
       ...(owlCultistBasic ? {
         name: "Faca Sangrenta",
@@ -999,7 +1044,7 @@ export function enemyDef(enemy: SurvivalEnemy, power: number, storyId: string, r
     abilities: [skills[0] ?? none, skills[1] ?? none, skills[2] ?? none, skills[3] ?? none, skills[4] ?? none],
     ...(keepRange !== undefined ? { keepRange } : {}),
     ...(storyId === "campanario-das-corujas" && slug === "coruja-carniceira" ? { maxHp: Math.round(style.hp * power * 0.62), onSpawn: (_w: World, f: Fighter) => addStatus(f, { kind: "owl-flight", label: "Voo", color: "#e5e7eb", t: 999, hover: 5.2 }) } : {}),
-    ...(storyId === "campanario-das-corujas" && slug === "suindara" ? { onSpawn: (_w: World, f: Fighter) => addStatus(f, { kind: "suindara-flight", label: "Voo", color: "#e5e7eb", t: 999, hover: 3.8 }) } : {}),
+    
     ...(isOwlBoss ? { onSpawn: (_w: World, f: Fighter) => { f.vars["mortalhaPhase"] = 1; f.vars["bloodLevel"] = 1; } } : {}),
   };
 }
