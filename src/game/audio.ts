@@ -92,7 +92,7 @@ export class Sfx {
 }
 
 export type MusicTrack =
-  "menu" | "battle" | "battleAlt" | "bossBrunj" | "bossMisty" | "bossGlando" | "bossLucifer" | "custom";
+  "menu" | "battle" | "battleAlt" | "bossBrunj" | "bossMisty" | "bossGlando" | "bossLucifer" | "campanario" | "custom";
 
 export const YOUTUBE_TRACKS: Record<Exclude<MusicTrack, "custom">, string> = {
   menu: "dh1qqLbuBww",
@@ -102,6 +102,7 @@ export const YOUTUBE_TRACKS: Record<Exclude<MusicTrack, "custom">, string> = {
   bossMisty: "89cJMTeqBEM",
   bossGlando: "S5jROs3A6F8",
   bossLucifer: "0I6A6byp2Hc",
+  campanario: "CkaE237oiwE",
 };
 
 /** Extrai o ID de 11 caracteres de qualquer URL do YouTube. */
