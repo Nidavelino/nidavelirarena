@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { ROLE_STYLE, type EnemyRole } from "../../../data/survivalStories";
 import { box, plastic, type LookDef } from "../rig";
 import { aimed, eyes, glow, hair } from "./helpers";
+import { CAMPANARIO_LOOKS } from "./campanario";
 
 type O = THREE.Object3D;
 type M = THREE.Material;
@@ -708,4 +709,5 @@ export const SURVIVAL_LOOKS: Record<string, LookDef> = {
   "surv-chefe": roleLook("chefe", "#ffd27a", true),
   "surv-chefe-fosso-infernal": roleLook("chefe", "#ffd27a", true),
   "surv-chefe-templo-submarino": roleLook("chefe", "#8fa0ff", true),
+  ...CAMPANARIO_LOOKS,
 };
