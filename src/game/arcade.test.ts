@@ -25,16 +25,16 @@ function run(world: World, seconds: number): void {
 }
 
 describe("torre Arcanium", () => {
-  it("sete lutadores aleatórios diferentes e depois Brunj, Misty e Lúcifer", () => {
+  it("seis lutadores aleatórios diferentes e depois Glando, Brunj, Misty e Lúcifer", () => {
     for (const seed of [1, 2, 3]) {
       const r = createRun("claire", mulberry32(seed));
       const fighters = r.ladder.slice(0, FLOORS);
-      expect(new Set(fighters).size).toBe(7);
+      expect(new Set(fighters).size).toBe(6);
       expect(fighters).not.toContain("claire");
       for (const id of TOWER_REWARDS) expect(fighters).not.toContain(id);
-      expect(r.ladder.slice(FLOORS)).toEqual(["brunj", "misty", "lucifer"]);
+      expect(r.ladder.slice(FLOORS)).toEqual(["glando", "brunj", "misty", "lucifer"]);
     }
-    expect(BOSS_ORDER).toEqual(["brunj", "misty", "lucifer"]);
+    expect(BOSS_ORDER).toEqual(["glando", "brunj", "misty", "lucifer"]);
   });
 
   it("cada andar é mais difícil que o anterior", () => {
