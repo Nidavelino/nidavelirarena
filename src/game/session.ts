@@ -86,8 +86,8 @@ export class GameSession {
     if (!p || !e) throw new Error("World has no fighters");
     this.player = p;
     this.enemy = e;
-    if (config.playerSkin) p.vars["skinId"] = config.playerSkin;
-    if (config.enemySkin) e.vars["skinId"] = config.enemySkin;
+    if (config.playerSkin) p.skinId = config.playerSkin;
+    if (config.enemySkin) e.skinId = config.enemySkin;
     this.input.onToggleLock = () => {
       this.lockOn = !this.lockOn;
     };
