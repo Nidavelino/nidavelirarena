@@ -1,6 +1,6 @@
 import { ArrowLeft, Coins, UserRound, LockKeyhole } from "lucide-react";
 import { usePortrait } from "../scene/CharacterPreview";
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { setSettings, useSettings } from "../settings";
 import { createAccount, signIn, signOut, useAccount } from "../account";
 import { OnlinePanel } from "./Online";
@@ -44,7 +44,7 @@ function SettingsPanel({ onDebug }: { onDebug: () => void }) {
   const [debugPassword, setDebugPassword] = useState("");
   const [debugMessage, setDebugMessage] = useState("");
 
-  const openDebug = (event: React.FormEvent<HTMLFormElement>) => {
+  const openDebug = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (debugPassword !== "123") {
       setDebugMessage("Senha incorreta.");
