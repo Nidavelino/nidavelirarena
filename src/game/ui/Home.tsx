@@ -106,6 +106,9 @@ function SettingsPanel({ onDebug }: { onDebug: () => void }) {
       />
       <div className="setting-row p-3">
         <p className="font-display tracking-wider text-foreground">Qualidade da imagem</p>
+        <p className="mt-1 text-xs text-muted-foreground">
+          Controla a resolução e a quantidade de partículas dos efeitos. Econômica ajuda a manter o jogo leve em celulares.
+        </p>
         <div className="mt-2 grid grid-cols-2 gap-2">
           {(["alta", "economica"] as const).map((q) => (
             <button
