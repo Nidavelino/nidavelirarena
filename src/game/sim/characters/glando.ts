@@ -36,7 +36,7 @@ export const glando: CharacterDef = {
   name: "Glando",
   title: "O Sangue Frio",
   color: ICE,
-  maxHp: 130,
+  maxHp: 120,
   speed: 7.4,
   defense: {
     kind: "dodge",
