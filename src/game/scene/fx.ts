@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import type { Projectile, World, Zone } from "../sim/types";
+import { getFxBudget, type FxQuality } from "./fx/quality";
 
 const additive = (color: THREE.ColorRepresentation = 0xffffff): THREE.MeshBasicMaterial =>
   new THREE.MeshBasicMaterial({
@@ -61,6 +62,12 @@ export class Fx {
   private ps = new Float32Array(PARTICLES);
   private pg = new Float32Array(PARTICLES);
   private cursor = 0;
+  private quality: FxQuality = "alta";
+  private particleLimit = PARTICLES;
+  private particleFrameLimit = 180;
+  private particleScale = 1;
+  private frameParticles = 0;
+  private initialized = false;
   private projectiles = new Map<number, ProjectileView>();
   private zones = new Map<number, ZoneView>();
   private numbers: { el: HTMLElement; t: number; x: number; y: number; z: number }[] = [];
@@ -95,6 +102,35 @@ export class Fx {
   private mats = new Map<string, THREE.MeshBasicMaterial>();
 
   /** A flat bright color, shared by every mesh that asks for it. */
+  private applyQuality(quality: FxQuality): void {
+    this.quality = quality;
+    const budget = getFxBudget(quality);
+    this.particleLimit = budget.particleLimit;
+    this.particleFrameLimit = budget.particlesPerFrame;
+    this.particleScale = budget.emissionScale;
+
+    if (!this.initialized) return;
+
+    this.particles.count = this.particleLimit;
+    this.s3.setScalar(0);
+    this.m4.compose(this.v3.set(0, -50, 0), this.q, this.s3);
+    for (let i = this.particleLimit; i < PARTICLES; i++) {
+      this.pl[i] = 0;
+      this.particles.setMatrixAt(i, this.m4);
+    }
+    this.particles.instanceMatrix.needsUpdate = true;
+  }
+
+  /** Switches particle budgets without rebuilding the scene or its materials. */
+  setQuality(quality: FxQuality): void {
+    if (quality !== this.quality) this.applyQuality(quality);
+  }
+
+  /** Starts a fresh particle budget for the next rendered frame. */
+  beginFrame(): void {
+    this.frameParticles = 0;
+  }
+
   private solid(color: number, gain = 2.4): THREE.MeshBasicMaterial {
     const key = `s${color}:${gain}`;
     let m = this.mats.get(key);
@@ -1232,7 +1268,9 @@ export class Fx {
     },
   };
 
-  constructor(private layer: HTMLElement | null) {
+  constructor(private layer: HTMLElement | null, quality: FxQuality = "alta") {
+    this.applyQuality(quality);
+
     // Slash arcs: a 2.3 rad fan in front (+Z), and a full ring for spins.
     const fan = new THREE.RingGeometry(0.5, 1, 28, 1, -Math.PI / 2 - 1.15, 2.3);
     const full = new THREE.RingGeometry(0.5, 1, 48);
@@ -1251,8 +1289,15 @@ export class Fx {
     this.particles.frustumCulled = false;
     this.particles.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     const c = new THREE.Color(1, 1, 1);
-    for (let i = 0; i < PARTICLES; i++) this.particles.setColorAt(i, c);
+    this.s3.setScalar(0);
+    this.m4.compose(this.v3.set(0, -50, 0), this.q, this.s3);
+    for (let i = 0; i < PARTICLES; i++) {
+      this.particles.setColorAt(i, c);
+      this.particles.setMatrixAt(i, this.m4);
+    }
+    this.particles.count = this.particleLimit;
     this.group.add(this.particles);
+    this.initialized = true;
 
     // Draw one of everything for the first frames so no shader compiles mid-fight.
     for (const m of [...this.arcs, ...this.fullArcs, ...this.rings, ...this.spheres, ...this.bolts]) {
@@ -1337,7 +1382,10 @@ export class Fx {
   ): THREE.Mesh | undefined {
     if (!mesh) return undefined;
     this.pulses = this.pulses.filter((p) => p.mesh !== mesh);
-    (mesh.material as THREE.MeshBasicMaterial).color.copy(hot(color, gain));
+    const material = mesh.material as THREE.MeshBasicMaterial;
+    material.color.copy(hot(color, gain));
+    material.opacity = 1;
+    material.transparent = true;
     mesh.visible = true;
     this.pulses.push({ mesh, t: 0, dur, from, to, kind });
     return mesh;
@@ -1354,11 +1402,26 @@ export class Fx {
       range * 1.08,
     );
     if (!mesh) return;
-    mesh.position.set(x, y + 1.1, z);
-    mesh.rotation.set(-Math.PI / 2, 0, 0);
-    // The fan is modelled toward -Y of the ring, which is +Z once laid flat.
-    mesh.rotation.order = "YXZ";
-    mesh.rotation.y = yaw;
+    const orient = (layer: THREE.Mesh, height: number): void => {
+      layer.position.set(x, height, z);
+      layer.rotation.set(-Math.PI / 2, 0, 0);
+      // The fan is modelled toward -Y of the ring, which is +Z once laid flat.
+      layer.rotation.order = "YXZ";
+      layer.rotation.y = yaw;
+    };
+    orient(mesh, y + 1.1);
+
+    // A short white inner edge makes every swing read clearly, even on mobile.
+    const inner = this.pulse(
+      this.take(full ? this.fullArcs : this.arcs),
+      "arc",
+      0xffffff,
+      full ? 0.2 : 0.14,
+      range * 0.78,
+      range * 0.98,
+      1.7,
+    );
+    if (inner) orient(inner, y + 1.12);
   }
 
   ring(x: number, z: number, radius: number, color: number, dur = 0.45): void {
@@ -1369,7 +1432,9 @@ export class Fx {
   blast(x: number, y: number, z: number, radius: number, color: number): void {
     const mesh = this.pulse(this.take(this.spheres), "sphere", color, 0.4, radius * 0.2, radius, 1.4);
     if (mesh) mesh.position.set(x, y, z);
-    this.ring(x, z, radius * 1.15, color, 0.5);
+    // Two expanding shockwaves create a readable outer rim and a hot inner core.
+    this.ring(x, z, radius * 1.16, color, 0.52);
+    this.ring(x, z, radius * 0.66, 0xffffff, 0.32);
     this.sparks(x, y, z, color, 46, 16, 0.8);
   }
 
@@ -1390,10 +1455,15 @@ export class Fx {
     life: number,
     gravity = 18,
   ): void {
+    const requested = Math.ceil(Math.max(0, count) * this.particleScale);
+    const available = Math.max(0, this.particleFrameLimit - this.frameParticles);
+    const emitted = Math.min(requested, available);
+    if (emitted <= 0) return;
+
     const c = hot(color, 2.4);
-    for (let i = 0; i < count; i++) {
+    for (let i = 0; i < emitted; i++) {
       const k = this.cursor;
-      this.cursor = (this.cursor + 1) % PARTICLES;
+      this.cursor = (this.cursor + 1) % this.particleLimit;
       const a = Math.random() * Math.PI * 2;
       const up = Math.random() * 1.2 - 0.2;
       const v = speed * (0.35 + Math.random() * 0.65);
@@ -1409,6 +1479,7 @@ export class Fx {
       this.pg[k] = gravity;
       this.particles.setColorAt(k, c);
     }
+    this.frameParticles += emitted;
     if (this.particles.instanceColor) this.particles.instanceColor.needsUpdate = true;
   }
 
@@ -1435,6 +1506,8 @@ export class Fx {
       this.warmFrames -= 1;
       if (this.warmFrames === 0) {
         this.group.remove(this.warm);
+        this.release(this.warm);
+        this.warm.clear();
         for (const m of [...this.arcs, ...this.fullArcs, ...this.rings, ...this.spheres, ...this.bolts]) {
           if (!this.pulses.some((p) => p.mesh === m)) m.visible = false;
         }
@@ -1456,7 +1529,7 @@ export class Fx {
     this.pulses = this.pulses.filter((p) => p.t < p.dur);
 
     // Particles.
-    for (let i = 0; i < PARTICLES; i++) {
+    for (let i = 0; i < this.particleLimit; i++) {
       const life = this.pl[i] ?? 0;
       if (life <= 0) {
         this.s3.setScalar(0);
@@ -1573,10 +1646,35 @@ export class Fx {
       this.release(view.object);
     }
     this.zones.clear();
+
+    // A new round must not inherit the previous round's trails or impact flashes.
+    this.pulses.forEach((pulse) => {
+      pulse.mesh.visible = false;
+      (pulse.mesh.material as THREE.MeshBasicMaterial).opacity = 0;
+    });
+    this.pulses = [];
+    this.pl.fill(0);
+    this.pp.fill(0);
+    this.pv.fill(0);
+    this.cursor = 0;
+    this.frameParticles = 0;
+    this.s3.setScalar(0);
+    this.m4.compose(this.v3.set(0, -50, 0), this.q, this.s3);
+    for (let i = 0; i < PARTICLES; i++) this.particles.setMatrixAt(i, this.m4);
+    this.particles.instanceMatrix.needsUpdate = true;
+    for (const n of this.numbers) {
+      n.t = 0;
+      n.el.style.opacity = "0";
+    }
   }
 
   dispose(): void {
     this.clear();
+    if (this.warm.children.length > 0) {
+      this.group.remove(this.warm);
+      this.release(this.warm);
+      this.warm.clear();
+    }
     for (const n of this.numbers) n.el.remove();
     this.group.traverse((o) => {
       const mesh = o as THREE.Mesh;
