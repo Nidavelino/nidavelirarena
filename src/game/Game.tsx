@@ -89,12 +89,6 @@ function Match() {
   const [config, setConfig] = useState<MatchConfig>({ player: "claire", enemy: "guts", difficulty: "normal" });
   const [session, setSession] = useState<GameSession | null>(null);
   const [ready, setReady] = useState(false);
-  const previousScreen = useRef(screen);
-  useEffect(() => {
-    if (previousScreen.current === screen) return;
-    previousScreen.current = screen;
-    window.dispatchEvent(new CustomEvent("arena-page-loading"));
-  }, [screen]);
   const [screen, setScreen] = useState<
     | "home"
     | "select"
@@ -107,6 +101,12 @@ function Match() {
     | "result"
     | "tavern"
   >("home");
+  const previousScreen = useRef(screen);
+  useEffect(() => {
+    if (previousScreen.current === screen) return;
+    previousScreen.current = screen;
+    window.dispatchEvent(new CustomEvent("arena-page-loading"));
+  }, [screen]);
   /** The tower climb in progress, if any. */
   const [run, setRun] = useState<ArcadeRun | null>(null);
   const [reward, setReward] = useState<string | null>(null);
