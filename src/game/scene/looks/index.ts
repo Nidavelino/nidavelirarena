@@ -22,6 +22,7 @@ import { johnDetetiveLook } from "./johnDetetive";
 import { lucyLook } from "./johnLucy";
 import { emberLook } from "./ember";
 import { emberTrunksLook } from "./emberTrunks";
+import { emberGhostRiderLook } from "./emberGhostRider";
 import { bruceLook } from "./bruce";
 import { bruceCavaleiroLook } from "./bruceCavaleiro";
 import { bruceCacadorLook } from "./bruceCacador";
@@ -68,17 +69,16 @@ export const LOOKS: Record<string, LookDef> = {
 };
 
 export function getLook(id: string): LookDef {
-  // A survival boss without a model of its own wears the generic boss look.
   const look = LOOKS[id] ?? (id.startsWith("surv-chefe") ? LOOKS["surv-chefe"] : undefined);
   if (!look) throw new Error(`No look for character: ${id}`);
   return look;
 }
 
-
 /** Resolve a aparência específica de uma skin; skins sem modelo próprio usam a aparência-base. */
 const SKIN_LOOKS: Record<string, Record<string, LookDef>> = {
   ember: {
     "skin:ember:trunks": emberTrunksLook,
+    "skin:ember:ghost-rider": emberGhostRiderLook,
   },
   wanheada: {
     "skin:wanheada:exe": wanheadaExeLook,
