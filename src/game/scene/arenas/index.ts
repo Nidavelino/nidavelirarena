@@ -7,6 +7,7 @@ import { buildCampanarios, updateCampanarios } from "./campanarios";
 import { buildNavioPirata, updateNavioPirata } from "./navioPirata";
 import { buildBiblioteca, updateBiblioteca } from "./biblioteca";
 import { buildEmptyArenaTemplate, emptyArenaPalette } from "./templates";
+import { buildCampoVulcanico, updateCampoVulcanico } from "./campoVulcanico";
 
 export interface ArenaTheme {
   background: number;
@@ -62,6 +63,13 @@ export const ARENA_THEMES: Record<string, ArenaTheme> = {
     lighting: { ambient: 0.72, directional: 1.18, directionalColor: 0xffd99a },
     build: buildBiblioteca,
     update: updateBiblioteca,
+  },
+  lucifer: {
+    background: 0x2b0709,
+    fog: { color: 0x3a0a0d, near: 24, far: 145 },
+    lighting: { ambient: 0.62, directional: 1.35, directionalColor: 0xff7a45 },
+    build: buildCampoVulcanico,
+    update: updateCampoVulcanico,
   },
   "arena-ruinas-01": {
     background: emptyArenaPalette(0).sky,
