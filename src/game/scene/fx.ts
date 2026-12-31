@@ -109,6 +109,7 @@ export class Fx {
     this.particleLimit = budget.particleLimit;
     this.particleFrameLimit = budget.particlesPerFrame;
     this.particleScale = budget.emissionScale;
+    this.cursor %= this.particleLimit;
 
     if (!this.initialized) return;
 
