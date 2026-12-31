@@ -15,7 +15,7 @@ set price = case item_id
   when 'character:glando' then 1000
   when 'character:brunj' then 1000
   when 'character:misty' then 1000
-  when 'character:lucifer' then 1600
+  when 'character:lucifer' then 2000
   else price
 end
 where item_id in (
@@ -26,6 +26,40 @@ where item_id in (
   'character:misty',
   'character:lucifer'
 );
+
+
+-- Atualiza os preços das skins no catálogo online:
+-- 1 estrela = 150, 2 estrelas = 250, 3 estrelas (lendária) = 700.
+update public.tavern_catalog
+set price = case
+  when item_id = 'skin:zahir:mendigo-dos-mares' then 150
+  when item_id in (
+    'skin:claire:chapeuzinho',
+    'skin:claire:sangue-gelido',
+    'skin:ember:trunks',
+    'skin:wanheada:pirate',
+    'skin:wanheada:exe',
+    'skin:zahir:fada-bailarina',
+    'skin:john:avatar',
+    'skin:bruce:cavaleiro'
+  ) then 700
+  else 250
+end
+where category = 'skins';
+
+-- Garante que as duas skins recentes do Ember estejam disponíveis no catálogo online.
+insert into public.tavern_catalog(item_id, category, name, description, price, target_id, character_id)
+values
+  ('skin:ember:trunks', 'skins', 'Ember — Guerreiro do Amanhã', 'Jaqueta azul de combate, espada nas costas e aura dourada que cresce com o Superaquecimento.', 700, 'skin:ember:trunks', 'ember'),
+  ('skin:ember:forjador', 'skins', 'Ember — Forjador', 'Motoqueiro infernal com caveira em chamas, espada ardente, correntes flutuantes e escapamentos acesos.', 250, 'skin:ember:forjador', 'ember')
+on conflict (item_id) do update set
+  category = excluded.category,
+  name = excluded.name,
+  description = excluded.description,
+  price = excluded.price,
+  target_id = excluded.target_id,
+  character_id = excluded.character_id,
+  active = true;
 
 create table if not exists public.skin_suggestions (
   id uuid primary key default gen_random_uuid(),
