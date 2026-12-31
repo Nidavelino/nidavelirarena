@@ -203,7 +203,7 @@ function getPortraitRenderer(size: number): THREE.WebGLRenderer | null {
 }
 
 export function capturePortrait(id: string, size = 160, skinId?: string): string | null {
-  const key = `head-bust-v9:${id}:${skinId ?? "default"}:${size}`;
+  const key = `head-bust-v10:${id}:${skinId ?? "default"}:${size}`;
   const hit = portraitCache.get(key);
   if (hit) return hit;
 
@@ -264,11 +264,11 @@ export function capturePortrait(id: string, size = 160, skinId?: string): string
 }
 
 export function usePortrait(id: string, size = 160, skinId?: string): string | null {
-  const key = `head-bust-v9:${id}:${skinId ?? "default"}:${size}`;
+  const key = `head-bust-v10:${id}:${skinId ?? "default"}:${size}`;
   const [url, setUrl] = useState<string | null>(() => portraitCache.get(key) ?? null);
 
   useEffect(() => {
-    const key = `head-bust-v9:${id}:${skinId ?? "default"}:${size}`;
+    const key = `head-bust-v10:${id}:${skinId ?? "default"}:${size}`;
     const existing = portraitCache.get(key);
     if (existing) {
       setUrl(existing);
