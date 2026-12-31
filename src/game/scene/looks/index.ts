@@ -22,7 +22,7 @@ import { johnDetetiveLook } from "./johnDetetive";
 import { lucyLook } from "./johnLucy";
 import { emberLook } from "./ember";
 import { emberTrunksLook } from "./emberTrunks";
-import { emberGhostRiderLook } from "./emberGhostRider";
+import { emberGhostRiderLook as emberForjadorLook } from "./emberGhostRider";
 import { bruceLook } from "./bruce";
 import { bruceCavaleiroLook } from "./bruceCavaleiro";
 import { bruceCacadorLook } from "./bruceCacador";
@@ -78,7 +78,7 @@ export function getLook(id: string): LookDef {
 const SKIN_LOOKS: Record<string, Record<string, LookDef>> = {
   ember: {
     "skin:ember:trunks": emberTrunksLook,
-    "skin:ember:ghost-rider": emberGhostRiderLook,
+    "skin:ember:forjador": emberForjadorLook,
   },
   wanheada: {
     "skin:wanheada:exe": wanheadaExeLook,
