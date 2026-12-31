@@ -254,7 +254,7 @@ describe("novos personagens", () => {
       a.intent.hold = 0;
       run(world, 0.05);
       expect(a.charging).toBeNull();
-      expect(world.zones[0]?.kind).toBe(kind === "diabo" ? "egg" : "demonseed");
+      expect(world.zones[0]?.kind).toBe(kind === "diabo" ? "fire-ant-nest" : "demonseed");
       run(world, SEED_TIME - 0.3);
       expect(world.fighters).toHaveLength(2);
       expect(world.projectiles).toHaveLength(0);
