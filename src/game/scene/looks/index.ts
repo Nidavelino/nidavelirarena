@@ -13,6 +13,7 @@ import { johnAvatarLook } from "./johnAvatar";
 import { johnLucyLook } from "./johnLucy";
 import { emberLook } from "./ember";
 import { bruceLook } from "./bruce";
+import { bruceCacadorLook } from "./bruceCacador";
 import { draellaLook } from "./draella";
 import { yukioLook } from "./yukio";
 import { valeforLook } from "./valefor";
@@ -61,6 +62,9 @@ export function getLook(id: string): LookDef {
 
 /** Resolve a aparência específica de uma skin; skins sem modelo próprio usam a aparência-base. */
 const SKIN_LOOKS: Record<string, Record<string, LookDef>> = {
+  bruce: {
+    "skin:bruce:monster-hunter": bruceCacadorLook,
+  },
   john: {
     "skin:john:avatar": johnAvatarLook,
     "skin:john:lucy": johnLucyLook,
