@@ -52,7 +52,7 @@ export const lucifer: CharacterDef = {
   title: "O Anjo Caído",
   color: CRIMSON,
   maxHp: 160,
-  speed: 7.6,
+  speed: 7.2,
   lives: 2,
   defense: {
     kind: "block",
