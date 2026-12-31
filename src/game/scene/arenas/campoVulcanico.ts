@@ -173,7 +173,7 @@ export function buildCampoVulcanico(): THREE.Group {
   const up = new THREE.Vector3(0, 1, 0);
   for (let b = 0; b < 6; b++) {
     const bolt = new THREE.Group();
-    bolt.name = \`vulcao-raio-\${b}\`;
+    bolt.name = `vulcao-raio-${b}`;
     bolt.visible = false;
     const a = (b / 6) * Math.PI * 2 + 0.7;
     let from = new THREE.Vector3(Math.cos(a) * 36, 36, Math.sin(a) * 36);
@@ -249,7 +249,7 @@ export function updateCampoVulcanico(group: THREE.Group, time: number, dt: numbe
 
   let light = 0.5 + Math.sin(time * 2) * 0.08;
   for (let b = 0; b < 6; b++) {
-    const bolt = group.getObjectByName(\`vulcao-raio-\${b}\`);
+    const bolt = group.getObjectByName(`vulcao-raio-${b}`);
     if (!bolt) continue;
     const t = (time + b * 1.13) % (3.8 + b * 0.5);
     bolt.visible = t < 0.09 || (t > 0.16 && t < 0.24);

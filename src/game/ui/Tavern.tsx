@@ -42,7 +42,7 @@ const ARENA_ART: Record<string, { sky: string; ground: string; glow: string; moo
 };
 
 function ArenaArtwork({ targetId, name }: { targetId: string; name: string }) {
-  const art = ARENA_ART[targetId] ?? ARENA_ART.aurin!;
+  const art = ARENA_ART[targetId] ?? ARENA_ART["aurin"]!;
   const tower = targetId === "brunj" || targetId === "campanario-das-corujas";
   const coliseum = targetId === "coliseu";
   const factory = targetId === "operacao-geada-vermelha" || targetId === "arena-industrial-03";
@@ -99,7 +99,7 @@ function ArenaArtwork({ targetId, name }: { targetId: string; name: string }) {
             <path d="M0 188 Q150 160 300 188 T640 185" fill="none" stroke="#b9ecff" strokeWidth="12" />
           </g>
         )}
-        {!tower && !coliseum && !factory && !throne && !sanctuary && !volcanic && (
+        {!tower && !coliseum && !factory && !sanctuary && !volcanic && (
           <g fill="#111722" stroke={art.glow} strokeOpacity="0.55" strokeWidth="3">
             <path d="M80 205 V90 H115 V205 M125 205 V65 H163 V205 M475 205 V75 H512 V205 M525 205 V105 H560 V205" />
             {ruins && <path d="M215 205 V135 L250 105 L285 135 V205 M330 205 V125 L365 92 L405 125 V205" />}

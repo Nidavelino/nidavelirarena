@@ -236,6 +236,21 @@ export function hasStatus(f: Fighter, kind: string): boolean {
   return f.statuses.some((s) => s.kind === kind);
 }
 
+export function isEvading(f: Fighter): boolean {
+  return f.statuses.some((s) => s.evade === true);
+}
+
+/** A dodge rejects new harmful effects, but never removes ones already active. */
+function isHarmfulStatus(s: Omit<Status, "dur"> & { dur?: number }): boolean {
+  return s.stun === true || s.silence === true || s.noHeal === true ||
+    (s.dps ?? 0) > 0 || (s.drain ?? 0) > 0 ||
+    (s.speed !== undefined && s.speed < 1) ||
+    (s.damage !== undefined && s.damage < 1) ||
+    (s.attackSpeed !== undefined && s.attackSpeed < 1) ||
+    (s.actionSpeed !== undefined && s.actionSpeed < 1) ||
+    (s.resist !== undefined && s.resist > 1);
+}
+
 export function isStunned(f: Fighter): boolean {
   return f.statuses.some((s) => s.stun === true);
 }
@@ -262,7 +277,7 @@ export function mods(f: Fighter): Mods {
 
 /** Adds a status, replacing one of the same kind. `dur` defaults to `t`. */
 export function addStatus(f: Fighter, s: Omit<Status, "dur"> & { dur?: number }): void {
-  if (f.dead) return;
+  if (f.dead || (isEvading(f) && isHarmfulStatus(s))) return;
   const next: Status = { ...s, dur: s.dur ?? s.t };
   const i = f.statuses.findIndex((o) => o.kind === s.kind);
   if (i >= 0) f.statuses[i] = next;
@@ -336,7 +351,7 @@ export function damage(
   if (target.dead || world.phase !== "fight") return 0;
   let blocked = false;
   if (src && src !== target && src.team !== target.team && !opts.raw) {
-    if (target.statuses.some((s) => s.evade === true)) {
+    if (isEvading(target)) {
       if (world.time - (target.vars["evadedAt"] ?? -9) > 0.4)
         emit(world, { type: "text", fighterId: target.id, text: "Desviou!", color: "#e5e7eb" });
       target.vars["evadedAt"] = world.time;
@@ -509,8 +524,9 @@ export function melee(world: World, f: Fighter, o: MeleeOpts): number {
     if (o.heavy !== undefined) opts.heavy = o.heavy;
     if (o.hitstun !== undefined) opts.hitstun = o.hitstun;
     if (o.color !== undefined) opts.color = o.color;
+    const evaded = isEvading(e);
     total += damage(world, f, e, o.damage, opts);
-    o.onHit?.(e);
+    if (!evaded) o.onHit?.(e);
   }
   return total;
 }
@@ -1103,8 +1119,9 @@ function stepProjectiles(world: World, dt: number): void {
           p.hitIds.push(e.id);
           const opts: DamageOpts = { fromX: p.x - p.vx * 0.05, fromZ: p.z - p.vz * 0.05, color: p.color };
           if (p.kb) opts.kb = p.kb;
+          const evaded = isEvading(e);
           const dealt = damage(world, owner, e, p.damage, opts);
-          p.onHit?.(world, p, e, dealt);
+          if (!evaded) p.onHit?.(world, p, e, dealt);
           if (!p.pierce) {
             p.life = 0;
             stopped = true;

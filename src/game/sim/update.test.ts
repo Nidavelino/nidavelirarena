@@ -11,7 +11,7 @@ import { GOLD_DELAY, misty } from "./characters/misty";
 import { NO_HEAL_TIME, formOf, valefor } from "./characters/valefor";
 import { EXCALIBUR_TIME, HEART_HEAL, WEAK_TIME, yukio } from "./characters/yukio";
 import type { CharacterDef, Fighter, World } from "./types";
-import { BLOCK_RESIST, COUNTDOWN, DODGE_COOLDOWN, EVADE_TIME, GUARD_MAX, createWorld, damage, defenseOf, heal, isBlocking, isStunned, mods, spawnProjectile, step, tryCast } from "./world";
+import { BLOCK_RESIST, COUNTDOWN, DODGE_COOLDOWN, EVADE_TIME, GUARD_MAX, addStatus, createWorld, damage, defenseOf, heal, isBlocking, isStunned, melee, mods, spawnProjectile, step, tryCast } from "./world";
 
 const DT = 1 / 60;
 
@@ -60,6 +60,53 @@ describe("defesa e esquiva", () => {
     a.intent.defend = true;
     step(world, DT);
     expect(damage(world, b, a, 10)).toBe(0);
+  });
+
+  it("a esquiva também impede os efeitos negativos do golpe", () => {
+    const { world, a, b } = start(draella);
+    a.intent.mx = 1;
+    a.intent.defend = true;
+    step(world, DT);
+    const hp = a.hp;
+    const dealt = melee(world, b, {
+      range: 50,
+      arc: Math.PI,
+      damage: 12,
+      onHit: (target) => {
+        addStatus(target, { kind: "teste-veneno", label: "Veneno", color: "#a3e635", t: 4, dps: 5 });
+        target.vx = 99;
+      },
+    });
+    expect(dealt).toBe(0);
+    expect(a.hp).toBe(hp);
+    expect(a.vx).not.toBe(99);
+    expect(a.statuses.some((s) => s.kind === "teste-veneno")).toBe(false);
+
+    // Area effects and other direct status applications are blocked too.
+    addStatus(a, { kind: "teste-lentidao", label: "Lento", color: "#7dd3fc", t: 2, speed: 0.5 });
+    expect(a.statuses.some((s) => s.kind === "teste-lentidao")).toBe(false);
+  });
+
+  it("um projétil desviado também não executa seu efeito de acerto", () => {
+    const { world, a, b } = start(draella);
+    a.intent.defend = true;
+    step(world, DT);
+    let effects = 0;
+    const projectile = spawnProjectile(world, b, {
+      kind: "teste-esquiva",
+      speed: 0,
+      radius: 5,
+      damage: 10,
+      life: 1,
+      pierce: true,
+      onHit: () => { effects += 1; },
+    });
+    projectile.x = a.x;
+    projectile.y = a.y + 1;
+    projectile.z = a.z;
+    run(world, DT);
+    expect(effects).toBe(0);
+    expect(a.hp).toBe(draella.maxHp);
   });
 
   it("o bloqueio barra a maior parte do dano, não deixa empurrar e para ao soltar o botão", () => {
