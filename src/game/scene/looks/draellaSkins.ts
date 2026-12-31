@@ -64,43 +64,217 @@ const hairCurly = (head: O, color = 0xb83b10) => {
 };
 const sleeve = (arm: O, len: number, material: THREE.Material) => add(arm, 0.36, len * 0.5, 0.36, material, 0, -len * 0.3, 0);
 
-/** Aventureira: armadura élfica verde, placas de folha e detalhes dourados. */
+/** Aventureira: arqueira élfica com armadura verde em camadas, capa, tranças e arco ornamentado. */
 export const draellaAventureiraLook: LookDef = {
-  frame: "slender", scale: 0.96, skin: SKIN, torso: 0x2f6b3f, arms: 0x2f6b3f, legs: 0x23452c, face: face(),
+  frame: "slender",
+  scale: 0.95,
+  skin: 0xf5dfd0,
+  torso: 0x356b35,
+  arms: 0x356b35,
+  legs: 0x3b3624,
+  face(ctx, s) {
+    ctx.fillStyle = "#f5dfd0";
+    ctx.fillRect(0, 0, s, s);
+    ctx.fillStyle = "#a84218";
+    ctx.fillRect(s * 0.20, s * 0.36, s * 0.18, s * 0.03);
+    ctx.fillRect(s * 0.62, s * 0.36, s * 0.18, s * 0.03);
+    for (const x of [0.31, 0.69]) {
+      ctx.fillStyle = "#241c18";
+      ctx.fillRect(s * (x - 0.10), s * 0.41, s * 0.20, s * 0.085);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(s * (x - 0.08), s * 0.43, s * 0.16, s * 0.055);
+      ctx.fillStyle = "#2e8b57";
+      ctx.fillRect(s * (x - 0.045), s * 0.43, s * 0.09, s * 0.055);
+      ctx.fillStyle = "#14532d";
+      ctx.fillRect(s * (x - 0.02), s * 0.43, s * 0.04, s * 0.055);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(s * (x - 0.05), s * 0.44, s * 0.025, s * 0.025);
+    }
+    ctx.fillStyle = "#e0bfa8";
+    ctx.fillRect(s * 0.48, s * 0.54, s * 0.04, s * 0.08);
+    ctx.fillStyle = "#c47e72";
+    ctx.fillRect(s * 0.42, s * 0.70, s * 0.16, s * 0.025);
+    ctx.fillStyle = "#c94a1a";
+    ctx.fillRect(0, 0, s, s * 0.20);
+    ctx.fillRect(0, 0, s * 0.14, s * 0.72);
+    ctx.fillRect(s * 0.86, 0, s * 0.14, s * 0.72);
+    ctx.fillStyle = "#b03e14";
+    ctx.fillRect(s * 0.44, 0, s * 0.12, s * 0.14);
+  },
+  chest(ctx, s) {
+    ctx.fillStyle = "#356b35";
+    ctx.fillRect(0, 0, s, s);
+    ctx.fillStyle = "#244a24";
+    ctx.fillRect(0, 0, s, s * 0.24);
+    ctx.fillStyle = "#4e8c46";
+    ctx.beginPath();
+    ctx.moveTo(s * 0.18, s * 0.24);
+    ctx.lineTo(s * 0.82, s * 0.24);
+    ctx.lineTo(s * 0.5, s * 0.62);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = "#d4af37";
+    ctx.lineWidth = s * 0.045;
+    ctx.beginPath();
+    ctx.moveTo(s * 0.18, s * 0.24);
+    ctx.lineTo(s * 0.5, s * 0.62);
+    ctx.lineTo(s * 0.82, s * 0.24);
+    ctx.stroke();
+    ctx.fillStyle = "#d4af37";
+    ctx.fillRect(s * 0.46, s * 0.32, s * 0.08, s * 0.22);
+    ctx.fillRect(s * 0.38, s * 0.24, s * 0.24, s * 0.06);
+    ctx.fillStyle = "#244a24";
+    ctx.fillRect(s * 0.24, s * 0.64, s * 0.52, s * 0.36);
+    ctx.strokeStyle = "#d4af37";
+    ctx.lineWidth = s * 0.035;
+    ctx.strokeRect(s * 0.28, s * 0.68, s * 0.44, s * 0.28);
+  },
+  sleeve(ctx, s) {
+    ctx.fillStyle = "#356b35";
+    ctx.fillRect(0, 0, s, s);
+    ctx.fillStyle = "#4e8c46";
+    ctx.fillRect(0, 0, s, s * 0.4);
+    ctx.fillStyle = "#d4af37";
+    ctx.fillRect(0, s * 0.40, s, s * 0.12);
+    ctx.fillRect(0, s * 0.78, s, s * 0.10);
+  },
   build(rig) {
-    ears(rig.head); const hair = hairLong(rig.head);
-    const green = plastic(0x2f6b3f), deep = plastic(0x1d4a2a), moss = plastic(0x4f8a4e);
-    const gold = plastic(0xd6b25e, { metalness: 0.7 }), leaf = plastic(0x78b06a), cloth = plastic(0x2a3a2c);
-    add(rig.head, 0.5, 0.05, 0.1, gold, 0, 0.74, 0.3);
-    for (const x of [-0.18, 0, 0.18]) add(rig.head, 0.07, 0.16, 0.03, leaf, x, 0.84, 0.33).rotation.z = x * 1.2;
-    add(rig.body, 0.46, 0.2, 0.3, green, 0, 2.04, 0.02);
-    for (const side of [-1, 1]) add(rig.body, 0.2, 0.2, 0.1, green, side * 0.12, 1.9, 0.2);
-    add(rig.body, 0.56, 0.56, 0.3, green, 0, 1.62, 0.02);
-    add(rig.body, 0.04, 0.44, 0.02, gold, 0, 1.7, 0.18);
+    costume(rig, "elven_archer", 0x356b35, 0xd4af37);
+    const skinMat = plastic(0xf5dfd0);
+    const hairMat = plastic(0xc94a1a, { roughness: 0.85 });
+    const hairDark = plastic(0x9c3410, { roughness: 0.85 });
+    const armorMat = plastic(0x356b35, { roughness: 0.75 });
+    const armorLight = plastic(0x4e8c46, { roughness: 0.75 });
+    const armorDark = plastic(0x244a24, { roughness: 0.85 });
+    const goldMat = plastic(0xd4af37, { metalness: 0.75, roughness: 0.25 });
+    const leatherMat = plastic(0x5c3c22, { roughness: 0.85 });
+    const trouserMat = plastic(0x3b3624, { roughness: 0.9 });
+
     for (const side of [-1, 1]) {
-      add(rig.body, 0.1, 0.4, 0.04, leaf, side * 0.22, 1.7, 0.18).rotation.z = -side * 0.25;
-      const pad = group(rig.body, side * 0.36, 2.22, 0); pad.rotation.z = -side * 0.5;
-      for (let i = 0; i < 3; i++) add(pad, 0.12, 0.3 - i * 0.05, 0.26, i % 2 ? leaf : moss, side * i * 0.07, -i * 0.14);
+      const ear = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.40, 4), skinMat);
+      ear.position.set(side * 0.42, 0.42, 0);
+      ear.rotation.z = -side * Math.PI * 0.46;
+      ear.rotation.y = side * 0.15;
+      rig.head.add(ear);
+      rig.head.add(box(0.04, 0.08, 0.04, goldMat, side * 0.40, 0.26, 0.08));
     }
-    add(rig.body, 0.48, 0.12, 0.34, gold, 0, 1.36, 0.02);
-    add(rig.body, 0.14, 0.14, 0.04, leaf, 0, 1.36, 0.2);
-    for (const [x, z] of [[-0.14, 0.14], [0.14, 0.14], [0, -0.16]] as const) add(rig.body, 0.2, 0.36, 0.05, deep, x, 1.0, z);
+
+    const locks = new THREE.Group();
+    rig.head.add(locks);
+    locks.add(box(0.78, 0.22, 0.78, hairMat, 0, 0.66, -0.02));
+    locks.add(box(0.72, 0.48, 0.22, hairDark, 0, 0.36, -0.34));
+    for (const side of [-1, 1]) {
+      locks.add(box(0.14, 0.52, 0.16, hairMat, side * 0.22, 0.44, 0.32));
+      locks.add(box(0.16, 0.95, 0.26, hairMat, side * 0.40, 0.14, -0.10));
+      for (let i = 0; i < 4; i++) {
+        const braidSeg = box(0.11, 0.18, 0.11, i % 2 === 0 ? hairMat : hairDark, side * 0.34, 0.28 - i * 0.17, 0.26);
+        braidSeg.rotation.z = side * 0.05;
+        locks.add(braidSeg);
+      }
+    }
+    locks.add(box(0.74, 0.65, 0.22, hairDark, 0, 0.22, -0.32));
+
+    rig.body.add(box(0.84, 0.22, 0.62, armorDark, 0, 2.06, 0.02));
+    rig.body.add(box(0.86, 0.68, 0.54, armorMat, 0, 1.62, 0));
+    rig.body.add(box(0.38, 0.32, 0.16, armorLight, -0.20, 1.74, 0.28));
+    rig.body.add(box(0.38, 0.32, 0.16, armorLight, 0.20, 1.74, 0.28));
+    for (const side of [-1, 1]) {
+      const vTrim = box(0.05, 0.56, 0.06, goldMat, side * 0.18, 1.66, 0.29);
+      vTrim.rotation.z = side * 0.52;
+      rig.body.add(vTrim);
+    }
+    rig.body.add(box(0.10, 0.24, 0.08, goldMat, 0, 1.66, 0.31));
+    rig.body.add(box(0.18, 0.08, 0.08, goldMat, 0, 1.78, 0.30));
+    rig.body.add(box(0.72, 0.36, 0.56, armorDark, 0, 1.22, 0));
+    rig.body.add(box(0.56, 0.26, 0.58, armorMat, 0, 1.22, 0.01));
+    rig.body.add(box(0.08, 0.26, 0.60, goldMat, 0, 1.22, 0.02));
+
+    for (const side of [-1, 1]) {
+      const arm = side < 0 ? rig.armR : rig.armL;
+      arm.add(box(0.56, 0.22, 0.58, armorMat, side * 0.04, 0.12, 0));
+      arm.add(box(0.60, 0.08, 0.62, goldMat, side * 0.06, 0.02, 0));
+      arm.add(box(0.54, 0.16, 0.54, armorLight, side * 0.12, -0.04, 0));
+      arm.add(box(0.56, 0.06, 0.56, goldMat, side * 0.14, -0.12, 0));
+      arm.add(box(0.48, 0.28, 0.48, armorDark, 0, -0.38, 0));
+      arm.add(box(0.50, 0.26, 0.50, armorMat, 0, -0.62, 0));
+      arm.add(box(0.52, 0.06, 0.52, goldMat, 0, -0.50, 0));
+      arm.add(box(0.52, 0.06, 0.52, goldMat, 0, -0.74, 0));
+    }
+
+    rig.body.add(box(0.96, 0.14, 0.58, leatherMat, 0, 1.04, 0));
+    rig.body.add(box(0.20, 0.16, 0.60, goldMat, 0, 1.04, 0.01));
+    rig.body.add(box(0.10, 0.10, 0.62, armorDark, 0, 1.04, 0.02));
+    for (const side of [-1, 1]) {
+      rig.body.add(box(0.28, 0.28, 0.58, armorMat, side * 0.34, 0.86, 0));
+      rig.body.add(box(0.30, 0.05, 0.60, goldMat, side * 0.34, 0.72, 0));
+      rig.body.add(box(0.26, 0.28, 0.58, armorLight, side * 0.36, 0.58, 0));
+      rig.body.add(box(0.28, 0.05, 0.60, goldMat, side * 0.36, 0.44, 0));
+      rig.body.add(box(0.24, 0.24, 0.56, armorMat, side * 0.38, 0.32, 0));
+    }
+    rig.body.add(box(0.28, 0.68, 0.08, armorDark, 0, 0.72, 0.29));
+    rig.body.add(box(0.22, 0.56, 0.09, armorMat, 0, 0.74, 0.30));
+    rig.body.add(box(0.12, 0.14, 0.10, goldMat, 0, 0.44, 0.30));
+
+    const cape = new THREE.Group();
+    cape.position.set(0, 2.02, -0.32);
+    cape.add(box(0.92, 1.55, 0.07, armorDark, 0, -0.76, 0));
+    for (const x of [-0.32, -0.1, 0.12, 0.34]) {
+      const len = 0.35 + (Math.abs(x * 10) % 2) * 0.2;
+      cape.add(box(0.20, len, 0.06, armorDark, x, -1.55 - len * 0.3, 0));
+    }
+    rig.body.add(cape);
+
     for (const leg of [rig.legL, rig.legR]) {
-      add(leg, 0.36, 0.5, 0.36, cloth, 0, -0.26);
-      add(leg, 0.28, 0.2, 0.12, gold, 0, -0.56, 0.22);
-      add(leg, 0.3, 0.18, 0.3, leaf, 0, -0.56, 0.23).scale.set(0.7, 0.6, 0.4);
-      add(leg, 0.38, 0.52, 0.4, deep, 0, -0.84, 0.02);
-      add(leg, 0.42, 0.16, 0.5, cloth, 0, -1.06, 0.05);
+      leg.add(box(0.46, 0.52, 0.48, trouserMat, 0, -0.24, 0));
+      leg.add(box(0.34, 0.30, 0.10, armorMat, 0, -0.52, 0.25));
+      leg.add(box(0.24, 0.22, 0.12, armorLight, 0, -0.52, 0.26));
+      leg.add(box(0.38, 0.05, 0.10, goldMat, 0, -0.38, 0.25));
+      const kneeTip = new THREE.Mesh(new THREE.ConeGeometry(0.10, 0.18, 4), goldMat);
+      kneeTip.position.set(0, -0.70, 0.26);
+      kneeTip.rotation.x = Math.PI;
+      leg.add(kneeTip);
+      leg.add(box(0.48, 0.44, 0.50, armorDark, 0, -0.80, 0.02));
+      leg.add(box(0.50, 0.06, 0.52, goldMat, 0, -0.64, 0.03));
+      leg.add(box(0.50, 0.06, 0.52, goldMat, 0, -0.86, 0.03));
+      leg.add(box(0.52, 0.12, 0.58, armorMat, 0, -0.98, 0.04));
     }
-    for (const hand of [rig.handR, rig.handL]) {
-      const arm = hand.parent!; const len = Math.abs(hand.position.y) || 0.95;
-      sleeve(arm, len, green); add(arm, 0.34, 0.1, 0.34, gold, 0, -len * 0.8);
+
+    const woodMat = plastic(0x9c6b2f, { roughness: 0.7 });
+    const bow = new THREE.Group();
+    const upper = box(0.10, 0.78, 0.10, woodMat, 0, 0.42, 0.16);
+    const lower = box(0.10, 0.78, 0.10, woodMat, 0, -0.42, 0.16);
+    upper.rotation.x = -0.42;
+    lower.rotation.x = 0.42;
+    bow.add(upper, lower);
+    for (const y of [0.36, -0.36]) {
+      bow.add(box(0.16, 0.24, 0.14, armorLight, 0, y, 0.24));
+      bow.add(box(0.18, 0.06, 0.16, goldMat, 0, y + 0.12, 0.24));
+      bow.add(box(0.18, 0.06, 0.16, goldMat, 0, y - 0.12, 0.24));
     }
+    bow.add(box(0.08, 0.14, 0.08, goldMat, 0, 0.80, 0));
+    bow.add(box(0.08, 0.14, 0.08, goldMat, 0, -0.80, 0));
+    bow.add(box(0.03, 1.60, 0.03, plastic(0xe5dcc6), 0, 0, 0));
+    bow.add(box(0.10, 0.26, 0.10, leatherMat, 0, 0, 0.28));
+    rig.handR.add(aimed(bow));
+
+    const quiver = new THREE.Group();
+    quiver.position.set(-0.42, 0.92, 0.08);
+    quiver.rotation.z = 0.45;
+    quiver.rotation.x = -0.25;
+    quiver.add(box(0.20, 0.56, 0.20, armorDark, 0, 0, 0));
+    quiver.add(box(0.22, 0.08, 0.22, goldMat, 0, 0.24, 0));
+    quiver.add(box(0.22, 0.08, 0.22, goldMat, 0, -0.24, 0));
+    for (const fx of [-0.05, 0, 0.05]) {
+      quiver.add(box(0.03, 0.45, 0.03, plastic(0xd6c29e), fx, 0.40, 0));
+      quiver.add(box(0.08, 0.14, 0.05, armorLight, fx, 0.64, 0));
+    }
+    rig.body.add(quiver);
+
     return (f, time) => {
-      rig.root.visible = !f.dead; const run = Math.min(1, f.speedNow / 5);
-      hair.color.setHex(0xb83b10);
-      rig.head.rotation.z = Math.sin(time * 1.6) * 0.03 * (1 + run);
-      rig.body.rotation.y = Math.sin(time * 0.9) * 0.02;
+      rig.root.visible = !f.dead;
+      const run = Math.min(1, f.speedNow * 0.05);
+      cape.rotation.x = 0.08 + Math.min(0.65, f.speedNow * 0.05) + Math.sin(time * 1.8) * 0.03;
+      locks.rotation.z = Math.sin(time * 2.2) * 0.025 * (1 + run);
     };
   },
 };
