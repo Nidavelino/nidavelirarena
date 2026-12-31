@@ -70,7 +70,7 @@ function Stage({
   useEffect(() => {
     const arena = buildArena(session.config.arena);
     if (touch) arena.sun.shadow.mapSize.set(1024, 1024);
-    const fx = new Fx(layer.current);
+    const fx = new Fx(layer.current, getSettings().quality);
     scene.add(arena.group, fx.group);
     scene.fog = arena.fog;
     scene.background = arena.background !== undefined ? new THREE.Color(arena.background) : null;
@@ -117,6 +117,8 @@ function Stage({
     const world = session.world;
     const time = state.clock.elapsedTime;
     const simDt = session.paused ? 0 : dt;
+    v.fx.setQuality(getSettings().quality);
+    v.fx.beginFrame();
 
     // Fighters.
     for (const f of world.fighters) {
@@ -163,7 +165,14 @@ function Stage({
     const playerId = session.player.id;
     for (const e of session.frameEvents) {
       if (e.type === "hit") {
-        if (e.amount > 0) v.fx.ring(e.x, e.z, e.heavy ? 1.4 : 0.55, e.color, e.heavy ? 0.28 : 0.16);
+        if (e.amount > 0) {
+          if (e.heavy) {
+            const impactRadius = Math.min(1.15, 0.55 + e.amount * 0.025);
+            v.fx.blast(e.x, e.y, e.z, impactRadius, e.color);
+          } else {
+            v.fx.ring(e.x, e.z, 0.55, e.color, 0.16);
+          }
+        }
         v.fx.sparks(e.x, e.y, e.z, e.color, Math.min(26, 5 + Math.round(e.amount)), e.heavy ? 12 : 8, 0.5);
         if (e.amount >= 0.5)
           v.fx.number(
@@ -196,7 +205,7 @@ function Stage({
         if (f) v.fx.number(f.x, f.y + 2.2, f.z, e.text, e.color, false);
       } else if (e.type === "ko") {
         const f = world.fighters.find((o) => o.id === e.fighterId);
-        if (f) v.fx.sparks(f.x, 1.2, f.z, 0xffffff, 40, 12, 0.9);
+        if (f) v.fx.blast(f.x, f.y + 0.8, f.z, 1.25, 0xffffff);
       } else if (e.type === "phase" && e.phase === "countdown") {
         v.fx.clear();
       }
