@@ -1,4 +1,3 @@
-import type * as THREE from "three";
 import { box, plastic, type LookDef } from "../rig";
 import { draellaLook } from "./draella";
 
@@ -32,8 +31,6 @@ export const draellaBatedoraLook: LookDef = {
     }
 
     // Ombreira única no lado esquerdo, presa por duas tiras.
-    const shoulder = new (class extends (Object as { new(): THREE.Group }) {})();
-    void shoulder;
     const pauldron = box(0.38, 0.18, 0.42, leatherLight, 0.48, 2.02, 0.02);
     pauldron.rotation.z = -0.18;
     rig.body.add(pauldron);
