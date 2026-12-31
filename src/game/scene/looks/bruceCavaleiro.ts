@@ -15,121 +15,147 @@ const group = (p: O, x = 0, y = 0, z = 0) => {
   return g;
 };
 
-/** Balestra em blocos: coronha de madeira, arco de aço, corda e virote, apontando para +Z. */
-const crossbow = (p: O, m: { wood: M; steel: M; cord: M; bolt: M; iron: M }) => {
-  const g = group(p);
-  add(g, 0.12, 0.16, 0.7, m.wood, 0, 0, 0.2);
-  add(g, 0.1, 0.1, 0.3, m.iron, 0, 0.02, 0.5);
-  add(g, 0.75, 0.07, 0.09, m.steel, 0, 0.02, 0.62);
-  add(g, 0.12, 0.05, 0.07, m.steel, -0.36, 0.02, 0.6).rotation.z = 0.4;
-  add(g, 0.12, 0.05, 0.07, m.steel, 0.36, 0.02, 0.6).rotation.z = -0.4;
-  add(g, 0.02, 0.02, 0.7, m.cord, -0.3, 0.02, 0.22);
-  add(g, 0.02, 0.02, 0.7, m.cord, 0.3, 0.02, 0.22);
-  add(g, 0.04, 0.04, 0.5, m.bolt, 0, 0.07, 0.45);
-  add(g, 0.07, 0.07, 0.07, m.iron, 0, 0.07, 0.72);
-  return g;
-};
-
-/** Bruce — skin "Cavaleiro Medieval": armadura de placas, capa vermelha e duas balestras. */
+/** B.R.U.C.3 — plataforma robótica de combate pesado com lasers carmesins. */
 export const bruceCavaleiroLook: LookDef = {
-  scale: 1.06, frame: "strong", skin: 0xd8a887, torso: 0x9aa0aa, arms: 0x9aa0aa, legs: 0x7a7f88,
+  scale: 1.1, frame: "strong", skin: 0x252932, torso: 0x343a44, arms: 0x252a33, legs: 0x171b23,
   face(ctx, s) {
-    const r = (c: string, x: number, y: number, w: number, h: number) => {
-      ctx.fillStyle = c;
-      ctx.fillRect(s * x, s * y, s * w, s * h);
-    };
-    for (const x of [0.18, 0.61]) {
-      r("#8a8a90", x - 0.01, 0.32, 0.23, 0.06);
-      r("#2e3b4a", x, 0.41, 0.21, 0.1);
-      r("#ffc400", x + 0.02, 0.42, 0.17, 0.08);
-      r("#1a1008", x + 0.09, 0.42, 0.035, 0.08);
-    }
-    r("#8e4a42", 0.72, 0.26, 0.035, 0.2);
-    r("#8e4a42", 0.1, 0.6, 0.12, 0.025);
+    ctx.fillStyle = "#151922";
+    ctx.fillRect(0, 0, s, s);
+    ctx.fillStyle = "#343b46";
+    ctx.fillRect(s * 0.08, s * 0.12, s * 0.84, s * 0.42);
+    ctx.fillStyle = "#ef1b32";
+    ctx.fillRect(s * 0.13, s * 0.42, s * 0.32, s * 0.075);
+    ctx.fillRect(s * 0.55, s * 0.42, s * 0.32, s * 0.075);
+    ctx.fillStyle = "#ff8790";
+    ctx.fillRect(s * 0.2, s * 0.43, s * 0.12, s * 0.025);
+    ctx.fillRect(s * 0.62, s * 0.43, s * 0.12, s * 0.025);
+    ctx.fillStyle = "#090b10";
+    ctx.fillRect(s * 0.2, s * 0.62, s * 0.6, s * 0.16);
+    ctx.fillStyle = "#aeb7c5";
+    for (let i = 0; i < 5; i++) ctx.fillRect(s * (0.25 + i * 0.11), s * 0.65, s * 0.055, s * 0.07);
   },
   build(rig) {
-    const steel = plastic(0xb9bfc9, { metalness: 0.9 });
-    const dark = plastic(0x4b5058, { metalness: 0.8 });
-    const gold = plastic(0xc9a24a, { metalness: 0.8 });
-    const red = plastic(0x8e1d24), leather = plastic(0x3b2517), cloth = plastic(0x6a2026);
-    const grey = plastic(0x9b9ba0), light = plastic(0xd0cfcc), chain = plastic(0x7d848e, { metalness: 0.7 });
-    const wood = plastic(0x5a3a22), cord = plastic(0xd9cfb4), bolt = plastic(0x6b4a2e), iron = plastic(0x3a3d44, { metalness: 0.8 });
-    const crossM = { wood, steel, cord, bolt, iron };
+    const armor = plastic(0x343b46, { metalness: 0.9 });
+    const dark = plastic(0x171b23, { metalness: 0.8 });
+    const edge = plastic(0x697482, { metalness: 0.9 });
+    const steel = plastic(0xaeb8c5, { metalness: 0.95 });
+    const black = plastic(0x090d14, { metalness: 0.65 });
+    const redMetal = plastic(0x651421, { metalness: 0.8 });
+    const red = new THREE.MeshBasicMaterial({ color: 0xff102e, toneMapped: false });
+    const redHot = new THREE.MeshBasicMaterial({ color: 0xff6675, toneMapped: false });
+    const sparks: THREE.Mesh[] = [];
+    const beams: THREE.Mesh[] = [];
 
-    add(rig.head, 0.56, 0.11, 0.54, grey, 0, 0.57, -0.02);
-    add(rig.head, 0.54, 0.42, 0.11, dark, 0, 0.34, -0.28);
-    for (const s of [-1, 1]) add(rig.head, 0.06, 0.3, 0.36, grey, s * 0.28, 0.4, -0.09);
-    add(rig.head, 0.36, 0.13, 0.11, grey, 0, 0.05, 0.25);
-    add(rig.head, 0.24, 0.11, 0.09, light, 0, -0.05, 0.25);
-    add(rig.head, 0.12, 0.08, 0.07, dark, 0, -0.13, 0.25);
+    // Crânio mecânico, mandíbula segmentada e visor de leitura vermelha.
+    add(rig.head, 0.62, 0.56, 0.58, armor, 0, 0.31, 0);
+    add(rig.head, 0.66, 0.12, 0.6, dark, 0, 0.58, 0);
+    add(rig.head, 0.56, 0.18, 0.08, black, 0, 0.08, 0.3);
+    add(rig.head, 0.5, 0.055, 0.035, red, 0, 0.3, 0.31);
+    for (const side of [-1, 1]) {
+      add(rig.head, 0.1, 0.28, 0.48, dark, side * 0.32, 0.24, 0);
+      add(rig.head, 0.08, 0.12, 0.08, steel, side * 0.29, 0.32, 0.29);
+      add(rig.head, 0.13, 0.1, 0.16, redMetal, side * 0.25, -0.02, 0.23);
+    }
+    for (let i = 0; i < 5; i++) add(rig.head, 0.055, 0.1, 0.04, steel, -0.22 + i * 0.11, -0.08, 0.34);
 
-    add(rig.head, 0.62, 0.1, 0.6, chain, 0, 0.25, -0.02);
-    add(rig.body, 0.42, 0.18, 0.38, chain, 0, 2.42, 0);
-    for (const s of [-1, 1]) add(rig.body, 0.14, 0.26, 0.3, chain, s * 0.25, 2.36, 0.04);
+    // Colar blindado e peitoral em camadas com núcleo de energia.
+    add(rig.body, 0.46, 0.2, 0.44, dark, 0, 2.43, 0);
+    add(rig.body, 0.86, 0.72, 0.48, armor, 0, 1.98, 0);
+    add(rig.body, 0.72, 0.52, 0.09, dark, 0, 1.98, 0.27);
+    add(rig.body, 0.58, 0.38, 0.07, edge, 0, 2.0, 0.33);
+    add(rig.body, 0.24, 0.24, 0.08, black, 0, 2.03, 0.38);
+    add(rig.body, 0.14, 0.14, 0.09, red, 0, 2.03, 0.43);
+    for (const side of [-1, 1]) {
+      add(rig.body, 0.12, 0.5, 0.08, steel, side * 0.34, 1.98, 0.29);
+      add(rig.body, 0.18, 0.38, 0.08, redMetal, side * 0.22, 1.98, 0.35);
+      add(rig.body, 0.06, 0.3, 0.04, red, side * 0.22, 1.98, 0.4);
+    }
+    add(rig.body, 0.94, 0.2, 0.58, dark, 0, 1.48, 0);
+    add(rig.body, 0.88, 0.08, 0.6, steel, 0, 1.36, 0);
+    add(rig.body, 0.18, 0.16, 0.06, redMetal, 0, 1.36, 0.32);
 
-    add(rig.body, 0.72, 0.84, 0.36, steel, 0, 1.92, 0);
-    add(rig.body, 0.06, 0.8, 0.03, dark, 0, 1.92, 0.19);
-    for (const s of [-1, 1]) add(rig.body, 0.3, 0.5, 0.04, steel, s * 0.18, 1.9, 0.2).rotation.z = -s * 0.15;
-    add(rig.body, 0.7, 0.2, 0.38, dark, 0, 1.46, 0);
-    add(rig.body, 0.7, 0.04, 0.4, gold, 0, 1.36, 0);
-    for (const x of [-0.24, 0, 0.24]) add(rig.body, 0.1, 0.08, 0.03, gold, x, 1.92, 0.205);
-    add(rig.body, 0.06, 0.5, 0.02, gold, 0, 1.9, 0.205);
-    add(rig.body, 0.14, 0.14, 0.06, gold, 0, 2.2, 0.2);
-
-    const tabard = group(rig.body, 0, 2.3, -0.2);
-    add(tabard, 0.8, 0.9, 0.04, red, 0, -0.55, 0);
-    add(tabard, 0.84, 0.05, 0.05, gold, 0, -1.02, 0);
-    add(rig.body, 0.2, 0.2, 0.02, gold, 0, 1.73, 0.21);
-
-    for (const s of [-1, 1]) {
-      const pad = group(rig.body, s * 0.5, 2.3, 0);
-      pad.rotation.z = -s * 0.2;
-      add(pad, 0.34, 0.18, 0.42, steel, 0, 0.05);
-      add(pad, 0.36, 0.05, 0.44, gold, 0, -0.04);
-      for (let i = 0; i < 3; i++) add(pad, 0.36 - i * 0.04, 0.06, 0.4 - i * 0.04, dark, 0, -0.12 - i * 0.07);
+    // Ombreiras de tanque, com placas sobrepostas e emissores vermelhos.
+    for (const side of [-1, 1]) {
+      const pad = group(rig.body, side * 0.52, 2.3, 0);
+      pad.rotation.z = -side * 0.16;
+      add(pad, 0.48, 0.25, 0.5, dark, 0, 0.04, 0);
+      add(pad, 0.43, 0.16, 0.48, armor, 0, -0.08, 0.04);
+      add(pad, 0.32, 0.08, 0.4, edge, 0, -0.18, 0.06);
+      add(pad, 0.2, 0.08, 0.05, red, 0, -0.04, 0.28);
+      for (let i = 0; i < 3; i++) add(pad, 0.035, 0.12, 0.035, steel, -0.12 + i * 0.12, 0.13, 0.23);
     }
 
-    add(rig.body, 0.8, 0.1, 0.44, leather, 0, 1.2);
-    add(rig.body, 0.14, 0.12, 0.04, gold, 0, 1.2, 0.23);
+    // Mochila de reator e placas dorsais.
+    const pack = group(rig.body, 0, 2.0, -0.34);
+    add(pack, 0.58, 0.72, 0.24, dark);
+    add(pack, 0.42, 0.5, 0.12, armor, 0, 0, -0.16);
+    add(pack, 0.12, 0.42, 0.08, redMetal, 0, 0, -0.24);
+    for (const side of [-1, 1]) add(pack, 0.1, 0.48, 0.12, steel, side * 0.27, 0, -0.08);
 
-    const shield = group(rig.body, 0, 1.9, -0.36);
-    shield.rotation.y = Math.PI;
-    add(shield, 0.66, 0.84, 0.08, red);
-    add(shield, 0.1, 0.8, 0.09, gold);
-    add(shield, 0.6, 0.1, 0.09, gold);
-    for (let i = 0; i < 3; i++) add(shield, 0.18, 0.04, 0.1, steel, 0, 0.3 - i * 0.2, 0.0);
-
+    // Braços articulados e manoplas de artilharia.
     for (const hand of [rig.handR, rig.handL]) {
       const arm = hand.parent!;
+      const side = hand === rig.handR ? -1 : 1;
       const len = Math.abs(hand.position.y) || 0.95;
-      add(arm, 0.4, 0.3, 0.4, steel, 0, -len * 0.4);
-      add(arm, 0.42, 0.14, 0.42, dark, 0, -len * 0.62);
-      add(arm, 0.38, 0.1, 0.38, leather, 0, -len * 0.9);
-      add(hand, 0.26, 0.24, 0.28, dark);
-      add(hand, 0.18, 0.06, 0.3, gold, 0, 0.1, 0);
+      add(arm, 0.5, 0.34, 0.5, armor, 0, -len * 0.28);
+      add(arm, 0.54, 0.12, 0.54, edge, 0, -len * 0.46);
+      add(arm, 0.44, 0.34, 0.46, dark, 0, -len * 0.7);
+      add(arm, 0.5, 0.1, 0.5, redMetal, 0, -len * 0.88);
+      add(hand, 0.34, 0.3, 0.36, armor);
+      add(hand, 0.24, 0.1, 0.08, steel, 0, 0.08, 0.2);
+      add(hand, 0.12, 0.12, 0.08, red, 0, 0.08, 0.25);
+      const beam = add(hand, 0.045, 0.045, 1.35, red, 0, 0.08, 0.94);
+      beam.visible = true;
+      beams.push(beam);
+      add(hand, 0.16, 0.12, 0.12, dark, side * 0.12, -0.1, 0.12);
     }
 
-    const cbR = crossbow(rig.handR, crossM);
-    cbR.position.set(0, -0.05, 0.1);
-    const cbL = crossbow(rig.handL, crossM);
-    cbL.position.set(0, -0.05, 0.1);
-
+    // Coxas, joelheiras, grevas e botas de blindagem pesada.
     const legs = rig.body.children.filter((c) => c instanceof THREE.Group && Math.abs(c.position.y - 1.12) < 0.05);
     for (const leg of legs) {
-      add(leg, 0.46, 0.5, 0.48, steel, 0, -0.3);
-      add(leg, 0.26, 0.2, 0.12, gold, 0, -0.56, 0.25);
-      add(leg, 0.44, 0.4, 0.46, dark, 0, -0.84);
-      add(leg, 0.5, 0.16, 0.6, leather, 0, -1.06, 0.06);
+      add(leg, 0.5, 0.56, 0.52, armor, 0, -0.3, 0);
+      add(leg, 0.42, 0.24, 0.1, dark, 0, -0.56, 0.25);
+      add(leg, 0.32, 0.2, 0.08, steel, 0, -0.56, 0.31);
+      add(leg, 0.48, 0.38, 0.5, dark, 0, -0.84, 0);
+      add(leg, 0.54, 0.16, 0.62, black, 0, -1.06, 0.06);
+      add(leg, 0.36, 0.06, 0.04, redMetal, 0, -0.8, 0.27);
+    }
+
+    // Pequenas partículas geométricas: só aparecem enquanto o Pacto está ativo.
+    for (let i = 0; i < 18; i++) {
+      const spark = box(0.025 + (i % 3) * 0.009, 0.07 + (i % 4) * 0.018, 0.025, i % 3 ? red : redHot);
+      rig.root.add(spark);
+      spark.visible = false;
+      sparks.push(spark);
     }
 
     return (f, time) => {
       rig.root.visible = !f.dead;
-      const run = Math.min(1, f.speedNow / 5);
-      tabard.rotation.x = -run * 0.4 - Math.abs(Math.sin(time * 8)) * 0.08 * run;
-      shield.rotation.z = Math.sin(time * 2) * 0.02;
-      const fire = f.busy > 0.6 ? Math.sin(time * 60) * 0.02 : 0;
-      cbR.position.y = -0.05 + fire;
-      cbL.position.y = -0.05 - fire;
+      const pact = f.statuses.some((s) => s.kind === "pacto");
+      const pulse = 1.4 + Math.sin(time * 12) * 0.45;
+      (red as THREE.MeshBasicMaterial).opacity = pact ? 1 : 0.9;
+      beams.forEach((beam, i) => {
+        beam.visible = pact || i === 0 || i === 1;
+        beam.scale.z = pact ? 1.2 + Math.sin(time * 18 + i) * 0.15 : 0.72;
+      });
+      for (let i = 0; i < sparks.length; i++) {
+        const spark = sparks[i]!;
+        const phase = time * (5.5 + (i % 5) * 0.8) + i * 2.17;
+        const rise = (phase % (Math.PI * 2)) / (Math.PI * 2);
+        spark.visible = pact;
+        spark.position.set(
+          Math.sin(phase * 1.7) * (0.32 + (i % 4) * 0.09),
+          1.35 + rise * 1.45,
+          Math.cos(phase * 1.3) * (0.25 + (i % 3) * 0.1),
+        );
+        spark.rotation.set(phase, phase * 0.7, phase * 0.4);
+        spark.scale.setScalar(pact ? 0.7 + Math.sin(phase * 2) * 0.3 : 0);
+      }
+      rig.head.rotation.y = Math.sin(time * 1.3) * 0.025;
+      if (pact) {
+        (red as THREE.MeshBasicMaterial).opacity = 0.85 + Math.sin(time * 20) * 0.15;
+      }
+      void pulse;
     };
   },
 };
