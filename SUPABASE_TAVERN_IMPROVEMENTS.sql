@@ -83,6 +83,26 @@ on conflict (item_id) do update set
   character_id = excluded.character_id,
   active = true;
 
+-- Severino — Cangaceiro: skin especial de duas estrelas (250 moedas).
+insert into public.tavern_catalog(item_id, category, name, description, price, target_id, character_id)
+values (
+  'skin:severino:cangaceiro',
+  'skins',
+  'Severino — Cangaceiro',
+  'Gibão e chapéu de couro ornamentado, lenço vermelho, cartucheira de latão, peixeira, carabina e miragem glitch do sertão.',
+  250,
+  'skin:severino:cangaceiro',
+  'severino'
+)
+on conflict (item_id) do update set
+  category = excluded.category,
+  name = excluded.name,
+  description = excluded.description,
+  price = excluded.price,
+  target_id = excluded.target_id,
+  character_id = excluded.character_id,
+  active = true;
+
 create table if not exists public.skin_suggestions (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
