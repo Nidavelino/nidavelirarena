@@ -84,6 +84,7 @@ function Match() {
   if (!sfx.current) sfx.current = new Sfx();
   const music = useRef<Music | null>(null);
   if (!music.current) music.current = new Music();
+  const lastFightTrack = useRef<MusicTrack>("battle");
 
   const [config, setConfig] = useState<MatchConfig>({ player: "claire", enemy: "guts", difficulty: "normal" });
   const [session, setSession] = useState<GameSession | null>(null);
@@ -284,6 +285,7 @@ function Match() {
       else if (enemy === "baba-yaga") track = "bossBabaYaga";
       else track = (["battleAlt", "bossBrunj", "bossMisty", "bossGlando", "bossLucifer", "bossRasgaMortalha", "bossBabaYaga", "campanario", "geada"] as MusicTrack[]).includes(account.equippedMusic as MusicTrack) ? account.equippedMusic as MusicTrack : "battle";
     }
+    lastFightTrack.current = track;
     music.current?.play(track);
   }, [session, config.enemy, config.survival, account.equippedMusic]);
 
@@ -459,6 +461,7 @@ function Match() {
           winTitle: kind === "final" ? "Torre conquistada" : "Vitória alcançada",
           winLabel: kind === "floor" ? "Próxima luta" : "Continuar",
           onWin: arcadeWin,
+          onLoss: () => music.current?.play(lastFightTrack.current),
           onRetry: () => versus(config),
           onQuit: leaveArcade,
         }
