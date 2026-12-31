@@ -280,101 +280,55 @@ export const draellaAventureiraLook: LookDef = {
   },
 };
 
-/** Princesa: vestido verde de princesa élfica e cabelo ruivo longo, cacheado e volumoso. */
-export const draellaPrincesaLook: LookDef = {
-  frame: "slender", scale: 0.96, skin: SKIN, torso: 0x2f7a46, arms: 0x2f7a46, legs: 0x1d5532, face: face(),
-  build(rig) {
-    ears(rig.head); hairCurly(rig.head);
-    const green = plastic(0x2f7a46), deep = plastic(0x1d5532), leaf = plastic(0x78a95b);
-    const ivory = plastic(0xfff3c4), gold = plastic(0xd6b25e, { metalness: 0.7 });
-    add(rig.body, 0.5, 0.3, 0.3, green, 0, 2.05, 0.02);
-    add(rig.body, 0.42, 0.34, 0.12, green, 0, 1.9, 0.18);
-    add(rig.body, 0.2, 0.2, 0.06, deep, 0, 2.2, 0.17).rotation.z = Math.PI / 4;
-    for (const side of [-1, 1]) add(rig.body, 0.1, 0.1, 0.04, ivory, side * 0.08, 2.0, 0.22);
-    add(rig.body, 0.12, 0.12, 0.05, gold, 0, 1.55, 0.18);
-    for (const side of [-1, 1]) add(rig.body, 0.2, 0.2, 0.1, green, side * 0.13, 1.96, 0.2);
-    add(rig.body, 0.36, 0.16, 0.26, green, 0, 1.5);
-    add(rig.body, 0.1, 0.1, 0.02, ivory, 0, 1.5, 0.16);
-    const skirt = group(rig.body, 0, 1.45, 0);
-    add(skirt, 0.9, 0.12, 0.9, green);
-    add(skirt, 1.02, 0.06, 1.02, deep, 0, -0.1);
-    add(skirt, 0.5, 0.72, 0.55, green, 0, -0.5);
-    add(skirt, 0.9, 0.7, 0.92, green, 0, -0.6);
-    for (let i = 0; i < 12; i++) {
-      const a = (i / 12) * Math.PI * 2;
-      add(skirt, 0.07, 0.09, 0.025, ivory, Math.sin(a) * 0.4, -0.45 - (i % 3) * 0.12, Math.cos(a) * 0.4);
-      add(skirt, 0.08, 0.14, 0.035, leaf, Math.sin(a) * 0.43, -0.42 - (i % 2) * 0.12, Math.cos(a) * 0.43);
-    }
-    for (const hand of [rig.handR, rig.handL]) {
-      const arm = hand.parent!; const len = Math.abs(hand.position.y) || 0.95;
-      sleeve(arm, len, green); add(arm, 0.37, 0.08, 0.37, ivory, 0, -len * 0.56);
-    }
-    for (const leg of [rig.legL, rig.legR]) {
-      add(leg, 0.32, 0.48, 0.3, deep, 0, -0.5);
-      add(leg, 0.36, 0.14, 0.42, ivory, 0, -1.02, 0.06);
-    }
-    return (f, time) => {
-      rig.root.visible = !f.dead; const run = Math.min(1, f.speedNow / 5);
-      skirt.rotation.z = Math.sin(time * 2) * 0.03 + run * 0.06;
-      skirt.scale.setScalar(1 + run * 0.04);
-      rig.head.rotation.z = Math.sin(time * 1.4) * 0.05 * (1 + run);
-    };
-  },
-};
-
-/** Arqueóloga: cropped branco, short marrom, botas de couro e duas pistolas. */
+/** Draella Arqueóloga: exploradora de regata turquesa, shorts de couro e pistolas duplas. */
 export const draellaArqueologaLook: LookDef = {
-  frame: "slender", scale: 0.96, skin: SKIN, torso: 0xf5f5f0, arms: 0xf5f5f0, legs: 0x5c3a22, face: face("#4a2a16", "#6b4a2c"),
-  build(rig) {
-    ears(rig.head); const hair = hairLong(rig.head, 0xb83b10);
-    const white = plastic(0xf5f5f0), shade = plastic(0xe2e0d8), brown = plastic(0x5c3a22), leather = plastic(0x6b4a2c);
-    const boot = plastic(0x3a2418), lace = plastic(0xcaa878);
-    const steel = plastic(0x252a2d, { metalness: 0.75 }), brass = plastic(0x9b7540, { metalness: 0.7 });
-    add(rig.body, 0.5, 0.36, 0.3, white, 0, 2.02, 0.02);
-    for (const side of [-1, 1]) add(rig.body, 0.2, 0.2, 0.1, white, side * 0.12, 1.9, 0.2);
-    add(rig.body, 0.06, 0.2, 0.02, shade, 0, 2.02, 0.17);
-    add(rig.body, 0.3, 0.04, 0.02, shade, 0, 1.85, 0.17);
-    add(rig.body, 0.36, 0.24, 0.26, plastic(SKIN), 0, 1.6);
-    add(rig.body, 0.42, 0.04, 0.28, brown, 0, 1.46);
-    add(rig.body, 0.5, 0.16, 0.3, brown, 0, 1.36);
-    add(rig.body, 0.14, 0.12, 0.04, leather, 0, 1.36, 0.16);
-    for (const leg of [rig.legL, rig.legR]) {
-      add(leg, 0.4, 0.26, 0.4, brown, 0, -0.1);
-      add(leg, 0.36, 0.12, 0.38, shade, 0, -0.26);
-      add(leg, 0.28, 0.32, 0.28, plastic(SKIN), 0, -0.56);
-      add(leg, 0.32, 0.5, 0.34, boot, 0, -0.8);
-      add(leg, 0.36, 0.1, 0.4, boot, 0, -1.04, 0.05);
-      for (const y of [-0.7, -0.84]) add(leg, 0.34, 0.06, 0.02, lace, 0, y, 0.18);
+  frame: "slender", scale: 0.95, skin: 0xe8bfa0, torso: 0x1e8a8a, arms: 0xe8bfa0, legs: 0xe8bfa0,
+  face(ctx, s) {
+    ctx.fillStyle="#e8bfa0";ctx.fillRect(0,0,s,s);
+    ctx.fillStyle="#362012";ctx.fillRect(s*.20,s*.36,s*.18,s*.03);ctx.fillRect(s*.62,s*.36,s*.18,s*.03);
+    for(const x of [.31,.69]){ctx.fillStyle="#241c18";ctx.fillRect(s*(x-.10),s*.41,s*.20,s*.085);ctx.fillStyle="#fff";ctx.fillRect(s*(x-.08),s*.43,s*.16,s*.055);ctx.fillStyle="#4a2e1b";ctx.fillRect(s*(x-.045),s*.43,s*.09,s*.055);ctx.fillStyle="#1c1008";ctx.fillRect(s*(x-.02),s*.43,s*.04,s*.055);}
+    ctx.fillStyle="#d1a586";ctx.fillRect(s*.48,s*.54,s*.04,s*.08);ctx.fillStyle="#b87468";ctx.fillRect(s*.42,s*.70,s*.16,s*.025);
+    ctx.fillStyle="#4a2c18";ctx.fillRect(0,0,s,s*.20);ctx.fillRect(0,0,s*.14,s*.65);ctx.fillRect(s*.86,0,s*.14,s*.65);
+    ctx.fillStyle="#301b0e";ctx.fillRect(s*.16,s*.06,s*.38,s*.12);ctx.fillRect(s*.46,s*.04,s*.22,s*.08);
+  },
+  chest(ctx,s){ctx.fillStyle="#1e8a8a";ctx.fillRect(0,0,s,s);ctx.fillStyle="#e8bfa0";ctx.beginPath();ctx.moveTo(s*.34,0);ctx.quadraticCurveTo(s*.5,s*.22,s*.66,0);ctx.fill();ctx.fillRect(0,0,s*.14,s*.32);ctx.fillRect(s*.86,0,s*.14,s*.32);ctx.strokeStyle="#146262";ctx.lineWidth=s*.04;ctx.beginPath();ctx.moveTo(s*.32,0);ctx.quadraticCurveTo(s*.5,s*.24,s*.68,0);ctx.stroke();ctx.fillStyle="#4a3220";ctx.fillRect(s*.22,0,s*.07,s*.72);ctx.fillRect(s*.72,0,s*.07,s*.72);ctx.fillRect(0,s*.88,s,s*.12);},
+  sleeve(ctx,s){ctx.fillStyle="#e8bfa0";ctx.fillRect(0,0,s,s);ctx.fillStyle="#1c1816";ctx.fillRect(0,s*.62,s,s*.38);},
+  build(rig){
+    costume(rig,"lara",0x1e8a8a,0x4a3220);
+    const skin=plastic(0xe8bfa0),hair=plastic(0x4a2c18,{roughness:.88}),hairDark=plastic(0x301b0e,{roughness:.88});
+    const teal=plastic(0x1e8a8a),tealDark=plastic(0x146262),shorts=plastic(0x5c4028),shortsDark=plastic(0x3e2a18);
+    const leather=plastic(0x4a3220),leatherDark=plastic(0x2e1f14),glove=plastic(0x1c1816);
+    const metal=plastic(0x9ca3af,{metalness:.75,roughness:.3}),gunMetal=plastic(0x525866,{metalness:.8,roughness:.25}),gunDark=plastic(0x23262c);
+    const muzzle=glow(0xffaa00);
+    const locks=new THREE.Group();rig.head.add(locks);
+    locks.add(box(.78,.22,.78,hair,0,.66,-.02),box(.72,.42,.22,hairDark,0,.36,-.34));
+    locks.add(box(.24,.16,.12,hair,-.16,.56,.34),box(.14,.24,.12,hairDark,-.28,.46,.34),box(.16,.14,.12,hair,.20,.58,.34));
+    for(const side of [-1,1]){locks.add(box(.12,.42,.16,hair,side*.40,.36,-.08),box(.10,.30,.12,hairDark,side*.38,.20,.08));}
+    const pony= new THREE.Group();pony.position.set(0,.52,-.38);locks.add(pony);
+    pony.add(box(.22,.22,.22,hairDark,0,.02,-.04));
+    for(let i=0;i<6;i++)pony.add(box(.26-i*.02,.26,.26,i%2===0?hair:hairDark,0,-.16-i*.22,-.06-Math.sin(i*.6)*.06));
+    rig.body.add(box(.84,.68,.52,teal,0,1.62,0),box(.28,.20,.08,skin,0,1.84,.25),box(.06,.64,.54,tealDark,0,1.60,.01));
+    for(const side of [-1,1])rig.body.add(box(.10,.20,.52,teal,side*.32,1.86,0),box(.09,.66,.54,leather,side*.26,1.64,.02));
+    for(const hand of [rig.handL,rig.handR])hand.add(box(.44,.24,.44,glove,0,.02,0));
+    rig.body.add(box(.94,.16,.56,leather,0,1.06,0),box(.18,.16,.58,metal,0,1.06,.01),box(.90,.30,.54,shorts,0,.84,0));
+    for(const side of [-1,1])rig.body.add(box(.08,.22,.24,shortsDark,side*.46,.82,.04));
+    for(const leg of [rig.legL,rig.legR]){
+      leg.add(box(.46,.22,.50,shorts,0,-.08,0),box(.42,.36,.44,skin,0,-.36,0),box(.40,.28,.42,skin,0,-.66,0));
+      leg.add(box(.48,.09,.52,leather,0,-.26,0),box(.48,.09,.52,leather,0,-.46,0),box(.14,.32,.20,leatherDark,.26,-.36,.04),box(.10,.10,.06,metal,0,-.36,.27));
+      leg.add(box(.46,.40,.50,leather,0,-.88,.02),box(.48,.10,.56,leatherDark,0,-1.04,.04),box(.48,.06,.52,leatherDark,0,-.78,.03),box(.12,.12,.06,metal,.24,-.86,.10));
     }
-    for (const hand of [rig.handR, rig.handL]) {
-      const arm = hand.parent!; const len = Math.abs(hand.position.y) || 0.95;
-      add(arm, 0.36, 0.2, 0.36, white, 0, -len * 0.2);
+    const flashes:THREE.Mesh[]=[];
+    for(const hand of [rig.handL,rig.handR]){
+      const gun=new THREE.Group();gun.add(box(.10,.12,.52,gunMetal,0,.05,.28),box(.08,.06,.46,gunDark,0,.11,.26),box(.09,.26,.12,gunDark,0,-.10,.05),box(.06,.06,.10,gunMetal,0,-.02,.14));
+      const flash=box(.14,.14,.16,muzzle,0,.05,.60);flash.visible=false;gun.add(flash);flashes.push(flash);hand.add(aimed(gun));
     }
-    const pistol = (parent: O) => {
-      const g = group(parent);
-      add(g, 0.12, 0.12, 0.36, steel, 0, 0.02, 0.14);
-      add(g, 0.085, 0.2, 0.11, brown, 0, -0.1, 0.02).rotation.x = 0.4;
-      add(g, 0.075, 0.045, 0.06, brass, 0, 0.02, 0.32);
-      add(g, 0.13, 0.045, 0.12, brass, 0, 0.085, 0.08);
-      add(g, 0.1, 0.035, 0.06, steel, 0, -0.02);
-      return g;
-    };
-    const gunR = pistol(rig.handR), gunL = pistol(rig.handL);
-    add(rig.body, 0.2, 0.24, 0.18, leather, -0.48, 1.05, 0.12);
-    add(rig.body, 0.22, 0.08, 0.2, brown, -0.48, 1.18, 0.12);
-    add(rig.body, 0.18, 0.2, 0.16, leather, 0.48, 1.02, 0.1);
-    const ponytail = group(rig.head, 0, 0.6, -0.4);
-    add(ponytail, 0.2, 0.6, 0.16, hair, 0, -0.3);
-    add(ponytail, 0.12, 0.1, 0.1, plastic(0x6b3b24), 0, 0.02, 0.02);
-    return (f, time) => {
-      rig.root.visible = !f.dead; const run = Math.min(1, f.speedNow / 5);
-      ponytail.rotation.x = 0.2 + run * 0.6 + Math.sin(time * 4) * 0.05 * run;
-      gunR.rotation.x = f.busy > 0.5 ? -0.25 : 0;
-      gunL.rotation.x = f.busy > 0.5 ? -0.25 : 0;
+    rig.body.add(box(.20,.24,.18,leather,-.48,1.05,.12),box(.22,.08,.20,shorts,-.48,1.18,.12),box(.18,.20,.16,leather,.48,1.02,.1));
+    return(f,time)=>{
+      rig.root.visible=!f.dead;pony.rotation.x=.1+Math.min(.6,f.speedNow*.05)+Math.sin(time*3)*.05;pony.rotation.z=Math.sin(time*2.2)*.04;locks.rotation.z=Math.sin(time*2.4)*.02;
+      const shooting=["shoot","tiro","pistol"].includes(f.anim.name);for(const flash of flashes)flash.visible=shooting&&Math.sin(time*45)>0;muzzle.emissiveIntensity=shooting?3.5+Math.sin(time*40)*1.2:1.2;
     };
   },
 };
-
 
 /** Draella Valente: vestido verde-água, cachos ruivos volumosos e arco de madeira. */
 export const draellaValenteLook: LookDef = {
