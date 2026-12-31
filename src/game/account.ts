@@ -444,6 +444,26 @@ export async function purchaseTavernItem(itemId: string): Promise<void> {
     throw error;
   }
 }
+export async function submitSkinSuggestion(characterId: string, suggestion: string): Promise<void> {
+  const cleaned = suggestion.trim();
+  if (!characterId.trim()) throw new Error("Escolha um personagem.");
+  if (cleaned.length < 5) throw new Error("Descreva a ideia com pelo menos 5 caracteres.");
+  if (cleaned.length > 600) throw new Error("A sugestão deve ter no máximo 600 caracteres.");
+  if (!snapshot.user) throw new Error("Entre em uma conta para enviar sua sugestão.");
+
+  const active = await freshSession();
+  await restRequest("skin_suggestions", active.access_token, {
+    method: "POST",
+    headers: { Prefer: "return=minimal" },
+    body: JSON.stringify({
+      user_id: active.user.id,
+      username: snapshot.username || "Jogador",
+      character_id: characterId,
+      suggestion: cleaned,
+    }),
+  });
+}
+
 export async function equipTavernSkin(characterId: string, skinId: string): Promise<void> {
   if (!snapshot.user) {
     if (skinId !== "default" && !guestProfile.inventory.includes(skinId)) throw new Error("Você ainda não possui esta skin.");
