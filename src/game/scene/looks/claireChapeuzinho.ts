@@ -8,7 +8,7 @@ export const claireChapeuzinhoLook: LookDef = {
   frame: "slender",
   scale: 0.8,
   skin: SKIN,
-  torso: 0xf4efe6,
+  torso: RED,
   arms: SKIN,
   legs: 0xf4efe6,
   face(ctx, s) {
@@ -26,11 +26,11 @@ export const claireChapeuzinhoLook: LookDef = {
     ctx.fill();
   },
   chest(ctx, s) {
-    ctx.fillStyle = "#f4efe6";
+    ctx.fillStyle = "#b3121f";
     ctx.fillRect(0, 0, s, s);
-    ctx.fillStyle = "#2a1c1c";
+    ctx.fillStyle = "#7a0a15";
     ctx.fillRect(0, s * 0.45, s, s * 0.55);
-    ctx.strokeStyle = "#b3121f";
+    ctx.strokeStyle = "#f4efe6";
     ctx.lineWidth = s * 0.025;
     ctx.beginPath();
     for (let y = 0.5; y < 0.9; y += 0.13) {
