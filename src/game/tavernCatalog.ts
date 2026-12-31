@@ -19,6 +19,7 @@ export interface TavernItem {
   rarity?: SkinRarity;
   youtubeId?: string;
   origin?: string;
+  comingSoon?: boolean;
 }
 
 export interface SkinPalette {
@@ -51,7 +52,7 @@ const CORE_ITEMS: TavernItem[] = [
   { id: "skin:john:office", category: "skins", name: "Jhon no Escritório", description: "Um visual elegante de escritório, com terno escuro, camisa social e gravata.", price: SKIN_RARITY_PRICES.epic, targetId: "skin:john:office", characterId: "john", rarity: "epic" },
   { id: "skin:john:lucy", category: "skins", name: "Lucy", description: "Cabelos loiros longos, vestido preto com renda, gargantilha e cruzes prateadas, com efeitos elementais.", price: SKIN_RARITY_PRICES.special, targetId: "skin:john:lucy", characterId: "john", rarity: "special" },
   { id: "skin:bruce:iron", category: "skins", name: "Punho de Ferro", description: "Aço frio e couro negro para o veterano.", price: 300, targetId: "skin:bruce:iron", characterId: "bruce" },
-  { id: "skin:bruce:veteran", category: "skins", name: "Cicatrizes de Guerra", description: "Tons militares gastos pelo tempo.", price: 300, targetId: "skin:bruce:veteran", characterId: "bruce" },
+  { id: "skin:bruce:aurin", category: "skins", name: "Soldado de Aurin", description: "Traje tático preto, placas de aço e luzes azuis de combate.", price: 300, targetId: "skin:bruce:aurin", characterId: "bruce", rarity: "epic" },
   { id: "skin:bruce:monster-hunter", category: "skins", name: "Caçador de Monstros", description: "Armadura lendária marcada por batalhas, cabelos e barba bem grisalhos, olhos amarelos, pingente de urso e espada nas costas.", price: SKIN_RARITY_PRICES.legendary, targetId: "skin:bruce:monster-hunter", characterId: "bruce", rarity: "legendary" },
   { id: "skin:kryde:chrono", category: "skins", name: "Cronarca", description: "O Senhor do Tempo assume tons de bronze e azul.", price: 300, targetId: "skin:kryde:chrono", characterId: "kryde" },
   { id: "skin:kryde:ghost", category: "skins", name: "Fantasma de Aço", description: "Uma silhueta fria em branco e chumbo.", price: 300, targetId: "skin:kryde:ghost", characterId: "kryde" },
@@ -76,16 +77,16 @@ const CORE_ITEMS: TavernItem[] = [
   { id: "character:misty", category: "characters", name: "Misty", description: "Desbloqueia a Arqueira Dourada.", price: 1000, targetId: "misty" },
   { id: "character:lucifer", category: "characters", name: "Lúcifer", description: "Desbloqueia o Anjo Caído.", price: 1600, targetId: "lucifer" },
 
-  { id: "arena:aurin", category: "arenas", name: "Pátio de Aurin", description: "A arena clássica do reino. Mantida como a experiência padrão.", price: 0, targetId: "aurin" },
-  { id: "arena:coliseu", category: "arenas", name: "Coliseu de Aurin", description: "Um anfiteatro de areia, pedra, arquibancadas e tochas acesas.", price: 0, targetId: "coliseu" },
-  { id: "arena:campanarios", category: "arenas", name: "Campanário das Corujas", description: "Uma torre cinzenta sob tempestade roxa, com sinos, relâmpagos e chuva.", price: 0, targetId: "campanario-das-corujas" },
-  { id: "arena:geada-vermelha", category: "arenas", name: "Geada", description: "Geada: complexo industrial abandonado, com contêineres, gelo, alarmes vermelhos e nevasca dinâmica.", price: 0, targetId: "operacao-geada-vermelha" },
-  { id: "arena:ruinas-01", category: "arenas", name: "Espaço de Modelagem I", description: "Base vazia reservada para uma futura arena de ruínas.", price: 0, targetId: "arena-ruinas-01" },
-  { id: "arena:astral-02", category: "arenas", name: "Espaço de Modelagem II", description: "Base vazia reservada para uma futura arena astral.", price: 0, targetId: "arena-astral-02" },
-  { id: "arena:industrial-03", category: "arenas", name: "Espaço de Modelagem III", description: "Base vazia reservada para uma futura arena industrial.", price: 0, targetId: "arena-industrial-03" },
-  { id: "arena:brunj", category: "arenas", name: "Torre de Brunj", description: "Uma torre sob o brilho frio da lua azul.", price: 700, targetId: "brunj" },
-  { id: "arena:misty", category: "arenas", name: "Santuário de Misty", description: "Um campo branco e futurista banhado em luz azul.", price: 700, targetId: "misty" },
-  { id: "arena:lucifer", category: "arenas", name: "Trono de Lúcifer", description: "Um cenário infernal que se transforma em cosmos.", price: 900, targetId: "lucifer" },
+  { id: "arena:aurin", category: "arenas", name: "Arena de Aurin", description: "A arena clássica do reino. Acesso padrão para todos.", price: 0, targetId: "aurin" },
+  { id: "arena:coliseu", category: "arenas", name: "Coliseu", description: "Um anfiteatro de pedra e areia, cercado por arquibancadas e tochas.", price: 10, targetId: "coliseu" },
+  { id: "arena:geada-vermelha", category: "arenas", name: "Arena da Geada", description: "Complexo industrial congelado, com contêineres, gelo e alarmes vermelhos.", price: 10, targetId: "operacao-geada-vermelha" },
+  { id: "arena:campanario", category: "arenas", name: "Campanário das Corujas", description: "Uma torre antiga sob tempestade roxa, com sinos, relâmpagos e chuva.", price: 10, targetId: "campanario-das-corujas" },
+  { id: "arena:observatorio", category: "arenas", name: "Observatório Flutuante", description: "A arena suspensa entre as estrelas, associada a Brunj.", price: 10, targetId: "brunj" },
+  { id: "arena:arcanium", category: "arenas", name: "Arcanium — Biblioteca Mágica", description: "Uma biblioteca arcana de luz azul e arquitetura mística, associada a Misty.", price: 10, targetId: "misty" },
+  { id: "arena:lucifer", category: "arenas", name: "Trono de Lúcifer", description: "Um cenário infernal que se transforma em cosmos.", price: 10, targetId: "lucifer" },
+  { id: "arena:ruinas-01", category: "arenas", name: "Espaço de Modelagem I", description: "Em breve... este espaço será usado para criar uma nova arena.", price: 0, targetId: "arena-ruinas-01", comingSoon: true },
+  { id: "arena:astral-02", category: "arenas", name: "Espaço de Modelagem II", description: "Em breve... este espaço será usado para criar uma nova arena.", price: 0, targetId: "arena-astral-02", comingSoon: true },
+  { id: "arena:industrial-03", category: "arenas", name: "Espaço de Modelagem III", description: "Em breve... este espaço será usado para criar uma nova arena.", price: 0, targetId: "arena-industrial-03", comingSoon: true },
 
   { id: "music:battle-default", category: "music", name: "Trilha Padrão de Batalha", description: "A música padrão das lutas, já liberada para todos.", price: 0, targetId: "battle", youtubeId: "VVPUjo87jdc", origin: "Trilha padrão do jogo" },
   { id: "music:battle-alt", category: "music", name: "Ritmo de Combate Alternativo", description: "Trilha alternativa para as lutas comuns.", price: 10, targetId: "battleAlt", youtubeId: "W-gN-rUxtio", origin: "Trilha alternativa do jogo" },
@@ -120,7 +121,7 @@ export const SKIN_PALETTES: Record<string, SkinPalette> = {
   "skin:zahir:royal": { skin: 0xd9a273, torso: 0x124d63, arms: 0x1b8ba0, legs: 0x14283a },
   "skin:zahir:reef": { skin: 0xc98c62, torso: 0x1c5552, arms: 0x3b7d70, legs: 0x202b30 },
   "skin:bruce:iron": { skin: 0xe0c4aa, torso: 0x343d49, arms: 0x707985, legs: 0x171b22 },
-  "skin:bruce:veteran": { skin: 0xd4b79c, torso: 0x4c5039, arms: 0x73704a, legs: 0x24251f },
+  "skin:bruce:aurin": { skin: 0xc99a7c, torso: 0x14141b, arms: 0x14141b, legs: 0x101016 },
   "skin:kryde:chrono": { skin: 0xe1c5a8, torso: 0x5b4b2c, arms: 0x9e8550, legs: 0x182b3a },
   "skin:kryde:ghost": { skin: 0xe1d9d0, torso: 0xb8c1c9, arms: 0x7a8795, legs: 0x20242b },
   "skin:draella:moon": { skin: 0xf0d7c4, torso: 0x26324c, arms: 0x667b9c, legs: 0x151c2a },
