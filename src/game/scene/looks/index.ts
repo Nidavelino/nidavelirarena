@@ -14,6 +14,7 @@ import { brunjLook, luciferLook, mistyLook } from "./bosses";
 import { krydeLook } from "./kryde";
 import { zahirLook } from "./zahir";
 import { zahirMendigoLook } from "./zahirMendigo";
+import { zahirFadaLook } from "./zahirFada";
 import { darkkanoLook } from "./darkkano";
 import { johnLook } from "./john";
 import { johnAvatarLook } from "./johnAvatar";
@@ -95,6 +96,7 @@ const SKIN_LOOKS: Record<string, Record<string, LookDef>> = {
   },
   zahir: {
     "skin:zahir:mendigo-dos-mares": zahirMendigoLook,
+    "skin:zahir:fada-bailarina": zahirFadaLook,
   },
   john: {
     "skin:john:avatar": johnAvatarLook,
