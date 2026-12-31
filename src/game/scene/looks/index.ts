@@ -13,7 +13,6 @@ import { zahirLook } from "./zahir";
 import { darkkanoLook } from "./darkkano";
 import { johnLook } from "./john";
 import { johnAvatarLook } from "./johnAvatar";
-import { johnArmaduraLook } from "./johnArmadura";
 import { johnDetetiveLook } from "./johnDetetive";
 import { lucyLook } from "./johnLucy";
 import { emberLook } from "./ember";
