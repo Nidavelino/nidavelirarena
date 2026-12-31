@@ -77,6 +77,22 @@ export const ARENAS: Record<string, ArenaTheme> = {
     pillars: 2.1,
     tower: true,
   },
+  // Observatório Flutuante: plataforma suspensa sob um céu profundo e estrelado.
+  observatorio: {
+    sky: ["#02040c", "#081030", "#142456", "#2f4f94", "#14224e", "#091028", "#03050d"],
+    fog: 0x101b3d,
+    sun: 0xa9c4ff,
+    sunPower: 2.4,
+    hemi: [0x6f8fd6, 0x1c2a4a],
+    floor: [0.75, 0.9, 1.35],
+    stone: [0.7, 0.85, 1.3],
+    cloud: [0.5, 0.65, 1.2],
+    flame: 0x4c9bff,
+    banners: [0x1c2f6b, 0x0d1533],
+    ember: [0.6, 1.3, 2.8],
+    pillars: 1.25,
+    space: true,
+  },
   // Misty: pale blue-white and futuristic.
   misty: {
     sky: ["#8fa6c4", "#b9cbe0", "#dbe7f3", "#f4f8fc", "#c9d8ea", "#9fb3cf", "#7f93b3"],
