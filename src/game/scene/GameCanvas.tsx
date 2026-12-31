@@ -9,6 +9,7 @@ import { Fx } from "./fx";
 import { getSkinLook } from "./looks";
 import { Rig } from "./rig";
 import { getSkinPalette } from "../tavernCatalog";
+import { getCharacterFxProfile } from "./fx/characters";
 
 // Camera feel.
 const CAM_DISTANCE = 8.6;
@@ -165,15 +166,9 @@ function Stage({
     const playerId = session.player.id;
     for (const e of session.frameEvents) {
       if (e.type === "hit") {
-        if (e.amount > 0) {
-          if (e.heavy) {
-            const impactRadius = Math.min(1.15, 0.55 + e.amount * 0.025);
-            v.fx.blast(e.x, e.y, e.z, impactRadius, e.color);
-          } else {
-            v.fx.ring(e.x, e.z, 0.55, e.color, 0.16);
-          }
-        }
-        v.fx.sparks(e.x, e.y, e.z, e.color, Math.min(26, 5 + Math.round(e.amount)), e.heavy ? 12 : 8, 0.5);
+        const source = world.fighters.find((o) => o.id === e.sourceId);
+        const profile = getCharacterFxProfile(source?.def.id);
+        v.fx.impact(e.x, e.y, e.z, e.color, e.amount, e.heavy, profile);
         if (e.amount >= 0.5)
           v.fx.number(
             e.x,
@@ -191,7 +186,7 @@ function Stage({
         }
       } else if (e.type === "slash") {
         const f = world.fighters.find((o) => o.id === e.fighterId);
-        if (f) v.fx.slash(f.x, f.y, f.z, f.yaw, e.range, e.arc, e.color);
+        if (f) v.fx.slash(f.x, f.y, f.z, f.yaw, e.range, e.arc, e.color, getCharacterFxProfile(f.def.id).accent);
       } else if (e.type === "burst") {
         if (e.kind === "ring") v.fx.ring(e.x, e.z, e.radius, e.color, 0.6);
         else if (e.kind === "bolt") v.fx.bolt(e.x, e.z, e.color);
@@ -205,7 +200,10 @@ function Stage({
         if (f) v.fx.number(f.x, f.y + 2.2, f.z, e.text, e.color, false);
       } else if (e.type === "ko") {
         const f = world.fighters.find((o) => o.id === e.fighterId);
-        if (f) v.fx.blast(f.x, f.y + 0.8, f.z, 1.25, 0xffffff);
+        if (f) {
+          const profile = getCharacterFxProfile(f.def.id);
+          v.fx.blast(f.x, f.y + 0.8, f.z, 1.25, profile.accent);
+        }
       } else if (e.type === "phase" && e.phase === "countdown") {
         v.fx.clear();
       }
