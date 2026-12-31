@@ -10,6 +10,7 @@ import { zahirLook } from "./zahir";
 import { darkkanoLook } from "./darkkano";
 import { johnLook } from "./john";
 import { johnAvatarLook } from "./johnAvatar";
+import { johnTernoLook } from "./johnTerno";
 import { johnLucyLook } from "./johnLucy";
 import { emberLook } from "./ember";
 import { bruceLook } from "./bruce";
@@ -67,6 +68,7 @@ const SKIN_LOOKS: Record<string, Record<string, LookDef>> = {
   },
   john: {
     "skin:john:avatar": johnAvatarLook,
+    "skin:john:office": johnTernoLook,
     "skin:john:lucy": johnLucyLook,
   },
 };
