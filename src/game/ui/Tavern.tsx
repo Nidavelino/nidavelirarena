@@ -7,18 +7,27 @@ import {
   purchaseTavernItem,
   useAccount,
 } from "../account";
-import { TAVERN_ITEMS, type TavernCategory, type TavernItem } from "../tavernCatalog";
+import { TAVERN_ITEMS, type SkinRarity, type TavernCategory, type TavernItem } from "../tavernCatalog";
 import { useUnlocks } from "../unlocks";
 import { usePortrait } from "../scene/CharacterPreview";
 import { getCharacter } from "../sim/characters";
 import { setSettings, useSettings } from "../settings";
 
-const SKIN_RARITY_LABELS = {
+const SKIN_RARITY_LABELS: Record<SkinRarity, string> = {
   legendary: "Lendária",
-  epic: "Épica",
+  epic: "Especial",
   special: "Especial",
-  alternative: "Alternativa",
-} as const;
+  alternative: "Básica",
+  basic: "Básica",
+};
+
+const SKIN_RARITY_STARS: Record<SkinRarity, number> = {
+  legendary: 3,
+  epic: 2,
+  special: 2,
+  alternative: 1,
+  basic: 1,
+};
 
 const CATEGORIES: { id: TavernCategory; label: string }[] = [
   { id: "skins", label: "Skins" },
@@ -311,7 +320,7 @@ export function Tavern({ onBack }: { onBack: () => void }) {
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
                           <h2 className="break-words font-display text-sm leading-snug uppercase tracking-wider text-foreground sm:text-base">{item.name}</h2>
-                          {item.rarity && <span className="border border-amber-400/40 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-widest text-amber-300">{SKIN_RARITY_LABELS[item.rarity]}</span>}
+                          {item.rarity && <span className="border border-amber-400/40 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-widest text-amber-300" title={SKIN_RARITY_LABELS[item.rarity]}><span aria-label={SKIN_RARITY_STARS[item.rarity] + " estrelas"}>{"★".repeat(SKIN_RARITY_STARS[item.rarity])}</span>{" "}{SKIN_RARITY_LABELS[item.rarity]}</span>}
                         </div>
                         <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{item.description}</p>
                       </div>
