@@ -46,7 +46,6 @@ function ArenaArtwork({ targetId, name }: { targetId: string; name: string }) {
   const tower = targetId === "brunj" || targetId === "campanario-das-corujas";
   const coliseum = targetId === "coliseu";
   const factory = targetId === "operacao-geada-vermelha" || targetId === "arena-industrial-03";
-  const throne = targetId === "lucifer";
   const sanctuary = targetId === "misty";
   const volcanic = targetId === "lucifer";
   const ruins = targetId === "arena-ruinas-01" || targetId === "arena-astral-02";
@@ -84,13 +83,6 @@ function ArenaArtwork({ targetId, name }: { targetId: string; name: string }) {
             <path d="M130 92 V38 H160 V92 M390 75 V20 H420 V75" />
             <path d="M115 125 H185 V150 H115Z M240 148 H305 V172 H240Z M370 105 H450 V132 H370Z" fill={art.glow} opacity="0.45" />
             <path d="M0 198 Q130 168 250 198 T640 194" fill="none" stroke="#f4f8ff" strokeWidth="8" opacity="0.65" />
-          </g>
-        )}
-        {throne && (
-          <g fill="#16090f" stroke={art.glow} strokeWidth="4">
-            <path d="M220 205 V116 L260 82 L280 112 L320 62 L360 112 L380 82 L420 116 V205Z" />
-            <path d="M260 205 V145 H380 V205Z" fill="#3a1018" />
-            <path d="M290 205 V135 H350 V205Z" fill={art.glow} opacity="0.35" />
           </g>
         )}
         {volcanic && (
