@@ -4,9 +4,7 @@ import { ARENA_COVERS } from "../../sim/arenaCovers";
 import { buildOperacaoGeadaVermelha, updateOperacaoGeadaVermelha } from "./operacaoGeadaVermelha";
 import { buildColiseu, updateColiseu } from "./coliseu";
 import { buildCampanarios, updateCampanarios } from "./campanarios";
-import { buildNavioPirata, updateNavioPirata } from "./navioPirata";
 import { buildBiblioteca, updateBiblioteca } from "./biblioteca";
-import { buildEmptyArenaTemplate, emptyArenaPalette } from "./templates";
 import { buildCampoVulcanico, updateCampoVulcanico } from "./campoVulcanico";
 
 export interface ArenaTheme {
@@ -50,12 +48,12 @@ export const ARENA_THEMES: Record<string, ArenaTheme> = {
     build: buildCampanarios,
     update: updateCampanarios,
   },
-  "templo-submarino": {
-    background: 0xe8835a,
-    fog: { color: 0x315568, near: 32, far: 165 },
-    lighting: { ambient: 0.78, directional: 1.32, directionalColor: 0xffd0a0 },
-    build: buildNavioPirata,
-    update: updateNavioPirata,
+  arcanium: {
+    background: 0x120b16,
+    fog: { color: 0x241a2c, near: 28, far: 135 },
+    lighting: { ambient: 0.72, directional: 1.18, directionalColor: 0xffd99a },
+    build: buildBiblioteca,
+    update: updateBiblioteca,
   },
   misty: {
     background: 0x120b16,
@@ -70,23 +68,5 @@ export const ARENA_THEMES: Record<string, ArenaTheme> = {
     lighting: { ambient: 0.62, directional: 1.35, directionalColor: 0xff7a45 },
     build: buildCampoVulcanico,
     update: updateCampoVulcanico,
-  },
-  "arena-ruinas-01": {
-    background: emptyArenaPalette(0).sky,
-    fog: { color: emptyArenaPalette(0).fog, near: 90, far: 220 },
-    lighting: { ambient: 0.72, directional: 1.3, directionalColor: 0xcac3e8 },
-    build: () => buildEmptyArenaTemplate(0),
-  },
-  "arena-astral-02": {
-    background: emptyArenaPalette(1).sky,
-    fog: { color: emptyArenaPalette(1).fog, near: 90, far: 220 },
-    lighting: { ambient: 0.8, directional: 1.25, directionalColor: 0x9bbdff },
-    build: () => buildEmptyArenaTemplate(1),
-  },
-  "arena-industrial-03": {
-    background: emptyArenaPalette(2).sky,
-    fog: { color: emptyArenaPalette(2).fog, near: 90, far: 220 },
-    lighting: { ambient: 0.78, directional: 1.35, directionalColor: 0xe6c49a },
-    build: () => buildEmptyArenaTemplate(2),
   },
 };
