@@ -1277,9 +1277,9 @@ export class Fx {
     const fan = new THREE.RingGeometry(0.5, 1, 28, 1, -Math.PI / 2 - 1.15, 2.3);
     const full = new THREE.RingGeometry(0.5, 1, 48);
     const thin = new THREE.RingGeometry(0.86, 1, 56);
-    for (let i = 0; i < 6; i++) this.arcs.push(this.pooled(new THREE.Mesh(fan, additive()), true));
-    for (let i = 0; i < 3; i++) this.fullArcs.push(this.pooled(new THREE.Mesh(full, additive()), true));
-    for (let i = 0; i < 6; i++) this.rings.push(this.pooled(new THREE.Mesh(thin, additive()), true));
+    for (let i = 0; i < 12; i++) this.arcs.push(this.pooled(new THREE.Mesh(fan, additive()), true));
+    for (let i = 0; i < 8; i++) this.fullArcs.push(this.pooled(new THREE.Mesh(full, additive()), true));
+    for (let i = 0; i < 12; i++) this.rings.push(this.pooled(new THREE.Mesh(thin, additive()), true));
     for (let i = 0; i < 4; i++) this.spheres.push(this.pooled(new THREE.Mesh(this.geo.sphere, additive()), false));
     for (let i = 0; i < 3; i++) {
       const bolt = this.pooled(new THREE.Mesh(this.geo.box, additive()), false);
