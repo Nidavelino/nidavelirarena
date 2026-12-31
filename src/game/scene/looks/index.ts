@@ -14,6 +14,7 @@ import { darkkanoLook } from "./darkkano";
 import { johnLook } from "./john";
 import { johnAvatarLook } from "./johnAvatar";
 import { johnArmaduraLook } from "./johnArmadura";
+import { johnDetetiveLook } from "./johnDetetive";
 import { lucyLook } from "./johnLucy";
 import { emberLook } from "./ember";
 import { bruceLook } from "./bruce";
@@ -88,7 +89,7 @@ const SKIN_LOOKS: Record<string, Record<string, LookDef>> = {
   },
   john: {
     "skin:john:avatar": johnAvatarLook,
-    "skin:john:elemental": johnArmaduraLook,
+    "skin:john:detetive": johnDetetiveLook,
     "skin:john:lucy": lucyLook,
   },
 };
