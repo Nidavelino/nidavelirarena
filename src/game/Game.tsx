@@ -89,6 +89,12 @@ function Match() {
   const [config, setConfig] = useState<MatchConfig>({ player: "claire", enemy: "guts", difficulty: "normal" });
   const [session, setSession] = useState<GameSession | null>(null);
   const [ready, setReady] = useState(false);
+  const previousScreen = useRef(screen);
+  useEffect(() => {
+    if (previousScreen.current === screen) return;
+    previousScreen.current = screen;
+    window.dispatchEvent(new CustomEvent("arena-page-loading"));
+  }, [screen]);
   const [screen, setScreen] = useState<
     | "home"
     | "select"
@@ -524,18 +530,52 @@ function Match() {
         }}
       />
       {!ready && (
-        <div className="menu-sky absolute inset-0 flex items-center justify-center">
-          <p className="animate-pulse font-display text-lg uppercase tracking-[0.3em] text-primary">Carregando</p>
+        <div className="menu-sky absolute inset-0 z-50 flex items-center justify-center px-8">
+          <div className="w-full max-w-xs text-center">
+            <p className="mb-4 font-display text-sm uppercase tracking-[0.3em] text-primary">Preparando a arena</p>
+            <div className="h-1.5 overflow-hidden border border-primary/40 bg-black/70" role="progressbar" aria-label="Carregando partida">
+              <div className="h-full w-1/3 bg-primary shadow-[0_0_14px_hsl(var(--primary))] animate-[arena-load_1.1s_ease-in-out_infinite]" />
+            </div>
+          </div>
         </div>
       )}
     </div>
   );
 }
 
+function NavigationLoading() {
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    let timer: number | undefined;
+    const show = () => {
+      setVisible(true);
+      if (timer !== undefined) window.clearTimeout(timer);
+      timer = window.setTimeout(() => setVisible(false), 520);
+    };
+    window.addEventListener("arena-page-loading", show);
+    return () => {
+      window.removeEventListener("arena-page-loading", show);
+      if (timer !== undefined) window.clearTimeout(timer);
+    };
+  }, []);
+  if (!visible) return null;
+  return (
+    <div className="pointer-events-none fixed inset-x-0 top-0 z-[100] px-0" aria-live="polite" aria-label="Abrindo página">
+      <div className="h-1 w-full overflow-hidden bg-black/50">
+        <div className="h-full w-1/3 bg-primary shadow-[0_0_12px_hsl(var(--primary))] animate-[arena-load_520ms_ease-in-out_infinite]" />
+      </div>
+    </div>
+  );
+}
+
 export function Game() {
   return (
-    <GraphicsGuard>
-      <Match />
-    </GraphicsGuard>
+    <>
+      <GraphicsGuard>
+        <Match />
+      </GraphicsGuard>
+      <NavigationLoading />
+      <style>{`@keyframes arena-load { 0% { transform: translateX(-110%); } 100% { transform: translateX(330%); } }`}</style>
+    </>
   );
 }
