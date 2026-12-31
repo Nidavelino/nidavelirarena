@@ -1,5 +1,6 @@
 import type { LookDef } from "../rig";
 import { claireLook } from "./claire";
+import { claireChapeuzinhoLook } from "./claireChapeuzinho";
 import { gutsLook } from "./guts";
 import { severinoLook } from "./severino";
 import { wanheadaLook } from "./wanheada";
