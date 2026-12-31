@@ -6,6 +6,7 @@ import { clairePesteLook } from "./draellaSkins";
 import { gutsLook } from "./guts";
 import { severinoLook } from "./severino";
 import { severinoInvocadorLook } from "./severinoInvocador";
+import { severinoCangaceiroLook } from "./severinoCangaceiro";
 import { wanheadaLook } from "./wanheada";
 import { wanheadaPirateLook } from "./wanheadaPirate";
 import { wanheadaFeriasLook } from "./wanheadaFerias";
@@ -79,6 +80,7 @@ export function getLook(id: string): LookDef {
 const SKIN_LOOKS: Record<string, Record<string, LookDef>> = {
   severino: {
     "skin:severino:invocador": severinoInvocadorLook,
+    "skin:severino:cangaceiro": severinoCangaceiroLook,
   },
   ember: {
     "skin:ember:trunks": emberTrunksLook,
