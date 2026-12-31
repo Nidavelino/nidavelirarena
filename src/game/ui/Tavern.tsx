@@ -64,7 +64,17 @@ function ArenaArtwork({ targetId, name }: { targetId: string; name: string }) {
         <circle cx="500" cy="48" r="27" fill={art.moon} opacity="0.75" />
         <circle cx="500" cy="48" r="42" fill={art.moon} opacity="0.12" />
         <path d="M0 145 L80 115 L150 145 L225 108 L290 144 L370 105 L445 143 L520 113 L640 145 L640 220 L0 220Z" fill={art.ground} opacity="0.9" />
-        {observatory && (\n          <g fill="none" stroke={art.glow} strokeWidth="4" opacity="0.9">\n            <ellipse cx="320" cy="150" rx="205" ry="34" transform="rotate(-12 320 150)" />\n            <ellipse cx="320" cy="150" rx="150" ry="25" transform="rotate(18 320 150)" opacity="0.55" />\n            <path d="M210 155 L250 112 L390 112 L430 155 L400 184 L240 184Z" fill="#111a31" strokeWidth="5" />\n            <path d="M275 112 L295 76 L345 76 L365 112 M300 76 L320 45 L340 76" fill="#111a31" />\n            <path d="M0 200 L170 174 L235 190 L320 170 L410 190 L470 174 L640 200" strokeWidth="7" />\n            <circle cx="320" cy="45" r="5" fill={art.moon} />\n          </g>\n        )}\n        {tower && (
+        {observatory && (
+          <g fill="none" stroke={art.glow} strokeWidth="4" opacity="0.9">
+            <ellipse cx="320" cy="150" rx="205" ry="34" transform="rotate(-12 320 150)" />
+            <ellipse cx="320" cy="150" rx="150" ry="25" transform="rotate(18 320 150)" opacity="0.55" />
+            <path d="M210 155 L250 112 L390 112 L430 155 L400 184 L240 184Z" fill="#111a31" strokeWidth="5" />
+            <path d="M275 112 L295 76 L345 76 L365 112 M300 76 L320 45 L340 76" fill="#111a31" />
+            <path d="M0 200 L170 174 L235 190 L320 170 L410 190 L470 174 L640 200" strokeWidth="7" />
+            <circle cx="320" cy="45" r="5" fill={art.moon} />
+          </g>
+        )}
+        {tower && (
           <g fill="#10121b" stroke={art.glow} strokeOpacity="0.4" strokeWidth="3">
             <path d="M235 204 V68 H275 V42 H290 V68 H330 V204Z" />
             <path d="M220 72 L255 24 L300 72Z" />
