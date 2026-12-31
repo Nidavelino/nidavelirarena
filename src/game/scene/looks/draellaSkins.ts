@@ -292,12 +292,12 @@ export const draellaArqueologaLook: LookDef = {
     ctx.fillStyle="#4a2c18";ctx.fillRect(0,0,s,s*.20);ctx.fillRect(0,0,s*.14,s*.65);ctx.fillRect(s*.86,0,s*.14,s*.65);
     ctx.fillStyle="#301b0e";ctx.fillRect(s*.16,s*.06,s*.38,s*.12);ctx.fillRect(s*.46,s*.04,s*.22,s*.08);
   },
-  chest(ctx,s){ctx.fillStyle="#1e8a8a";ctx.fillRect(0,0,s,s);ctx.fillStyle="#e8bfa0";ctx.beginPath();ctx.moveTo(s*.34,0);ctx.quadraticCurveTo(s*.5,s*.22,s*.66,0);ctx.fill();ctx.fillRect(0,0,s*.14,s*.32);ctx.fillRect(s*.86,0,s*.14,s*.32);ctx.strokeStyle="#146262";ctx.lineWidth=s*.04;ctx.beginPath();ctx.moveTo(s*.32,0);ctx.quadraticCurveTo(s*.5,s*.24,s*.68,0);ctx.stroke();ctx.fillStyle="#4a3220";ctx.fillRect(s*.22,0,s*.07,s*.72);ctx.fillRect(s*.72,0,s*.07,s*.72);ctx.fillRect(0,s*.88,s,s*.12);},
+  chest(ctx,s){ctx.fillStyle="#e8bfa0";ctx.fillRect(0,0,s,s);ctx.fillStyle="#f5f5f0";ctx.fillRect(s*.18,0,s*.64,s*.52);ctx.beginPath();ctx.moveTo(s*.18,0);ctx.lineTo(s*.34,s*.48);ctx.lineTo(s*.50,s*.58);ctx.lineTo(s*.66,s*.48);ctx.lineTo(s*.82,0);ctx.closePath();ctx.fill();ctx.fillStyle="#deded8";ctx.fillRect(s*.16,s*.48,s*.68,s*.07);ctx.fillStyle="#4a3220";ctx.fillRect(s*.22,s*.64,s*.07,s*.36);ctx.fillRect(s*.72,s*.64,s*.07,s*.36);},
   sleeve(ctx,s){ctx.fillStyle="#e8bfa0";ctx.fillRect(0,0,s,s);ctx.fillStyle="#1c1816";ctx.fillRect(0,s*.62,s,s*.38);},
   build(rig){
-    costume(rig,"lara",0x1e8a8a,0x4a3220);
+    costume(rig,"lara",0xf5f5f0,0x4a3220);
     const skin=plastic(0xe8bfa0),hair=plastic(0x4a2c18,{roughness:.88}),hairDark=plastic(0x301b0e,{roughness:.88});
-    const teal=plastic(0x1e8a8a),tealDark=plastic(0x146262),shorts=plastic(0x5c4028),shortsDark=plastic(0x3e2a18);
+    const white=plastic(0xf5f5f0,{roughness:0.82}),whiteTrim=plastic(0xd8d8d0),shorts=plastic(0x5c4028),shortsDark=plastic(0x3e2a18);
     const leather=plastic(0x4a3220),leatherDark=plastic(0x2e1f14),glove=plastic(0x1c1816);
     const metal=plastic(0x9ca3af,{metalness:.75,roughness:.3}),gunMetal=plastic(0x525866,{metalness:.8,roughness:.25}),gunDark=plastic(0x23262c);
     const muzzle=glow(0xffaa00);
@@ -308,13 +308,17 @@ export const draellaArqueologaLook: LookDef = {
     const pony= new THREE.Group();pony.position.set(0,.52,-.38);locks.add(pony);
     pony.add(box(.22,.22,.22,hairDark,0,.02,-.04));
     for(let i=0;i<6;i++)pony.add(box(.26-i*.02,.26,.26,i%2===0?hair:hairDark,0,-.16-i*.22,-.06-Math.sin(i*.6)*.06));
-    rig.body.add(box(.84,.68,.52,teal,0,1.62,0),box(.28,.20,.08,skin,0,1.84,.25),box(.06,.64,.54,tealDark,0,1.60,.01));
-    for(const side of [-1,1])rig.body.add(box(.10,.20,.52,teal,side*.32,1.86,0),box(.09,.66,.54,leather,side*.26,1.64,.02));
+    rig.body.add(box(.84,.68,.52,skin,0,1.62,0));
+    // Cropped branco: cobre o busto e termina acima da cintura, deixando o abdômen à mostra.
+    rig.body.add(box(.82,.36,.55,white,0,1.79,.01),box(.84,.07,.56,whiteTrim,0,1.60,.01));
+    for(const side of [-1,1])rig.body.add(box(.11,.34,.54,white,side*.32,1.80,.01));
+    rig.body.add(box(.10,.10,.04,plastic(0xd49d82),0,1.43,.29));
     for(const hand of [rig.handL,rig.handR])hand.add(box(.44,.24,.44,glove,0,.02,0));
     rig.body.add(box(.94,.16,.56,leather,0,1.06,0),box(.18,.16,.58,metal,0,1.06,.01),box(.90,.30,.54,shorts,0,.84,0));
     for(const side of [-1,1])rig.body.add(box(.08,.22,.24,shortsDark,side*.46,.82,.04));
     for(const leg of [rig.legL,rig.legR]){
-      leg.add(box(.46,.22,.50,shorts,0,-.08,0),box(.42,.36,.44,skin,0,-.36,0),box(.40,.28,.42,skin,0,-.66,0));
+      leg.add(box(.46,.18,.50,shorts,0,-.08,0),box(.42,.40,.44,skin,0,-.37,0),box(.40,.28,.42,skin,0,-.68,0));
+      leg.add(box(.48,.045,.52,shortsDark,0,-.18,.01));
       leg.add(box(.48,.09,.52,leather,0,-.26,0),box(.48,.09,.52,leather,0,-.46,0),box(.14,.32,.20,leatherDark,.26,-.36,.04),box(.10,.10,.06,metal,0,-.36,.27));
       leg.add(box(.46,.40,.50,leather,0,-.88,.02),box(.48,.10,.56,leatherDark,0,-1.04,.04),box(.48,.06,.52,leatherDark,0,-.78,.03),box(.12,.12,.06,metal,.24,-.86,.10));
     }
