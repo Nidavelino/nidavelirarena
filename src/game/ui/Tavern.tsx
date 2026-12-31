@@ -146,7 +146,7 @@ export function Tavern({ onBack }: { onBack: () => void }) {
   // Hide an exact repeated YouTube track (the Campanário entry repeats Rasga Mortalha).
   const uniqueItems = categoryItems.filter((item, index, all) => {
     if (category !== "music") return true;
-    // Mission versions are already represented by the corresponding boss tracks.
+    // Keep mission soundtrack entries out of the shop list; boss themes stay available once each.
     if (item.id === "music:campanario" || item.id === "music:geada") return false;
     return !item.youtubeId ||
       all.findIndex((candidate) =>
