@@ -32,6 +32,7 @@ export interface SkinPalette {
 const CORE_ITEMS: TavernItem[] = [
   { id: "skin:claire:crimson", category: "skins", name: "Nêmesis Carmesim", description: "Uma paleta rubra para a alquimista de sangue.", price: 300, targetId: "skin:claire:crimson", characterId: "claire" },
   { id: "skin:claire:chapeuzinho", category: "skins", name: "Chapeuzinho Vermelho", description: "Capuz e capa escarlates, cesta na mão e uma forma lupina aterradora.", price: 700, targetId: "skin:claire:chapeuzinho", characterId: "claire" },
+  { id: "skin:claire:peste", category: "skins", name: "Médica da Peste", description: "Sobretudo de couro escuro, máscara de bico com lentes rubras e cicatrizes alquímicas verdes.", price: SKIN_RARITY_PRICES.epic, targetId: "skin:claire:peste", characterId: "claire", rarity: "epic" },
   { id: "skin:guts:ashen", category: "skins", name: "Lobo Cinzento", description: "A armadura de Guts ganha tons de cinza e aço frio.", price: 300, targetId: "skin:guts:ashen", characterId: "guts" },
   { id: "skin:severino:watcher", category: "skins", name: "Vigia Carmesim", description: "Tons escuros e vinho inspirados no observador.", price: 300, targetId: "skin:severino:watcher", characterId: "severino" },
   { id: "skin:darkkano:void", category: "skins", name: "Vazio Violeta", description: "Uma presença violeta para o samurai negro.", price: 300, targetId: "skin:darkkano:void", characterId: "darkkano" },
