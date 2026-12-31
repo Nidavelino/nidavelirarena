@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import type { Projectile, World, Zone } from "../sim/types";
 import { getFxBudget, type FxQuality } from "./fx/quality";
+import type { FxCharacterProfile } from "./fx/characters";
 
 const additive = (color: THREE.ColorRepresentation = 0xffffff): THREE.MeshBasicMaterial =>
   new THREE.MeshBasicMaterial({
@@ -101,7 +102,7 @@ export class Fx {
   };
   private mats = new Map<string, THREE.MeshBasicMaterial>();
 
-  /** A flat bright color, shared by every mesh that asks for it. */
+  /** Apply a device-friendly particle budget without rebuilding the scene. */
   private applyQuality(quality: FxQuality): void {
     this.quality = quality;
     const budget = getFxBudget(quality);
@@ -1391,7 +1392,16 @@ export class Fx {
     return mesh;
   }
 
-  slash(x: number, y: number, z: number, yaw: number, range: number, arc: number, color: number): void {
+  slash(
+    x: number,
+    y: number,
+    z: number,
+    yaw: number,
+    range: number,
+    arc: number,
+    color: number,
+    accent = 0xffffff,
+  ): void {
     const full = arc >= 3;
     const mesh = this.pulse(
       this.take(full ? this.fullArcs : this.arcs),
@@ -1415,7 +1425,7 @@ export class Fx {
     const inner = this.pulse(
       this.take(full ? this.fullArcs : this.arcs),
       "arc",
-      0xffffff,
+      accent,
       full ? 0.2 : 0.14,
       range * 0.78,
       range * 0.98,
@@ -1436,6 +1446,31 @@ export class Fx {
     this.ring(x, z, radius * 1.16, color, 0.52);
     this.ring(x, z, radius * 0.66, 0xffffff, 0.32);
     this.sparks(x, y, z, color, 46, 16, 0.8);
+  }
+
+  impact(
+    x: number,
+    y: number,
+    z: number,
+    color: number,
+    amount: number,
+    heavy: boolean,
+    profile: FxCharacterProfile,
+  ): void {
+    const radius = Math.min(1.15, 0.55 + Math.max(0, amount) * 0.025) * profile.impactRadius;
+
+    if (heavy) {
+      this.blast(x, y, z, radius, color);
+      this.ring(x, z, radius * profile.ringScale, profile.accent, 0.38);
+      this.sparks(x, y, z, profile.accent, profile.accentSparks * 2, profile.sparkSpeed, 0.42, -5);
+      return;
+    }
+
+    this.ring(x, z, 0.55 * profile.ringScale, color, 0.16);
+    this.ring(x, z, 0.42 * profile.ringScale, profile.accent, 0.22);
+    const count = Math.min(26, 5 + Math.round(Math.max(0, amount))) * profile.sparkScale;
+    this.sparks(x, y, z, color, count, profile.sparkSpeed, 0.5);
+    this.sparks(x, y, z, profile.accent, profile.accentSparks, profile.sparkSpeed * 0.8, 0.38, -4);
   }
 
   bolt(x: number, z: number, color: number): void {
