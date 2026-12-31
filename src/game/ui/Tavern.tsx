@@ -160,11 +160,25 @@ export function Tavern({ onBack }: { onBack: () => void }) {
       ) === index;
   });
   const items = category === "skins"
-    ? [...uniqueItems].sort((a, b) => {
-        const rank = (item: TavernItem) =>
-          item.characterId === "john" ? 0 : item.characterId === "bruce" ? 1 : 2;
-        return rank(a) - rank(b);
-      })
+    ? (() => {
+        // Keep every character's skins together. Bruce and Draella lead the list.
+        const encounteredCharacters = [...new Set(
+          uniqueItems
+            .filter((item) => item.characterId)
+            .map((item) => item.characterId!)
+        )];
+        const preferredCharacters = ["bruce", "draella"];
+        const characterOrder = [
+          ...preferredCharacters.filter((id) => encounteredCharacters.includes(id)),
+          ...encounteredCharacters.filter((id) => !preferredCharacters.includes(id)),
+        ];
+        const rank = new Map(characterOrder.map((id, index) => [id, index]));
+        return [...uniqueItems].sort((a, b) => {
+          const rankA = a.characterId ? (rank.get(a.characterId) ?? Number.MAX_SAFE_INTEGER) : Number.MAX_SAFE_INTEGER;
+          const rankB = b.characterId ? (rank.get(b.characterId) ?? Number.MAX_SAFE_INTEGER) : Number.MAX_SAFE_INTEGER;
+          return rankA - rankB;
+        });
+      })()
     : uniqueItems;
   const ownsItem = (item: TavernItem) =>
     account.inventory.includes(item.id) ||
