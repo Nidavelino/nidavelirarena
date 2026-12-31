@@ -21,7 +21,8 @@ import { bruceCavaleiroLook } from "./bruceCavaleiro";
 import { bruceCacadorLook } from "./bruceCacador";
 import { bruceAurinLook } from "./bruceAurin";
 import { draellaLook } from "./draella";
-import { draellaAventureiraLook, draellaArqueologaLook, draellaValenteLook } from "./draellaSkins";
+import { draellaDruidaLook } from "./draellaDruida";
+import { draellaAventureiraLook, draellaValenteLook } from "./draellaSkins";
 import { yukioLook } from "./yukio";
 import { valeforLook } from "./valefor";
 import { inosukeLook } from "./inosuke";
@@ -81,7 +82,7 @@ const SKIN_LOOKS: Record<string, Record<string, LookDef>> = {
   },
   draella: {
     "skin:draella:adventurer": draellaAventureiraLook,
-    "skin:draella:archaeologist": draellaArqueologaLook,
+    "skin:draella:druid": draellaDruidaLook,
     "skin:draella:valente": draellaValenteLook,
   },
   john: {
