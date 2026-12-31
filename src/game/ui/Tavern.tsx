@@ -34,13 +34,6 @@ const SUGGESTION_CHARACTERS = selectionRoster(true)
   .filter((entry) => entry.playable)
   .map(({ id, name }) => ({ id, name }));
 
-const FEATURED_SKINS = [
-  "skin:john:avatar",
-  "skin:john:office",
-  "skin:john:lucy",
-  "skin:bruce:monster-hunter",
-];
-
 const ARENA_ART: Record<string, { sky: string; ground: string; glow: string; moon: string }> = {
   aurin: { sky: "#171d29", ground: "#262a30", glow: "#f3a36c", moon: "#d7dbea" },
   coliseu: { sky: "#82634b", ground: "#342a24", glow: "#f7b45a", moon: "#fff0cb" },
@@ -67,7 +60,7 @@ function ArenaArtwork({ targetId, name }: { targetId: string; name: string }) {
     <div
       role="img"
       aria-label={"Prévia visual da arena " + name}
-      className="relative isolate h-32 w-full overflow-hidden border border-white/10"
+      className="relative isolate h-40 w-full overflow-hidden border border-white/10 sm:h-44"
       style={{ background: "linear-gradient(180deg, " + art.sky + " 0%, " + art.ground + " 100%)" }}
     >
       <svg viewBox="0 0 640 220" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full">
@@ -130,7 +123,7 @@ function ArenaArtwork({ targetId, name }: { targetId: string; name: string }) {
 function TavernPortrait({ id, skinId, name }: { id: string; skinId?: string | undefined; name: string }) {
   const src = usePortrait(id, 128, skinId);
   return (
-    <span className="block size-16 shrink-0 overflow-hidden border border-white/10 bg-black/60">
+    <span className="block size-14 shrink-0 overflow-hidden border border-white/10 bg-black/60 sm:size-16">
       {src ? <img src={src} alt={"Retrato de " + name} className="h-full w-full object-cover" /> : <span className="flex h-full items-center justify-center font-display text-primary">{name.slice(0, 1)}</span>}
     </span>
   );
@@ -151,20 +144,21 @@ export function Tavern({ onBack }: { onBack: () => void }) {
 
   const categoryItems = TAVERN_ITEMS.filter((item) => item.category === category);
   // Hide an exact repeated YouTube track (the Campanário entry repeats Rasga Mortalha).
-  const uniqueItems = categoryItems.filter((item, index, all) =>
-    category !== "music" ||
-    !item.youtubeId ||
-    all.findIndex((candidate) => candidate.youtubeId === item.youtubeId) === index
-  );
+  const uniqueItems = categoryItems.filter((item, index, all) => {
+    if (category !== "music") return true;
+    // Mission versions are already represented by the corresponding boss tracks.
+    if (item.id === "music:campanario" || item.id === "music:geada") return false;
+    return !item.youtubeId ||
+      all.findIndex((candidate) =>
+        candidate.id !== "music:campanario" &&
+        candidate.id !== "music:geada" &&
+        candidate.youtubeId === item.youtubeId
+      ) === index;
+  });
   const items = category === "skins"
     ? [...uniqueItems].sort((a, b) => {
-        const rank = (item: TavernItem) => {
-          const featured = FEATURED_SKINS.indexOf(item.id);
-          if (featured >= 0) return featured;
-          if (item.characterId === "john") return 10;
-          if (item.characterId === "bruce") return 11;
-          return 20;
-        };
+        const rank = (item: TavernItem) =>
+          item.characterId === "john" ? 0 : item.characterId === "bruce" ? 1 : 2;
         return rank(a) - rank(b);
       })
     : uniqueItems;
@@ -214,9 +208,9 @@ export function Tavern({ onBack }: { onBack: () => void }) {
   };
 
   return (
-    <div className="menu-sky fixed inset-0 overflow-y-auto">
-      <div className="mx-auto flex min-h-full w-full max-w-5xl flex-col gap-5 px-4 py-5 sm:px-6">
-        <header className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3">
+    <div className="menu-sky fixed inset-0 overflow-y-auto overscroll-contain">
+      <div className="mx-auto flex min-h-full w-full max-w-5xl flex-col gap-4 px-3 py-3 sm:gap-5 sm:px-6 sm:py-5">
+        <header className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 sm:gap-3">
           <button type="button" onClick={onBack} className="mode-chip flex items-center gap-2 px-3 py-2 text-sm">
             <ArrowLeft className="size-4" aria-hidden />
             Modos
@@ -228,9 +222,10 @@ export function Tavern({ onBack }: { onBack: () => void }) {
               onClick={() => setSettings({ music: !settings.music })}
               aria-label={settings.music ? "Silenciar música da Taverna" : "Ativar música da Taverna"}
               title={settings.music ? "Silenciar música da Taverna" : "Ativar música da Taverna"}
-              className="flex size-9 items-center justify-center border border-border bg-black/40 text-muted-foreground transition hover:border-primary hover:text-primary"
+              className="flex min-h-10 items-center justify-center gap-1.5 border border-border bg-black/40 px-2 text-[10px] uppercase tracking-wider text-muted-foreground transition hover:border-primary hover:text-primary sm:px-3 sm:text-xs"
             >
               {settings.music ? <Volume2 className="size-4" /> : <VolumeX className="size-4" />}
+              <span>Música</span>
             </button>
             <div className="flex items-center gap-1 border border-primary/40 bg-black/40 px-2 py-2 text-xs text-primary">
               <Coins className="size-4" />
@@ -239,7 +234,7 @@ export function Tavern({ onBack }: { onBack: () => void }) {
           </div>
         </header>
 
-        <div className="panel flex flex-col gap-4 p-3 sm:p-4">
+        <div className="panel flex flex-col gap-4 p-3 sm:gap-5 sm:p-4">
           <p className="text-center text-sm text-muted-foreground">
             Um lugar para adquirir visuais, aliados, campos de batalha e trilhas para sua coleção.
           </p>
@@ -251,21 +246,21 @@ export function Tavern({ onBack }: { onBack: () => void }) {
               </p>
             </div>
           )}
-          <nav aria-label="Categorias da Taverna" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <nav aria-label="Categorias da Taverna" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {CATEGORIES.map((item) => (
               <button
                 key={item.id}
                 type="button"
                 aria-pressed={category === item.id}
                 onClick={() => setCategory(item.id)}
-                className={category === item.id ? "min-w-0 border border-primary/60 bg-primary/10 px-2 py-3 text-center font-display text-[10px] uppercase tracking-wider text-primary sm:text-sm" : "min-w-0 border border-border bg-black/20 px-2 py-3 text-center font-display text-[10px] uppercase tracking-wider text-muted-foreground transition hover:border-primary/40 sm:text-sm"}
+                className={category === item.id ? "min-h-12 min-w-0 border border-primary/60 bg-primary/10 px-3 py-3 text-center font-display text-xs uppercase tracking-wider text-primary sm:text-sm" : "min-h-12 min-w-0 border border-border bg-black/20 px-3 py-3 text-center font-display text-xs uppercase tracking-wider text-muted-foreground transition hover:border-primary/40 sm:text-sm"}
               >
                 {item.label}
               </button>
             ))}
           </nav>
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {items.map((item) => {
               const owned = ownsItem(item);
               const equipped =
@@ -285,7 +280,7 @@ export function Tavern({ onBack }: { onBack: () => void }) {
               const isBusy = busyItem === item.id;
               const disabled = Boolean(isBusy || account.loading || equipped || alreadyUnlocked);
               return (
-                <article key={item.id} className="setting-row flex min-h-44 flex-col gap-3 p-3 sm:p-4">
+                <article key={item.id} className="setting-row flex min-h-0 flex-col gap-3.5 p-4 sm:p-5">
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex min-w-0 items-start gap-3">
                       {(item.category === "skins" && item.characterId || item.category === "characters") && (
@@ -297,7 +292,7 @@ export function Tavern({ onBack }: { onBack: () => void }) {
                       )}
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
-                          <h2 className="font-display text-base uppercase tracking-wider text-foreground">{item.name}</h2>
+                          <h2 className="break-words font-display text-sm leading-snug uppercase tracking-wider text-foreground sm:text-base">{item.name}</h2>
                           {item.rarity && <span className="border border-amber-400/40 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-widest text-amber-300">{SKIN_RARITY_LABELS[item.rarity]}</span>}
                         </div>
                         <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{item.description}</p>
@@ -311,7 +306,7 @@ export function Tavern({ onBack }: { onBack: () => void }) {
                       <button
                         type="button"
                         onClick={() => setPreviewTrackId(previewTrackId === item.id ? null : item.id)}
-                        className="flex items-center justify-center gap-2 border border-primary/50 bg-primary/10 px-3 py-2 font-display text-xs uppercase tracking-wider text-primary transition hover:bg-primary/20"
+                        className="flex min-h-11 items-center justify-center gap-2 border border-primary/50 bg-primary/10 px-3 py-2 font-display text-xs uppercase tracking-wider text-primary transition hover:bg-primary/20"
                         aria-label={previewTrackId === item.id ? "Parar prévia de " + item.name : "Ouvir prévia de " + item.name}
                       >
                         {previewTrackId === item.id ? <Pause className="size-4" /> : <Play className="size-4" />}
@@ -340,7 +335,7 @@ export function Tavern({ onBack }: { onBack: () => void }) {
                       type="button"
                       disabled={disabled}
                       onClick={() => void runItemAction(item)}
-                      className="border border-primary/60 bg-primary/10 px-3 py-2 font-display text-xs uppercase tracking-wider text-primary transition hover:bg-primary/20 disabled:cursor-default disabled:opacity-45"
+                      className="min-h-11 border border-primary/60 bg-primary/10 px-4 py-2 font-display text-xs uppercase tracking-wider text-primary transition hover:bg-primary/20 disabled:cursor-default disabled:opacity-45"
                     >
                       {isBusy ? "..." : actionLabel}
                     </button>
@@ -360,18 +355,21 @@ export function Tavern({ onBack }: { onBack: () => void }) {
             })}
           </div>
           {category === "skins" && (
-            <section className="border border-primary/30 bg-black/20 p-3 sm:p-4">
+            <section className="border border-primary/30 bg-black/20 p-4 sm:p-5">
               <button
                 type="button"
                 aria-expanded={showSkinSuggestion}
                 onClick={() => setShowSkinSuggestion((value) => !value)}
-                className="flex w-full items-center justify-between gap-3 text-left font-display text-xs uppercase tracking-[0.18em] text-primary sm:text-sm"
+                className="flex min-h-12 w-full items-center justify-between gap-3 text-left font-display text-xs uppercase tracking-[0.18em] text-primary sm:text-sm"
               >
-                <span className="flex items-center gap-2">
-                  <Sparkles className="size-4" aria-hidden />
-                  Sugerir uma skin para um personagem
+                <span className="flex min-w-0 items-center gap-3">
+                  <Sparkles className="size-5 shrink-0" aria-hidden />
+                  <span className="min-w-0">
+                    <span className="block">Sugerir uma skin</span>
+                    <span className="mt-1 block font-sans text-[11px] normal-case tracking-normal text-muted-foreground">Envie uma ideia para qualquer avatar</span>
+                  </span>
                 </span>
-                <span>{showSkinSuggestion ? "−" : "+"}</span>
+                <span className="shrink-0 text-lg">{showSkinSuggestion ? "−" : "+"}</span>
               </button>
               {showSkinSuggestion && (
                 <form
@@ -396,13 +394,13 @@ export function Tavern({ onBack }: { onBack: () => void }) {
                   }}
                 >
                   <label htmlFor="skin-suggestion-character" className="text-[10px] uppercase tracking-widest text-muted-foreground">
-                    Personagem
+                    Avatar
                   </label>
                   <select
                     id="skin-suggestion-character"
                     value={suggestionCharacter}
                     onChange={(event) => setSuggestionCharacter(event.target.value)}
-                    className="w-full border border-border bg-background px-3 py-3 text-sm text-foreground"
+                    className="min-h-12 w-full border border-border bg-background px-3 py-3 text-sm text-foreground"
                   >
                     {SUGGESTION_CHARACTERS.map((character) => (
                       <option key={character.id} value={character.id}>{character.name}</option>
@@ -418,8 +416,9 @@ export function Tavern({ onBack }: { onBack: () => void }) {
                     maxLength={600}
                     rows={4}
                     placeholder="Descreva o visual, as cores, acessórios ou a inspiração..."
-                    className="w-full resize-y border border-border bg-background px-3 py-3 text-sm leading-relaxed text-foreground placeholder:text-muted-foreground"
+                    className="min-h-28 w-full resize-y border border-border bg-background px-3 py-3 text-sm leading-relaxed text-foreground placeholder:text-muted-foreground"
                   />
+                  <p className="text-right text-[10px] tabular-nums text-muted-foreground">{suggestionText.length}/600</p>
                   <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                     <p className="text-[10px] leading-relaxed text-muted-foreground">
                       {account.user ? "Sua ideia será registrada para o criador do jogo." : "Entre em uma conta para enviar sua sugestão."}
