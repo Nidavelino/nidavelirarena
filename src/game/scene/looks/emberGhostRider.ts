@@ -245,7 +245,7 @@ export const emberGhostRiderLook: LookDef = {
       hairGroup.visible=hot<.42;
       hairGroup.scale.setScalar(Math.max(.01,1-hot*2.2));
       for(const mesh of headMeshes) mesh.visible=hot<.44;
-      jaw.rotation.x=skull.visible?.08+hot*.32+Math.sin(time*16)*(.03+hot*.04):0;
+      jaw.rotation.x = skull.visible ? 0.08 + hot * 0.32 + Math.sin(time * 16) * (0.03 + hot * 0.04) : 0;
       for(const flame of flames){
         const flick=.78+Math.sin(time*17+flame.phase)*.28;
         const stretch=.5+hot*.85+charging*.35;
