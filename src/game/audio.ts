@@ -100,7 +100,7 @@ export const YOUTUBE_TRACKS: Record<Exclude<MusicTrack, "custom">, string> = {
   battleAlt: "W-gN-rUxtio",
   bossBrunj: "NFjE5A4UAJI",
   bossMisty: "PIF4So6xcU8",
-  bossGlando: "UkafjN76VFo",
+  bossGlando: "cHj8PtRdMQk",
   bossLucifer: "0I6A6byp2Hc",
   bossRasgaMortalha: "CkaE237oiwE",
   bossBabaYaga: "6ODNxy3YOPU",
@@ -167,6 +167,12 @@ export class Music {
     this.currentVideoId = videoId;
     if (!this.unlocked || this.muted) return;
     this.mountIframe(videoId);
+  }
+
+  /** Resume the current track after an Arcade result without restarting it. */
+  resume(track: MusicTrack): void {
+    this.play(track);
+    if (this.iframe) this.postYouTube("playVideo", []);
   }
 
   stop(): void {
