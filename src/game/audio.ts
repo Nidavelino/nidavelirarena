@@ -100,7 +100,7 @@ export const YOUTUBE_TRACKS: Record<Exclude<MusicTrack, "custom">, string> = {
   battleAlt: "W-gN-rUxtio",
   bossBrunj: "NFjE5A4UAJI",
   bossMisty: "PIF4So6xcU8",
-  bossGlando: "cHj8PtRdMQk",
+  bossGlando: "H2ManC9QcNs",
   bossLucifer: "0I6A6byp2Hc",
   bossRasgaMortalha: "CkaE237oiwE",
   bossBabaYaga: "6ODNxy3YOPU",
