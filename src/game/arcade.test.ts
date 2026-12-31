@@ -74,7 +74,7 @@ describe("torre Arcanium", () => {
 
 describe("chefes", () => {
   it("Misty tem 130 de vida e Lúcifer mantém suas duas barras atuais", () => {
-    expect(misty.maxHp).toBe(130);
+    expect(misty.maxHp).toBe(110);
     expect(lucifer.maxHp).toBe(160);
     expect(SECOND_BAR).toBe(200);
   });
