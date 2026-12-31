@@ -15,6 +15,7 @@ import { johnLucyLook } from "./johnLucy";
 import { emberLook } from "./ember";
 import { bruceLook } from "./bruce";
 import { bruceCacadorLook } from "./bruceCacador";
+import { bruceAurinLook } from "./bruceAurin";
 import { draellaLook } from "./draella";
 import { yukioLook } from "./yukio";
 import { valeforLook } from "./valefor";
@@ -65,6 +66,7 @@ export function getLook(id: string): LookDef {
 const SKIN_LOOKS: Record<string, Record<string, LookDef>> = {
   bruce: {
     "skin:bruce:monster-hunter": bruceCacadorLook,
+    "skin:bruce:aurin": bruceAurinLook,
   },
   john: {
     "skin:john:avatar": johnAvatarLook,
