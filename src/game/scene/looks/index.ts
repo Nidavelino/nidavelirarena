@@ -8,6 +8,7 @@ import { severinoLook } from "./severino";
 import { wanheadaLook } from "./wanheada";
 import { wanheadaPirateLook } from "./wanheadaPirate";
 import { wanheadaFeriasLook } from "./wanheadaFerias";
+import { wanheadaExeLook } from "./wanheadaExe";
 import { bocasLook, formigaLook, houndLook, naveLook, totodileLook } from "./minions";
 import { brunjLook, luciferLook, mistyLook } from "./bosses";
 import { krydeLook } from "./kryde";
