@@ -23,7 +23,7 @@ export const bruceCacadorLook: LookDef = {
     const iron = plastic(0x34373f, { metalness: 0.8 }), deep = plastic(0x1f2127, { metalness: 0.7 });
     const edge = plastic(0x565b66, { metalness: 0.85 }), scratch = plastic(0xb4bac4, { metalness: 0.9 });
     const leather = plastic(0x3b2517), cloth = plastic(0x1b1a1e), claw = plastic(0x5c1014);
-    const grey = plastic(0x8d8d90), light = plastic(0xc6c5c3), dark = plastic(0x55545a);
+    const grey = plastic(0xb8bbc0), light = plastic(0xe0e2e5), dark = plastic(0x858990);
     const bronze = plastic(0xb08a4a, { metalness: 0.75 }), steel = plastic(0xd0d5dc, { metalness: 0.9 });
     const add = (p: THREE.Object3D, w: number, h: number, d: number, m: THREE.Material, x = 0, y = 0, z = 0) => {
       const b = box(w, h, d, m, x, y, z);
@@ -39,7 +39,7 @@ export const bruceCacadorLook: LookDef = {
 
     // ---------- cabelo e barba grisalhos ----------
     add(rig.head, 0.56, 0.11, 0.54, grey, 0, 0.57, -0.02);
-    add(rig.head, 0.54, 0.42, 0.11, dark, 0, 0.34, -0.29);
+    add(rig.head, 0.54, 0.42, 0.11, grey, 0, 0.34, -0.29);
     for (let i = -3; i <= 3; i++) {
       const m = [grey, light, dark][(i + 3) % 3]!;
       add(rig.head, 0.075, 0.06, 0.5, m, i * 0.077, 0.63, -0.04).rotation.x = 0.1;
@@ -47,13 +47,13 @@ export const bruceCacadorLook: LookDef = {
     }
     for (const s of [-1, 1]) {
       add(rig.head, 0.06, 0.3, 0.36, grey, s * 0.28, 0.4, -0.09);
-      add(rig.head, 0.05, 0.22, 0.13, dark, s * 0.275, 0.2, 0.16);
+      add(rig.head, 0.05, 0.22, 0.13, grey, s * 0.275, 0.2, 0.16);
       add(rig.head, 0.17, 0.05, 0.06, light, s * 0.09, 0.19, 0.29).rotation.z = -s * 0.3;
       add(rig.head, 0.11, 0.15, 0.09, grey, s * 0.2, 0.08, 0.23);
     }
     add(rig.head, 0.36, 0.13, 0.11, grey, 0, 0.05, 0.25);
     add(rig.head, 0.24, 0.11, 0.09, light, 0, -0.05, 0.25);
-    add(rig.head, 0.12, 0.08, 0.07, dark, 0, -0.13, 0.25);
+    add(rig.head, 0.12, 0.08, 0.07, grey, 0, -0.13, 0.25);
 
     // ---------- armadura ----------
     for (const s of [-1, 1]) {
