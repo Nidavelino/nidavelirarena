@@ -29,7 +29,7 @@ where item_id in (
 
 
 -- Atualiza os preços das skins no catálogo online:
--- 1 estrela = 150, 2 estrelas = 250, 3 estrelas (lendária) = 700.
+-- 1 estrela = 150, 2 estrelas = 250, 5 estrelas (lendária) = 700.
 update public.tavern_catalog
 set price = case
   when item_id = 'skin:zahir:mendigo-dos-mares' then 150
@@ -51,7 +51,8 @@ where category = 'skins';
 insert into public.tavern_catalog(item_id, category, name, description, price, target_id, character_id)
 values
   ('skin:ember:trunks', 'skins', 'Ember — Guerreiro do Amanhã', 'Jaqueta azul de combate, espada nas costas e aura dourada que cresce com o Superaquecimento.', 700, 'skin:ember:trunks', 'ember'),
-  ('skin:ember:forjador', 'skins', 'Ember — Forjador', 'Motoqueiro infernal com caveira em chamas, espada ardente, correntes flutuantes e escapamentos acesos.', 250, 'skin:ember:forjador', 'ember')
+  ('skin:ember:forjador', 'skins', 'Ember — Forjador', 'Motoqueiro infernal com caveira em chamas, espada ardente, correntes flutuantes e escapamentos acesos.', 250, 'skin:ember:forjador', 'ember'),
+  ('skin:zahir:mendigo-dos-mares', 'skins', 'Mendigo dos Mares', 'Dreads loiro-sujos, estrela-do-mar no rosto, capa rasgada, limo verde, prancha remendada e invocações marinhas.', 150, 'skin:zahir:mendigo-dos-mares', 'zahir')
 on conflict (item_id) do update set
   category = excluded.category,
   name = excluded.name,
