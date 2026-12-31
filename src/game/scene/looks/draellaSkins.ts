@@ -441,3 +441,104 @@ export const draellaValenteLook: LookDef = {
     };
   },
 };
+
+
+/** Claire Médica da Peste: sobretudo escuro, máscara de bico e cicatrizes alquímicas verdes. */
+export const clairePesteLook: LookDef = {
+  frame: "slender",
+  scale: 0.8,
+  skin: 0x2e2420,
+  torso: 0x1d191c,
+  arms: 0x1d191c,
+  legs: 0x1d191c,
+  face(ctx, s) {
+    ctx.fillStyle = "#2e2420";
+    ctx.fillRect(0, 0, s, s);
+  },
+  build(rig) {
+    const coat = plastic(0x1d191c), leather = plastic(0x2e2420), mask = plastic(0xd8c9a8);
+    const wine = plastic(0x6d1a30), black = plastic(0x0c0a0c);
+    const brass = plastic(0xb8914a, { metalness: 0.7 });
+    const glass = new THREE.MeshStandardMaterial({ color: 0x300008, emissive: 0xff1a3c, emissiveIntensity: 1.2 });
+    const green = new THREE.MeshStandardMaterial({ color: 0x0a3010, emissive: 0x39ff5a, emissiveIntensity: 2 });
+    const group = (parent: THREE.Object3D, x = 0, y = 0, z = 0) => {
+      const g = new THREE.Group();
+      g.position.set(x, y, z);
+      parent.add(g);
+      return g;
+    };
+
+    rig.head.add(
+      box(0.66, 0.64, 0.6, leather, 0, 0.34, -0.02),
+      box(0.5, 0.1, 0.48, leather, 0, 0.68, -0.02),
+      box(0.56, 0.14, 0.52, leather, 0, 0, -0.02),
+      box(0.92, 0.07, 0.88, black, 0, 0.7, -0.02),
+      box(0.54, 0.3, 0.52, black, 0, 0.87, -0.02),
+      box(0.56, 0.07, 0.54, wine, 0, 0.76, -0.02),
+      box(0.46, 0.42, 0.05, mask, 0, 0.34, 0.3),
+    );
+    for (const [w, h, z, y] of [[0.24, 0.22, 0.42, 0.3], [0.17, 0.16, 0.62, 0.22], [0.09, 0.1, 0.78, 0.12]] as const) {
+      const part = box(w, h, 0.24, mask, 0, y, z);
+      part.rotation.x = 0.3;
+      rig.head.add(part);
+    }
+    for (const side of [-1, 1]) {
+      const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.095, 0.05, 10), brass);
+      const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.06, 10), glass);
+      for (const m of [rim, lens]) {
+        m.rotation.x = Math.PI / 2;
+        m.position.set(side * 0.14, 0.44, 0.34);
+        rig.head.add(m);
+      }
+    }
+
+    rig.body.add(box(0.8, 0.22, 0.6, leather, 0, 2.02, 0), box(0.98, 0.11, 0.57, leather, 0, 1.1, 0), box(0.15, 0.14, 0.6, brass, 0, 1.1, 0));
+    for (let i = 0; i < 3; i++) rig.body.add(box(0.09, 0.2, 0.09, glass, 0.18 + i * 0.12, 0.95, 0.31));
+    const tails = group(rig.body, 0, 1.08, -0.3);
+    tails.add(box(1.0, 0.8, 0.08, coat, 0, -0.4, 0), box(0.04, 0.8, 0.09, wine, 0, -0.4, 0));
+    for (const side of [-1, 1]) rig.body.add(box(0.1, 0.72, 0.56, coat, side * 0.46, 0.73, 0));
+    for (const arm of [rig.armL, rig.armR]) arm.add(box(0.36, 0.2, 0.36, leather, 0, -0.7, 0));
+    for (const hand of [rig.handL, rig.handR]) hand.add(box(0.29, 0.27, 0.29, leather));
+
+    for (const leg of [rig.legL, rig.legR]) leg.add(box(0.46, 0.46, 0.5, leather, 0, -0.84, 0.02));
+
+    const scars: THREE.Group[] = [];
+    const scar = (p: THREE.Object3D, x: number, y: number, z: number, len: number, angle: number) => {
+      const g = group(p, x, y, z);
+      g.rotation.z = angle;
+      g.add(box(len, 0.035, 0.025, green));
+      for (let i = -1; i <= 1; i++) g.add(box(0.03, 0.14, 0.025, green, i * len * 0.32, 0, 0));
+      scars.push(g);
+    };
+    scar(rig.head, -0.04, 0.55, 0.34, 0.42, 0.35);
+    scar(rig.body, -0.1, 1.72, 0.32, 0.65, 0.7);
+    scar(rig.body, 0.18, 1.38, 0.32, 0.4, -0.45);
+    scar(rig.armL, 0, -0.42, 0.2, 0.36, 0.6);
+    scar(rig.armR, 0, -0.3, 0.2, 0.36, -0.7);
+    scar(rig.legL, 0, -0.4, 0.23, 0.34, -0.5);
+    scar(rig.legR, 0, -0.55, 0.23, 0.34, 0.45);
+
+    const tool = group(rig.handR, 0, 0, 0.25);
+    tool.add(box(0.12, 0.12, 0.4, glass), box(0.18, 0.18, 0.04, brass, 0, 0, -0.21), box(0.03, 0.03, 0.4, brass, 0, 0, 0.38));
+
+    let mix = 0, small = 0;
+    return (f, time, dt) => {
+      const big = f.statuses.some((st) => st.kind === "wolf");
+      const child = f.statuses.some((st) => st.kind === "child");
+      mix += ((big ? 1 : 0) - mix) * (1 - Math.exp(-9 * dt));
+      small += ((child ? 1 : 0) - small) * (1 - Math.exp(-10 * dt));
+      for (const g of scars) {
+        g.visible = mix > 0.05;
+        g.scale.setScalar(Math.max(0.001, mix));
+      }
+      green.emissiveIntensity = 2 + Math.sin(time * 6) * 0.6;
+      tails.rotation.x = 0.05 + f.speedNow * 0.06 + Math.sin(time * 2) * 0.04;
+      rig.grow = (1 + mix * 0.8) * (1 - small * 0.42);
+      rig.head.scale.setScalar(1 + small * 0.35);
+      tool.scale.setScalar(1 - small * 0.5);
+      rig.torso.scale.set(1 + mix * 0.3, 1 + mix * 0.06, 1 + mix * 0.22);
+      rig.armL.scale.set(1 + mix * 0.4, 1 + mix * 0.18, 1 + mix * 0.4);
+      rig.armR.scale.copy(rig.armL.scale);
+    };
+  },
+};
