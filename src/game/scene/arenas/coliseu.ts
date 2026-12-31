@@ -41,9 +41,8 @@ export function buildColiseu(): THREE.Group {
     [radius + 5, 3.3], [radius + 5, 4.6], [radius + 7.5, 4.6],
   ].map(([r, y]) => new THREE.Vector2(r!, y!));
 
-  const standsMaterial = stone.clone() as THREE.MeshStandardMaterial;
+  const standsMaterial = stone.clone();
   standsMaterial.side = THREE.DoubleSide;
-  standsMaterial.flatShading = true;
   const stands = new THREE.Mesh(new THREE.LatheGeometry(profile, 72), standsMaterial);
   stands.receiveShadow = true;
   group.add(stands);
