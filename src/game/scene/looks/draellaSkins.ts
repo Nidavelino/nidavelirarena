@@ -32,7 +32,7 @@ const face = (brow = "#8c2d0c", iris = "#4b6b88") => (ctx: CanvasRenderingContex
   ctx.fillStyle = "#d4b39c"; ctx.fillRect(s * 0.48, s * 0.55, s * 0.04, s * 0.07);
   ctx.fillStyle = "#b84a5c"; ctx.fillRect(s * 0.41, s * 0.72, s * 0.18, s * 0.04);
   ctx.fillStyle = "#bd8a6e";
-  for (const [x, y] of [[0.25, 0.6], [0.3, 0.63], [0.7, 0.6], [0.75, 0.63]]) ctx.fillRect(s * x, s * y, s * 0.02, s * 0.02);
+  for (const [x, y] of [[0.25, 0.6], [0.3, 0.63], [0.7, 0.6], [0.75, 0.63]] as const) ctx.fillRect(s * x, s * y, s * 0.02, s * 0.02);
 };
 const ears = (head: O) => {
   const skin = plastic(SKIN), gold = plastic(0xd6b25e, { metalness: 0.7 });
