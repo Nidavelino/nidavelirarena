@@ -38,6 +38,7 @@ const CORE_ITEMS: TavernItem[] = [
   { id: "skin:darkkano:void", category: "skins", name: "Vazio Violeta", description: "Uma presença violeta para o samurai negro.", price: 300, targetId: "skin:darkkano:void", characterId: "darkkano" },
   { id: "skin:ember:blueflame", category: "skins", name: "Chama Azul", description: "O prodígio do fogo assume uma paleta de chamas azuis.", price: 300, targetId: "skin:ember:blueflame", characterId: "ember" },
 
+  { id: "skin:claire:sangue-gelido", category: "skins", name: "Sangue Gélido", description: "Claire libera sua forma monstruosa: chifres, presas, garras e cauda de cristal carmesim, com transformação gradual.", price: SKIN_RARITY_PRICES.legendary, targetId: "skin:claire:sangue-gelido", characterId: "claire", rarity: "legendary" },
   { id: "skin:claire:ivory", category: "skins", name: "Voto de Marfim", description: "Véus claros e tons de porcelana para a alquimista.", price: 300, targetId: "skin:claire:ivory", characterId: "claire" },
   { id: "skin:guts:berserker", category: "skins", name: "Fúria Escarlate", description: "Aço escurecido e detalhes de vermelho profundo.", price: 300, targetId: "skin:guts:berserker", characterId: "guts" },
   { id: "skin:severino:ivory", category: "skins", name: "Oráculo de Marfim", description: "Uma variação pálida e dourada do Rei Demônio.", price: 300, targetId: "skin:severino:ivory", characterId: "severino" },
