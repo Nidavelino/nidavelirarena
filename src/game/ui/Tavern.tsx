@@ -1,18 +1,16 @@
-import { ArrowLeft, Check, Coins, Pause, Play, Send, ShoppingBag, Sparkles, Volume2, VolumeX } from "lucide-react";
+import { ArrowLeft, Check, Coins, Pause, Play, ShoppingBag, Volume2, VolumeX } from "lucide-react";
 import { useState } from "react";
 import {
   equipTavernArena,
   equipTavernMusic,
   equipTavernSkin,
   purchaseTavernItem,
-  submitSkinSuggestion,
   useAccount,
 } from "../account";
 import { TAVERN_ITEMS, type TavernCategory, type TavernItem } from "../tavernCatalog";
 import { useUnlocks } from "../unlocks";
 import { usePortrait } from "../scene/CharacterPreview";
 import { getCharacter } from "../sim/characters";
-import { selectionRoster } from "../roster";
 import { setSettings, useSettings } from "../settings";
 
 const SKIN_RARITY_LABELS = {
@@ -30,10 +28,6 @@ const CATEGORIES: { id: TavernCategory; label: string }[] = [
 ];
 
 
-const SUGGESTION_CHARACTERS = selectionRoster(true)
-  .filter((entry) => entry.playable)
-  .map(({ id, name }) => ({ id, name }));
-
 const ARENA_ART: Record<string, { sky: string; ground: string; glow: string; moon: string }> = {
   aurin: { sky: "#171d29", ground: "#262a30", glow: "#f3a36c", moon: "#d7dbea" },
   coliseu: { sky: "#82634b", ground: "#342a24", glow: "#f7b45a", moon: "#fff0cb" },
@@ -44,7 +38,7 @@ const ARENA_ART: Record<string, { sky: string; ground: string; glow: string; moo
   "arena-industrial-03": { sky: "#6a5847", ground: "#292725", glow: "#e5a45c", moon: "#ffe1b3" },
   brunj: { sky: "#101c43", ground: "#11182a", glow: "#69a9ff", moon: "#d8e6ff" },
   misty: { sky: "#a9c5df", ground: "#344f6c", glow: "#67e8f9", moon: "#f6fdff" },
-  lucifer: { sky: "#4a1018", ground: "#10070d", glow: "#ff543f", moon: "#ffc1a8" },
+  lucifer: { sky: "#2b0709", ground: "#10070d", glow: "#ff5a1f", moon: "#ffc1a8" },
 };
 
 function ArenaArtwork({ targetId, name }: { targetId: string; name: string }) {
@@ -54,6 +48,7 @@ function ArenaArtwork({ targetId, name }: { targetId: string; name: string }) {
   const factory = targetId === "operacao-geada-vermelha" || targetId === "arena-industrial-03";
   const throne = targetId === "lucifer";
   const sanctuary = targetId === "misty";
+  const volcanic = targetId === "lucifer";
   const ruins = targetId === "arena-ruinas-01" || targetId === "arena-astral-02";
 
   return (
@@ -98,13 +93,21 @@ function ArenaArtwork({ targetId, name }: { targetId: string; name: string }) {
             <path d="M290 205 V135 H350 V205Z" fill={art.glow} opacity="0.35" />
           </g>
         )}
+        {volcanic && (
+          <g>
+            <path d="M0 170 L75 115 L130 145 L205 75 L275 150 L355 65 L430 145 L520 90 L640 165 V220 H0Z" fill="#171012" stroke="#69221b" strokeWidth="4" />
+            <path d="M155 116 L205 75 L246 120 M305 110 L355 65 L402 115 M475 126 L520 90 L560 132" fill="none" stroke={art.glow} strokeWidth="7" />
+            <path d="M0 205 Q100 185 190 204 T380 200 T640 204" fill="none" stroke="#ff3b1f" strokeWidth="13" opacity="0.9" />
+            <path d="M0 214 Q120 197 250 214 T500 211 T640 214" fill="none" stroke="#ffb02e" strokeWidth="4" />
+          </g>
+        )}
         {sanctuary && (
           <g fill="#d9f4ff" stroke={art.glow} strokeWidth="4">
             <path d="M110 205 L160 70 L205 205Z M235 205 L285 38 L330 205Z M365 205 L420 70 L465 205Z" opacity="0.82" />
             <path d="M0 188 Q150 160 300 188 T640 185" fill="none" stroke="#b9ecff" strokeWidth="12" />
           </g>
         )}
-        {!tower && !coliseum && !factory && !throne && !sanctuary && (
+        {!tower && !coliseum && !factory && !throne && !sanctuary && !volcanic && (
           <g fill="#111722" stroke={art.glow} strokeOpacity="0.55" strokeWidth="3">
             <path d="M80 205 V90 H115 V205 M125 205 V65 H163 V205 M475 205 V75 H512 V205 M525 205 V105 H560 V205" />
             {ruins && <path d="M215 205 V135 L250 105 L285 135 V205 M330 205 V125 L365 92 L405 125 V205" />}
@@ -137,10 +140,6 @@ export function Tavern({ onBack }: { onBack: () => void }) {
   const [busyItem, setBusyItem] = useState<string | null>(null);
   const [feedback, setFeedback] = useState("");
   const [previewTrackId, setPreviewTrackId] = useState<string | null>(null);
-  const [showSkinSuggestion, setShowSkinSuggestion] = useState(false);
-  const [suggestionCharacter, setSuggestionCharacter] = useState("john");
-  const [suggestionText, setSuggestionText] = useState("");
-  const [sendingSuggestion, setSendingSuggestion] = useState(false);
 
   const categoryItems = TAVERN_ITEMS.filter((item) => item.category === category);
   // Hide an exact repeated YouTube track (the Campanário entry repeats Rasga Mortalha).
@@ -354,88 +353,6 @@ export function Tavern({ onBack }: { onBack: () => void }) {
               );
             })}
           </div>
-          {category === "skins" && (
-            <section className="border border-primary/30 bg-black/20 p-4 sm:p-5">
-              <button
-                type="button"
-                aria-expanded={showSkinSuggestion}
-                onClick={() => setShowSkinSuggestion((value) => !value)}
-                className="flex min-h-12 w-full items-center justify-between gap-3 text-left font-display text-xs uppercase tracking-[0.18em] text-primary sm:text-sm"
-              >
-                <span className="flex min-w-0 items-center gap-3">
-                  <Sparkles className="size-5 shrink-0" aria-hidden />
-                  <span className="min-w-0">
-                    <span className="block">Sugerir uma skin</span>
-                    <span className="mt-1 block font-sans text-[11px] normal-case tracking-normal text-muted-foreground">Envie uma ideia para qualquer avatar</span>
-                  </span>
-                </span>
-                <span className="shrink-0 text-lg">{showSkinSuggestion ? "−" : "+"}</span>
-              </button>
-              {showSkinSuggestion && (
-                <form
-                  className="mt-4 flex flex-col gap-3"
-                  onSubmit={(event) => {
-                    event.preventDefault();
-                    void (async () => {
-                      if (sendingSuggestion || !account.user) return;
-                      setSendingSuggestion(true);
-                      setFeedback("");
-                      try {
-                        await submitSkinSuggestion(suggestionCharacter, suggestionText);
-                        setSuggestionText("");
-                        setShowSkinSuggestion(false);
-                        setFeedback("Sugestão enviada para análise. Obrigado por ajudar a expandir a Taverna!");
-                      } catch (error) {
-                        setFeedback(error instanceof Error ? error.message : "Não foi possível enviar a sugestão.");
-                      } finally {
-                        setSendingSuggestion(false);
-                      }
-                    })();
-                  }}
-                >
-                  <label htmlFor="skin-suggestion-character" className="text-[10px] uppercase tracking-widest text-muted-foreground">
-                    Avatar
-                  </label>
-                  <select
-                    id="skin-suggestion-character"
-                    value={suggestionCharacter}
-                    onChange={(event) => setSuggestionCharacter(event.target.value)}
-                    className="min-h-12 w-full border border-border bg-background px-3 py-3 text-sm text-foreground"
-                  >
-                    {SUGGESTION_CHARACTERS.map((character) => (
-                      <option key={character.id} value={character.id}>{character.name}</option>
-                    ))}
-                  </select>
-                  <label htmlFor="skin-suggestion-text" className="text-[10px] uppercase tracking-widest text-muted-foreground">
-                    Como seria a skin?
-                  </label>
-                  <textarea
-                    id="skin-suggestion-text"
-                    value={suggestionText}
-                    onChange={(event) => setSuggestionText(event.target.value)}
-                    maxLength={600}
-                    rows={4}
-                    placeholder="Descreva o visual, as cores, acessórios ou a inspiração..."
-                    className="min-h-28 w-full resize-y border border-border bg-background px-3 py-3 text-sm leading-relaxed text-foreground placeholder:text-muted-foreground"
-                  />
-                  <p className="text-right text-[10px] tabular-nums text-muted-foreground">{suggestionText.length}/600</p>
-                  <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                    <p className="text-[10px] leading-relaxed text-muted-foreground">
-                      {account.user ? "Sua ideia será registrada para o criador do jogo." : "Entre em uma conta para enviar sua sugestão."}
-                    </p>
-                    <button
-                      type="submit"
-                      disabled={sendingSuggestion || account.loading || !account.user || suggestionText.trim().length < 5}
-                      className="inline-flex items-center justify-center gap-2 border border-primary/60 bg-primary/10 px-4 py-3 font-display text-xs uppercase tracking-wider text-primary transition hover:bg-primary/20 disabled:cursor-not-allowed disabled:opacity-40"
-                    >
-                      <Send className="size-4" aria-hidden />
-                      {sendingSuggestion ? "Enviando..." : "Enviar sugestão"}
-                    </button>
-                  </div>
-                </form>
-              )}
-            </section>
-          )}
           {(feedback || account.message) && (
             <p role="status" className="border-t border-border pt-3 text-center text-xs text-muted-foreground">
               {feedback || account.message}
