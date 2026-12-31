@@ -10,7 +10,9 @@ const ELMO = true;
 const paint = (draw: (c: CanvasRenderingContext2D) => void) => {
   const cv = document.createElement("canvas");
   cv.width = cv.height = 32;
-  draw(cv.getContext("2d")!);
+  const ctx = cv.getContext("2d");
+  if (!ctx) return plastic(0x8a7770);
+  draw(ctx);
   const map = new THREE.CanvasTexture(cv);
   map.colorSpace = THREE.SRGBColorSpace;
   map.magFilter = THREE.NearestFilter;
