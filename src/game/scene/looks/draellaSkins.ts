@@ -15,6 +15,7 @@ const group = (p: O, x = 0, y = 0, z = 0) => {
   return g;
 };
 const SKIN = 0xf3dcc8;
+const glow = (color: number) => new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 1.2 });
 const face = (brow = "#8c2d0c", iris = "#4b6b88") => (ctx: CanvasRenderingContext2D, s: number) => {
   ctx.fillStyle = "#f3dcc8";
   ctx.fillRect(0, 0, s, s);
