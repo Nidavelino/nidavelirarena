@@ -871,7 +871,8 @@ function teamHealth(world: World, team: number): number {
 
 function resolveArenaCoverMovement(world: World, f: Fighter, previousX: number, previousZ: number): void {
   if (f.dead) return;
-  const covers = world.survival ? ARENA_COVERS[world.survival.storyId] : undefined;
+  const coverKey = world.arena ?? world.survival?.storyId;
+  const covers = coverKey ? ARENA_COVERS[coverKey] : undefined;
   if (!covers) return;
 
   for (const cover of covers) {
@@ -1066,7 +1067,8 @@ function separate(world: World): void {
 
 function hitsArenaCover(world: World, projectile: Projectile): boolean {
   if (projectile.team !== 1) return false;
-  const covers = world.survival ? ARENA_COVERS[world.survival.storyId] : undefined;
+  const coverKey = world.arena ?? world.survival?.storyId;
+  const covers = coverKey ? ARENA_COVERS[coverKey] : undefined;
   if (!covers) return false;
   return covers.some((cover) =>
     projectile.y - projectile.radius <= cover.height &&
