@@ -22,7 +22,7 @@ const SKIN_RARITY_LABELS: Record<SkinRarity, string> = {
 };
 
 const SKIN_RARITY_STARS: Record<SkinRarity, number> = {
-  legendary: 3,
+  legendary: 5,
   epic: 2,
   special: 2,
   alternative: 1,
