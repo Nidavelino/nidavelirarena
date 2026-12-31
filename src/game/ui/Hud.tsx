@@ -367,6 +367,7 @@ export interface ArcadeHud {
   winTitle: string;
   winLabel: string;
   onWin: () => void;
+  onLoss?: () => void;
   onRetry: () => void;
   onQuit: () => void;
   /** Words on the quit button; the tower's when omitted. */
@@ -390,6 +391,11 @@ export function Hud({ session, touch, muted, onMute, onRematch, onMenu, arcade, 
   useEffect(() => {
     if (finished) victory.current?.();
   }, [finished]);
+  const loss = useRef(arcade?.onLoss);
+  loss.current = arcade?.onLoss;
+  useEffect(() => {
+    if (snap.phase === "matchEnd" && !won) loss.current?.();
+  }, [snap.phase, won]);
   const count = Math.ceil(snap.phaseT);
   const small = "pointer-events-auto flex size-9 items-center justify-center rounded-full border border-foreground/25 bg-background/50 text-foreground/80";
   const roundText = snap.roundWinner === -1 ? "Empate" : snap.roundWinner === 0 ? "Inimigo abatido" : "Você morreu";
