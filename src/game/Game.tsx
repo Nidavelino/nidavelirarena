@@ -461,7 +461,7 @@ function Match() {
           winTitle: kind === "final" ? "Torre conquistada" : "Vitória alcançada",
           winLabel: kind === "floor" ? "Próxima luta" : "Continuar",
           onWin: arcadeWin,
-          onLoss: () => music.current?.play(lastFightTrack.current),
+          onLoss: () => music.current?.resume(lastFightTrack.current),
           onRetry: () => versus(config),
           onQuit: leaveArcade,
         }
