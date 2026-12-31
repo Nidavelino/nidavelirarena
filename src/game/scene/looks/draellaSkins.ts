@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { box, plastic, type LookDef } from "../rig";
+import { aimed, costume } from "./helpers";
 
 type O = THREE.Object3D;
 const add = (p: O, w: number, h: number, d: number, m: THREE.Material, x = 0, y = 0, z = 0) => {
