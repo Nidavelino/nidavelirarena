@@ -13,6 +13,7 @@ import { bocasLook, formigaLook, houndLook, naveLook, totodileLook } from "./min
 import { brunjLook, luciferLook, mistyLook } from "./bosses";
 import { krydeLook } from "./kryde";
 import { zahirLook } from "./zahir";
+import { zahirMendigoLook } from "./zahirMendigo";
 import { darkkanoLook } from "./darkkano";
 import { johnLook } from "./john";
 import { johnAvatarLook } from "./johnAvatar";
@@ -91,6 +92,9 @@ const SKIN_LOOKS: Record<string, Record<string, LookDef>> = {
     "skin:draella:adventurer": draellaAventureiraLook,
     "skin:draella:druid": draellaDruidaLook,
     "skin:draella:valente": draellaBatedoraLook,
+  },
+  zahir: {
+    "skin:zahir:mendigo-dos-mares": zahirMendigoLook,
   },
   john: {
     "skin:john:avatar": johnAvatarLook,
