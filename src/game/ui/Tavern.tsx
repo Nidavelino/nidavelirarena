@@ -32,6 +32,8 @@ const ARENA_ART: Record<string, { sky: string; ground: string; glow: string; moo
   aurin: { sky: "#171d29", ground: "#262a30", glow: "#f3a36c", moon: "#d7dbea" },
   coliseu: { sky: "#82634b", ground: "#342a24", glow: "#f7b45a", moon: "#fff0cb" },
   "campanario-das-corujas": { sky: "#24133a", ground: "#191323", glow: "#bb8aff", moon: "#e7d9ff" },
+  observatorio: { sky: "#07132e", ground: "#101b3d", glow: "#6aa7ff", moon: "#d8e6ff" },
+  arcanium: { sky: "#17122e", ground: "#111020", glow: "#9c8cff", moon: "#e5dcff" },
   "operacao-geada-vermelha": { sky: "#9cb4c9", ground: "#273746", glow: "#f43f5e", moon: "#f4f8ff" },
   "arena-ruinas-01": { sky: "#4c5260", ground: "#252935", glow: "#d7b68b", moon: "#e7e3d6" },
   "arena-astral-02": { sky: "#101735", ground: "#090d1d", glow: "#8b9cff", moon: "#d8dcff" },
@@ -43,10 +45,11 @@ const ARENA_ART: Record<string, { sky: string; ground: string; glow: string; moo
 
 function ArenaArtwork({ targetId, name }: { targetId: string; name: string }) {
   const art = ARENA_ART[targetId] ?? ARENA_ART["aurin"]!;
-  const tower = targetId === "brunj" || targetId === "campanario-das-corujas";
+  const tower = targetId === "campanario-das-corujas";
+  const observatory = targetId === "observatorio" || targetId === "brunj";
   const coliseum = targetId === "coliseu";
   const factory = targetId === "operacao-geada-vermelha" || targetId === "arena-industrial-03";
-  const sanctuary = targetId === "misty";
+  const sanctuary = targetId === "arcanium" || targetId === "misty";
   const volcanic = targetId === "lucifer";
   const ruins = targetId === "arena-ruinas-01" || targetId === "arena-astral-02";
 
@@ -61,7 +64,7 @@ function ArenaArtwork({ targetId, name }: { targetId: string; name: string }) {
         <circle cx="500" cy="48" r="27" fill={art.moon} opacity="0.75" />
         <circle cx="500" cy="48" r="42" fill={art.moon} opacity="0.12" />
         <path d="M0 145 L80 115 L150 145 L225 108 L290 144 L370 105 L445 143 L520 113 L640 145 L640 220 L0 220Z" fill={art.ground} opacity="0.9" />
-        {tower && (
+        {observatory && (\n          <g fill="none" stroke={art.glow} strokeWidth="4" opacity="0.9">\n            <ellipse cx="320" cy="150" rx="205" ry="34" transform="rotate(-12 320 150)" />\n            <ellipse cx="320" cy="150" rx="150" ry="25" transform="rotate(18 320 150)" opacity="0.55" />\n            <path d="M210 155 L250 112 L390 112 L430 155 L400 184 L240 184Z" fill="#111a31" strokeWidth="5" />\n            <path d="M275 112 L295 76 L345 76 L365 112 M300 76 L320 45 L340 76" fill="#111a31" />\n            <path d="M0 200 L170 174 L235 190 L320 170 L410 190 L470 174 L640 200" strokeWidth="7" />\n            <circle cx="320" cy="45" r="5" fill={art.moon} />\n          </g>\n        )}\n        {tower && (
           <g fill="#10121b" stroke={art.glow} strokeOpacity="0.4" strokeWidth="3">
             <path d="M235 204 V68 H275 V42 H290 V68 H330 V204Z" />
             <path d="M220 72 L255 24 L300 72Z" />
@@ -99,7 +102,7 @@ function ArenaArtwork({ targetId, name }: { targetId: string; name: string }) {
             <path d="M0 188 Q150 160 300 188 T640 185" fill="none" stroke="#b9ecff" strokeWidth="12" />
           </g>
         )}
-        {!tower && !coliseum && !factory && !sanctuary && !volcanic && (
+        {!tower && !observatory && !coliseum && !factory && !sanctuary && !volcanic && (
           <g fill="#111722" stroke={art.glow} strokeOpacity="0.55" strokeWidth="3">
             <path d="M80 205 V90 H115 V205 M125 205 V65 H163 V205 M475 205 V75 H512 V205 M525 205 V105 H560 V205" />
             {ruins && <path d="M215 205 V135 L250 105 L285 135 V205 M330 205 V125 L365 92 L405 125 V205" />}
@@ -160,7 +163,7 @@ export function Tavern({ onBack }: { onBack: () => void }) {
     (item.category === "characters" && localUnlocks.includes(item.targetId));
 
   const runItemAction = async (item: TavernItem) => {
-    if (busyItem || account.loading) return;
+    if (busyItem || account.loading || item.comingSoon) return;
     setBusyItem(item.id);
     setFeedback("");
     try {
@@ -269,7 +272,7 @@ export function Tavern({ onBack }: { onBack: () => void }) {
                       ? "Equipar"
                       : "Comprar";
               const isBusy = busyItem === item.id;
-              const disabled = Boolean(isBusy || account.loading || equipped || alreadyUnlocked);
+              const disabled = Boolean(item.comingSoon || isBusy || account.loading || equipped || alreadyUnlocked);
               return (
                 <article key={item.id} className="setting-row flex min-h-0 flex-col gap-3.5 p-4 sm:p-5">
                   <div className="flex items-start justify-between gap-3">
@@ -320,7 +323,7 @@ export function Tavern({ onBack }: { onBack: () => void }) {
                   <div className="mt-auto flex items-center justify-between gap-3">
                     <span className="inline-flex items-center gap-1 text-sm text-primary">
                       <Coins className="size-4" />
-                      {owned ? "Adquirido" : item.price + " ouro"}
+                      {item.comingSoon ? "Em breve" : owned ? "Adquirido" : item.price + " moedas"}
                     </span>
                     <button
                       type="button"
