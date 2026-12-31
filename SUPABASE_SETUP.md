@@ -49,6 +49,13 @@ Para habilitar as salas privadas, execute `SUPABASE_ONLINE_SETUP.sql` depois dos
 - Uma conta recém-criada recebe 500 moedas.
 - O jogo solicita moedas ao encerrar uma partida; o histórico evita creditar duas vezes o mesmo identificador.
 - A Taverna consulta o mesmo saldo salvo no perfil.
+
+Para alinhar o catálogo e ativar o envio de sugestões de skins, execute também
+`SUPABASE_TAVERN_IMPROVEMENTS.sql` uma vez. As ideias enviadas pelo jogo são
+guardadas em `public.skin_suggestions`; consulte-as em **Supabase → Table Editor
+→ skin_suggestions** (ordenando por `created_at`, do mais recente para o mais antigo).
+O formulário exige que o jogador esteja conectado a uma conta. Nesta versão, o
+registro fica salvo no banco, mas não envia e-mail nem notificação instantânea.
 - A recompensa de partida ainda é informada pelo cliente e limitada pela função do banco. Portanto, esta economia é adequada para testes e progressão inicial, mas ainda não é anti-cheat autoritativa. Antes de competições ranqueadas, o resultado e a quantidade de moedas devem ser validados por um servidor de partida.
 
 ## Segurança
