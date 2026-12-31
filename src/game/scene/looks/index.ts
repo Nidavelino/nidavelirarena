@@ -74,6 +74,7 @@ const SKIN_LOOKS: Record<string, Record<string, LookDef>> = {
     "skin:bruce:aurin": bruceAurinLook,
   },
   claire: {
+    "skin:claire:chapeuzinho": claireChapeuzinhoLook,
     "skin:claire:peste": clairePesteLook,
   },
   draella: {
