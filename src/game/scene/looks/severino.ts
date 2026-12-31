@@ -226,6 +226,8 @@ export const severinoLook: LookDef = {
         lastFrame = frame;
         draw(time, !!f.summon);
       }
+      // A Espreitadora acompanha apenas o Severino original; clones não herdam a entidade.
+      shadow.visible = !f.summon;
       shadow.position.set(0.6 + Math.sin(time * 0.7) * 0.12, 1.95 + Math.sin(time * 2) * 0.08, -0.75);
       material.opacity = 0.82 + Math.sin(time * 11) * 0.1;
 
