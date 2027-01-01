@@ -75,7 +75,7 @@ export const darkkano: CharacterDef = {
           if (tier < 2) {
             setAnim(f, "whip", 0.45);
             after(world, f, 0.14, () => {
-              melee(world, f, { range: 7, arc: 0.45, damage: 14, kb: tier === 0 ? 13 : -11, hitstun: 0.30, color: 0xf8fafc });
+              melee(world, f, { range: 7, arc: 0.45, damage: 14, kb: tier === 0 ? 13 : -11, color: 0xf8fafc });
             });
             return;
           }
