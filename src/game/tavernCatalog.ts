@@ -31,11 +31,9 @@ export interface SkinPalette {
 }
 
 const CORE_ITEMS: TavernItem[] = [
-  { id: "skin:claire:crimson", category: "skins", name: "Nêmesis Carmesim", description: "Uma paleta rubra para a alquimista de sangue.", price: SKIN_RARITY_PRICES.special, targetId: "skin:claire:crimson", characterId: "claire", rarity: "special" },
   { id: "skin:claire:chapeuzinho", category: "skins", name: "Chapeuzinho Vermelho", description: "Capuz e capa escarlates, cesta na mão e uma forma lupina aterradora.", price: SKIN_RARITY_PRICES.legendary, targetId: "skin:claire:chapeuzinho", characterId: "claire", rarity: "legendary" },
   { id: "skin:claire:peste", category: "skins", name: "Médica da Peste", description: "Sobretudo de couro escuro, máscara de bico com lentes rubras e cicatrizes alquímicas verdes.", price: SKIN_RARITY_PRICES.epic, targetId: "skin:claire:peste", characterId: "claire", rarity: "epic" },
   { id: "skin:guts:ashen", category: "skins", name: "Lobo Cinzento", description: "A armadura de Guts ganha tons de cinza e aço frio.", price: SKIN_RARITY_PRICES.special, targetId: "skin:guts:ashen", characterId: "guts", rarity: "special" },
-  { id: "skin:severino:watcher", category: "skins", name: "Vigia Carmesim", description: "Tons escuros e vinho inspirados no observador.", price: SKIN_RARITY_PRICES.special, targetId: "skin:severino:watcher", characterId: "severino", rarity: "special" },
   { id: "skin:severino:invocador", category: "skins", name: "Severino — Invocador", description: "Manto de sombras líquidas sem pés, cabelo pálido, tentáculos de sombra e fragmentos glitch ciano, magenta e violeta.", price: SKIN_RARITY_PRICES.special, targetId: "skin:severino:invocador", characterId: "severino", rarity: "special" },
   { id: "skin:severino:cangaceiro", category: "skins", name: "Severino — Cangaceiro", description: "Gibão e chapéu de couro ornamentado, lenço vermelho, cartucheira de latão, peixeira, carabina e miragem glitch do sertão.", price: SKIN_RARITY_PRICES.special, targetId: "skin:severino:cangaceiro", characterId: "severino", rarity: "special" },
   { id: "skin:severino:cultista", category: "skins", name: "Severino — Cultista", description: "Manto carmesim remendado com runas, chapéu de bruxo escalonado, olhos de brasa, ombreiras espinhadas e barra flamejante.", price: SKIN_RARITY_PRICES.special, targetId: "skin:severino:cultista", characterId: "severino", rarity: "special" },
@@ -44,21 +42,15 @@ const CORE_ITEMS: TavernItem[] = [
   { id: "skin:ember:trunks", category: "skins", name: "Ember — Guerreiro do Amanhã", description: "Jaqueta azul de combate, espada nas costas e aura dourada. O cabelo lilás se transforma em dourado e relâmpagos azuis surgem conforme o Superaquecimento aumenta.", price: SKIN_RARITY_PRICES.legendary, targetId: "skin:ember:trunks", characterId: "ember", rarity: "legendary" },
   { id: "skin:ember:forjador", category: "skins", name: "Ember — Forjador", description: "Motoqueiro infernal com jaqueta de couro, caveira em chamas, espada ardente, correntes flutuantes e escapamentos que acendem durante o voo. A transformação acompanha o Superaquecimento.", price: SKIN_RARITY_PRICES.special, targetId: "skin:ember:forjador", characterId: "ember", rarity: "special" },
 
-  { id: "skin:claire:sangue-gelido", category: "skins", name: "Sangue Gélido", description: "Claire libera sua forma monstruosa: chifres, presas, garras e cauda de cristal carmesim, com transformação gradual.", price: SKIN_RARITY_PRICES.legendary, targetId: "skin:claire:sangue-gelido", characterId: "claire", rarity: "legendary" },
   { id: "skin:claire:ivory", category: "skins", name: "Voto de Marfim", description: "Véus claros e tons de porcelana para a alquimista.", price: SKIN_RARITY_PRICES.special, targetId: "skin:claire:ivory", characterId: "claire", rarity: "special" },
   { id: "skin:guts:berserker", category: "skins", name: "Fúria Escarlate", description: "Aço escurecido e detalhes de vermelho profundo.", price: SKIN_RARITY_PRICES.special, targetId: "skin:guts:berserker", characterId: "guts", rarity: "special" },
-  { id: "skin:severino:ivory", category: "skins", name: "Oráculo de Marfim", description: "Uma variação pálida e dourada do Rei Demônio.", price: SKIN_RARITY_PRICES.special, targetId: "skin:severino:ivory", characterId: "severino", rarity: "special" },
   { id: "skin:darkkano:eclipse", category: "skins", name: "Eclipse Carmesim", description: "Violeta profundo, carvão e marcas rubras.", price: SKIN_RARITY_PRICES.special, targetId: "skin:darkkano:eclipse", characterId: "darkkano", rarity: "special" },
-  { id: "skin:ember:ash", category: "skins", name: "Cinzas do Dragão", description: "Uma armadura de carvão com brasas alaranjadas.", price: SKIN_RARITY_PRICES.special, targetId: "skin:ember:ash", characterId: "ember", rarity: "special" },
 
   { id: "skin:kahel:abyss", category: "skins", name: "Abismo Vivo", description: "Uma presença sombria marcada por tons de violeta.", price: SKIN_RARITY_PRICES.special, targetId: "skin:kahel:abyss", characterId: "kahel", rarity: "special" },
   { id: "skin:kahel:ashen", category: "skins", name: "Príncipe das Cinzas", description: "Cinza, osso e bronze envelhecido.", price: SKIN_RARITY_PRICES.special, targetId: "skin:kahel:ashen", characterId: "kahel", rarity: "special" },
   { id: "skin:wanheada:pirate", category: "skins", name: "Wanheada Pirata", description: "Corsária demoníaca de casaca escura com detalhes carmesins e dourados, chapéu tricórnio, asas rasgadas, rapieira incandescente e pistola de pederneira.", price: SKIN_RARITY_PRICES.legendary, targetId: "skin:wanheada:pirate", characterId: "wanheada", rarity: "legendary" },
   { id: "skin:wanheada:exe", category: "skins", name: "Wanheada.EXE", description: "Forma cibernética com bodysuit preto, circuitos neon ciano e magenta, chifres tecnológicos, asas holográficas e armamento de plasma.", price: SKIN_RARITY_PRICES.legendary, targetId: "skin:wanheada:exe", characterId: "wanheada", rarity: "legendary" },
   { id: "skin:wanheada:ferias", category: "skins", name: "Wanheada de Férias", description: "Vestido praiano ciano, óculos escuros, colar havaiano, asas tropicais, espada solar e pistola de água.", price: SKIN_RARITY_PRICES.epic, targetId: "skin:wanheada:ferias", characterId: "wanheada", rarity: "epic" },
-  { id: "skin:wanheada:obsidian", category: "skins", name: "Obsidiana", description: "Uma paleta escura com reflexos de brasa.", price: SKIN_RARITY_PRICES.special, targetId: "skin:wanheada:obsidian", characterId: "wanheada", rarity: "special" },
-  { id: "skin:wanheada:ember", category: "skins", name: "Dança das Brasas", description: "Vermelho vivo e cobre incandescente.", price: SKIN_RARITY_PRICES.special, targetId: "skin:wanheada:ember", characterId: "wanheada", rarity: "special" },
-  { id: "skin:zahir:royal", category: "skins", name: "Realeza Turquesa", description: "Uma variação régia em azul e ouro.", price: SKIN_RARITY_PRICES.special, targetId: "skin:zahir:royal", characterId: "zahir", rarity: "special" },
   { id: "skin:zahir:reef", category: "skins", name: "Náufrago do Recife", description: "Tons oceânicos e couro desgastado.", price: SKIN_RARITY_PRICES.special, targetId: "skin:zahir:reef", characterId: "zahir", rarity: "special" },
   { id: "skin:zahir:mendigo-dos-mares", category: "skins", name: "Mendigo dos Mares", description: "Dreads loiro-sujos, estrela-do-mar no rosto, capa rasgada, limo verde, prancha remendada e invocações marinhas.", price: SKIN_RARITY_PRICES.basic, targetId: "skin:zahir:mendigo-dos-mares", characterId: "zahir", rarity: "basic" },
   { id: "skin:zahir:fada-bailarina", category: "skins", name: "Zahir Fada Bailarina", description: "Colete rosa, tutu em camadas, sapatilhas, asas translúcidas e varinhas mágicas brilhantes.", price: SKIN_RARITY_PRICES.legendary, targetId: "skin:zahir:fada-bailarina", characterId: "zahir", rarity: "legendary" },
@@ -119,21 +111,14 @@ const CORE_ITEMS: TavernItem[] = [
 export const TAVERN_ITEMS: readonly TavernItem[] = CORE_ITEMS;
 
 export const SKIN_PALETTES: Record<string, SkinPalette> = {
-  "skin:claire:crimson": { skin: 0xf0d1ce, torso: 0x5c0b1a, arms: 0x87142a, legs: 0x211018 },
   "skin:guts:ashen": { skin: 0xcab9aa, torso: 0x343943, arms: 0x4a4650, legs: 0x151c2a },
-  "skin:severino:watcher": { skin: 0xe5c9b8, torso: 0x25111a, arms: 0x4f1429, legs: 0x100b14 },
   "skin:darkkano:void": { skin: 0xe0c7b3, torso: 0x32164b, arms: 0x55216f, legs: 0x180c25 },
   "skin:ember:blueflame": { skin: 0xe0cdbd, torso: 0x123c70, arms: 0x246cb5, legs: 0x0a1832 },
   "skin:claire:ivory": { skin: 0xf4dfd5, torso: 0xe8dfd0, arms: 0xcdbda8, legs: 0x3a2430 },
   "skin:guts:berserker": { skin: 0xd7c5b5, torso: 0x571923, arms: 0x76232b, legs: 0x171319 },
-  "skin:severino:ivory": { skin: 0xf0d8bd, torso: 0xd8d0bd, arms: 0x9e8050, legs: 0x24202a },
   "skin:darkkano:eclipse": { skin: 0xcdb7a7, torso: 0x25111a, arms: 0x7d1d3a, legs: 0x09090d },
-  "skin:ember:ash": { skin: 0xdac7b7, torso: 0x3c3434, arms: 0x9b3c1d, legs: 0x171a20 },
   "skin:kahel:abyss": { skin: 0xd8ae94, torso: 0x25133f, arms: 0x51236d, legs: 0x120d20 },
   "skin:kahel:ashen": { skin: 0xcab9aa, torso: 0x45434a, arms: 0x77717a, legs: 0x1b1b22 },
-  "skin:wanheada:obsidian": { skin: 0x704228, torso: 0x17151d, arms: 0x3d1b2a, legs: 0x0d0d12 },
-  "skin:wanheada:ember": { skin: 0x875234, torso: 0x6f1b16, arms: 0xc04a1b, legs: 0x28121a },
-  "skin:zahir:royal": { skin: 0xd9a273, torso: 0x124d63, arms: 0x1b8ba0, legs: 0x14283a },
   "skin:zahir:reef": { skin: 0xc98c62, torso: 0x1c5552, arms: 0x3b7d70, legs: 0x202b30 },
   "skin:bruce:aurin": { skin: 0xc99a7c, torso: 0x14141b, arms: 0x14141b, legs: 0x101016 },
   "skin:kryde:chrono": { skin: 0xe1c5a8, torso: 0x5b4b2c, arms: 0x9e8550, legs: 0x182b3a },
