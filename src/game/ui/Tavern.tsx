@@ -342,7 +342,7 @@ export function Tavern({ onBack }: { onBack: () => void }) {
                           <h2 className="break-words font-display text-sm leading-snug uppercase tracking-wider text-foreground sm:text-base">{item.name}</h2>
                           {item.rarity && <span className="border border-amber-400/40 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-widest text-amber-300" title={SKIN_RARITY_LABELS[item.rarity]}><span aria-label={SKIN_RARITY_STARS[item.rarity] + " estrelas"}>{"★".repeat(SKIN_RARITY_STARS[item.rarity])}</span>{" "}{SKIN_RARITY_LABELS[item.rarity]}</span>}
                         </div>
-                        <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{item.description}</p>
+                        {item.description && <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{item.description}</p>}
                       </div>
                     </div>
                     {equipped && <Check className="size-5 shrink-0 text-primary" aria-label="Em uso" />}
