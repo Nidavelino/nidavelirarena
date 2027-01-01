@@ -1,6 +1,5 @@
 import type { LookDef } from "../rig";
 import { claireLook } from "./claire";
-import { claireSangueGelidoLook } from "./claireSangueGelido";
 import { claireChapeuzinhoLook } from "./claireChapeuzinho";
 import { clairePesteLook } from "./draellaSkins";
 import { gutsLook } from "./guts";
@@ -97,7 +96,6 @@ const SKIN_LOOKS: Record<string, Record<string, LookDef>> = {
     "skin:bruce:aurin": bruceAurinLook,
   },
   claire: {
-    "skin:claire:sangue-gelido": claireSangueGelidoLook,
     "skin:claire:chapeuzinho": claireChapeuzinhoLook,
     "skin:claire:peste": clairePesteLook,
   },
