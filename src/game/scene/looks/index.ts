@@ -42,6 +42,7 @@ import { valeforVaderLook } from "./valeforVader";
 import { valeforDoomLook } from "./valeforDoom";
 import { inosukeLook } from "./inosuke";
 import { inosukeZoroLook } from "./inosukeZoro";
+import { inosukeUnmaskedLook } from "./inosukeUnmasked";
 import { glandoLook } from "./glando";
 import { kahelLook, ursoPolarLook } from "./khael";
 import { SURVIVAL_LOOKS } from "./survival";
@@ -126,6 +127,7 @@ const SKIN_LOOKS: Record<string, Record<string, LookDef>> = {
   },
   inosuke: {
     "skin:inosuke:zoro": inosukeZoroLook,
+    "skin:inosuke:unmasked": inosukeUnmaskedLook,
   },
   zahir: {
     "skin:zahir:mendigo-dos-mares": zahirMendigoLook,
