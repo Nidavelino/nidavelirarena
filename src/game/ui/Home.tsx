@@ -394,6 +394,7 @@ export function Home({
         <button type="button" onClick={() => setPanel("account")} className="mx-auto mt-4 inline-flex items-center gap-2 border border-primary/30 bg-black/25 px-3 py-2 text-xs uppercase tracking-wider text-primary">
           <Coins className="size-4" />
           {account.gold + " ouro"}
+          <span className="border border-red-500/60 bg-red-950/40 px-1.5 py-0.5 text-[9px] font-bold tracking-wider text-red-400">EM BREVE</span>
         </button>
       </header>
 
