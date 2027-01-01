@@ -88,7 +88,9 @@ const SKIN_LOOKS: Record<string, Record<string, LookDef>> = {
     "skin:ember:forjador": emberForjadorLook,
   },
   wanheada: {
+    "skin:wanheada:pirate": wanheadaPirateLook,
     "skin:wanheada:exe": wanheadaExeLook,
+    "skin:wanheada:ferias": wanheadaFeriasLook,
   },
   bruce: {
     "skin:bruce:cavaleiro": bruceCavaleiroLook,
