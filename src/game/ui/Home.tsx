@@ -386,6 +386,7 @@ export function Home({
       <header className="text-center">
         <h1 className="title-ink font-display text-5xl font-semibold uppercase leading-tight text-primary sm:text-6xl">
           Arena de Aurin
+          <span className="mt-1 block text-6xl tracking-[0.18em] sm:text-7xl">0.2</span>
         </h1>
         <div
           className="mx-auto mt-4 h-px w-40 bg-linear-to-r from-transparent via-primary/60 to-transparent"
