@@ -6,7 +6,7 @@ import { buildColiseu, updateColiseu } from "./coliseu";
 import { buildCampanarios, updateCampanarios } from "./campanarios";
 import { buildBiblioteca, updateBiblioteca } from "./biblioteca";
 import { buildCampoVulcanico, updateCampoVulcanico } from "./campoVulcanico";
-import { buildCampoTreino } from "./campoTreino";
+import { buildCampoTreino, updateCampoTreino } from "./campoTreino";
 
 export interface ArenaTheme {
   background: number;
@@ -15,6 +15,8 @@ export interface ArenaTheme {
   build: () => THREE.Group;
   update?: (group: THREE.Group, time: number, dt: number) => void;
   covers?: readonly ArenaCover[];
+  /** Disable shadow maps in lightweight arenas. */
+  shadows?: boolean;
 }
 
 /** Register story-specific arenas here; future maps can be added without growing arena.ts. */
@@ -71,9 +73,11 @@ export const ARENA_THEMES: Record<string, ArenaTheme> = {
     update: updateCampoVulcanico,
   },
   "campo-treino": {
-    background: 0xa9d995,
-    fog: { color: 0xa9d995, near: 42, far: 175 },
-    lighting: { ambient: 0.98, directional: 1.55, directionalColor: 0xfff4d6 },
+    background: 0x68b9f5,
+    fog: { color: 0x9bcff2, near: 95, far: 240 },
+    lighting: { ambient: 1.08, directional: 1.15, directionalColor: 0xfff8e8 },
     build: buildCampoTreino,
+    update: updateCampoTreino,
+    shadows: false,
   },
 };
