@@ -32,7 +32,6 @@ import { bruceCacadorLook } from "./bruceCacador";
 import { bruceAurinLook } from "./bruceAurin";
 import { draellaLook } from "./draella";
 import { draellaDruidaLook } from "./draellaDruida";
-import { draellaBatedoraLook } from "./draellaAgente";
 import { draellaValenteLook } from "./draellaSkins";
 import { draellaOpsLook } from "./draellaOps";
 import { yukioLook } from "./yukio";
