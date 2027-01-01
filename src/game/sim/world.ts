@@ -759,7 +759,7 @@ export function explode(
   team: number,
   x: number,
   z: number,
-  o: { radius: number; damage: number; kb?: number; kbUp?: number; color: number; kind?: string },
+  o: { radius: number; damage: number; kb?: number; kbUp?: number; hitstun?: number; color: number; kind?: string },
 ): void {
   emit(world, { type: "burst", x, y: 1, z, radius: o.radius, color: o.color, kind: o.kind ?? "blast" });
   for (const e of enemiesOf(world, { team })) {
@@ -770,6 +770,7 @@ export function explode(
     const opts: DamageOpts = { fromX: x, fromZ: z, heavy: true, color: o.color };
     if (o.kb !== undefined) opts.kb = o.kb;
     if (o.kbUp !== undefined) opts.kbUp = o.kbUp;
+    if (o.hitstun !== undefined) opts.hitstun = o.hitstun;
     damage(world, src, e, o.damage, opts);
   }
 }
