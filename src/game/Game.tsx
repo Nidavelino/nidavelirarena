@@ -287,7 +287,9 @@ function Match() {
     }
     let track: MusicTrack = "menu";
     if (session) {
-      if (config.survival === "campanario-das-corujas") {
+      if (config.training || config.debug) {
+        track = "trainingDebug";
+      } else if (config.survival === "campanario-das-corujas") {
         music.current?.play("campanario");
         return;
       }
@@ -302,7 +304,7 @@ function Match() {
     }
     lastFightTrack.current = track;
     music.current?.play(track);
-  }, [session, config.enemy, config.survival, account.equippedMusic]);
+  }, [session, config.enemy, config.survival, config.training, config.debug, account.equippedMusic]);
 
   // Before every fight the two fighters pose on the versus screen.
   const versus = (cfg: MatchConfig) => {
