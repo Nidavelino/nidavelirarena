@@ -130,10 +130,18 @@ function Match() {
     (cfg: MatchConfig) => {
       sfx.current?.unlock();
       music.current?.unlock();
-      setConfig(cfg);
-      setSession(new GameSession(cfg, sfx.current ?? new Sfx(), touch));
+      // Apply the player's tavern loadout to every local match unless the
+      // caller explicitly selected a skin (for example, Survival Select).
+      const equippedSkin = account.loadouts[cfg.player];
+      const matchConfig: MatchConfig = cfg.playerSkin
+        ? cfg
+        : equippedSkin && equippedSkin !== "default"
+          ? { ...cfg, playerSkin: equippedSkin }
+          : cfg;
+      setConfig(matchConfig);
+      setSession(new GameSession(matchConfig, sfx.current ?? new Sfx(), touch));
     },
-    [touch],
+    [touch, account.loadouts],
   );
 
   useEffect(() => {
