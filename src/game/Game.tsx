@@ -300,7 +300,7 @@ function Match() {
         else if (enemy === "lucifer") track = "bossLucifer";
         else if (enemy === "rasga-mortalha") track = "bossRasgaMortalha";
         else if (enemy === "baba-yaga") track = "bossBabaYaga";
-        else track = (["battleAlt", "bossBrunj", "bossMisty", "bossGlando", "bossLucifer", "bossRasgaMortalha", "bossBabaYaga", "campanario", "geada"] as MusicTrack[]).includes(account.equippedMusic as MusicTrack) ? account.equippedMusic as MusicTrack : "battle";
+        else track = (["battleAlt", "risingFightSpirit", "bossBrunj", "bossMisty", "bossGlando", "bossLucifer", "bossRasgaMortalha", "bossBabaYaga", "campanario", "geada"] as MusicTrack[]).includes(account.equippedMusic as MusicTrack) ? account.equippedMusic as MusicTrack : "battle";
       }
     }
     lastFightTrack.current = track;
