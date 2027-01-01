@@ -75,9 +75,13 @@ export const trainingDummyLook: LookDef = {
     );
 
     // Crossed cloth straps and a rope belt.
+    const strapLeft = box(0.13, 0.95, 0.08, rope, -0.19, 1.65, 0.25);
+    strapLeft.rotation.z = Math.PI / 7;
+    const strapRight = box(0.13, 0.95, 0.08, rope, 0.19, 1.65, 0.25);
+    strapRight.rotation.z = -Math.PI / 7;
     rig.body.add(
-      box(0.13, 0.95, 0.08, rope, -0.19, 1.65, 0.25, Math.PI / 7),
-      box(0.13, 0.95, 0.08, rope, 0.19, 1.65, 0.25, -Math.PI / 7),
+      strapLeft,
+      strapRight,
       box(0.98, 0.13, 0.5, darkRope, 0, 1.12, 0),
       box(0.2, 0.18, 0.08, rope, 0, 1.12, 0.29),
       box(0.1, 0.12, 0.1, wood, 0, 2.26, -0.02),
