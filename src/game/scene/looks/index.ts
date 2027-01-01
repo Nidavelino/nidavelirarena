@@ -44,6 +44,7 @@ import { inosukeLook } from "./inosuke";
 import { glandoLook } from "./glando";
 import { kahelLook, ursoPolarLook } from "./khael";
 import { SURVIVAL_LOOKS } from "./survival";
+import { trainingDummyLook } from "./trainingDummy";
 
 /** One look per character id in sim/characters. */
 export const LOOKS: Record<string, LookDef> = {
@@ -70,6 +71,7 @@ export const LOOKS: Record<string, LookDef> = {
   lucifer: luciferLook,
   nave: naveLook,
   glando: glandoLook,
+  "training-dummy": trainingDummyLook,
   kahel: kahelLook,
   "urso-polar": ursoPolarLook,
   ...SURVIVAL_LOOKS,
