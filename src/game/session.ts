@@ -140,7 +140,8 @@ export class GameSession {
     p.intent.hold = input.holdMask();
     p.intent.defend = input.defend();
 
-    const combatDt = this.hitStop > 0 ? dt * 0.16 : dt;
+    // Quase congela a ação por um instante, mantendo a leitura do impacto sem travar a câmera.
+    const combatDt = this.hitStop > 0 ? dt * 0.08 : dt;
     this.hitStop = Math.max(0, this.hitStop - dt);
     if (this.config.training) {
       // The target never chooses actions, but its physical velocity is left
@@ -184,19 +185,30 @@ export class GameSession {
         if (e.amount >= 3) this.sfx.hit(e.heavy);
         const mine = e.targetId === this.player.id || e.sourceId === this.player.id;
         if (mine && e.amount >= 1) {
-          this.hitStop = Math.max(this.hitStop, e.heavy ? 0.08 : 0.025);
-          if (e.heavy) this.camPunch = Math.min(1, this.camPunch + 0.65);
+          this.hitStop = Math.max(this.hitStop, e.blocked ? 0.022 : e.heavy ? 0.13 : 0.035);
+          if (e.heavy && !e.blocked) this.camPunch = Math.min(1, this.camPunch + 0.82);
         }
-        if (mine) this.shake = Math.min(1, this.shake + (e.heavy ? 0.55 : 0.2));
+        if (mine && !e.blocked) this.shake = Math.min(1, this.shake + (e.heavy ? 0.78 : 0.2));
       } else if (e.type === "slash") this.sfx.swing();
       else if (e.type === "heal") this.sfx.heal();
       else if (e.type === "ko") this.sfx.ko();
       else if (e.type === "burst") {
         if (e.kind === "blast" || e.kind === "bolt") this.sfx.blast();
-        if (e.kind !== "ring") this.shake = Math.min(1, this.shake + 0.4);
-        if (e.kind === "ult") {
-          this.camPunch = 1;
-          this.hitStop = Math.max(this.hitStop, 0.08);
+        if (e.kind === "guard") {
+          const involvesPlayer = e.targetId === this.player.id || e.sourceId === this.player.id;
+          if (involvesPlayer) {
+            this.hitStop = Math.max(this.hitStop, 0.028);
+            this.shake = Math.min(1, this.shake + 0.12);
+          }
+        } else if (e.kind === "blast" || e.kind === "bolt" || e.kind === "ult") {
+          const distance = Math.hypot(e.x - this.player.x, e.z - this.player.z);
+          if (distance <= Math.max(4, e.radius * 1.8)) {
+            this.shake = Math.min(1, this.shake + (e.kind === "ult" ? 0.92 : 0.82));
+            this.camPunch = Math.min(1, this.camPunch + (e.kind === "ult" ? 0.95 : 0.72));
+            this.hitStop = Math.max(this.hitStop, e.kind === "ult" ? 0.15 : 0.12);
+          }
+        } else if (e.kind !== "ring") {
+          this.shake = Math.min(1, this.shake + 0.35);
         }
       } else if (e.type === "cast") {
         const f = world.fighters.find((o) => o.id === e.fighterId);
