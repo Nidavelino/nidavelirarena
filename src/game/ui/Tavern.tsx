@@ -1,5 +1,5 @@
 import { ArrowLeft, Check, Coins, Pause, Play, ShoppingBag, Volume2, VolumeX } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   equipTavernArena,
   equipTavernMusic,
@@ -138,10 +138,30 @@ function ArenaArtwork({ targetId, name }: { targetId: string; name: string }) {
 }
 
 function TavernPortrait({ id, skinId, name }: { id: string; skinId?: string | undefined; name: string }) {
-  const src = usePortrait(id, 128, skinId);
+  const element = useRef<HTMLSpanElement | null>(null);
+  const [visible, setVisible] = useState(false);
+  const src = usePortrait(id, 128, skinId, visible);
+
+  useEffect(() => {
+    const node = element.current;
+    if (!node) return;
+    if (typeof IntersectionObserver === "undefined") {
+      setVisible(true);
+      return;
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry?.isIntersecting) {
+        setVisible(true);
+        observer.disconnect();
+      }
+    }, { rootMargin: "180px 0px", threshold: 0.01 });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <span className="block size-14 shrink-0 overflow-hidden border border-white/10 bg-black/60 sm:size-16">
-      {src ? <img src={src} alt={"Retrato de " + name} className="h-full w-full object-cover" /> : <span className="flex h-full items-center justify-center font-display text-primary">{name.slice(0, 1)}</span>}
+    <span ref={element} className="block size-14 shrink-0 overflow-hidden border border-white/10 bg-black/60 sm:size-16">
+      {src ? <img src={src} alt={"Retrato de " + name} loading="lazy" decoding="async" className="h-full w-full object-cover" /> : <span className="flex h-full items-center justify-center font-display text-primary">{name.slice(0, 1)}</span>}
     </span>
   );
 }
