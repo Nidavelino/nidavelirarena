@@ -89,8 +89,10 @@ export function Menu({
   const [picking, setPicking] = useState<"p1" | "p2">("p1");
   const [difficulty, setDifficulty] = useState<Difficulty>(initial.difficulty);
   const [arena, setArena] = useState(initial.arena ?? account.selectedArena ?? "aurin");
-  const playerSkin = account.loadouts[player];
-  const enemySkin = account.loadouts[enemy];
+  const [playerSkin, setPlayerSkin] = useState<string | undefined>(() => initial.playerSkin ?? account.loadouts[valid(initial.player)]);
+  const [enemySkin, setEnemySkin] = useState<string | undefined>(() => initial.enemySkin ?? account.loadouts[valid(initial.enemy, valid(initial.player))]);
+  const playerSkins = TAVERN_ITEMS.filter((item) => item.category === "skins" && item.characterId === player);
+  const enemySkins = TAVERN_ITEMS.filter((item) => item.category === "skins" && item.characterId === enemy);
   const arenaOptions = TAVERN_ITEMS.filter((item) => item.category === "arenas" && (item.price === 0 || account.inventory.includes(item.id))).map((item) => ({ id: item.targetId, name: item.name }));
   const selectedArena = arenaOptions.some((item) => item.id === arena) ? arena : (account.selectedArena || "aurin");
   useEffect(() => {
@@ -111,12 +113,22 @@ export function Menu({
   const pick = (id: string) => {
     if (picking === "p1") {
       setPlayer(id);
+      setPlayerSkin(account.loadouts[id]);
       setPreviewAbility(undefined);
       setCue((n) => n + 1);
-      if (enemy === id) setEnemy(playable.find((o) => o.id !== id)?.id ?? id);
+      if (enemy === id) {
+        const nextEnemy = playable.find((o) => o.id !== id)?.id ?? id;
+        setEnemy(nextEnemy);
+        setEnemySkin(account.loadouts[nextEnemy]);
+      }
     } else {
       setEnemy(id);
-      if (player === id) setPlayer(playable.find((o) => o.id !== id)?.id ?? id);
+      setEnemySkin(account.loadouts[id]);
+      if (player === id) {
+        const nextPlayer = playable.find((o) => o.id !== id)?.id ?? id;
+        setPlayer(nextPlayer);
+        setPlayerSkin(account.loadouts[nextPlayer]);
+      }
     }
   };
 
@@ -347,6 +359,25 @@ export function Menu({
                     </button>
                   ))}
                 </div>
+              </div>
+            )}
+            {mode === "debug" && (
+              <div className="panel flex flex-col gap-3 p-3">
+                <div className="flex flex-col gap-1">
+                  <label htmlFor="debug-player-skin" className="font-display text-xs uppercase tracking-[0.16em] text-muted-foreground">Skin do seu lutador</label>
+                  <select id="debug-player-skin" value={playerSkin ?? ""} onChange={(event) => setPlayerSkin(event.target.value || undefined)} className="w-full border border-border bg-background px-3 py-2 text-sm text-foreground">
+                    <option value="">Visual base</option>
+                    {playerSkins.map((item) => <option key={item.id} value={item.targetId}>{item.name}</option>)}
+                  </select>
+                </div>
+                <div className="flex flex-col gap-1">
+                  <label htmlFor="debug-enemy-skin" className="font-display text-xs uppercase tracking-[0.16em] text-muted-foreground">Skin do rival</label>
+                  <select id="debug-enemy-skin" value={enemySkin ?? ""} onChange={(event) => setEnemySkin(event.target.value || undefined)} className="w-full border border-border bg-background px-3 py-2 text-sm text-foreground">
+                    <option value="">Visual base</option>
+                    {enemySkins.map((item) => <option key={item.id} value={item.targetId}>{item.name}</option>)}
+                  </select>
+                </div>
+                <p className="text-[11px] text-muted-foreground">Todas as skins cadastradas ficam disponíveis aqui, sem exigir desbloqueio.</p>
               </div>
             )}
             {!arcade && (
