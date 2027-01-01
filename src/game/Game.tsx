@@ -95,6 +95,7 @@ function Match() {
     | "debug-select"
     | "survival-select"
     | "survival-fighter"
+    | "training-select"
     | "versus"
     | "arcade-select"
     | "tower"
@@ -348,6 +349,10 @@ function Match() {
             music.current?.unlock();
             setScreen("survival-select");
           }}
+          onTraining={() => {
+            music.current?.unlock();
+            setScreen("training-select");
+          }}
           onDebug={() => {
             music.current?.unlock();
             setScreen("debug-select");
@@ -378,6 +383,23 @@ function Match() {
           initial={config}
           onStart={(cfg) => start(survivalMatch(cfg.player, story, cfg.playerSkin))}
           onBack={() => setScreen("survival-select")}
+        />
+      );
+    }
+    if (screen === "training-select") {
+      return (
+        <Menu
+          mode="training"
+          initial={config}
+          onStart={(cfg) => start({
+            ...cfg,
+            enemy: "training-dummy",
+            arena: "campo-treino",
+            training: true,
+            roundTime: 999,
+            winsNeeded: 99,
+          })}
+          onBack={() => setScreen("home")}
         />
       );
     }
@@ -521,10 +543,10 @@ function Match() {
         touch={touch}
         muted={muted}
         onMute={() => setSettings({ sound: muted })}
-        onRematch={() => versus(config)}
+        onRematch={() => (config.training ? start(config) : versus(config))}
         onMenu={() => {
           setSession(null);
-          setScreen(config.debug ? "debug-select" : "select");
+          setScreen(config.training ? "training-select" : config.debug ? "debug-select" : "select");
         }}
         {...(arcade ? { arcade } : {})}
         goldReward={() => {
