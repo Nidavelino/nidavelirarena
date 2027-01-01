@@ -60,5 +60,9 @@ describe("impactos", () => {
     if (kind === "bloqueio") addStatus(b, { kind: "guard", label: "Guarda", color: "#fff", t: 2, block: true });
     damage(world, a, b, kind === "sem dano" ? 0 : 2, { kb: 3, raw: kind === "veneno" });
     expect(isStunned(b)).toBe(false);
+    expect(world.events.some((e) => e.type === "hit" && e.blocked === (kind === "bloqueio"))).toBe(true);
+    if (kind === "bloqueio") {
+      expect(world.events.some((e) => e.type === "burst" && e.kind === "guard")).toBe(true);
+    }
   });
 });
