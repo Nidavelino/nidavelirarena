@@ -316,6 +316,8 @@ export interface World {
   arena?: string;
   /** Set on a survival run (sim/survival.ts). */
   survival?: SurvivalState;
+  /** Training sessions never end and ignore round timers. */
+  training?: boolean;
 }
 
 /** The waves of a survival run. */
