@@ -106,7 +106,7 @@ export const darkkanoVelhoMestreLook: LookDef = {
     return (f,time)=>{
       const isWhip=f.anim.name==="whip",isDash=f.anim.name==="hairdash";lash.visible=isWhip;lash.rotation.y=Math.sin(f.anim.t*12)*.9;
       for(let i=0;i<whip.length;i++){const piece=whip[i];if(piece){piece.rotation.y=Math.sin(f.anim.t*14-i*.65)*.22;piece.rotation.x=Math.cos(f.anim.t*12-i*.5)*.12;}}
-      locks.rotation.x=isDash?.35:0;locks.rotation.z=Math.sin(time*2)*.035;
+      locks.rotation.x=isDash ? 0.35 : 0;locks.rotation.z=Math.sin(time*2)*.035;
       cape.rotation.x=.08+Math.min(.6,f.speedNow*.055)+Math.sin(time*2.1)*.035;
       purpleGem.emissiveIntensity=1.6+Math.sin(time*4)*.4;
       bloodGlow.emissiveIntensity=(isWhip?3.2:1.9)+Math.sin(time*7)*.5;
