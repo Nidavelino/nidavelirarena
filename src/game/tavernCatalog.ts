@@ -45,7 +45,7 @@ const CORE_ITEMS: TavernItem[] = [
   { id: "skin:ember:forjador", category: "skins", name: "Ember — Forjador", description: "Motoqueiro infernal com jaqueta de couro, caveira em chamas, espada ardente, correntes flutuantes e escapamentos que acendem durante o voo. A transformação acompanha o Superaquecimento.", price: SKIN_RARITY_PRICES.special, targetId: "skin:ember:forjador", characterId: "ember", rarity: "special" },
 
   { id: "skin:claire:ivory", category: "skins", name: "Voto de Marfim", description: "Véus claros e tons de porcelana para a alquimista.", price: SKIN_RARITY_PRICES.special, targetId: "skin:claire:ivory", characterId: "claire", rarity: "special" },
-  { id: "skin:guts:berserker", category: "skins", name: "Fúria Escarlate", description: "Aço escurecido e detalhes de vermelho profundo.", price: SKIN_RARITY_PRICES.special, targetId: "skin:guts:berserker", characterId: "guts", rarity: "special" },
+  { id: "skin:guts:berserker", category: "skins", name: "Guts — Zabuza, Executor da Névoa", description: "Bandagens sobre o rosto, bandana de Kirigakure, traje shinobi verde-oliva e a colossal Kubikiribōchō envolta por névoa azul.", price: SKIN_RARITY_PRICES.legendary, targetId: "skin:guts:berserker", characterId: "guts", rarity: "legendary" },
   { id: "skin:darkkano:eclipse", category: "skins", name: "Eclipse Carmesim", description: "Violeta profundo, carvão e marcas rubras.", price: SKIN_RARITY_PRICES.special, targetId: "skin:darkkano:eclipse", characterId: "darkkano", rarity: "special" },
 
   { id: "skin:kahel:abyss", category: "skins", name: "Abismo Vivo", description: "Uma presença sombria marcada por tons de violeta.", price: SKIN_RARITY_PRICES.special, targetId: "skin:kahel:abyss", characterId: "kahel", rarity: "special" },
@@ -117,7 +117,6 @@ export const SKIN_PALETTES: Record<string, SkinPalette> = {
   "skin:darkkano:void": { skin: 0xe0c7b3, torso: 0x32164b, arms: 0x55216f, legs: 0x180c25 },
   "skin:ember:blueflame": { skin: 0xe0cdbd, torso: 0x123c70, arms: 0x246cb5, legs: 0x0a1832 },
   "skin:claire:ivory": { skin: 0xf4dfd5, torso: 0xe8dfd0, arms: 0xcdbda8, legs: 0x3a2430 },
-  "skin:guts:berserker": { skin: 0xd7c5b5, torso: 0x571923, arms: 0x76232b, legs: 0x171319 },
   "skin:darkkano:eclipse": { skin: 0xcdb7a7, torso: 0x25111a, arms: 0x7d1d3a, legs: 0x09090d },
   "skin:kahel:abyss": { skin: 0xd8ae94, torso: 0x25133f, arms: 0x51236d, legs: 0x120d20 },
   "skin:kahel:ashen": { skin: 0xcab9aa, torso: 0x45434a, arms: 0x77717a, legs: 0x1b1b22 },
