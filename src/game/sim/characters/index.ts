@@ -40,14 +40,14 @@ export const CHARACTERS: Record<string, CharacterDef> = {
   inosuke,
   kryde,
   kahel,
-  // Internal target used only by the training mode; it is not in the player roster.
-  "training-dummy": trainingDummy,
 };
 
 /** Tower bosses: fought in Arcade, never playable. */
 export const BOSSES: Record<string, CharacterDef> = { brunj, misty, lucifer, glando };
 
 export function getCharacter(id: string): CharacterDef {
+  // Internal mode-only target: resolve it without exposing it in CHARACTERS or the roster.
+  if (id === "training-dummy") return trainingDummy;
   const def = CHARACTERS[id] ?? BOSSES[id];
   if (!def) throw new Error(`Unknown character: ${id}`);
   return def;
