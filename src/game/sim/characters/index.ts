@@ -18,6 +18,7 @@ import { valefor } from "./valefor";
 import { wanheada } from "./wanheada";
 import { yukio } from "./yukio";
 import { zahir } from "./zahir";
+import { trainingDummy } from "./trainingDummy";
 
 /**
  * Playable characters. To add one: write its rules in this folder, its look in
@@ -39,6 +40,8 @@ export const CHARACTERS: Record<string, CharacterDef> = {
   inosuke,
   kryde,
   kahel,
+  // Internal target used only by the training mode; it is not in the player roster.
+  "training-dummy": trainingDummy,
 };
 
 /** Tower bosses: fought in Arcade, never playable. */
