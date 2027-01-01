@@ -2,29 +2,6 @@ import * as THREE from "three";
 import { box, canvasTexture, plastic, type LookDef } from "../rig";
 import { aimed, glow } from "./helpers";
 
-function drawRune(ctx: CanvasRenderingContext2D, cx: number, cy: number, sz: number, color: string, variant: number) {
-  ctx.fillStyle = color;
-  const u = sz * 0.16;
-  ctx.fillRect(cx - u * 0.5, cy - sz * 0.5, u, sz);
-  if (variant % 4 === 0) {
-    ctx.fillRect(cx - sz * 0.4, cy - sz * 0.4, sz * 0.6, u);
-    ctx.fillRect(cx - sz * 0.4, cy, sz * 0.6, u);
-  } else if (variant % 4 === 1) {
-    ctx.fillRect(cx - sz * 0.45, cy - sz * 0.35, sz * 0.45, u);
-    ctx.fillRect(cx + u * 0.5, cy - sz * 0.1, sz * 0.4, u);
-    ctx.fillRect(cx - sz * 0.35, cy + sz * 0.25, sz * 0.7, u);
-  } else if (variant % 4 === 2) {
-    ctx.beginPath(); ctx.arc(cx, cy, sz * 0.38, 0, Math.PI * 2);
-    ctx.strokeStyle = color; ctx.lineWidth = u; ctx.stroke();
-    ctx.fillRect(cx - u * 0.5, cy - sz * 0.55, u, sz * 1.1);
-  } else {
-    ctx.fillRect(cx - sz * 0.42, cy - sz * 0.32, u, sz * 0.64);
-    ctx.fillRect(cx + sz * 0.28, cy - sz * 0.32, u, sz * 0.64);
-    ctx.fillRect(cx - sz * 0.35, cy, sz * 0.7, u);
-    ctx.fillRect(cx - sz * 0.3, cy + sz * 0.25, sz * 0.6, u);
-  }
-}
-
 function coatTexture(): THREE.CanvasTexture {
   return canvasTexture(256, (ctx, s) => {
     ctx.fillStyle = "#4a0b0f"; ctx.fillRect(0, 0, s, s);
@@ -36,13 +13,11 @@ function coatTexture(): THREE.CanvasTexture {
       ctx.fillStyle = col; ctx.fillRect(s*px,s*py,s*pw,s*ph); ctx.fillStyle = "#0c0506";
       for (let i=0;i<6;i++) { ctx.fillRect(s*(px+i*(pw/6)),s*py,s*0.015,s*0.02); ctx.fillRect(s*(px+i*(pw/6)),s*(py+ph),s*0.015,s*0.02); }
     }
-    const colors = ["#f8e8e8","#fca5a5","#fde047","#e2e8f0","#f472b6"];
-    const coords: Array<[number,number,number,number]> = [[.20,.18,.14,0],[.42,.16,.16,1],[.68,.16,.15,2],[.34,.42,.15,3],[.60,.38,.16,4],[.24,.64,.14,1],[.50,.64,.16,0],[.76,.62,.14,2]];
-    for (const [x,y,z,v] of coords) drawRune(ctx,s*x,s*y,s*z,colors[v%colors.length]!,v);
-    ctx.strokeStyle="#fbcfe8"; ctx.lineWidth=s*.024; ctx.beginPath(); ctx.ellipse(s*.40,s*.84,s*.09,s*.045,0,0,Math.PI*2); ctx.stroke();
-    ctx.fillStyle="#f472b6"; ctx.beginPath(); ctx.arc(s*.40,s*.84,s*.025,0,Math.PI*2); ctx.fill();
-    ctx.strokeStyle="#fed7aa"; ctx.beginPath(); ctx.arc(s*.64,s*.82,s*.07,0,Math.PI*2); ctx.stroke();
-    for(let i=0;i<8;i++){const a=i/8*Math.PI*2;ctx.beginPath();ctx.moveTo(s*.64+Math.cos(a)*s*.08,s*.82+Math.sin(a)*s*.08);ctx.lineTo(s*.64+Math.cos(a)*s*.12,s*.82+Math.sin(a)*s*.12);ctx.stroke();}
+    // Costura gasta e marcas de tecido: sem símbolos ou desenhos figurativos.
+    ctx.strokeStyle="#1b080a"; ctx.lineWidth=s*.018;
+    for(let i=0;i<7;i++){const x=s*(.16+i*.105);ctx.beginPath();ctx.moveTo(x,s*.08);ctx.lineTo(x+s*.035,s*.28);ctx.lineTo(x-s*.02,s*.40);ctx.stroke();}
+    ctx.strokeStyle="#a43a32"; ctx.lineWidth=s*.012;
+    for(let i=0;i<9;i++){const y=s*(.12+i*.085);ctx.beginPath();ctx.moveTo(s*.12,y);ctx.lineTo(s*.22,y+s*.018);ctx.moveTo(s*.72,y+s*.01);ctx.lineTo(s*.86,y-s*.012);ctx.stroke();}
     ctx.fillStyle="#181416";ctx.fillRect(s*.16,s*.46,s*.68,s*.05);ctx.fillStyle="#9ca3af";
     for(let i=0;i<6;i++)ctx.fillRect(s*(.20+i*.11),s*.47,s*.035,s*.035);
   });
@@ -52,7 +27,10 @@ function sleeveTexture(): THREE.CanvasTexture {
   return canvasTexture(128,(ctx,s)=>{
     ctx.fillStyle="#6b0f14";ctx.fillRect(0,0,s,s);ctx.fillStyle="#2b070a";ctx.fillRect(0,s*.42,s,s*.16);
     ctx.fillStyle="#8c161b";ctx.fillRect(s*.08,s*.10,s*.36,s*.26);ctx.fillRect(s*.52,s*.62,s*.38,s*.26);
-    drawRune(ctx,s*.30,s*.24,s*.26,"#f8e8e8",0);drawRune(ctx,s*.68,s*.22,s*.24,"#fca5a5",1);drawRune(ctx,s*.72,s*.74,s*.24,"#f8e8e8",3);drawRune(ctx,s*.30,s*.74,s*.22,"#fde047",2);
+    ctx.strokeStyle="#1b080a";ctx.lineWidth=s*.025;
+    for(let i=0;i<5;i++){const x=s*(.16+i*.15);ctx.beginPath();ctx.moveTo(x,s*.12);ctx.lineTo(x+s*.05,s*.34);ctx.lineTo(x-s*.02,s*.48);ctx.stroke();}
+    ctx.strokeStyle="#a43a32";ctx.lineWidth=s*.018;
+    for(let i=0;i<6;i++){const y=s*(.56+i*.055);ctx.beginPath();ctx.moveTo(s*.12,y);ctx.lineTo(s*.28,y+s*.02);ctx.moveTo(s*.70,y);ctx.lineTo(s*.88,y-s*.015);ctx.stroke();}
   });
 }
 
@@ -78,14 +56,14 @@ export const severinoCultistaLook: LookDef = {
   },
   chest(ctx,s){
     ctx.fillStyle="#3b080c";ctx.fillRect(0,0,s,s);ctx.fillStyle="#180608";ctx.fillRect(0,0,s,s*.18);ctx.fillStyle="#7a1116";ctx.fillRect(s*.18,s*.20,s*.28,s*.26);ctx.fillRect(s*.54,s*.22,s*.26,s*.24);
-    drawRune(ctx,s*.32,s*.33,s*.18,"#f8e8e8",0);drawRune(ctx,s*.67,s*.34,s*.18,"#fca5a5",2);
+    ctx.strokeStyle="#a43a32";ctx.lineWidth=s*.018;ctx.beginPath();ctx.moveTo(s*.24,s*.25);ctx.lineTo(s*.36,s*.43);ctx.moveTo(s*.76,s*.25);ctx.lineTo(s*.64,s*.43);ctx.stroke();
     ctx.strokeStyle="#181416";ctx.lineWidth=s*.075;ctx.beginPath();ctx.moveTo(s*.20,s*.14);ctx.lineTo(s*.80,s*.76);ctx.stroke();ctx.fillStyle="#cbd5e1";
     for(let i=0;i<5;i++){const t=i/4;ctx.fillRect(s*(.24+t*.50),s*(.18+t*.54),s*.045,s*.045);}
     ctx.fillStyle="#14090b";ctx.fillRect(0,s*.80,s,s*.20);
   },
   sleeve(ctx,s){
     ctx.fillStyle="#6b0f14";ctx.fillRect(0,0,s,s);ctx.fillStyle="#2b070a";ctx.fillRect(0,s*.46,s,s*.14);
-    drawRune(ctx,s*.35,s*.26,s*.24,"#f8e8e8",1);drawRune(ctx,s*.68,s*.72,s*.22,"#fde047",3);ctx.fillStyle="#120709";ctx.fillRect(0,s*.84,s,s*.16);
+    ctx.strokeStyle="#a43a32";ctx.lineWidth=s*.02;ctx.beginPath();ctx.moveTo(s*.18,s*.20);ctx.lineTo(s*.42,s*.36);ctx.moveTo(s*.58,s*.62);ctx.lineTo(s*.82,s*.78);ctx.stroke();ctx.fillStyle="#120709";ctx.fillRect(0,s*.84,s,s*.16);
   },
   build(rig){
     const steel=plastic(0xb8c0cc,{metalness:.82,roughness:.25}), darkIron=plastic(0x1a181c,{metalness:.7,roughness:.35});
