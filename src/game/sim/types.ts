@@ -280,11 +280,12 @@ export type GameEvent =
       sourceId: number;
       heavy: boolean;
       color: number;
+      blocked?: boolean;
     }
   | { type: "heal"; targetId: number; amount: number }
   | { type: "slash"; fighterId: number; range: number; arc: number; color: number }
   | { type: "cast"; fighterId: number; index: number; name: string }
-  | { type: "burst"; x: number; y: number; z: number; radius: number; color: number; kind: string }
+  | { type: "burst"; x: number; y: number; z: number; radius: number; color: number; kind: string; sourceId?: number; targetId?: number }
   | { type: "text"; fighterId: number; text: string; color: string }
   | { type: "ko"; fighterId: number }
   | { type: "phase"; phase: Phase };
