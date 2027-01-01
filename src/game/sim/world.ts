@@ -384,7 +384,9 @@ export function damage(
           z: target.z,
           radius: 1.2,
           color: defenseOf(target)?.color ?? 0xffffff,
-          kind: "ring",
+          kind: "guard",
+          sourceId: src.id,
+          targetId: target.id,
         });
       }
     }
@@ -473,6 +475,7 @@ export function damage(
     sourceId: src?.id ?? -1,
     heavy: opts.heavy ?? dealt >= 20,
     color: opts.color ?? src?.def.color ?? 0xffffff,
+    blocked,
   });
 
   if (target.hp <= 0.0001 && !target.def.onLastHit?.(world, target)) {
