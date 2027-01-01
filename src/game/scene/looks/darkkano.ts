@@ -109,7 +109,20 @@ export const darkkanoLook: LookDef = {
     const locks = hair(rig, HAIR_BLACK, 2.0, true);
     rig.head.add(box(0.76, 0.22, 0.76, hairMat, 0, 0.64, -0.02));
     rig.head.add(box(0.74, 0.85, 0.22, hairMat, 0, 0.12, -0.34));
-    rig.head.add(box(0.30, 0.20, 0.30, hairMat, 0, 0.80, -0.08));
+    // Coque maior no topo
+    rig.head.add(box(0.36, 0.22, 0.36, hairMat, -0.08, 0.82, -0.08));
+
+    // Kanzashi grande (haste metálica + fio/pingente com ponta cônica)
+    const pin = box(0.07, 0.07, 0.68, steelMat, -0.26, 0.8, -0.06);
+    pin.rotation.z = 1.15;
+    rig.head.add(pin);
+
+    // Fio/pingente caindo
+    rig.head.add(box(0.035, 0.34, 0.035, steelMat, -0.48, 0.64, -0.06));
+    const pinTip = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.18, 4), steelMat);
+    pinTip.position.set(-0.48, 0.44, -0.06);
+    pinTip.rotation.z = Math.PI;
+    rig.head.add(pinTip);
     for (const side of [-1, 1]) {
       rig.head.add(box(0.16, 0.78, 0.24, hairMat, side * 0.40, 0.12, -0.14));
       rig.head.add(box(0.09, 0.56, 0.09, hairMat, side * 0.28, -0.02, 0.26));
