@@ -268,6 +268,16 @@ const portraitQueue: PortraitRequest[] = [];
 const portraitRequests = new Map<string, PortraitRequest>();
 let portraitFrame = 0;
 
+function drainPortraitQueue() {
+  portraitFrame = 0;
+  const request = portraitQueue.shift();
+  if (!request) return;
+  portraitRequests.delete(request.key);
+  const result = capturePortrait(request.id, request.size, request.skinId);
+  for (const notify of request.listeners) notify(result);
+  if (portraitQueue.length) portraitFrame = window.requestAnimationFrame(drainPortraitQueue);
+}
+
 function enqueuePortrait(id: string, size: number, skinId: string | undefined, listener: (url: string | null) => void) {
   const key = `head-bust-v10:${id}:${skinId ?? "default"}:${size}`;
   const cached = portraitCache.get(key);
@@ -283,39 +293,7 @@ function enqueuePortrait(id: string, size: number, skinId: string | undefined, l
     portraitQueue.push(request);
   }
   request.listeners.add(listener);
-
-  if (!portraitFrame) {
-    portraitFrame = window.requestAnimationFrame(() => {
-      portraitFrame = 0;
-      const nextRequest = portraitQueue.shift();
-      if (!nextRequest) return;
-      portraitRequests.delete(nextRequest.key);
-      const result = capturePortrait(nextRequest.id, nextRequest.size, nextRequest.skinId);
-      for (const notify of nextRequest.listeners) notify(result);
-      if (portraitQueue.length) {
-        portraitFrame = window.requestAnimationFrame(() => {
-          portraitFrame = 0;
-          const next = portraitQueue.shift();
-          if (!next) return;
-          portraitRequests.delete(next.key);
-          const result = capturePortrait(next.id, next.size, next.skinId);
-          for (const notify of next.listeners) notify(result);
-          if (portraitQueue.length) {
-            const scheduleNext = () => {
-              portraitFrame = 0;
-              const queued = portraitQueue.shift();
-              if (!queued) return;
-              portraitRequests.delete(queued.key);
-              const image = capturePortrait(queued.id, queued.size, queued.skinId);
-              for (const notify of queued.listeners) notify(image);
-              if (portraitQueue.length) portraitFrame = window.requestAnimationFrame(scheduleNext);
-            };
-            portraitFrame = window.requestAnimationFrame(scheduleNext);
-          }
-        });
-      }
-    });
-  }
+  if (!portraitFrame) portraitFrame = window.requestAnimationFrame(drainPortraitQueue);
 
   return () => {
     request?.listeners.delete(listener);
