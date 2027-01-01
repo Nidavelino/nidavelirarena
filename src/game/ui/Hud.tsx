@@ -458,7 +458,7 @@ export function Hud({ session, touch, muted, onMute, onRematch, onMenu, arcade, 
           </p>
         </div>
       )}
-      {snap.phase === "fight" && snap.roundTime > snap.roundLength - 1.2 && (
+      {snap.phase === "fight" && !session.config.training && snap.roundTime > snap.roundLength - 1.2 && (
         <div className="absolute inset-x-0 top-[16%] text-center">
           <p className="pop souls-text text-5xl text-primary sm:text-7xl">Lute</p>
         </div>
