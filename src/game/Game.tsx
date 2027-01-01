@@ -292,15 +292,16 @@ function Match() {
       } else if (config.survival === "campanario-das-corujas") {
         music.current?.play("campanario");
         return;
+      } else {
+        const enemy = config.enemy.toLowerCase();
+        if (enemy === "brunj") track = "bossBrunj";
+        else if (enemy === "misty") track = "bossMisty";
+        else if (enemy === "glando") track = "bossGlando";
+        else if (enemy === "lucifer") track = "bossLucifer";
+        else if (enemy === "rasga-mortalha") track = "bossRasgaMortalha";
+        else if (enemy === "baba-yaga") track = "bossBabaYaga";
+        else track = (["battleAlt", "bossBrunj", "bossMisty", "bossGlando", "bossLucifer", "bossRasgaMortalha", "bossBabaYaga", "campanario", "geada"] as MusicTrack[]).includes(account.equippedMusic as MusicTrack) ? account.equippedMusic as MusicTrack : "battle";
       }
-      const enemy = config.enemy.toLowerCase();
-      if (enemy === "brunj") track = "bossBrunj";
-      else if (enemy === "misty") track = "bossMisty";
-      else if (enemy === "glando") track = "bossGlando";
-      else if (enemy === "lucifer") track = "bossLucifer";
-      else if (enemy === "rasga-mortalha") track = "bossRasgaMortalha";
-      else if (enemy === "baba-yaga") track = "bossBabaYaga";
-      else track = (["battleAlt", "bossBrunj", "bossMisty", "bossGlando", "bossLucifer", "bossRasgaMortalha", "bossBabaYaga", "campanario", "geada"] as MusicTrack[]).includes(account.equippedMusic as MusicTrack) ? account.equippedMusic as MusicTrack : "battle";
     }
     lastFightTrack.current = track;
     music.current?.play(track);
