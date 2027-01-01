@@ -92,12 +92,13 @@ export class Sfx {
 }
 
 export type MusicTrack =
-  "menu" | "battle" | "battleAlt" | "bossBrunj" | "bossMisty" | "bossGlando" | "bossLucifer" | "bossRasgaMortalha" | "bossBabaYaga" | "campanario" | "geada" | "trainingDebug" | "custom";
+  "menu" | "battle" | "battleAlt" | "risingFightSpirit" | "bossBrunj" | "bossMisty" | "bossGlando" | "bossLucifer" | "bossRasgaMortalha" | "bossBabaYaga" | "campanario" | "geada" | "trainingDebug" | "custom";
 
 export const YOUTUBE_TRACKS: Record<Exclude<MusicTrack, "custom">, string> = {
   menu: "dh1qqLbuBww",
   battle: "VVPUjo87jdc",
   battleAlt: "W-gN-rUxtio",
+  risingFightSpirit: "zkPZkup8yhY",
   bossBrunj: "NFjE5A4UAJI",
   bossMisty: "PIF4So6xcU8",
   bossGlando: "H2ManC9QcNs",
