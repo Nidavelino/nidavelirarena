@@ -25,6 +25,8 @@ export interface MatchConfig {
   arcade?: { label: string; short: string; kind: "floor" | "final" };
   /** Empty arena: passive target, infinite HP, instant cooldowns and full ult. */
   debug?: boolean;
+  /** Free training: a passive dummy, no match timer or round end. */
+  training?: boolean;
   /** Survival: id of the story (src/data/survivalStories.ts) whose waves are fought. */
   survival?: string;
 }
@@ -81,7 +83,12 @@ export class GameSession {
       seed: Math.floor(Math.random() * 1e9),
       ...(config.winsNeeded !== undefined ? { winsNeeded: config.winsNeeded } : {}),
       ...(config.roundTime !== undefined ? { roundTime: config.roundTime } : {}),
+      ...(config.training ? { training: true } : {}),
     });
+    if (config.training) {
+      this.world.phase = "fight";
+      this.world.phaseT = 0;
+    }
     if (config.survival) initSurvival(this.world, config.survival);
     const [p, e] = this.world.fighters;
     if (!p || !e) throw new Error("World has no fighters");
@@ -135,7 +142,19 @@ export class GameSession {
 
     const combatDt = this.hitStop > 0 ? dt * 0.16 : dt;
     this.hitStop = Math.max(0, this.hitStop - dt);
-    thinkBots(world, combatDt, this.config.tuning ?? this.config.difficulty);
+    if (this.config.training) {
+      // The target never chooses actions, but its physical velocity is left
+      // untouched so knockback and pull effects can still move it.
+      this.enemy.intent.mx = 0;
+      this.enemy.intent.mz = 0;
+      this.enemy.intent.jump = false;
+      this.enemy.intent.attack = false;
+      this.enemy.intent.ability = -1;
+      this.enemy.intent.hold = 0;
+      this.enemy.intent.defend = false;
+    } else {
+      thinkBots(world, combatDt, this.config.tuning ?? this.config.difficulty);
+    }
     if (world.survival) {
       stepSurvival(world, combatDt);
       // The HUD bar and the lock-on follow the nearest enemy still standing.
