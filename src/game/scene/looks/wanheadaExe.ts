@@ -97,8 +97,8 @@ export const wanheadaExeLook: LookDef = {
     return(f,time)=>{
       const fly=f.statuses.some(s=>s.kind==="voo");pistol.visible=f.anim.name==="shoot";
       const pulse=Math.sin(time*8)*.45;
-      (cyan as THREE.MeshStandardMaterial).emissiveIntensity=2.2+pulse;(magenta as THREE.MeshStandardMaterial).emissiveIntensity=2.2+pulse;
-      (heat as THREE.MeshStandardMaterial).emissiveIntensity=(fly?3.2:1.8)+pulse;(core as THREE.MeshStandardMaterial).emissiveIntensity=(fly?2.8:1.6)-pulse*.5;
+      (cyan as THREE.MeshToonMaterial).emissiveIntensity=2.2+pulse;(magenta as THREE.MeshToonMaterial).emissiveIntensity=2.2+pulse;
+      (heat as THREE.MeshToonMaterial).emissiveIntensity=(fly?3.2:1.8)+pulse;(core as THREE.MeshToonMaterial).emissiveIntensity=(fly?2.8:1.6)-pulse*.5;
       locks.rotation.x=Math.min(.5,f.speedNow*.05);tail.rotation.y=Math.sin(time*2.4)*.22;tail.rotation.x=Math.sin(time*1.8)*.08;
       for(let i=0;i<wings.length;i++){const w=wings[i];if(!w)continue;const side=i===0?-1:1;const open=fly?1.55+Math.sin(time*15)*.35:.88+Math.sin(time*1.8)*.05;w.scale.setScalar(open);w.rotation.y=side*(fly?-.2+Math.sin(time*15)*.5:.45);}
     };
