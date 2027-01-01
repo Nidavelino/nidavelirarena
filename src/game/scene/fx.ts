@@ -30,9 +30,25 @@ interface Pulse {
   dur: number;
   from: number;
   to: number;
-  kind: "arc" | "ring" | "sphere" | "bolt";
+  kind: "arc" | "ring" | "sphere" | "bolt" | "flash" | "fireball" | "shockwave" | "smoke" | "star" | "streak";
+  rise?: number;
+  driftX?: number;
+  driftZ?: number;
 }
 
+function makeStarGeometry(): THREE.ShapeGeometry {
+  const shape = new THREE.Shape();
+  for (let i = 0; i < 16; i++) {
+    const angle = (i / 16) * Math.PI * 2 - Math.PI / 2;
+    const radius = i % 2 === 0 ? 1 : 0.24;
+    const x = Math.cos(angle) * radius;
+    const y = Math.sin(angle) * radius;
+    if (i === 0) shape.moveTo(x, y);
+    else shape.lineTo(x, y);
+  }
+  shape.closePath();
+  return new THREE.ShapeGeometry(shape);
+}
 
 const PARTICLES = 420;
 
@@ -49,12 +65,23 @@ export class Fx {
   private rings: THREE.Mesh[] = [];
   private spheres: THREE.Mesh[] = [];
   private bolts: THREE.Mesh[] = [];
+  private flashes: THREE.Mesh[] = [];
+  private fireballs: THREE.Mesh[] = [];
+  private shockwaves: THREE.Mesh[] = [];
+  private smokes: THREE.Mesh[] = [];
+  private stars: THREE.Mesh[] = [];
+  private streaks: THREE.Mesh[] = [];
   private particles: THREE.InstancedMesh;
   private pp = new Float32Array(PARTICLES * 3);
   private pv = new Float32Array(PARTICLES * 3);
   private pl = new Float32Array(PARTICLES);
   private pm = new Float32Array(PARTICLES);
   private ps = new Float32Array(PARTICLES);
+  private psx = new Float32Array(PARTICLES);
+  private psy = new Float32Array(PARTICLES);
+  private psz = new Float32Array(PARTICLES);
+  private prot = new Float32Array(PARTICLES * 3);
+  private pspin = new Float32Array(PARTICLES * 3);
   private pg = new Float32Array(PARTICLES);
   private cursor = 0;
   private quality: FxQuality = "alta";
@@ -235,6 +262,9 @@ export class Fx {
     disc: new THREE.CircleGeometry(1, 40),
     hoop: new THREE.RingGeometry(0.8, 1, 32),
     funnel: new THREE.CylinderGeometry(1, 0.8, 1, 10, 1, true),
+    shockwave: new THREE.RingGeometry(0.52, 1, 48),
+    star: makeStarGeometry(),
+    streak: new THREE.BoxGeometry(0.045, 0.045, 1),
   };
 
   private get builderContext(): FxBuilderContext {
@@ -271,6 +301,23 @@ export class Fx {
       const bolt = this.pooled(new THREE.Mesh(this.geo.box, additive()), false);
       this.bolts.push(bolt);
     }
+    for (let i = 0; i < 6; i++) {
+      this.flashes.push(this.pooled(new THREE.Mesh(this.geo.sphere, additive(0xffffff)), false));
+      this.fireballs.push(this.pooled(new THREE.Mesh(this.geo.sphere, additive(0xff7a1a)), false));
+      this.shockwaves.push(this.pooled(new THREE.Mesh(this.geo.shockwave, additive()), true));
+    }
+    for (let i = 0; i < 10; i++) {
+      const smokeMaterial = new THREE.MeshBasicMaterial({
+        color: 0x252a32,
+        transparent: true,
+        opacity: 0.42,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+      });
+      this.smokes.push(this.pooled(new THREE.Mesh(this.geo.sphere, smokeMaterial), false));
+      this.stars.push(this.pooled(new THREE.Mesh(this.geo.star, additive(0xffffff)), false));
+    }
+    for (let i = 0; i < 18; i++) this.streaks.push(this.pooled(new THREE.Mesh(this.geo.streak, additive()), false));
 
     const pmat = new THREE.MeshBasicMaterial({ toneMapped: false });
     this.particles = new THREE.InstancedMesh(this.geo.box, pmat, PARTICLES);
@@ -288,7 +335,7 @@ export class Fx {
     this.initialized = true;
 
     // Draw one of everything for the first frames so no shader compiles mid-fight.
-    for (const m of [...this.arcs, ...this.fullArcs, ...this.rings, ...this.spheres, ...this.bolts]) {
+    for (const m of [...this.arcs, ...this.fullArcs, ...this.rings, ...this.spheres, ...this.bolts, ...this.flashes, ...this.fireballs, ...this.shockwaves, ...this.smokes, ...this.stars, ...this.streaks]) {
       m.visible = true;
       m.scale.setScalar(0.01);
       m.position.y = 0.5 + this.group.children.indexOf(m) * 0.05;
@@ -426,13 +473,67 @@ export class Fx {
     if (mesh) mesh.position.set(x, 0.09 + this.rings.indexOf(mesh) * 0.012, z);
   }
 
+  private star(x: number, y: number, z: number, yaw: number, color: number, radius: number, dur: number): void {
+    const mesh = this.pulse(this.take(this.stars), "star", color, dur, radius * 0.12, radius, 2.5);
+    if (!mesh) return;
+    mesh.position.set(x, y, z);
+    mesh.rotation.set(0, yaw, 0);
+  }
+
+  private shockwave(x: number, z: number, radius: number, color: number, dur = 0.34): void {
+    const mesh = this.pulse(this.take(this.shockwaves), "shockwave", color, dur, radius * 0.08, radius * 1.42, 2.2);
+    if (mesh) mesh.position.set(x, 0.13, z);
+  }
+
+  private smoke(x: number, y: number, z: number, radius: number, count = 7): void {
+    for (let i = 0; i < count; i++) {
+      const mesh = this.pulse(this.take(this.smokes), "smoke", 0x30343c, 0.82 + Math.random() * 0.34, radius * 0.08, radius * (0.28 + Math.random() * 0.12), 0.78);
+      if (!mesh) continue;
+      mesh.position.set(x + (Math.random() - 0.5) * radius * 0.5, y + Math.random() * 0.25, z + (Math.random() - 0.5) * radius * 0.5);
+      const pulse = this.pulses.find((p) => p.mesh === mesh);
+      if (pulse) {
+        pulse.rise = 0.55 + Math.random() * 0.5;
+        pulse.driftX = (Math.random() - 0.5) * 0.55;
+        pulse.driftZ = (Math.random() - 0.5) * 0.55;
+      }
+    }
+  }
+
+  private impactStreaks(x: number, y: number, z: number, yaw: number, color: number, heavy: boolean): void {
+    const offsets = heavy ? [-0.52, -0.32, -0.14, 0.14, 0.32, 0.52] : [-0.25, 0, 0.25];
+    for (const offset of offsets) {
+      const angle = yaw + offset;
+      const mesh = this.pulse(this.take(this.streaks), "streak", color, heavy ? 0.19 : 0.13, 0.08, heavy ? 0.92 : 0.48, 2.6);
+      if (!mesh) continue;
+      mesh.position.set(x - Math.sin(angle) * 0.13, y + (Math.random() - 0.5) * 0.13, z - Math.cos(angle) * 0.13);
+      mesh.rotation.set(0, angle, 0);
+    }
+  }
+
+  guardImpact(x: number, y: number, z: number, color: number, yaw = 0): void {
+    this.star(x, y, z, yaw, 0xffffff, 0.58, 0.16);
+    this.star(x, y + 0.015, z, yaw, color, 0.38, 0.2);
+    this.ring(x, z, 0.82, color, 0.28);
+    this.impactStreaks(x, y, z, yaw, color, false);
+    this.sparks(x, y, z, color, 14, 5.5, 0.34, -1.5);
+  }
+
   blast(x: number, y: number, z: number, radius: number, color: number): void {
-    const mesh = this.pulse(this.take(this.spheres), "sphere", color, 0.4, radius * 0.2, radius, 1.4);
-    if (mesh) mesh.position.set(x, y, z);
-    // Two expanding shockwaves create a readable outer rim and a hot inner core.
-    this.ring(x, z, radius * 1.16, color, 0.52);
-    this.ring(x, z, radius * 0.66, 0xffffff, 0.32);
-    this.sparks(x, y, z, color, 46, 16, 0.8);
+    // A split-second white flash leads the fireball so the explosion reads instantly.
+    const flash = this.pulse(this.take(this.flashes), "flash", 0xffffff, 0.105, radius * 0.05, radius * 0.5, 3.2);
+    if (flash) flash.position.set(x, y, z);
+    const fireball = this.pulse(this.take(this.fireballs), "fireball", color, 0.32, radius * 0.08, radius * 0.82, 2.8);
+    if (fireball) fireball.position.set(x, y, z);
+    const core = this.pulse(this.take(this.spheres), "sphere", 0xffe3ad, 0.2, radius * 0.05, radius * 0.32, 2.3);
+    if (core) core.position.set(x, y, z);
+
+    // The broad pressure wave expands first; a thinner rim follows behind it.
+    this.shockwave(x, z, radius * 1.18, color, 0.38);
+    this.ring(x, z, radius * 1.38, 0xffffff, 0.28);
+    this.ring(x, z, radius * 0.62, color, 0.3);
+    this.sparks(x, y, z, color, 38, 15, 0.68);
+    this.shards(x, y, z, color, 17, 12);
+    this.smoke(x, y + 0.12, z, radius, 8);
   }
 
   impact(
@@ -443,18 +544,24 @@ export class Fx {
     amount: number,
     heavy: boolean,
     profile: FxCharacterProfile,
+    yaw = 0,
   ): void {
     const radius = Math.min(1.15, 0.55 + Math.max(0, amount) * 0.025) * profile.impactRadius;
 
     if (heavy) {
       this.blast(x, y, z, radius, color);
+      this.star(x, y, z, yaw, 0xffffff, radius * 0.78, 0.17);
+      this.impactStreaks(x, y, z, yaw, profile.accent, true);
       this.ring(x, z, radius * profile.ringScale, profile.accent, 0.38);
       this.sparks(x, y, z, profile.accent, profile.accentSparks * 2, profile.sparkSpeed, 0.42, -5);
       return;
     }
 
-    this.ring(x, z, 0.55 * profile.ringScale, color, 0.16);
-    this.ring(x, z, 0.42 * profile.ringScale, profile.accent, 0.22);
+    // Light hits stay crisp and compact: a star flash, directional trails and a few sparks.
+    this.star(x, y, z, yaw, 0xffffff, 0.48 * profile.impactRadius, 0.12);
+    this.star(x, y, z, yaw, profile.accent, 0.3 * profile.impactRadius, 0.16);
+    this.impactStreaks(x, y, z, yaw, profile.accent, false);
+    this.ring(x, z, 0.42 * profile.ringScale, color, 0.16);
     const count = Math.min(26, 5 + Math.round(Math.max(0, amount))) * profile.sparkScale;
     this.sparks(x, y, z, color, count, profile.sparkSpeed, 0.5);
     this.sparks(x, y, z, profile.accent, profile.accentSparks, profile.sparkSpeed * 0.8, 0.38, -4);
@@ -465,6 +572,45 @@ export class Fx {
     if (mesh) mesh.position.set(x, 9, z);
     this.ring(x, z, 3.5, color, 0.35);
     this.sparks(x, 1.2, z, color, 30, 11, 0.6);
+  }
+
+  shards(x: number, y: number, z: number, color: number, count: number, speed: number): void {
+    const requested = Math.ceil(Math.max(0, count) * this.particleScale);
+    const available = Math.max(0, this.particleFrameLimit - this.frameParticles);
+    const emitted = Math.min(requested, available);
+    if (emitted <= 0) return;
+    const c = hot(color, 1.9);
+    for (let i = 0; i < emitted; i++) {
+      const k = this.cursor;
+      this.cursor = (this.cursor + 1) % this.particleLimit;
+      const i3 = k * 3;
+      const angle = Math.random() * Math.PI * 2;
+      const vertical = 0.18 + Math.random() * 0.95;
+      const velocity = speed * (0.35 + Math.random() * 0.65);
+      this.pp[i3] = x;
+      this.pp[i3 + 1] = y;
+      this.pp[i3 + 2] = z;
+      this.pv[i3] = Math.sin(angle) * velocity;
+      this.pv[i3 + 1] = vertical * velocity;
+      this.pv[i3 + 2] = Math.cos(angle) * velocity;
+      this.pl[k] = 0.38 + Math.random() * 0.42;
+      this.pm[k] = this.pl[k] ?? 0.5;
+      const length = 0.1 + Math.random() * 0.15;
+      this.ps[k] = length;
+      this.psx[k] = length;
+      this.psy[k] = length * (0.22 + Math.random() * 0.18);
+      this.psz[k] = length * (0.22 + Math.random() * 0.22);
+      this.prot[i3] = Math.random() * Math.PI;
+      this.prot[i3 + 1] = Math.random() * Math.PI;
+      this.prot[i3 + 2] = Math.random() * Math.PI;
+      this.pspin[i3] = (Math.random() - 0.5) * 22;
+      this.pspin[i3 + 1] = (Math.random() - 0.5) * 22;
+      this.pspin[i3 + 2] = (Math.random() - 0.5) * 22;
+      this.pg[k] = 12 + Math.random() * 5;
+      this.particles.setColorAt(k, c);
+    }
+    this.frameParticles += emitted;
+    if (this.particles.instanceColor) this.particles.instanceColor.needsUpdate = true;
   }
 
   sparks(
@@ -498,6 +644,15 @@ export class Fx {
       this.pl[k] = life * (0.5 + Math.random() * 0.5);
       this.pm[k] = this.pl[k] ?? life;
       this.ps[k] = 0.08 + Math.random() * 0.12;
+      this.psx[k] = this.ps[k] ?? 0.1;
+      this.psy[k] = this.ps[k] ?? 0.1;
+      this.psz[k] = this.ps[k] ?? 0.1;
+      this.prot[k * 3] = 0;
+      this.prot[k * 3 + 1] = 0;
+      this.prot[k * 3 + 2] = 0;
+      this.pspin[k * 3] = 0;
+      this.pspin[k * 3 + 1] = 0;
+      this.pspin[k * 3 + 2] = 0;
       this.pg[k] = gravity;
       this.particles.setColorAt(k, c);
     }
@@ -521,6 +676,7 @@ export class Fx {
   private m4 = new THREE.Matrix4();
   private v3 = new THREE.Vector3();
   private q = new THREE.Quaternion();
+  private euler = new THREE.Euler();
   private s3 = new THREE.Vector3();
 
   update(world: World, time: number, dt: number, camera: THREE.Camera, width: number, height: number): void {
@@ -530,7 +686,7 @@ export class Fx {
         this.group.remove(this.warm);
         this.release(this.warm);
         this.warm.clear();
-        for (const m of [...this.arcs, ...this.fullArcs, ...this.rings, ...this.spheres, ...this.bolts]) {
+        for (const m of [...this.arcs, ...this.fullArcs, ...this.rings, ...this.spheres, ...this.bolts, ...this.flashes, ...this.fireballs, ...this.shockwaves, ...this.smokes, ...this.stars, ...this.streaks]) {
           if (!this.pulses.some((p) => p.mesh === m)) m.visible = false;
         }
       }
@@ -543,9 +699,31 @@ export class Fx {
       const e = 1 - (1 - k) * (1 - k);
       const size = p.from + (p.to - p.from) * e;
       const mat = p.mesh.material as THREE.MeshBasicMaterial;
-      mat.opacity = (1 - k) * (p.kind === "sphere" ? 0.7 : 0.95);
-      if (p.kind === "bolt") p.mesh.scale.set(0.5 * (1 - k) + 0.1, 18, 0.5 * (1 - k) + 0.1);
-      else p.mesh.scale.setScalar(size);
+      if (p.kind === "smoke") {
+        mat.opacity = 0.42 * Math.pow(1 - k, 0.72);
+        p.mesh.position.y += (p.rise ?? 0.7) * dt;
+        p.mesh.position.x += (p.driftX ?? 0) * dt;
+        p.mesh.position.z += (p.driftZ ?? 0) * dt;
+        p.mesh.scale.setScalar(size);
+      } else if (p.kind === "bolt") {
+        mat.opacity = (1 - k) * 0.95;
+        p.mesh.scale.set(0.5 * (1 - k) + 0.1, 18, 0.5 * (1 - k) + 0.1);
+      } else if (p.kind === "streak") {
+        mat.opacity = Math.pow(1 - k, 1.25) * 0.95;
+        p.mesh.scale.set(0.045, 0.045, size);
+      } else if (p.kind === "flash") {
+        mat.opacity = Math.pow(1 - k, 2.1);
+        p.mesh.scale.setScalar(size);
+      } else if (p.kind === "fireball") {
+        mat.opacity = Math.pow(1 - k, 1.25) * 0.78;
+        p.mesh.scale.setScalar(size);
+      } else if (p.kind === "star") {
+        mat.opacity = Math.pow(1 - k, 1.7) * 0.95;
+        p.mesh.scale.set(size, size, 1);
+      } else {
+        mat.opacity = (1 - k) * (p.kind === "sphere" ? 0.7 : p.kind === "shockwave" ? 0.82 : 0.95);
+        p.mesh.scale.setScalar(size);
+      }
       if (k >= 1) p.mesh.visible = false;
     }
     this.pulses = this.pulses.filter((p) => p.t < p.dur);
@@ -554,6 +732,7 @@ export class Fx {
     for (let i = 0; i < this.particleLimit; i++) {
       const life = this.pl[i] ?? 0;
       if (life <= 0) {
+        this.q.identity();
         this.s3.setScalar(0);
         this.m4.compose(this.v3.set(0, -50, 0), this.q, this.s3);
       } else {
@@ -567,8 +746,17 @@ export class Fx {
           this.pv[i3 + 1] = Math.abs(this.pv[i3 + 1] ?? 0) * 0.35;
         }
         this.pl[i] = life - dt;
-        const s = (this.ps[i] ?? 0.1) * Math.min(1, (life / (this.pm[i] ?? 1)) * 1.6);
-        this.s3.setScalar(s);
+        const s = Math.min(1, (life / (this.pm[i] ?? 1)) * 1.6);
+        this.prot[i3] = (this.prot[i3] ?? 0) + (this.pspin[i3] ?? 0) * dt;
+        this.prot[i3 + 1] = (this.prot[i3 + 1] ?? 0) + (this.pspin[i3 + 1] ?? 0) * dt;
+        this.prot[i3 + 2] = (this.prot[i3 + 2] ?? 0) + (this.pspin[i3 + 2] ?? 0) * dt;
+        this.euler.set(this.prot[i3] ?? 0, this.prot[i3 + 1] ?? 0, this.prot[i3 + 2] ?? 0);
+        this.q.setFromEuler(this.euler);
+        this.s3.set(
+          (this.psx[i] ?? this.ps[i] ?? 0.1) * s,
+          (this.psy[i] ?? this.ps[i] ?? 0.1) * s,
+          (this.psz[i] ?? this.ps[i] ?? 0.1) * s,
+        );
         this.m4.compose(this.v3.set(this.pp[i3] ?? 0, this.pp[i3 + 1] ?? 0, this.pp[i3 + 2] ?? 0), this.q, this.s3);
       }
       this.particles.setMatrixAt(i, this.m4);
