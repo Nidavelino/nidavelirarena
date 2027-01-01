@@ -35,6 +35,7 @@ import { draellaDruidaLook } from "./draellaDruida";
 import { draellaBatedoraLook } from "./draellaBatedora";
 import { draellaOpsLook } from "./draellaOps";
 import { yukioLook } from "./yukio";
+import { yukioHumanTorchLook } from "./yukioHumanTorch";
 import { valeforLook } from "./valefor";
 import { valeforVaderLook } from "./valeforVader";
 import { valeforDoomLook } from "./valeforDoom";
@@ -112,6 +113,9 @@ const SKIN_LOOKS: Record<string, Record<string, LookDef>> = {
     "skin:draella:adventurer": draellaOpsLook,
     "skin:draella:druid": draellaDruidaLook,
     "skin:draella:valente": draellaBatedoraLook,
+  },
+  yukio: {
+    "skin:yukio:human-torch": yukioHumanTorchLook,
   },
   valefor: {
     "skin:valefor:darth-vader": valeforVaderLook,
