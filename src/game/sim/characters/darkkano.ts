@@ -75,7 +75,7 @@ export const darkkano: CharacterDef = {
           if (tier < 2) {
             setAnim(f, "whip", 0.45);
             after(world, f, 0.14, () => {
-              melee(world, f, { range: 7, arc: 0.45, damage: 14, kb: tier === 0 ? 13 : -11, color: 0x3b0764 });
+              melee(world, f, { range: 7, arc: 0.45, damage: 14, kb: tier === 0 ? 13 : -11, hitstun: 0.30, color: 0xf8fafc });
             });
             return;
           }
@@ -83,7 +83,7 @@ export const darkkano: CharacterDef = {
           const x = f.x + Math.sin(f.yaw) * 3.4;
           const z = f.z + Math.cos(f.yaw) * 3.4;
           after(world, f, 0.3, () => {
-            explode(world, f, f.team, x, z, { radius: 2.6, damage: 18, kb: 4, kbUp: 12, color: 0x3b0764 });
+            explode(world, f, f.team, x, z, { radius: 2.6, damage: 18, kb: 4, kbUp: 12, hitstun: 0.30, color: 0xf8fafc });
             spawnZone(world, f, {
               kind: "hairpillar",
               x,
