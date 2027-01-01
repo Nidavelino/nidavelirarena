@@ -100,7 +100,7 @@ function SettingsPanel({ onDebug }: { onDebug: () => void }) {
       />
       <Toggle
         label="Tremor de tela"
-        hint="A câmera treme nos golpes fortes."
+        hint="Explosões e golpes pesados causam tremor; você pode desligar aqui."
         on={s.shake}
         onChange={(v) => setSettings({ shake: v })}
       />
