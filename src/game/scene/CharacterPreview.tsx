@@ -288,15 +288,23 @@ function enqueuePortrait(id: string, size: number, skinId: string | undefined, l
 
   let request = portraitRequests.get(key);
   if (!request) {
-    request = { key, id, size, skinId, listeners: new Set() };
-    portraitRequests.set(key, request);
-    portraitQueue.push(request);
+    const queued: PortraitRequest = {
+      key,
+      id,
+      size,
+      ...(skinId !== undefined ? { skinId } : {}),
+      listeners: new Set(),
+    };
+    portraitRequests.set(key, queued);
+    portraitQueue.push(queued);
+    request = queued;
   }
-  request.listeners.add(listener);
+  const activeRequest: PortraitRequest = request;
+  activeRequest.listeners.add(listener);
   if (!portraitFrame) portraitFrame = window.requestAnimationFrame(drainPortraitQueue);
 
   return () => {
-    request?.listeners.delete(listener);
+    activeRequest.listeners.delete(listener);
   };
 }
 
