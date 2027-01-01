@@ -168,7 +168,10 @@ function Stage({
       if (e.type === "hit") {
         const source = world.fighters.find((o) => o.id === e.sourceId);
         const profile = getCharacterFxProfile(source?.def.id);
-        v.fx.impact(e.x, e.y, e.z, e.color, e.amount, e.heavy, profile);
+        if (!e.blocked) {
+          const yaw = source ? Math.atan2(e.x - source.x, e.z - source.z) : 0;
+          v.fx.impact(e.x, e.y, e.z, e.color, e.amount, e.heavy, profile, yaw);
+        }
         if (e.amount >= 0.5)
           v.fx.number(
             e.x,
@@ -188,7 +191,11 @@ function Stage({
         const f = world.fighters.find((o) => o.id === e.fighterId);
         if (f) v.fx.slash(f.x, f.y, f.z, f.yaw, e.range, e.arc, e.color, getCharacterFxProfile(f.def.id).accent);
       } else if (e.type === "burst") {
-        if (e.kind === "ring") v.fx.ring(e.x, e.z, e.radius, e.color, 0.6);
+        if (e.kind === "guard") {
+          const source = e.sourceId === undefined ? undefined : world.fighters.find((o) => o.id === e.sourceId);
+          const yaw = source ? Math.atan2(e.x - source.x, e.z - source.z) : 0;
+          v.fx.guardImpact(e.x, e.y, e.z, e.color, yaw);
+        } else if (e.kind === "ring") v.fx.ring(e.x, e.z, e.radius, e.color, 0.6);
         else if (e.kind === "bolt") v.fx.bolt(e.x, e.z, e.color);
         else if (e.kind === "ult") {
           v.fx.ring(e.x, e.z, e.radius * 1.4, e.color, 0.6);
