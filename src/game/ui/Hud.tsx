@@ -406,11 +406,29 @@ export function Hud({ session, touch, muted, onMute, onRematch, onMenu, arcade, 
       <div className="flex items-start gap-2 px-3 pt-[calc(env(safe-area-inset-top)+0.6rem)] sm:gap-4 sm:px-6">
         <Bar f={snap.p} wins={snap.wins[0]} winsNeeded={snap.winsNeeded} flip={false} testId="hp-player" />
         <div className="flex shrink-0 flex-col items-center">
-          <span className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">{snap.wave || (arcade ? arcade.short : `Rodada ${snap.round}`)}</span>
-          <span className="font-display text-2xl leading-none text-primary sm:text-3xl">{Math.ceil(snap.roundTime)}</span>
+          <span className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">{session.config.training ? "Treino livre" : snap.wave || (arcade ? arcade.short : `Rodada ${snap.round}`)}</span>
+          <span className="font-display text-2xl leading-none text-primary sm:text-3xl">{session.config.training ? "∞" : Math.ceil(snap.roundTime)}</span>
         </div>
         <Bar f={snap.e} wins={snap.wins[1]} winsNeeded={snap.winsNeeded} flip testId="hp-enemy" />
       </div>
+
+      {session.config.training && (
+        <div className="pointer-events-auto absolute left-1/2 top-[calc(env(safe-area-inset-top)+5.4rem)] z-20 -translate-x-1/2">
+          <button
+            type="button"
+            onPointerDown={(event) => event.stopPropagation()}
+            onClick={() => {
+              session.player.ult = 100;
+              session.player.cds[4] = 0;
+            }}
+            className="flex items-center gap-2 border border-primary/60 bg-background/85 px-3 py-2 font-display text-[11px] uppercase tracking-[0.14em] text-primary shadow-lg backdrop-blur-sm transition hover:bg-primary/15 active:scale-95 sm:text-xs"
+            aria-label="Encher a barra de especial completamente"
+          >
+            <Zap className="size-4" aria-hidden />
+            Encher especial
+          </button>
+        </div>
+      )}
 
       <div className="mt-1 flex items-start justify-between px-3 sm:px-6">
         <div className="flex gap-2">
