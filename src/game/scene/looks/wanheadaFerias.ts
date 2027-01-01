@@ -34,7 +34,7 @@ export const wanheadaFeriasLook: LookDef = {
     for(let i=0;i<8;i++){const x=.14+i*.10,y=.12+Math.sin(i/7*Math.PI)*.14;ctx.fillStyle=flowers[i%flowers.length]!;ctx.fillRect(s*x,s*y,s*.09,s*.09);}
     ctx.fillStyle="#17a9bb";ctx.beginPath();ctx.moveTo(s*.16,s*.38);ctx.lineTo(s*.34,s*.28);ctx.lineTo(s*.5,s*.44);ctx.lineTo(s*.66,s*.28);ctx.lineTo(s*.84,s*.38);ctx.lineTo(s*.84,s);ctx.lineTo(s*.16,s);ctx.closePath();ctx.fill();
     ctx.fillStyle="#6ee7f5";ctx.fillRect(s*.18,s*.42,s*.64,s*.06);ctx.fillRect(s*.22,s*.62,s*.56,s*.05);
-    ctx.fillStyle="#fde047";for(const [x,y] of [[.28,.54],[.68,.54],[.5,.72]])ctx.fillRect(s*x,s*y,s*.07,s*.07);
+    ctx.fillStyle="#fde047";for(const [x,y] of [[.28,.54],[.68,.54],[.5,.72]] as const)ctx.fillRect(s*x,s*y,s*.07,s*.07);
     ctx.fillStyle="#ff6b6b";ctx.fillRect(0,s*.84,s,s*.16);ctx.fillStyle="#fde047";ctx.fillRect(s*.44,s*.86,s*.12,s*.12);
   },
   sleeve(ctx,s){ctx.fillStyle="#b5452d";ctx.fillRect(0,0,s,s);for(const [c,y] of [["#38bdf8",.48],["#f472b6",.60],["#fde047",.72]] as const){ctx.fillStyle=c;ctx.fillRect(0,s*y,s,s*.10);}ctx.strokeStyle="#7d2418";ctx.lineWidth=s*.035;ctx.beginPath();ctx.arc(s*.5,s*.26,s*.14,0,Math.PI*2);ctx.stroke();},
