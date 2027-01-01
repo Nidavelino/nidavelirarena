@@ -6,6 +6,7 @@ import { buildColiseu, updateColiseu } from "./coliseu";
 import { buildCampanarios, updateCampanarios } from "./campanarios";
 import { buildBiblioteca, updateBiblioteca } from "./biblioteca";
 import { buildCampoVulcanico, updateCampoVulcanico } from "./campoVulcanico";
+import { buildCampoTreino } from "./campoTreino";
 
 export interface ArenaTheme {
   background: number;
@@ -68,5 +69,11 @@ export const ARENA_THEMES: Record<string, ArenaTheme> = {
     lighting: { ambient: 0.62, directional: 1.35, directionalColor: 0xff7a45 },
     build: buildCampoVulcanico,
     update: updateCampoVulcanico,
+  },
+  "campo-treino": {
+    background: 0xa9d995,
+    fog: { color: 0xa9d995, near: 42, far: 175 },
+    lighting: { ambient: 0.98, directional: 1.55, directionalColor: 0xfff4d6 },
+    build: buildCampoTreino,
   },
 };
