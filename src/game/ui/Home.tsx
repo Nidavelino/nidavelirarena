@@ -356,8 +356,8 @@ const MODES: { id: Panel | "duel" | "survival" | "tavern" | "training"; label: s
   { id: "duel", label: "1x1" },
   { id: "arcade", label: "Arcade" },
   { id: "survival", label: "Survival" },
-  { id: "training", label: "Campo de Treinamento" },
   { id: "tavern", label: "Taverna" },
+  { id: "training", label: "Treinamento" },
   { id: "online", label: "Online" },
   { id: "account", label: "Conta" },
   { id: "settings", label: "Configurações" },
@@ -419,7 +419,7 @@ export function Home({
               className="mode-button px-4 py-4 text-center font-display text-xl"
             >
               {m.label}
-              {m.id === "online" && <span className="ml-2 border border-red-500/60 bg-red-950/40 px-1.5 py-0.5 text-[9px] font-bold tracking-wider text-red-400">EM BREVE</span>}
+              {(m.id === "online" || m.id === "account") && <span className="ml-2 border border-red-500/60 bg-red-950/40 px-1.5 py-0.5 text-[9px] font-bold tracking-wider text-red-400">EM BREVE</span>}
             </button>
           ))}
         </nav>
