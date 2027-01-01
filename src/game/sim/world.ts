@@ -47,6 +47,7 @@ export interface WorldConfig {
   /** Seconds per round; ROUND_TIME when omitted. */
   roundTime?: number;
   arena?: string;
+  training?: boolean;
 }
 
 function makeFighter(
@@ -148,6 +149,7 @@ export function createWorld(cfg: WorldConfig): World {
     nextId: 1,
     rng: mulberry32(cfg.seed ?? 1),
     ...(cfg.arena ? { arena: cfg.arena } : {}),
+    ...(cfg.training ? { training: true } : {}),
   };
   makeFighter(world, cfg.p1, 0, false, 0, -9, 0);
   makeFighter(world, cfg.p2, 1, true, 0, 9, Math.PI);
@@ -836,7 +838,7 @@ export function tryBasic(world: World, f: Fighter): boolean {
 // ---------------------------------------------------------------- stepping
 
 function checkRoundEnd(world: World): void {
-  if (world.phase !== "fight") return;
+  if (world.phase !== "fight" || world.training) return;
   const alive = [0, 0];
   for (const f of world.fighters) {
     if (!f.dead && !f.summon && (f.team === 0 || f.team === 1)) alive[f.team] = (alive[f.team] ?? 0) + 1;
@@ -1181,7 +1183,7 @@ export function step(world: World, dt: number): void {
       world.phase = "fight";
       emit(world, { type: "phase", phase: "fight" });
     }
-  } else if (world.phase === "fight") {
+  } else if (world.phase === "fight" && !world.training) {
     world.roundTime -= dt;
     if (world.roundTime <= 0) {
       world.roundTime = 0;
