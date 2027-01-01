@@ -152,7 +152,7 @@ export function Menu({
             Modos
           </button>
           <h1 className="truncate text-center font-display text-lg uppercase tracking-[0.3em] text-muted-foreground sm:text-xl">
-            {training ? "Campo de Treinamento" : survival ? "Survival" : arcade ? "Arcade" : "Escolha de lutador"}
+            {training ? "Treinamento" : survival ? "Survival" : arcade ? "Arcade" : "Escolha de lutador"}
           </h1>
           <span className="w-20" aria-hidden />
         </header>
