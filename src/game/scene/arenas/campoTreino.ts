@@ -1,162 +1,134 @@
 import * as THREE from "three";
 import { ARENA_RADIUS } from "../../sim/world";
-import { box, plastic } from "../rig";
+import { plastic } from "../rig";
 
-function random(seed: number): number {
-  const value = Math.sin(seed * 127.1 + 19.19) * 43758.5453;
-  return value - Math.floor(value);
-}
-
-function grassTexture(): THREE.DataTexture {
-  const size = 128;
-  const pixels = new Uint8Array(size * size * 4);
-  for (let y = 0; y < size; y++) {
-    for (let x = 0; x < size; x++) {
-      const n = random(x + y * size);
-      const stripe = Math.sin(x * 0.42 + Math.sin(y * 0.17) * 2) * 5;
-      const i = (y * size + x) * 4;
-      pixels[i] = 92 + n * 28 + stripe;
-      pixels[i + 1] = 142 + n * 48 + stripe;
-      pixels[i + 2] = 48 + n * 18;
-      pixels[i + 3] = 255;
-    }
-  }
-  const texture = new THREE.DataTexture(pixels, size, size);
-  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
-  texture.repeat.set(9, 9);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.needsUpdate = true;
-  return texture;
-}
-
-/** Campo verde de treino: espaço aberto, grama, troncos caídos e alvos de madeira. */
+/** Campo de treino leve: chão sólido, horizonte simples e nuvens instanciadas. */
 export function buildCampoTreino(): THREE.Group {
   const group = new THREE.Group();
   group.name = "arena-campo-treino";
 
-  const radius = ARENA_RADIUS + 7;
+  const radius = ARENA_RADIUS + 8;
   const sky = new THREE.Mesh(
-    new THREE.SphereGeometry(260, 24, 16),
-    new THREE.MeshBasicMaterial({ color: 0xa9d995, side: THREE.BackSide, fog: false, depthWrite: false }),
+    new THREE.SphereGeometry(220, 16, 10),
+    new THREE.MeshBasicMaterial({
+      color: 0x68b9f5,
+      side: THREE.BackSide,
+      fog: false,
+      depthWrite: false,
+      toneMapped: false,
+    }),
   );
   sky.renderOrder = -10;
   group.add(sky);
 
-  const earth = new THREE.Mesh(
-    new THREE.CylinderGeometry(radius + 1, radius + 2, 3.2, 64),
-    plastic(0x594b32),
+  // Sem textura procedural: uma única superfície lisa reduz memória e custo de GPU.
+  const ground = new THREE.Mesh(
+    new THREE.CircleGeometry(radius, 48),
+    plastic(0x68a943, { roughness: 1 }),
   );
-  earth.position.y = -1.62;
-  earth.receiveShadow = true;
+  ground.rotation.x = -Math.PI / 2;
+  ground.position.y = 0.01;
+  ground.receiveShadow = true;
+  group.add(ground);
+
+  const earth = new THREE.Mesh(
+    new THREE.CylinderGeometry(radius + 1, radius + 2, 2.4, 32),
+    plastic(0x594b32, { roughness: 1 }),
+  );
+  earth.position.y = -1.2;
   group.add(earth);
 
-  const lawn = new THREE.Mesh(
-    new THREE.CircleGeometry(radius, 80),
-    plastic(0x8bbd57, { map: grassTexture() }),
+  // Árvores do horizonte em instâncias: poucas chamadas de desenho, sem sombras.
+  const treeCount = 14;
+  const trunks = new THREE.InstancedMesh(
+    new THREE.CylinderGeometry(0.28, 0.38, 3.2, 5),
+    plastic(0x68452d, { roughness: 1 }),
+    treeCount,
   );
-  lawn.rotation.x = -Math.PI / 2;
-  lawn.position.y = 0.015;
-  lawn.receiveShadow = true;
-  group.add(lawn);
-
-  // Pequenos tufos instanciados dão textura ao campo sem encher o cenário de objetos.
-  const blades = new THREE.InstancedMesh(
-    new THREE.ConeGeometry(0.07, 0.34, 4),
-    plastic(0x5e963f),
-    260,
+  const crowns = new THREE.InstancedMesh(
+    new THREE.IcosahedronGeometry(2.5, 0),
+    plastic(0x397c45, { roughness: 1 }),
+    treeCount,
   );
   const dummy = new THREE.Object3D();
-  for (let i = 0; i < blades.count; i++) {
-    const a = random(i + 2) * Math.PI * 2;
-    const r = 2 + Math.sqrt(random(i + 300)) * (radius - 3);
-    dummy.position.set(Math.cos(a) * r, 0.13, Math.sin(a) * r);
-    dummy.rotation.set(0, random(i + 700) * Math.PI, (random(i + 900) - 0.5) * 0.3);
-    dummy.scale.set(0.7 + random(i + 1200) * 0.8, 0.65 + random(i + 1500) * 0.9, 0.7);
+  for (let i = 0; i < treeCount; i++) {
+    const angle = (i / treeCount) * Math.PI * 2;
+    const distance = radius + 10 + (i % 3) * 3;
+    const x = Math.cos(angle) * distance;
+    const z = Math.sin(angle) * distance;
+    dummy.position.set(x, 1.6, z);
+    dummy.scale.setScalar(0.85 + (i % 4) * 0.12);
     dummy.updateMatrix();
-    blades.setMatrixAt(i, dummy.matrix);
+    trunks.setMatrixAt(i, dummy.matrix);
+    dummy.position.set(x, 5.1, z);
+    dummy.scale.set(1.1 + (i % 3) * 0.15, 1.15 + (i % 2) * 0.2, 1.1);
+    dummy.updateMatrix();
+    crowns.setMatrixAt(i, dummy.matrix);
   }
-  blades.instanceMatrix.needsUpdate = true;
-  blades.castShadow = true;
-  group.add(blades);
+  trunks.instanceMatrix.needsUpdate = true;
+  crowns.instanceMatrix.needsUpdate = true;
+  group.add(trunks, crowns);
 
-  const bark = plastic(0x70472b);
-  const barkLight = plastic(0x9a6c3f);
-  const cutWood = plastic(0xc49a63);
-  const logs = [
-    { x: -14, z: -11, length: 5.2, angle: 0.28 },
-    { x: 14, z: -12, length: 6.0, angle: -0.48 },
-    { x: -18, z: 1, length: 4.5, angle: 0.9 },
-    { x: 18, z: 3, length: 5.8, angle: -0.25 },
-    { x: -11, z: 17, length: 6.2, angle: -0.62 },
-    { x: 10, z: 18, length: 4.8, angle: 0.72 },
-    { x: -2, z: -19, length: 4.2, angle: 0.18 },
-    { x: 3, z: 21, length: 4.6, angle: -0.85 },
-  ];
-
-  for (const [index, log] of logs.entries()) {
-    const fallen = new THREE.Group();
-    fallen.position.set(log.x, 0, log.z);
-    fallen.rotation.y = log.angle;
-    const trunk = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.34, 0.43, log.length, 9, 1),
-      bark,
-    );
-    trunk.rotation.z = Math.PI / 2;
-    trunk.position.y = 0.38;
-    trunk.castShadow = true;
-    trunk.receiveShadow = true;
-    fallen.add(trunk);
-
-    for (const side of [-1, 1]) {
-      const end = new THREE.Mesh(new THREE.CylinderGeometry(0.31, 0.31, 0.035, 9), cutWood);
-      end.rotation.z = Math.PI / 2;
-      end.position.set(side * (log.length / 2 + 0.012), 0.38, 0);
-      fallen.add(end);
-    }
-
-    const knot = box(0.13, 0.15, 0.06, barkLight, 0, 0.69, 0.35);
-    knot.rotation.z = 0.3;
-    fallen.add(knot);
-    if (index % 2 === 0) {
-      const branch = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.15, 1.0, 7), bark);
-      branch.position.set(-0.5, 0.62, 0.28);
-      branch.rotation.z = 0.8;
-      branch.rotation.x = 0.7;
-      fallen.add(branch);
-    }
-    group.add(fallen);
+  // Nuvens brancas macias. As 24 partes usam uma única geometria/material instanciados.
+  const cloudCount = 24;
+  const clouds = new THREE.InstancedMesh(
+    new THREE.SphereGeometry(1, 8, 6),
+    new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false, toneMapped: false }),
+    cloudCount,
+  );
+  clouds.frustumCulled = false;
+  const cloudData: { x: number; y: number; z: number; sx: number; sy: number; sz: number; speed: number }[] = [];
+  for (let i = 0; i < cloudCount; i++) {
+    const cluster = Math.floor(i / 4);
+    const part = i % 4;
+    const angle = cluster * 2.399;
+    const distance = 52 + cluster * 13;
+    const x = Math.cos(angle) * distance + (part - 1.5) * 5;
+    const z = Math.sin(angle) * distance + (part % 2) * 3;
+    const y = 23 + (cluster % 3) * 3 + (part % 2) * 1.2;
+    const sx = part === 0 ? 8 : 5 + (part % 2) * 1.5;
+    const sy = part === 0 ? 2.1 : 2.7;
+    const sz = part === 0 ? 3.5 : 3;
+    cloudData.push({ x, y, z, sx, sy, sz, speed: 1.2 + (cluster % 3) * 0.25 });
   }
 
-  // Tocos baixos e pequenas elevações fecham o horizonte do campo.
-  for (let i = 0; i < 10; i++) {
-    const a = (i / 10) * Math.PI * 2;
-    const stump = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.56, 0.75, 8), bark);
-    stump.position.set(Math.cos(a) * (radius - 1.8), 0.36, Math.sin(a) * (radius - 1.8));
-    stump.castShadow = true;
-    group.add(stump);
-    const top = new THREE.Mesh(new THREE.CylinderGeometry(0.43, 0.43, 0.035, 8), cutWood);
-    top.position.copy(stump.position);
-    top.position.y += 0.39;
-    group.add(top);
+  const matrix = new THREE.Matrix4();
+  const rotation = new THREE.Quaternion();
+  const scale = new THREE.Vector3();
+  const position = new THREE.Vector3();
+  for (let i = 0; i < cloudData.length; i++) {
+    const cloud = cloudData[i]!;
+    position.set(cloud.x, cloud.y, cloud.z);
+    scale.set(cloud.sx, cloud.sy, cloud.sz);
+    matrix.compose(position, rotation, scale);
+    clouds.setMatrixAt(i, matrix);
   }
-
-  // Moitas e árvores distantes ficam além da área de combate.
-  const foliage = plastic(0x4f8b3b);
-  const trunkMat = plastic(0x68452d);
-  for (let i = 0; i < 12; i++) {
-    const a = (i / 12) * Math.PI * 2 + 0.12;
-    const d = radius + 7 + random(i + 500) * 9;
-    const x = Math.cos(a) * d;
-    const z = Math.sin(a) * d;
-    group.add(
-      box(0.75, 4.5, 0.75, trunkMat, x, 2.25, z),
-    );
-    const crown = new THREE.Mesh(new THREE.IcosahedronGeometry(2.7 + random(i + 800), 1), foliage);
-    crown.position.set(x, 5.6, z);
-    crown.scale.set(1.2, 1.1, 1);
-    crown.castShadow = true;
-    group.add(crown);
-  }
+  clouds.instanceMatrix.needsUpdate = true;
+  group.add(clouds);
+  group.userData["trainingClouds"] = { mesh: clouds, data: cloudData, radius: 125 };
 
   return group;
+}
+
+/** Deslocamento lento e contínuo, com retorno suave pelo outro lado do horizonte. */
+export function updateCampoTreino(group: THREE.Group, _time: number, dt: number): void {
+  const state = group.userData["trainingClouds"] as
+    | { mesh: THREE.InstancedMesh; data: { x: number; y: number; z: number; sx: number; sy: number; sz: number; speed: number }[]; radius: number }
+    | undefined;
+  if (!state) return;
+
+  const matrix = new THREE.Matrix4();
+  const rotation = new THREE.Quaternion();
+  const scale = new THREE.Vector3();
+  const position = new THREE.Vector3();
+  for (let i = 0; i < state.data.length; i++) {
+    const cloud = state.data[i]!;
+    cloud.x += cloud.speed * dt;
+    if (cloud.x > state.radius) cloud.x = -state.radius;
+    position.set(cloud.x, cloud.y, cloud.z);
+    scale.set(cloud.sx, cloud.sy, cloud.sz);
+    matrix.compose(position, rotation, scale);
+    state.mesh.setMatrixAt(i, matrix);
+  }
+  state.mesh.instanceMatrix.needsUpdate = true;
 }
