@@ -99,6 +99,7 @@ const CORE_ITEMS: TavernItem[] = [
 
   { id: "music:battle-default", category: "music", name: "Trilha Padrão de Batalha", description: "A música padrão das lutas, já liberada para todos.", price: 0, targetId: "battle", youtubeId: "VVPUjo87jdc", origin: "Trilha padrão do jogo" },
   { id: "music:battle-alt", category: "music", name: "Ritmo de Combate Alternativo", description: "Trilha alternativa para as lutas comuns.", price: 10, targetId: "battleAlt", youtubeId: "W-gN-rUxtio", origin: "Trilha alternativa do jogo" },
+  { id: "music:rising-fight-spirit", category: "music", name: "Rising Fight Spirit — Naruto", description: "Trilha intensa inspirada no universo Naruto, disponível para equipar como música das lutas comuns.", price: 150, targetId: "risingFightSpirit", youtubeId: "zkPZkup8yhY", origin: "Naruto • Rising Fight Spirit" },
   { id: "music:boss-brunj", category: "music", name: "Tema de Brunj — JoJo", description: "Tema de JoJo associado ao confronto contra Brunj.", price: 10, targetId: "bossBrunj", youtubeId: "NFjE5A4UAJI", origin: "JoJo’s Bizarre Adventure" },
   { id: "music:boss-misty", category: "music", name: "My Own Summer (Shove It) — Misty", description: "Tema de Misty.", price: 10, targetId: "bossMisty", youtubeId: "PIF4So6xcU8", origin: "Deftones • Around the Fur (1997)" },
   { id: "music:boss-glando", category: "music", name: "Awaken — Glando", description: "Tema do confronto contra Glando.", price: 10, targetId: "bossGlando", youtubeId: "H2ManC9QcNs", origin: "Dethklok • Awaken" },
