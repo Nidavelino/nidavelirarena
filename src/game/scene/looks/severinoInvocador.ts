@@ -283,6 +283,7 @@ export const severinoInvocadorLook: LookDef = {
 
       for (let i = 0; i < shadowWisps.length; i++) {
         const w = shadowWisps[i];
+        if (!w) continue;
         const swayX = Math.sin(time * 3.1 + w.phase) * w.amp;
         const swayZ = Math.cos(time * 2.7 + w.phase * 1.2) * w.amp;
         w.mesh.position.x = w.baseX + swayX;
