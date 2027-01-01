@@ -301,11 +301,12 @@ export const draellaDruidaLook: LookDef = {
       cape.rotation.x = 0.1 + Math.min(0.8, f.speedNow * 0.06) + Math.sin(time * 1.7) * 0.03;
       skirt.forEach((p, i) => { p.rotation.x = (i < 2 ? -1 : 1) * Math.min(0.5, f.speedNow * 0.05); });
       const energyPulse = Math.sin(time * 5) * 0.35;
-      (forestGlow as THREE.MeshStandardMaterial).emissiveIntensity = (shooting ? 2.6 : 1.2) + energyPulse;
-      (emerald as THREE.MeshStandardMaterial).emissiveIntensity = 0.8 + Math.sin(time * 4) * 0.25;
+      (forestGlow as THREE.MeshToonMaterial).emissiveIntensity = (shooting ? 2.6 : 1.2) + energyPulse;
+      (emerald as THREE.MeshToonMaterial).emissiveIntensity = 0.8 + Math.sin(time * 4) * 0.25;
       const active = shooting || f.speedNow > 2;
       for (let i = 0; i < leafParts.length; i++) {
         const p = leafParts[i];
+        if (!p) continue;
         const ang = p.angle + time * p.speed * (active ? 1.8 : 0.7);
         const life = (time * (active ? 0.7 : 0.35) + p.phase) % 1;
         const r = p.radius * (0.9 + Math.sin(time * 2 + p.phase) * 0.15);
