@@ -32,7 +32,7 @@ import { bruceCacadorLook } from "./bruceCacador";
 import { bruceAurinLook } from "./bruceAurin";
 import { draellaLook } from "./draella";
 import { draellaDruidaLook } from "./draellaDruida";
-import { draellaValenteLook } from "./draellaSkins";
+import { draellaBatedoraLook } from "./draellaBatedora";
 import { draellaOpsLook } from "./draellaOps";
 import { yukioLook } from "./yukio";
 import { valeforLook } from "./valefor";
