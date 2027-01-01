@@ -18,6 +18,7 @@ import { zahirLook } from "./zahir";
 import { zahirMendigoLook } from "./zahirMendigo";
 import { zahirFadaLook } from "./zahirFada";
 import { darkkanoLook } from "./darkkano";
+import { darkkanoVelhoMestreLook } from "./darkkanoVelhoMestre";
 import { johnLook } from "./john";
 import { johnAvatarLook } from "./johnAvatar";
 import { johnDetetiveLook } from "./johnDetetive";
@@ -109,6 +110,9 @@ const SKIN_LOOKS: Record<string, Record<string, LookDef>> = {
   zahir: {
     "skin:zahir:mendigo-dos-mares": zahirMendigoLook,
     "skin:zahir:fada-bailarina": zahirFadaLook,
+  },
+  darkkano: {
+    "skin:darkkano:velho-mestre": darkkanoVelhoMestreLook,
   },
   john: {
     "skin:john:avatar": johnAvatarLook,
