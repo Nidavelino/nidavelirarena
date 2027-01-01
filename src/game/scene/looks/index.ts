@@ -11,7 +11,6 @@ import { severinoCangaceiroLook } from "./severinoCangaceiro";
 import { wanheadaLook } from "./wanheada";
 import { wanheadaPirateLook } from "./wanheadaPirate";
 import { wanheadaFeriasLook } from "./wanheadaFerias";
-import { wanheadaExeLook } from "./wanheadaExe";
 import { bocasLook, formigaLook, houndLook, naveLook, totodileLook } from "./minions";
 import { brunjLook, luciferLook, mistyLook } from "./bosses";
 import { krydeLook } from "./kryde";
@@ -96,7 +95,6 @@ const SKIN_LOOKS: Record<string, Record<string, LookDef>> = {
   },
   wanheada: {
     "skin:wanheada:pirate": wanheadaPirateLook,
-    "skin:wanheada:exe": wanheadaExeLook,
     "skin:wanheada:ferias": wanheadaFeriasLook,
   },
   bruce: {
