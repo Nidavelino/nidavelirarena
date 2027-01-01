@@ -369,16 +369,18 @@ function buildThemedArena(theme: RegisteredArenaTheme): Arena {
   const group = theme.build();
   const sun = new THREE.DirectionalLight(theme.lighting.directionalColor, theme.lighting.directional);
   sun.position.set(-12, 22, 16);
-  sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
-  sun.shadow.normalBias = 0.04;
-  sun.shadow.camera.left = -ARENA_RADIUS - 4;
-  sun.shadow.camera.right = ARENA_RADIUS + 4;
-  sun.shadow.camera.top = ARENA_RADIUS + 4;
-  sun.shadow.camera.bottom = -ARENA_RADIUS - 4;
-  sun.shadow.camera.near = 1;
-  sun.shadow.camera.far = 70;
-  sun.shadow.camera.updateProjectionMatrix();
+  sun.castShadow = theme.shadows !== false;
+  if (sun.castShadow) {
+    sun.shadow.mapSize.set(1024, 1024);
+    sun.shadow.normalBias = 0.04;
+    sun.shadow.camera.left = -ARENA_RADIUS - 4;
+    sun.shadow.camera.right = ARENA_RADIUS + 4;
+    sun.shadow.camera.top = ARENA_RADIUS + 4;
+    sun.shadow.camera.bottom = -ARENA_RADIUS - 4;
+    sun.shadow.camera.near = 1;
+    sun.shadow.camera.far = 70;
+    sun.shadow.camera.updateProjectionMatrix();
+  }
   const ambient = new THREE.AmbientLight(0xffffff, theme.lighting.ambient);
   group.add(ambient, sun, sun.target);
   const fog = new THREE.Fog(theme.fog.color, theme.fog.near, theme.fog.far);
