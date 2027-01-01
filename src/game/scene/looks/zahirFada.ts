@@ -233,7 +233,7 @@ export const zahirFadaLook: LookDef = {
     rig.root.add(board);
 
     return (f, time) => {
-      updateBase?.(f, time);
+      updateBase?.(f, time, 0);
       board.visible = f.anim.name === "surf";
       board.position.set(0, 0.08, 0);
       wandGlowPink.emissiveIntensity = 2.2 + Math.sin(time * 8) * 0.5;
