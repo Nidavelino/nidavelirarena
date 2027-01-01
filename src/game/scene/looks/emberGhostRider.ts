@@ -145,11 +145,11 @@ export const emberGhostRiderLook: LookDef = {
       const mesh = box(w, h, w, mat, x, y, z);
       skull.add(mesh); flames.push({ mesh, y, phase });
     };
-    const outer = [[0,.86,-.1,.26,.48],[-.24,.78,-.12,.22,.42],[.24,.78,-.12,.22,.42],[-.36,.6,-.18,.2,.38],[.36,.6,-.18,.2,.38],[-.18,.82,-.3,.24,.46],[.18,.82,-.3,.24,.46],[0,.9,-.26,.28,.5]];
+    const outer = [[0,.86,-.1,.26,.48],[-.24,.78,-.12,.22,.42],[.24,.78,-.12,.22,.42],[-.36,.6,-.18,.2,.38],[.36,.6,-.18,.2,.38],[-.18,.82,-.3,.24,.46],[.18,.82,-.3,.24,.46],[0,.9,-.26,.28,.5]] as const;
     outer.forEach(([x,y,z,w,h], i) => addFlame(x,y,z,w,h,redFlame,i*1.1));
-    const middle = [[0,.8,-.02,.2,.4],[-.2,.74,-.04,.18,.34],[.2,.74,-.04,.18,.34],[-.32,.62,-.08,.16,.3],[.32,.62,-.08,.16,.3]];
+    const middle = [[0,.8,-.02,.2,.4],[-.2,.74,-.04,.18,.34],[.2,.74,-.04,.18,.34],[-.32,.62,-.08,.16,.3],[.32,.62,-.08,.16,.3]] as const;
     middle.forEach(([x,y,z,w,h], i) => addFlame(x,y,z,w,h,orangeFlame,i*1.4+.5));
-    const inner = [[0,.68,.08,.14,.28],[-.18,.66,.04,.13,.26],[.18,.66,.04,.13,.26]];
+    const inner = [[0,.68,.08,.14,.28],[-.18,.66,.04,.13,.26],[.18,.66,.04,.13,.26]] as const;
     inner.forEach(([x,y,z,w,h], i) => addFlame(x,y,z,w,h,yellowFlame,i*1.7+.9));
 
     rig.body.add(box(.6,.76,.5,shirt,0,1.56,0));
@@ -262,7 +262,7 @@ export const emberGhostRiderLook: LookDef = {
       pipes.forEach((pipe,i)=>{const flame=pipe.children[2];if(flame){flame.visible=flying||hot>.45;flame.scale.set(1,.6+hot*.8+Math.sin(time*22+i*2)*.2,1);}});
       chainMat.emissiveIntensity=1.4+hot*2.6+Math.sin(time*15)*.5;
       for(let i=0;i<chainLinks.length;i++){
-        const link=chainLinks[i];link.visible=hot>.35;if(!link.visible)continue;
+        const link=chainLinks[i];if(!link)continue;link.visible=hot>.35;if(!link.visible)continue;
         const t=i/chainLinks.length;const angle=time*2.6+t*Math.PI*2;
         const radius=.85+Math.sin(t*Math.PI*2+time*4)*.16;
         link.position.set(Math.cos(angle)*radius,.55+t*1.55+Math.sin(time*5+i)*.08,Math.sin(angle)*radius);
@@ -272,7 +272,7 @@ export const emberGhostRiderLook: LookDef = {
       emberMat.emissiveIntensity=2+hot*2.4+Math.sin(time*16)*.4;
       coreMat.emissiveIntensity=2.5+hot*2.8+Math.cos(time*20)*.5;
       for(let i=0;i<particles.length;i++){
-        const p=particles[i];const active=i<Math.floor(hot*MAX);
+        const p=particles[i];if(!p)continue;const active=i<Math.floor(hot*MAX);
         p.mesh.visible=active&&i/MAX<=hot+.05;if(!p.mesh.visible)continue;
         const angle=p.angle+time*(2.2+hot*3.8)+p.phase;
         const rise=(time*p.speed*(.8+hot)+p.phase)%1;
