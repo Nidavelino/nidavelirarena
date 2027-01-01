@@ -352,10 +352,11 @@ function AccountPanel() {
     </form>
   );
 }
-const MODES: { id: Panel | "duel" | "survival" | "tavern"; label: string }[] = [
+const MODES: { id: Panel | "duel" | "survival" | "tavern" | "training"; label: string }[] = [
   { id: "duel", label: "1x1" },
   { id: "arcade", label: "Arcade" },
   { id: "survival", label: "Survival" },
+  { id: "training", label: "Campo de Treinamento" },
   { id: "tavern", label: "Taverna" },
   { id: "online", label: "Online" },
   { id: "account", label: "Conta" },
@@ -367,12 +368,14 @@ export function Home({
   onDuel,
   onArcade,
   onSurvival,
+  onTraining,
   onDebug,
   onTavern,
 }: {
   onDuel: () => void;
   onArcade: () => void;
   onSurvival: () => void;
+  onTraining: () => void;
   onDebug: () => void;
   onTavern: () => void;
 }) {
@@ -407,7 +410,9 @@ export function Home({
                     ? onArcade()
                     : m.id === "survival"
                       ? onSurvival()
-                      : m.id === "tavern"
+                      : m.id === "training"
+                        ? onTraining()
+                        : m.id === "tavern"
                           ? onTavern()
                           : setPanel(m.id)
               }
