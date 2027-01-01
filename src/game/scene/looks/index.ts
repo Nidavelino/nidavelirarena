@@ -8,7 +8,6 @@ import { gutsZabuzaLook } from "./gutsZabuza";
 import { severinoLook } from "./severino";
 import { severinoInvocadorLook } from "./severinoInvocador";
 import { severinoCangaceiroLook } from "./severinoCangaceiro";
-import { severinoCultistaLook } from "./severinoCultista";
 import { wanheadaLook } from "./wanheada";
 import { wanheadaPirateLook } from "./wanheadaPirate";
 import { wanheadaFeriasLook } from "./wanheadaFerias";
@@ -17,7 +16,6 @@ import { bocasLook, formigaLook, houndLook, naveLook, totodileLook } from "./min
 import { brunjLook, luciferLook, mistyLook } from "./bosses";
 import { krydeLook } from "./kryde";
 import { zahirLook } from "./zahir";
-import { zahirTropicalLook } from "./zahirTropical";
 import { zahirMendigoLook } from "./zahirMendigo";
 import { zahirFadaLook } from "./zahirFada";
 import { darkkanoLook } from "./darkkano";
@@ -25,7 +23,6 @@ import { darkkanoVelhoMestreLook } from "./darkkanoVelhoMestre";
 import { darkkanoCientistaLook } from "./darkkanoCientista";
 import { johnLook } from "./john";
 import { johnAvatarLook } from "./johnAvatar";
-import { johnDetetiveLook } from "./johnDetetive";
 import { lucyLook } from "./johnLucy";
 import { emberLook } from "./ember";
 import { emberTrunksLook } from "./emberTrunks";
@@ -92,7 +89,6 @@ const SKIN_LOOKS: Record<string, Record<string, LookDef>> = {
   severino: {
     "skin:severino:invocador": severinoInvocadorLook,
     "skin:severino:cangaceiro": severinoCangaceiroLook,
-    "skin:severino:cultista": severinoCultistaLook,
   },
   ember: {
     "skin:ember:trunks": emberTrunksLook,
@@ -118,7 +114,6 @@ const SKIN_LOOKS: Record<string, Record<string, LookDef>> = {
     "skin:draella:valente": draellaBatedoraLook,
   },
   zahir: {
-    "skin:zahir:reef": zahirTropicalLook,
     "skin:zahir:mendigo-dos-mares": zahirMendigoLook,
     "skin:zahir:fada-bailarina": zahirFadaLook,
   },
@@ -128,7 +123,6 @@ const SKIN_LOOKS: Record<string, Record<string, LookDef>> = {
   },
   john: {
     "skin:john:avatar": johnAvatarLook,
-    "skin:john:detetive": johnDetetiveLook,
     "skin:john:lucy": lucyLook,
   },
 };
