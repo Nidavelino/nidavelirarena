@@ -19,7 +19,7 @@ import { zahirMendigoLook } from "./zahirMendigo";
 import { zahirFadaLook } from "./zahirFada";
 import { darkkanoLook } from "./darkkano";
 import { darkkanoVelhoMestreLook } from "./darkkanoVelhoMestre";
-import { darkkanoCientistaLook } from "./darkkanoCientista";
+import { darkkanoBruxoLook } from "./darkkanoCientista";
 import { johnLook } from "./john";
 import { johnAvatarLook } from "./johnAvatar";
 import { lucyLook } from "./johnLucy";
@@ -117,7 +117,7 @@ const SKIN_LOOKS: Record<string, Record<string, LookDef>> = {
   },
   darkkano: {
     "skin:darkkano:velho-mestre": darkkanoVelhoMestreLook,
-    "skin:darkkano:cientista": darkkanoCientistaLook,
+    "skin:darkkano:cientista": darkkanoBruxoLook,
   },
   john: {
     "skin:john:avatar": johnAvatarLook,
