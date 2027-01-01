@@ -263,23 +263,81 @@ export function capturePortrait(id: string, size = 160, skinId?: string): string
   return url;
 }
 
-export function usePortrait(id: string, size = 160, skinId?: string): string | null {
+type PortraitRequest = { key: string; id: string; size: number; skinId?: string; listeners: Set<(url: string | null) => void> };
+const portraitQueue: PortraitRequest[] = [];
+const portraitRequests = new Map<string, PortraitRequest>();
+let portraitFrame = 0;
+
+function enqueuePortrait(id: string, size: number, skinId: string | undefined, listener: (url: string | null) => void) {
+  const key = `head-bust-v10:${id}:${skinId ?? "default"}:${size}`;
+  const cached = portraitCache.get(key);
+  if (cached) {
+    listener(cached);
+    return () => undefined;
+  }
+
+  let request = portraitRequests.get(key);
+  if (!request) {
+    request = { key, id, size, skinId, listeners: new Set() };
+    portraitRequests.set(key, request);
+    portraitQueue.push(request);
+  }
+  request.listeners.add(listener);
+
+  if (!portraitFrame) {
+    portraitFrame = window.requestAnimationFrame(() => {
+      portraitFrame = 0;
+      const nextRequest = portraitQueue.shift();
+      if (!nextRequest) return;
+      portraitRequests.delete(nextRequest.key);
+      const result = capturePortrait(nextRequest.id, nextRequest.size, nextRequest.skinId);
+      for (const notify of nextRequest.listeners) notify(result);
+      if (portraitQueue.length) {
+        portraitFrame = window.requestAnimationFrame(() => {
+          portraitFrame = 0;
+          const next = portraitQueue.shift();
+          if (!next) return;
+          portraitRequests.delete(next.key);
+          const result = capturePortrait(next.id, next.size, next.skinId);
+          for (const notify of next.listeners) notify(result);
+          if (portraitQueue.length) {
+            const scheduleNext = () => {
+              portraitFrame = 0;
+              const queued = portraitQueue.shift();
+              if (!queued) return;
+              portraitRequests.delete(queued.key);
+              const image = capturePortrait(queued.id, queued.size, queued.skinId);
+              for (const notify of queued.listeners) notify(image);
+              if (portraitQueue.length) portraitFrame = window.requestAnimationFrame(scheduleNext);
+            };
+            portraitFrame = window.requestAnimationFrame(scheduleNext);
+          }
+        });
+      }
+    });
+  }
+
+  return () => {
+    request?.listeners.delete(listener);
+  };
+}
+
+export function usePortrait(id: string, size = 160, skinId?: string, enabled = true): string | null {
   const key = `head-bust-v10:${id}:${skinId ?? "default"}:${size}`;
   const [url, setUrl] = useState<string | null>(() => portraitCache.get(key) ?? null);
 
   useEffect(() => {
-    const key = `head-bust-v10:${id}:${skinId ?? "default"}:${size}`;
+    if (!enabled) {
+      setUrl(null);
+      return;
+    }
     const existing = portraitCache.get(key);
     if (existing) {
       setUrl(existing);
       return;
     }
-    const raf = window.requestAnimationFrame(() => {
-      const next = capturePortrait(id, size, skinId);
-      if (next) setUrl(next);
-    });
-    return () => window.cancelAnimationFrame(raf);
-  }, [id, size, skinId]);
+    return enqueuePortrait(id, size, skinId, setUrl);
+  }, [id, size, skinId, enabled, key]);
 
-  return url;
+  return enabled ? url : null;
 }
