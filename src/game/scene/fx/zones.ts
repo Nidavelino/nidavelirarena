@@ -418,8 +418,8 @@ export function createZoneViews(fx: FxBuilderContext): Record<string, (z: Zone) 
 
       // Cabeça do dragão que emerge do portal.
       const head = new THREE.Group();
-      const hide = fx.shared.hide;
-      const bone = fx.solid(0xd6c7a1, 0.4);
+      const hide = fx.solid(0x21151d, 0.25);
+      const bone = fx.solid(0x100b13, 0.25);
       const teeth = fx.solid(0xf5f5f4, 1.1);
       const red = fx.solid(0xdc2626, 1.2);
       const ember = fx.solid(0xff6a00, 2.5);
@@ -445,6 +445,13 @@ export function createZoneViews(fx: FxBuilderContext): Record<string, (z: Zone) 
         return m;
       };
 
+      const halo=new THREE.Group();halo.position.set(0,2.2,-.1);
+      const outer=new THREE.Mesh(fx.geo.hoop,fx.glow(0xff781c));outer.scale.setScalar(2.95);halo.add(outer);
+      const runes=new THREE.Group();halo.add(runes);
+      for(let i=0;i<12;i++){const a=i*Math.PI/6;piece(runes,ember,.11,.3,.09,Math.cos(a)*2.72,Math.sin(a)*2.72,0,0,a-Math.PI/2);}
+      const sparks:THREE.Mesh[]=[];
+      for(let i=0;i<24;i++){const spark=new THREE.Mesh(fx.geo.sphere,fx.glow(i%2?0xff4918:0xffc04a));spark.scale.setScalar(.045+i%3*.025);halo.add(spark);sparks.push(spark);}
+      inner.add(halo);
       // Crânio e focinho afinando para a frente.
       piece(head, hide, 1.3, 0.85, 1.1, 0, 0.05, -0.25);
       piece(head, hide, 0.95, 0.5, 0.8, 0, -0.08, 0.65);
@@ -461,6 +468,14 @@ export function createZoneViews(fx: FxBuilderContext): Record<string, (z: Zone) 
         piece(head, bone, 0.26, 0.26, 0.6, s * 0.5, 0.58, -0.6, 0.45);
         piece(head, bone, 0.18, 0.18, 0.55, s * 0.62, 0.86, -1.05, 0.55);
         piece(head, bone, 0.09, 0.09, 0.5, s * 0.7, 1.02, -1.5, 0.15);
+        for(let i=0;i<5;i++){
+          piece(head,hide,.29,.24,.35,s*(.55-i*.045),.13,.12+i*.23,0,s*.3);
+          piece(head,ember,.035,.08,.24,s*(.7-i*.045),.05,.12+i*.23,0,s*.3);
+        }
+        for(let i=0;i<3;i++){
+          const horn=new THREE.Mesh(new THREE.ConeGeometry(.13-i*.025,.6-i*.1,5),bone);
+          horn.position.set(s*(.72+i*.12),.36-i*.2,-.48-i*.12);horn.rotation.z=-s*(.85+i*.16);head.add(horn);
+        }
         // Barbatanas da bochecha.
         piece(head, red, 0.5, 0.08, 0.12, s * 0.85, 0, -0.5, 0, s * 0.35);
         piece(head, red, 0.4, 0.08, 0.12, s * 0.8, -0.3, -0.5, 0, -s * 0.25);
@@ -483,13 +498,17 @@ export function createZoneViews(fx: FxBuilderContext): Record<string, (z: Zone) 
 
       // Pescoço segmentado com espinhos e brasas entre as placas.
       const neck: THREE.Group[] = [];
-      for (let i = 0; i < 4; i++) {
+      for (let i = 0; i < 6; i++) {
         const seg = new THREE.Group();
         const size = 1.05 - i * 0.08;
         seg.position.set(0, -0.1 - i * 0.08, -0.95 - i * 0.42);
         piece(seg, hide, size, size * 0.8, 0.36, 0, 0, 0);
         piece(seg, ember, size * 0.75, size * 0.55, 0.12, 0, 0, -0.22);
         piece(seg, red, 0.12, 0.45 - i * 0.06, 0.2, 0, size * 0.5, 0, -0.5);
+        for(const side of [-1,1]){
+          piece(seg,hide,.24,.3,.4,side*size*.48,0,0,0,side*.3);
+          piece(seg,ember,.055,.24,.1,side*size*.49,-.04,.18);
+        }
         head.add(seg);
         neck.push(seg);
       }
@@ -501,6 +520,11 @@ export function createZoneViews(fx: FxBuilderContext): Record<string, (z: Zone) 
         const size = 0.3 + i * 0.25;
         piece(fire, fx.solid(color, 3), size, size, 0.55, 0, 0, 0.3 + i * 0.55);
       });
+      const flames:THREE.Mesh[]=[];
+      for(let i=0;i<20;i++){
+        const m=new THREE.Mesh(fx.geo.sphere,fx.glow([0xffed9a,0xffa21a,0xff4515,0xc51d13][i%4]!));
+        fire.add(m);flames.push(m);
+      }
       fire.visible = false;
       head.add(fire);
 
@@ -512,34 +536,39 @@ export function createZoneViews(fx: FxBuilderContext): Record<string, (z: Zone) 
         update: (zn, time) => {
           const k = Math.max(0, Math.min(1, zn.life / 0.4, (zn.dur - zn.life) / 0.3));
           // Zone.life é tempo restante; invertemos para obter progresso 0 → 1.
-          const p = 1 - zn.life / zn.dur;
+          const elapsed = zn.dur - zn.life;
 
           inner.scale.setScalar(0.01 + k);
           hoop.rotation.z = time * 2;
+          outer.rotation.z=-time*1.5;runes.rotation.z=time*.9;
+          sparks.forEach((m,i)=>{const a=time*(1+i%3*.3)+i*Math.PI/12;const r=2.5+Math.sin(time*4+i)*.4;m.position.set(Math.cos(a)*r,Math.sin(a)*r,.1+Math.sin(time*3+i)*.3);});
 
           // Recua, dá o bote e depois cospe fogo.
-          const back = p > 0.2 && p < 0.35 ? Math.sin(((p - 0.2) / 0.15) * Math.PI / 2) : 0;
-          const bite = p >= 0.35 && p < 0.5 ? Math.sin(((p - 0.35) / 0.15) * Math.PI) : 0;
-          const breath = p >= 0.55;
+          const back = elapsed < .28 ? Math.sin(Math.min(1,elapsed/.28)*Math.PI/2) : 0;
+          const bite = elapsed >= .28 && elapsed < .65 ? Math.sin((elapsed-.28)/.37*Math.PI) : 0;
+          const breath = elapsed >= .9 && zn.life > .12;
+          const pulse=breath?Math.max(0,1-((elapsed-.9)%.45)/.32):0;
 
           head.position.z = 1.4 * k - back * 0.6 + bite * 1.3 + Math.sin(time * 5) * 0.1;
           head.position.y = 2.2 + Math.sin(time * 3) * 0.12 + back * 0.35;
           head.rotation.x = -back * 0.25 + (breath ? 0.12 : 0);
 
           jaw.rotation.x = breath
-            ? 0.65 + Math.sin(time * 30) * 0.05
-            : p >= 0.43 && p < 0.5 ? 0.02 : 0.2 + back * 0.5 + bite * 0.6;
+            ? 0.45 + pulse*.35 + Math.sin(time * 30) * 0.05
+            : elapsed >= .45 && elapsed < .58 ? 0.02 : 0.2 + back * 0.5 + bite * 0.6;
 
           neck.forEach((seg, i) => {
             seg.position.x = Math.sin(time * 4 - i * 0.9) * 0.08 * (i + 1);
           });
 
           fire.visible = breath;
-          fire.children.forEach((c, i) => {
+          fire.children.slice(0,4).forEach((c, i) => {
             c.position.x = Math.sin(time * 22 + i * 2) * 0.06 * i;
             c.rotation.z = time * (6 + i);
           });
-          fire.scale.z = 1 + Math.sin(time * 18) * 0.15;
+          flames.forEach((m,i)=>{const q=(elapsed*3+i/20)%1;const a=i*2.4+time*8;const spread=.12+q*.65;m.position.set(Math.cos(a)*spread,Math.sin(a)*spread,q*4.4);m.scale.setScalar((.12+q*.35)*(0.4+pulse*.6));});
+          fire.scale.z = .65+pulse*.6;
+          fire.scale.x=fire.scale.y=.65+pulse*.4;
         },
       };
     },
