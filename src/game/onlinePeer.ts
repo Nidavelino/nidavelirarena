@@ -16,6 +16,7 @@ type Signal =
   | { kind: "ready" };
 
 type RealtimeEnvelope = { event?: string; payload?: Signal };
+type RealtimeMessage = { topic?: string; event?: string; payload?: unknown; ref?: string };
 
 export type PeerStatus = "connecting" | "connected" | "disconnected" | "failed";
 
@@ -38,6 +39,7 @@ export class OnlinePeerLink {
   private heartbeatTimer = 0;
   private pingTimer = 0;
   private signalRef = 0;
+  private joinRef = "";
   private joined = false;
   private offerCreated = false;
   private closed = false;
@@ -82,13 +84,14 @@ export class OnlinePeerLink {
       const timeout = window.setTimeout(() => reject(new Error("Tempo esgotado ao conectar à sinalização.")), 12_000);
       socket.onopen = () => {
         const ref = String(++this.signalRef);
+        this.joinRef = ref;
         socket.send(JSON.stringify({
           topic: this.topic,
           event: "phx_join",
           payload: {
             config: {
               broadcast: { ack: false, self: false },
-              presence: { key: "" },
+              presence: { enabled: false, key: "" },
               private: true,
             },
             access_token: token,
@@ -98,8 +101,8 @@ export class OnlinePeerLink {
         }));
       };
       socket.onmessage = (event) => {
-        let message: { topic?: string; event?: string; payload?: unknown; ref?: string } | null = null;
-        try { message = JSON.parse(String(event.data)) as typeof message; } catch { return; }
+        let message: RealtimeMessage;
+        try { message = JSON.parse(String(event.data)) as RealtimeMessage; } catch { return; }
         if (!message || message.topic !== this.topic) return;
         if (message.event === "phx_reply") {
           const payload = message.payload as { status?: string; response?: { reason?: string } } | undefined;
@@ -147,6 +150,7 @@ export class OnlinePeerLink {
       event: "broadcast",
       payload: { type: "broadcast", event: "signal", payload: signal },
       ref: String(++this.signalRef),
+      join_ref: this.joinRef,
     }));
   }
 
