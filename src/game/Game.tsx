@@ -97,7 +97,6 @@ function Match() {
     | "survival-select"
     | "survival-fighter"
     | "ruptura-select"
-    | "ruptura-select"
     | "training-select"
     | "versus"
     | "arcade-select"
@@ -415,10 +414,6 @@ function Match() {
           onSurvival={() => {
             music.current?.unlock();
             setScreen("survival-select");
-          }}
-          onRuptura={() => {
-            music.current?.unlock();
-            setScreen("ruptura-select");
           }}
           onRuptura={() => {
             music.current?.unlock();
