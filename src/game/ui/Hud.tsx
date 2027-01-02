@@ -437,14 +437,25 @@ export function Hud({ session, touch, muted, onMute, onRematch, onMenu, arcade, 
               <span className="block text-[10px] text-muted-foreground">Nível {snap.ruptura.level} · {snap.ruptura.kills} abates · ◈ {snap.ruptura.gold}</span>
             </div>
           </div>
-          <div className="mt-2 flex flex-wrap items-center justify-center gap-1.5 px-3">
-            {Array.from({length:5},(_,index)=> {
-              const gear=snap.ruptura!.equipment[index];
-              const item=gear?RUPTURA_EQUIPMENT_CATALOG.find((entry)=>entry.id===gear.id):undefined;
-              return <span key={index} className="flex size-8 items-center justify-center border border-foreground/20 bg-background/60 text-xs" title={gear?item?.name+" · nível "+gear.level:"Espaço de equipamento vazio"}>{gear?(item?.icon??"✦"):"·"}{gear&&<span className="absolute translate-x-3 -translate-y-3 text-[9px] text-primary">{gear.level}</span>}</span>;
-            })}
+          <div className="mx-3 mt-2 rounded-md border border-foreground/15 bg-background/65 px-2.5 py-2 shadow-lg backdrop-blur-sm">
+            <div className="mb-1.5 flex items-center justify-between gap-2 text-[10px] font-semibold uppercase tracking-[0.16em]">
+              <span className="text-primary">Experiência · próximo nível</span>
+              <span className="tabular-nums text-foreground">{Math.floor(snap.ruptura.xp)} / {snap.ruptura.xpNext} XP</span>
+            </div>
+            <div className="h-2.5 overflow-hidden rounded-full border border-foreground/15 bg-black/60" role="progressbar" aria-label="Experiência para o próximo nível" aria-valuemin={0} aria-valuemax={snap.ruptura.xpNext} aria-valuenow={Math.floor(snap.ruptura.xp)}>
+              <div className="h-full rounded-full bg-gradient-to-r from-sky-500 via-cyan-300 to-primary shadow-[0_0_10px_rgba(103,232,249,0.45)] transition-[width] duration-200" style={{width: String(Math.min(100,snap.ruptura.xp/snap.ruptura.xpNext*100)) + "%"}} />
+            </div>
           </div>
-          <div className="mx-3 mt-1 h-1 overflow-hidden rounded-full bg-background/70"><div className="h-full bg-primary" style={{width:`${Math.min(100,snap.ruptura.xp/snap.ruptura.xpNext*100)}%`}} /></div>
+          <div className="mt-2 px-3">
+            <div className="mb-1 flex items-center justify-between text-[9px] font-semibold uppercase tracking-[0.2em] text-muted-foreground"><span>Arsenal equipado</span><span>{snap.ruptura.equipment.length} / 5</span></div>
+            <div className="flex flex-wrap justify-center gap-1.5">
+              {Array.from({length:5},(_,index)=> {
+                const gear=snap.ruptura!.equipment[index];
+                const item=gear?RUPTURA_EQUIPMENT_CATALOG.find((entry)=>entry.id===gear.id):undefined;
+                return <span key={index} className={"relative flex size-9 items-center justify-center rounded-md border text-base shadow-sm "+(gear?"border-primary/45 bg-background/80 text-foreground":"border-foreground/15 bg-background/35 text-muted-foreground/45")} title={gear?item?.name+" · nível "+gear.level:"Espaço de equipamento vazio"} aria-label={gear?item?.name+" nível "+gear.level:"Espaço de equipamento vazio"}>{gear?(item?.icon??"✦"):"+"}{gear&&<span className="absolute -right-1 -top-1 rounded-sm border border-primary/40 bg-background px-1 text-[8px] font-bold text-primary">{gear.level}</span>}</span>;
+              })}
+            </div>
+          </div>
         </>
       ) : (
         <div className="flex items-start gap-2 px-3 pt-[calc(env(safe-area-inset-top)+0.6rem)] sm:gap-4 sm:px-6">
