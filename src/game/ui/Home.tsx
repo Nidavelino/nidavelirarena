@@ -334,10 +334,10 @@ function AccountPanel() {
           autoComplete={mode === "signup" ? "new-password" : "current-password"}
           value={password}
           onChange={(event) => setPassword(event.target.value)}
-          minLength={mode === "signup" ? 8 : 6}
+          minLength={mode === "signup" ? 3 : undefined}
           required
           className="mt-1 w-full border border-border bg-background px-3 py-2 text-sm text-foreground"
-          placeholder={mode === "signup" ? "Mínimo de 8 caracteres" : "Sua senha"}
+          placeholder={mode === "signup" ? "Mínimo de 3 caracteres" : "Sua senha"}
         />
       </label>
       {mode === "signup" && (
@@ -420,7 +420,6 @@ export function Home({
               className="mode-button px-4 py-4 text-center font-display text-xl"
             >
               {m.label}
-              {m.id === "online" && <span className="ml-2 border border-red-500/60 bg-red-950/40 px-1.5 py-0.5 text-[9px] font-bold tracking-wider text-red-400">EM BREVE</span>}
             </button>
           ))}
         </nav>
