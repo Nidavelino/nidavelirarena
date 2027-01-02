@@ -118,6 +118,19 @@ export function spawnFighter(
   f.lifeT = o.life;
   f.allowed = o.allowed ?? [];
   clampToArena(f, world.mapRadius ?? ARENA_RADIUS);
+
+  // Invocador Poderoso duplicates player-created summons during Ruptura only.
+  const player = world.ruptura && team === 0
+    ? world.fighters.find((fighter) => fighter.team === 0 && !fighter.summon)
+    : undefined;
+  const extra = Math.max(0, Math.min(2, (player?.vars["rupturaSummonMultiplier"] ?? 1) - 1));
+  for (let index = 0; index < extra; index++) {
+    const companion = makeFighter(world, def, team, x + (index + 1) * 1.15, z - (index + 1) * 0.65, yaw);
+    companion.summon = true;
+    companion.lifeT = o.life;
+    companion.allowed = o.allowed ?? [];
+    clampToArena(companion, world.mapRadius ?? ARENA_RADIUS);
+  }
   return f;
 }
 
@@ -799,7 +812,8 @@ export function tryCast(world: World, f: Fighter, i: number): boolean {
   if (!canCast(world, f, i)) return false;
   const a = f.def.abilities[i];
   if (!a) return false;
-  f.cds[i] = a.cooldown;
+  const ruptureReduction = world.ruptura ? (f.vars[`rupturaCooldownReduction${i}`] ?? 0) : 0;
+  f.cds[i] = Math.max(0, a.cooldown - ruptureReduction);
   if (i === 4) f.ult = 0;
   emit(world, { type: "cast", fighterId: f.id, index: i, name: a.name });
   a.cast(world, f);
@@ -908,8 +922,14 @@ function stepFighter(world: World, f: Fighter, dt: number): void {
 
   // Statuses.
   if (f.summon) f.lifeT -= dt;
+  const concentration = world.ruptura && f.team === 0
+    ? (world.ruptura.attributes["concentracao"] ?? 0)
+    : 0;
   for (const s of f.statuses) {
-    s.t -= dt;
+    const positive = (s.damage ?? 1) > 1 || (s.speed ?? 1) > 1 || (s.attackSpeed ?? 1) > 1 || (s.resist ?? 0) > 0 || s.evade === true;
+    const negative = s.stun === true || s.silence === true || s.noHeal === true || (s.speed ?? 1) < 1 || (s.actionSpeed ?? 1) < 1;
+    const statusRate = positive ? Math.max(0.55, 1 - concentration * 0.08) : negative ? 1 + concentration * 0.08 : 1;
+    s.t -= dt * statusRate;
     if (s.drain !== undefined && fighting && !f.dead) f.hp = Math.max(1, f.hp - s.drain * dt);
     if (s.dps !== undefined && fighting) {
       s.acc = (s.acc ?? 0) + dt;
@@ -993,10 +1013,26 @@ function stepFighter(world: World, f: Fighter, dt: number): void {
         f.yaw += Math.abs(diff) <= stepTurn ? diff : Math.sign(diff) * stepTurn;
       }
     }
-    if (it.jump && f.grounded && f.rootT <= 0) {
+    const jumpPressed = it.jump && f.vars["rupturaJumpHeld"] !== 1;
+    f.vars["rupturaJumpHeld"] = it.jump ? 1 : 0;
+    if (f.grounded) f.vars["rupturaJumpsUsed"] = 0;
+    if (jumpPressed && f.rootT <= 0 && f.grounded) {
       f.vy = f.vars["coverHop"] === 1 ? 14 : JUMP_SPEED;
       f.vars["coverHop"] = 0;
+      f.vars["rupturaJumpsUsed"] = 1;
       f.grounded = false;
+    } else if (
+      jumpPressed &&
+      !f.grounded &&
+      world.ruptura &&
+      f.team === 0 &&
+      (f.vars["rupturaAsinhas"] ?? 0) > 0 &&
+      (f.vars["rupturaJumpsUsed"] ?? 1) < 2 &&
+      f.rootT <= 0
+    ) {
+      f.vy = JUMP_SPEED * 0.92;
+      f.vars["rupturaJumpsUsed"] = 2;
+      emit(world, { type: "burst", x: f.x, y: f.y + 0.2, z: f.z, radius: 1.15, color: 0xdbeafe, kind: "ring" });
     }
   }
   f.speedNow = Math.hypot(f.x - px, f.z - pz) / Math.max(dt, 1e-5);

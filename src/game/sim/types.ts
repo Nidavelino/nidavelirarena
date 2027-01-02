@@ -303,6 +303,7 @@ export interface RupturaUpgrade {
 export interface RupturaState {
   elapsed: number;
   kills: number;
+  gold: number;
   level: number;
   xp: number;
   xpNext: number;
