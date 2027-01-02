@@ -8,7 +8,7 @@ import { guts } from "./characters/guts";
 import { INSTINCT_WINDOW, WIND_RADIUS, inosuke } from "./characters/inosuke";
 import { john } from "./characters/john";
 import { GOLD_DELAY, misty } from "./characters/misty";
-import { NO_HEAL_TIME, formOf, valefor } from "./characters/valefor";
+import { formOf, valefor } from "./characters/valefor";
 import { EXCALIBUR_TIME, HEART_HEAL, WEAK_TIME, yukio } from "./characters/yukio";
 import type { CharacterDef, Fighter, World } from "./types";
 import { BLOCK_RESIST, COUNTDOWN, DODGE_COOLDOWN, EVADE_TIME, GUARD_MAX, addStatus, createWorld, damage, defenseOf, heal, isBlocking, isStunned, melee, mods, spawnProjectile, step, tryCast } from "./world";
@@ -267,7 +267,8 @@ describe("Valefor", () => {
     run(world, 0.4);
     expect(b.hp).toBe(guts.maxHp - 14);
     expect(heal(world, b, 10)).toBe(0);
-    run(world, NO_HEAL_TIME + 0.1);
+    const remaining = Math.max(0, ...b.statuses.filter(s => s.noHeal).map(s => s.t));
+    run(world, remaining + 0.1);
     expect(heal(world, b, 10)).toBe(10);
   });
 

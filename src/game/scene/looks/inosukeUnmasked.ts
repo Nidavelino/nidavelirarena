@@ -253,6 +253,7 @@ export const inosukeUnmaskedLook: LookDef = {
       pelt.rotation.x = 0.04 + Math.min(0.35, f.speedNow * 0.035) + Math.sin(time * 2) * 0.025;
       for (let i = 0; i < maneTufts.length; i++) {
         const t = maneTufts[i];
+        if (!t) continue;
         t.scale.y = 1 + (wild ? 0.65 : 0) + Math.sin(time * (wild ? 18 : 4) + i) * 0.08;
         t.rotation.x = -0.35 - (wild ? 0.25 : 0);
       }

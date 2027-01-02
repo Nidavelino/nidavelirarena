@@ -107,7 +107,7 @@ export const inosukeZoroLook: LookDef = {
       asuraMat.opacity = wild ? 0.32 + Math.sin(time * 9) * 0.08 : 0;
       asuraAura.scale.setScalar(wild ? 1 + Math.sin(time * 7) * 0.08 : 0.01); asuraAura.rotation.y = time * 1.2;
       for (let i = 0; i < asuraParticles.length; i++) {
-        const p = asuraParticles[i]; p.visible = wild; if (!wild) continue;
+        const p = asuraParticles[i]; if (!p) continue; p.visible = wild; if (!wild) continue;
         const ang = time * 3.4 + (i / asuraParticles.length) * Math.PI * 2; const r = 0.65 + (i % 3) * 0.18;
         p.position.set(Math.cos(ang) * r, 0.5 + ((time * 0.9 + i * 0.17) % 1) * 1.7, Math.sin(ang) * r);
         p.rotation.set(time * 5 + i, ang, time * 3); p.scale.setScalar(0.7 + Math.sin(time * 8 + i) * 0.25);

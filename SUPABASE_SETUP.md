@@ -25,6 +25,7 @@ Para não exigir e-mail na tela, a Arena usa uma função segura do Supabase:
 2. Clique em **Deploy a new function → Via Editor**.
 3. Dê o nome `player-auth`.
 4. No editor, substitua o exemplo pelo conteúdo de `supabase/functions/player-auth/index.ts` deste repositório.
+   Adicione também o arquivo `publicKeys.ts` da mesma pasta ao editor da função. A validação aceita as chaves públicas nomeadas do ambiente e a chave anon legada, mas continua recusando chaves desconhecidas.
 5. Desative **Verify JWT** para essa função. O jogador ainda não tem sessão quando cria a conta; a própria função valida os campos e chama o Supabase Auth.
 6. Clique em **Deploy function**.
 

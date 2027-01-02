@@ -19,6 +19,8 @@ Detalhes das etapas: memória `feature/atualizacao-etapas.md`. Estilo: memória 
 - [ ] Mira vertical, música pré-carregada com troca/repetição e seleção com retratos: aguardam uma próxima etapa autorizada.
 
 ## Pedido atual
+- [x] Corrigir a validação de chaves públicas da função player-auth e testar chaves atuais, secundárias, legadas e inválidas.
+- [ ] Publicar a função player-auth corrigida no Supabase externo e confirmar acesso real (aguarda publicação pelo proprietário).
 - [x] Hitstun nos básicos, empurrões/puxões, baleia, Corte Vampírico e sniper.
 - [x] Impactos leves, zoom de golpes pesados/ultimates e queda com onda de choque, reutilizando efeitos.
 - [x] Conferir testes, compilação e impacto na luta pelo navegador.

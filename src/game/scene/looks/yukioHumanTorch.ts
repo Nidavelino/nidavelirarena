@@ -119,14 +119,14 @@ export const yukioHumanTorchLook: LookDef = {
     const aura=new THREE.Mesh(new THREE.IcosahedronGeometry(1.15,1),auraMat); aura.position.set(0,1.2,0); rig.root.add(aura);
     ward(rig,"pane",ORANGE,YELLOW);
 
-    const materials=[...new Set([...(rig.skinMats as THREE.MeshStandardMaterial[]), skin, tattoo, core])];
+    const materials=[...new Set([...rig.skinMats, skin, tattoo, core])];
     const base=materials.map(m=>m.color.clone());
     let dark=0;
     return (f,time,dt)=>{
       const ult=f.statuses.some(s=>s.kind==="excalibur");
       const weak=f.statuses.some(s=>s.kind==="exausto");
       dark+=( (ult?1:0)-dark)*(1-Math.exp(-8*dt));
-      materials.forEach((m,i)=>m.color.copy(base[i]).lerp(new THREE.Color(0x2a0804),dark*.72).lerp(new THREE.Color(0xffaa44),dark*.35));
+      materials.forEach((m,i)=>{const color=base[i]; if(color)m.color.copy(color).lerp(new THREE.Color(0x2a0804),dark*.72).lerp(new THREE.Color(0xffaa44),dark*.35);});
       tattoo.emissiveIntensity=weak?.25:1.8+dark*4.2+Math.sin(time*9)*.35;
       core.emissiveIntensity=weak?.25:2.4+dark*5+Math.sin(time*9)*.35;
       const fly=f.statuses.some(s=>s.kind==="prancha");

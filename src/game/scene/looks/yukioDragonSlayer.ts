@@ -109,7 +109,7 @@ export const yukioDragonSlayerLook: LookDef = {
     return(f,time,dt)=>{
       const ultimate=f.statuses.some(s=>s.kind==="excalibur"),weak=f.statuses.some(s=>s.kind==="exausto"),fly=f.statuses.some(s=>s.kind==="prancha");
       dark+=( (ultimate?1:0)-dark)*(1-Math.exp(-8*dt));
-      mats.forEach((m,i)=>{m.color.copy(base[i]).lerp(new THREE.Color(0x2a0804),dark*.45).lerp(new THREE.Color(0xffaa44),dark*.25);});
+      mats.forEach((m,i)=>{const color=base[i]; if(color)m.color.copy(color).lerp(new THREE.Color(0x2a0804),dark*.45).lerp(new THREE.Color(0xffaa44),dark*.25);});
       const pulse=Math.sin(time*9)*.35,boost=weak?.3:1;
       vein.emissiveIntensity=(weak?.2:1.8+dark*4+pulse)*boost;core.emissiveIntensity=(weak?.2:2.4+dark*4.8+pulse)*boost;
       fire.emissiveIntensity=(weak?.25:1.6+dark*3.6+pulse*.7)*boost;fireYellow.emissiveIntensity=(weak?.25:1.9+dark*4+pulse)*boost;fireRed.emissiveIntensity=(weak?.25:1.5+dark*3.2+pulse*.6)*boost;

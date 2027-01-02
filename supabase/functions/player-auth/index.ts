@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { acceptedPublicKey, publicKeysFromEnvironment } from "./publicKeys.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -51,11 +52,15 @@ Deno.serve(async (request: Request) => {
   try {
     const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
     const secretKey = keyFromEnvironment("SUPABASE_SECRET_KEYS", "SUPABASE_SERVICE_ROLE_KEY");
-    const publishableKey = keyFromEnvironment("SUPABASE_PUBLISHABLE_KEYS", "SUPABASE_ANON_KEY");
-    if (!supabaseUrl || !secretKey || !publishableKey) {
+    const publicKeys = publicKeysFromEnvironment(
+      Deno.env.get("SUPABASE_PUBLISHABLE_KEYS"),
+      Deno.env.get("SUPABASE_ANON_KEY"),
+    );
+    if (!supabaseUrl || !secretKey || publicKeys.length === 0) {
       return response({ error: "O Supabase ainda não disponibilizou as chaves necessárias para a função." }, 500);
     }
-    if (request.headers.get("apikey") !== publishableKey) {
+    const publishableKey = acceptedPublicKey(request.headers.get("apikey"), publicKeys);
+    if (!publishableKey) {
       return response({ error: "Chave pública inválida." }, 401);
     }
 
