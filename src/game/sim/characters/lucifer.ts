@@ -17,7 +17,7 @@ const CRIMSON = 0xdc143c;
 const LIGHT = 0xfff3b0;
 const FIRE = 0xff652d;
 /** Hit points of the second life bar. */
-export const SECOND_BAR = 200;
+export const SECOND_BAR = 100;
 /** Seconds between a pillar's mark and its eruption. */
 export const PILLAR_DELAY = 0.9;
 
@@ -51,7 +51,7 @@ export const lucifer: CharacterDef = {
   name: "Lúcifer",
   title: "O Anjo Caído",
   color: CRIMSON,
-  maxHp: 160,
+  maxHp: 200,
   speed: 7.2,
   lives: 2,
   defense: {
@@ -95,7 +95,7 @@ export const lucifer: CharacterDef = {
       name: "Lanças de Luz",
       description: "Um leque de lanças de luz.",
       icon: "sparkles",
-      cooldown: 3.5,
+      cooldown: 4,
       ai: { type: "ranged", range: 26, minRange: 3 },
       cast(world, f) {
         face(world, f, 60);
@@ -107,11 +107,11 @@ export const lucifer: CharacterDef = {
             spawnProjectile(world, f, {
               kind: "lightarrow",
               angle,
-              speed: 34,
+              speed: 27,
               radius: 0.45,
               damage: 10,
               kb: 3,
-              life: 0.9,
+              life: 30.6 / 27, // Preserve the original range at the slower speed.
               height: 1.4,
               color: LIGHT,
             });
@@ -162,17 +162,17 @@ export const lucifer: CharacterDef = {
     {
       id: "voo-do-caido",
       name: "Voo do Caído",
-      description: "Voa fora de alcance e faz cair colunas de luz onde o inimigo está.",
+      description: "Voa por 3,5 segundos e lança 3 colunas de luz sobre o inimigo, ou 4 na segunda fase.",
       icon: "rocket",
       cooldown: 12,
       ai: { type: "buff", range: 22 },
       cast(world, f) {
         setAnim(f, "cast", 0.4);
-        addStatus(f, { kind: "voo", label: "Voo do Caído", color: "#dc143c", t: 3.5, hover: 3.2, speed: 1.25 });
+        addStatus(f, { kind: "voo", label: "Voo do Caído", color: "#dc143c", t: 3.5, hover: 2.7, speed: 1.25 });
         emit(world, { type: "burst", x: f.x, y: 0, z: f.z, radius: 3, color: CRIMSON, kind: "ring" });
-        const n = risen(f) ? 6 : 4;
+        const n = risen(f) ? 4 : 3;
         for (let i = 0; i < n; i++) {
-          after(world, f, 0.5 + i * 0.5, () => {
+          after(world, f, 0.5 + i * 0.75, () => {
             const e = nearestEnemy(world, f);
             if (!e) return;
             const x = e.x;
