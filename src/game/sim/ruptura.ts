@@ -85,7 +85,7 @@ export function buildRupturaUpgradeOptions(world: World): RupturaUpgrade[] {
   for(const [id,name,description,icon] of RUPTURA_ATTRIBUTES) {
     if(id==="treinar") {
       const p=world.fighters.find(f=>f.team===0&&!f.summon);
-      p?.def.abilities.forEach((ability,index)=>{if((state.attributes[`treinar-${index}`]??0)<3)pool.push({id:`treinar-${index}`,kind:"attribute",name:`Treinar: ${ability.name}`,description,icon});});
+      p?.def.abilities.forEach((ability,index)=>{if(ability.name.trim()&&(state.attributes[`treinar-${index}`]??0)<3)pool.push({id:`treinar-${index}`,kind:"attribute",name:`Treinar: ${ability.name}`,description,icon});});
     } else if((state.attributes[id]??0)<5) pool.push({id,kind:"attribute",name,description,icon});
   }
   if(world.fighters[0]?.def.id==="severino") {

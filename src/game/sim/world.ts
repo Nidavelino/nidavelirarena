@@ -408,8 +408,17 @@ export function damage(
   }
   if (blocked) opts = { ...opts, kb: 0, kbUp: 0, heavy: false };
   const m = src ? mods(src) : null;
-  const scaled = amount * (m && !opts.raw ? m.damage : 1) * mods(target).resist;
-  const dealt = Math.min(target.hp, scaled);
+  let scaled = amount * (m && !opts.raw ? m.damage : 1) * mods(target).resist;
+  if (world.ruptura && target.team === 0) {
+    const armor = Math.max(0, target.vars["rupturaArmor"] ?? 0);
+    const absorbed = Math.min(armor, scaled);
+    if (absorbed > 0) {
+      target.vars["rupturaArmor"] = armor - absorbed;
+      scaled -= absorbed;
+      emit(world, { type: "burst", x: target.x, y: target.y + 1, z: target.z, radius: 1.1, color: 0xfacc15, kind: "guard" });
+    }
+  }
+  const dealt = Math.min(target.hp, Math.max(0, scaled));
   target.hp -= dealt;
   target.hitFlash = 1;
 
