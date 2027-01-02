@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useAccount } from "../account";
+import { OnlinePeerLink, type PeerStatus } from "../onlinePeer";
 import { BOSS_ENTRIES, ROSTER, type RosterEntry } from "../roster";
 import {
   createOnlineRoom,
@@ -23,6 +24,10 @@ export function OnlinePanel() {
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const [peerStatus, setPeerStatus] = useState<PeerStatus | null>(null);
+  const [peerDetail, setPeerDetail] = useState("");
+  const [ping, setPing] = useState<number | null>(null);
+  const peerRef = useRef<OnlinePeerLink | null>(null);
 
   const fighters = useMemo(() => fighterOptions(account.inventory), [account.inventory]);
   const fighterName = (id: string | null) => [...ROSTER, ...BOSS_ENTRIES].find((fighter) => fighter.id === id)?.name ?? id ?? "Aguardando...";
@@ -158,13 +163,13 @@ export function OnlinePanel() {
                   : "Escolha seu lutador. Quando ambos confirmarem Pronto, a sala estará preparada."}
           </p>
 
-          <button type="button" disabled={busy} onClick={() => void run(async () => { await leaveOnlineRoom(); setRoom(null); })} className="preview-control disabled:opacity-50">
+          <button type="button" disabled={busy} onClick={() => void run(async () => { peerRef.current?.close(); peerRef.current = null; setPeerStatus(null); setPing(null); await leaveOnlineRoom(); setRoom(null); })} className="preview-control disabled:opacity-50">
             Sair da sala
           </button>
         </div>
       )}
       {message && <p role="status" className="text-xs text-muted-foreground">{message}</p>}
-      <p className="text-center text-[11px] text-muted-foreground">A escolha e o estado Pronto ficam salvos na sala. A luta em tempo real será conectada na próxima etapa.</p>
+      <p className="text-center text-[11px] text-muted-foreground">A sala usa o Supabase para sinalização segura e WebRTC para o canal direto entre os jogadores. A sincronização dos comandos e a entrada na luta ainda estão em desenvolvimento.</p>
     </div>
   );
 }
