@@ -25,7 +25,7 @@ describe("Ruptura", () => {
       { id: "facas", level: 1 },
       { id: "mini-planeta", level: 1 },
     ];
-    world.rng = () => 0;
+    world.rng = () => 0.12;
     const options = buildRupturaUpgradeOptions(world);
     expect(options.some((option) => option.kind === "equipment" && option.id === "tridente")).toBe(true);
   });
