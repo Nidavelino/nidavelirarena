@@ -48,6 +48,7 @@ export interface WorldConfig {
   roundTime?: number;
   arena?: string;
   training?: boolean;
+  mapRadius?: number;
 }
 
 function makeFighter(
@@ -116,13 +117,13 @@ export function spawnFighter(
   f.summon = true;
   f.lifeT = o.life;
   f.allowed = o.allowed ?? [];
-  clampToArena(f);
+  clampToArena(f, world.mapRadius ?? ARENA_RADIUS);
   return f;
 }
 
-export function clampToArena(f: { x: number; z: number }): void {
+export function clampToArena(f: { x: number; z: number }, radius = ARENA_RADIUS): void {
   const r = Math.hypot(f.x, f.z);
-  const max = ARENA_RADIUS - FIGHTER_RADIUS;
+  const max = radius - FIGHTER_RADIUS;
   if (r > max) {
     f.x *= max / r;
     f.z *= max / r;
@@ -150,6 +151,7 @@ export function createWorld(cfg: WorldConfig): World {
     rng: mulberry32(cfg.seed ?? 1),
     ...(cfg.arena ? { arena: cfg.arena } : {}),
     ...(cfg.training ? { training: true } : {}),
+    ...(cfg.mapRadius ? { mapRadius: cfg.mapRadius } : {}),
   };
   makeFighter(world, cfg.p1, 0, false, 0, -9, 0);
   makeFighter(world, cfg.p2, 1, true, 0, 9, Math.PI);
@@ -847,7 +849,7 @@ function checkRoundEnd(world: World): void {
     if (!f.dead && !f.summon && (f.team === 0 || f.team === 1)) alive[f.team] = (alive[f.team] ?? 0) + 1;
   }
   // Survival: only the player's fall ends the run here; the waves end it on a win.
-  if (world.survival) {
+  if (world.survival || world.ruptura) {
     if ((alive[0] ?? 0) === 0) endRound(world, 1);
     return;
   }
@@ -1032,7 +1034,7 @@ function stepFighter(world: World, f: Fighter, dt: number): void {
 
   // Arena wall.
   const r = Math.hypot(f.x, f.z);
-  const max = ARENA_RADIUS - FIGHTER_RADIUS;
+  const max = (world.mapRadius ?? ARENA_RADIUS) - FIGHTER_RADIUS;
   if (r > max) {
     f.x *= max / r;
     f.z *= max / r;
@@ -1138,7 +1140,7 @@ function stepProjectiles(world: World, dt: number): void {
         }
       }
     }
-    if (Math.hypot(p.x, p.z) > ARENA_RADIUS + 1.5) p.life = 0;
+    if (Math.hypot(p.x, p.z) > (world.mapRadius ?? ARENA_RADIUS) + 1.5) p.life = 0;
   }
   const dead = world.projectiles.filter((p) => p.life <= 0);
   if (dead.length > 0) {
@@ -1186,7 +1188,7 @@ export function step(world: World, dt: number): void {
       world.phase = "fight";
       emit(world, { type: "phase", phase: "fight" });
     }
-  } else if (world.phase === "fight" && !world.training) {
+  } else if (world.phase === "fight" && !world.training && !world.ruptura) {
     world.roundTime -= dt;
     if (world.roundTime <= 0) {
       world.roundTime = 0;

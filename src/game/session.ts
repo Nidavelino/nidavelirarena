@@ -4,6 +4,7 @@ import { thinkBots, type Difficulty, type Tuning } from "./sim/ai";
 import { getCharacter } from "./sim/characters";
 import type { Fighter, GameEvent, World } from "./sim/types";
 import { initSurvival, stepSurvival } from "./sim/survival";
+import { chooseRupturaUpgrade, initRuptura, stepRuptura } from "./sim/ruptura";
 import { createWorld, step } from "./sim/world";
 
 export interface MatchConfig {
@@ -29,6 +30,8 @@ export interface MatchConfig {
   training?: boolean;
   /** Survival: id of the story (src/data/survivalStories.ts) whose waves are fought. */
   survival?: string;
+  /** Endless open-world roguelite mode. */
+  ruptura?: boolean;
   online?: OnlineMatchConfig;
   seed?: number;
 }
@@ -108,12 +111,14 @@ export class GameSession {
       ...(config.winsNeeded !== undefined ? { winsNeeded: config.winsNeeded } : {}),
       ...(config.roundTime !== undefined ? { roundTime: config.roundTime } : {}),
       ...(config.training ? { training: true } : {}),
+      ...(config.ruptura ? { mapRadius: 88 } : {}),
     });
     if (config.training) {
       this.world.phase = "fight";
       this.world.phaseT = 0;
     }
     if (config.survival) initSurvival(this.world, config.survival);
+    if (config.ruptura) initRuptura(this.world);
     const [p, e] = this.world.fighters;
     if (!p || !e) throw new Error("World has no fighters");
     if (config.online) { p.isBot = false; e.isBot = false; }
@@ -211,7 +216,10 @@ export class GameSession {
       this.enemy.intent.mx = 0; this.enemy.intent.mz = 0; this.enemy.intent.jump = false; this.enemy.intent.attack = false;
       this.enemy.intent.ability = -1; this.enemy.intent.hold = 0; this.enemy.intent.defend = false;
     } else if (!this.config.online) {
-      thinkBots(world, combatDt, this.config.tuning ?? this.config.difficulty);
+      const tuning = world.ruptura
+        ? { react: Math.max(0.13, 0.42 - world.ruptura.elapsed / 240), skill: Math.min(0.88, 0.42 + world.ruptura.elapsed / 220), attack: Math.min(0.98, 0.66 + world.ruptura.elapsed / 260), retreat: 0.08 }
+        : this.config.tuning ?? this.config.difficulty;
+      thinkBots(world, combatDt, tuning);
     }
     if (world.survival) {
       stepSurvival(world, combatDt);
@@ -221,12 +229,27 @@ export class GameSession {
         if (best) this.enemy = best;
       }
     }
+    if (world.ruptura) {
+      stepRuptura(world, combatDt);
+      const nearest = world.fighters
+        .filter((fighter) => fighter.team === 1 && fighter.summon && !fighter.dead)
+        .sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z))[0];
+      if (nearest) this.enemy = nearest;
+      if (world.ruptura.choices) this.paused = true;
+    }
     step(world, combatDt);
     if (!this.config.online) p.intent.ability = -1;
     this.shake = Math.max(0, this.shake - dt * 2.4); this.camPunch = Math.max(0, this.camPunch - dt * 5.2);
     this.frameEvents = world.events; world.events = []; this.playEvents();
     return true;
   }
+  chooseRupturaUpgrade(id: string): boolean {
+    if (!this.world.ruptura?.choices) return false;
+    const chosen = chooseRupturaUpgrade(this.world, id);
+    if (chosen) this.paused = !!this.world.ruptura?.choices;
+    return chosen;
+  }
+
   private playEvents(): void {
     const world = this.world;
     for (const e of this.frameEvents) {

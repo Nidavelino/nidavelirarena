@@ -292,6 +292,27 @@ export type GameEvent =
 
 export type Phase = "countdown" | "fight" | "roundEnd" | "matchEnd";
 
+export interface RupturaUpgrade {
+  id: string;
+  kind: "equipment" | "attribute" | "exclusive";
+  name: string;
+  description: string;
+  icon: string;
+  rarity: "comum" | "rara" | "epica" | "lendaria";
+}
+export interface RupturaState {
+  elapsed: number;
+  kills: number;
+  level: number;
+  xp: number;
+  xpNext: number;
+  spawnTimer: number;
+  equipment: { id: string; level: number }[];
+  attributes: Record<string, number>;
+  weaponTimers: Record<string, number>;
+  processedKills: number[];
+  choices: RupturaUpgrade[] | null;
+}
 export interface World {
   time: number;
   phase: Phase;
@@ -315,6 +336,10 @@ export interface World {
   rng: () => number;
   /** Arena theme used for cover and line-of-sight checks. */
   arena?: string;
+  /** Enlarged play area used by the open-world Ruptura mode. */
+  mapRadius?: number;
+  /** Endless single-player roguelite run. */
+  ruptura?: RupturaState;
   /** Set on a survival run (sim/survival.ts). */
   survival?: SurvivalState;
   /** Training sessions never end and ignore round timers. */

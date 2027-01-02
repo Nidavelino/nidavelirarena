@@ -7,6 +7,7 @@ import { buildCampanarios, updateCampanarios } from "./campanarios";
 import { buildBiblioteca, updateBiblioteca } from "./biblioteca";
 import { buildCampoVulcanico, updateCampoVulcanico } from "./campoVulcanico";
 import { buildCampoTreino, updateCampoTreino } from "./campoTreino";
+import { buildRuptura, updateRuptura } from "./ruptura";
 
 export interface ArenaTheme {
   background: number;
@@ -71,6 +72,14 @@ export const ARENA_THEMES: Record<string, ArenaTheme> = {
     lighting: { ambient: 0.62, directional: 1.35, directionalColor: 0xff7a45 },
     build: buildCampoVulcanico,
     update: updateCampoVulcanico,
+  },
+  ruptura: {
+    background: 0x101713,
+    fog: { color: 0x17221b, near: 30, far: 145 },
+    lighting: { ambient: 0.72, directional: 1.05, directionalColor: 0xc8d7bc },
+    build: buildRuptura,
+    update: updateRuptura,
+    shadows: false,
   },
   "campo-treino": {
     background: 0x68b9f5,
