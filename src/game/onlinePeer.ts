@@ -8,6 +8,7 @@ const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? import.met
 const STUN_SERVERS: RTCIceServer[] = [{ urls: "stun:stun.l.google.com:19302" }];
 const HEARTBEAT_MS = 25_000;
 const PING_MS = 1_000;
+const MAX_BUFFERED_BYTES = 256 * 1024;
 
 type Signal =
   | { kind: "offer"; sdp: RTCSessionDescriptionInit }
@@ -74,7 +75,8 @@ export class OnlinePeerLink {
     this.peer.ondatachannel = (event) => this.attachDataChannel(event.channel);
 
     if (this.options.role === "host") {
-      const channel = this.peer.createDataChannel("arena-input", { ordered: false, maxRetransmits: 0 });
+      // Combat commands must not be dropped or reordered. Keep the default reliable, ordered channel.
+      const channel = this.peer.createDataChannel("arena-input");
       this.attachDataChannel(channel);
     }
 
@@ -221,9 +223,14 @@ export class OnlinePeerLink {
   }
 
   send(data: unknown): boolean {
-    if (this.dataChannel?.readyState !== "open") return false;
-    this.dataChannel.send(JSON.stringify({ kind: "data", data }));
-    return true;
+    const channel = this.dataChannel;
+    if (!channel || channel.readyState !== "open" || channel.bufferedAmount > MAX_BUFFERED_BYTES) return false;
+    try {
+      channel.send(JSON.stringify({ kind: "data", data }));
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   close(): void {
