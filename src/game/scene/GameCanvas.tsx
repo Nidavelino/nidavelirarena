@@ -67,6 +67,7 @@ function Stage({
   const focus = useRef(new THREE.Vector3(session.player.x, 1.8, session.player.z));
   const frames = useRef(0);
   const accumulator = useRef(0);
+  const inputAccumulator = useRef(0);
   const shakeOff = useRef(new THREE.Vector3());
   const cameraRay = useRef(new THREE.Raycaster());
   const fadedMeshes = useRef(new Map<THREE.Mesh, CameraFadeRecord>());
@@ -117,10 +118,19 @@ function Stage({
     const v = view.current;
     if (!v) return;
     const dt = Math.min(delta, 0.1);
+    if (session.config.online) {
+      inputAccumulator.current = Math.min(inputAccumulator.current + dt, FIXED_STEP * MAX_CATCH_UP_STEPS);
+      let captured = 0;
+      while (inputAccumulator.current >= FIXED_STEP && captured < MAX_CATCH_UP_STEPS) {
+        session.captureOnlineInput();
+        inputAccumulator.current -= FIXED_STEP;
+        captured += 1;
+      }
+    }
     accumulator.current = Math.min(accumulator.current + dt, FIXED_STEP * MAX_CATCH_UP_STEPS);
     let steps = 0;
     while (accumulator.current >= FIXED_STEP && steps < MAX_CATCH_UP_STEPS) {
-      session.tick(FIXED_STEP);
+      if (!session.tick(FIXED_STEP)) break;
       accumulator.current -= FIXED_STEP;
       steps += 1;
     }
