@@ -445,16 +445,6 @@ function Match() {
         />
       );
     }
-    if (screen === "ruptura-select") {
-      return (
-        <Menu
-          mode="ruptura"
-          initial={config}
-          onStart={(cfg) => start({ ...cfg, enemy: "guts", arena: "ruptura", ruptura: true, roundTime: 999999, winsNeeded: 1 })}
-          onBack={() => setScreen("home")}
-        />
-      );
-    }
     if (screen === "survival-select") {
       return (
         <SurvivalSelect
