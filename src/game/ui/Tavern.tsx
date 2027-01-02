@@ -175,7 +175,10 @@ export function Tavern({ onBack }: { onBack: () => void }) {
   const [feedback, setFeedback] = useState("");
   const [previewTrackId, setPreviewTrackId] = useState<string | null>(null);
 
-  const categoryItems = TAVERN_ITEMS.filter((item) => item.category === category);
+  // Retired skins stay in the ownership catalog so existing buyers can equip them.
+  const categoryItems = TAVERN_ITEMS.filter((item) =>
+    item.category === category && item.id !== "skin:bruce:cavaleiro"
+  );
   // Hide an exact repeated YouTube track (the Campanário entry repeats Rasga Mortalha).
   const uniqueItems = categoryItems.filter((item, index, all) => {
     if (category !== "music") return true;
@@ -202,7 +205,14 @@ export function Tavern({ onBack }: { onBack: () => void }) {
           ...encounteredCharacters.filter((id) => !preferredCharacters.includes(id)),
         ];
         const rank = new Map(characterOrder.map((id, index) => [id, index]));
-        return [...uniqueItems].sort((a, b) => {
+        const counts = new Map<string, number>();
+        const offered = uniqueItems.filter(({ characterId }) => {
+          if (!characterId) return false;
+          const count = counts.get(characterId) ?? 0;
+          counts.set(characterId, count + 1);
+          return count < 2;
+        });
+        return offered.sort((a, b) => {
           const rankA = a.characterId ? (rank.get(a.characterId) ?? Number.MAX_SAFE_INTEGER) : Number.MAX_SAFE_INTEGER;
           const rankB = b.characterId ? (rank.get(b.characterId) ?? Number.MAX_SAFE_INTEGER) : Number.MAX_SAFE_INTEGER;
           return rankA - rankB;

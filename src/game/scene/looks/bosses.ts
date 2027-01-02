@@ -97,18 +97,24 @@ export const mistyLook: LookDef = {
   frame: "slender",
   scale: 1.02,
   skin: 0xf1e2d6,
-  torso: 0x2b2a3a,
+  torso: 0x202348,
   arms: 0xf1e2d6,
   legs: 0x1d1c28,
   face(ctx, s) {
     // Eyes that are black all the way through: no iris, no shine.
     ctx.fillStyle = "#050507";
     for (const x of [0.3, 0.7]) ctx.fillRect(s * (x - 0.11), s * 0.39, s * 0.22, s * 0.16);
+    for(const side of [-1,1]){
+      ctx.fillStyle = "#301f39";
+      ctx.fillRect(s*(side<0?.17:.59),s*.32,s*.24,s*.036);
+      ctx.fillStyle = "#c18a39";
+      ctx.fillRect(s*(.48+side*.24),s*.575,s*.043,s*.088);
+    }
     ctx.fillStyle = "#7a4141";
     ctx.fillRect(s * 0.39, s * 0.74, s * 0.22, s * 0.035);
   },
   chest(ctx, s) {
-    ctx.strokeStyle = "#fef08a";
+    ctx.strokeStyle = "#ffda77";
     ctx.lineWidth = s * 0.05;
     ctx.beginPath();
     ctx.moveTo(s * 0.15, s * 0.1);
@@ -117,36 +123,117 @@ export const mistyLook: LookDef = {
     ctx.stroke();
   },
   build(rig) {
-    costume(rig, "draella", 0x24233a, 0xe8d98a);
-    const locks = hair(rig, 0x0b0b10, 2.6);
-    belt(rig, 0x3a3550);
-    boots(rig, 0x24233a);
-    const skin = plastic(0xf1e2d6);
-    for (const side of [-1, 1]) {
-      const ear = box(0.32, 0.13, 0.12, skin, side * 0.45, 0.36, 0.05);
-      ear.rotation.z = side * 0.4;
-      rig.head.add(ear);
-    }
-    // A bow of light.
-    const light = glow(0xfef08a);
-    const bow = new THREE.Group();
-    const upper = box(0.1, 0.75, 0.1, light, 0, 0.4, 0.18);
-    const lower = box(0.1, 0.75, 0.1, light, 0, -0.4, 0.18);
-    upper.rotation.x = -0.4;
-    lower.rotation.x = 0.4;
-    bow.add(upper, lower, box(0.03, 1.35, 0.03, plastic(0xffffff), 0, 0, -0.07));
-    rig.handL.add(aimed(bow));
-    rig.handR.add(blade(0xe5e7eb, 0.7, 0.14));
-    const cloak = box(0.82, 1.3, 0.07, plastic(0x1b1a2b), 0, 1.25, -0.35);
+    const gold = plastic(0xe6b554), night = plastic(0x202348), blue = plastic(0x414886);
+    const ink = plastic(0x0d0b1c), violet = plastic(0x27203c), pale = plastic(0xf1e2d6);
+    const light = glow(0xffdc72);
+    const jewel = (parent: THREE.Object3D, x:number,y:number,z:number,r:number) => {
+      const gem = new THREE.Mesh(new THREE.OctahedronGeometry(r),light);
+      gem.position.set(x,y,z);
+      gem.scale.y=1.48;
+      parent.add(gem);
+    };
+    // Split mantle and long central locks with separate shoulder and neck pivots.
+    const cloak = new THREE.Group(), locks = new THREE.Group();
+    cloak.position.set(0,2.1,-.27);
+    locks.position.set(0,.57,-.31);
     rig.body.add(cloak);
-    // Pale gold cuffs on bare arms.
-    for (const arm of [rig.armL, rig.armR])
-      arm.add(box(0.32, 0.12, 0.32, plastic(0xe8d98a, { metalness: 0.6 }), 0, -0.66, 0));
-    ward(rig, "pane", 0xfde68a, 0xfbbf24);
-    return (f, time) => {
-      locks.rotation.z = Math.sin(time * 2) * 0.025;
-      cloak.rotation.x = 0.12 + f.speedNow * 0.055;
-      light.emissiveIntensity = 1.4 + Math.sin(time * 5) * 0.4;
+    rig.head.add(locks);
+    rig.head.add(box(.61,.15,.6,ink,0,.61,-.015),box(.48,.08,.49,ink,0,.705,-.02));
+    locks.add(box(.55,1.78,.23,ink,0,-.82,-.1));
+    const fringe=box(.34,.135,.08,violet,-.105,.535,.271);
+    fringe.rotation.z=.22;
+    rig.head.add(fringe);
+    jewel(rig.head,0,.478,.333,.043);
+    for (const side of [-1,1]) {
+      rig.head.add(box(.09,.48,.39,ink,side*.264,.37,-.084));
+      const ear=new THREE.Mesh(new THREE.ConeGeometry(.099,.42,4),pale);
+      ear.position.set(side*.412,.364,0);
+      ear.rotation.z=-side*1.14;
+      rig.head.add(ear);
+      jewel(rig.head,side*.394,.232,.054,.048);
+      const circlet=box(.31,.044,.06,gold,side*.145,.532,.307);
+      circlet.rotation.z=side*.26;
+      rig.head.add(circlet,box(.089,.79,.158,ink,side*.286,.23,.17));
+      const strand=box(.16,2.06,.155,violet,side*.217,-.947,-.17);
+      strand.rotation.z=side*.054;
+      locks.add(strand);
+      const panel=box(.57,1.63,.085,blue,side*.366,-.805,0);
+      panel.rotation.z=side*.172;
+      const trim=box(.04,1.62,.096,gold,side*.623,-.758,0);
+      trim.rotation.z=panel.rotation.z;
+      cloak.add(panel,trim);
+      const pauldron=box(.46,.213,.474,blue,side*.026,-.056,0);
+      pauldron.rotation.z=-side*.17;
+      const arm=side>0?rig.armL:rig.armR;
+      arm.add(pauldron,box(.452,.05,.482,gold,0,-.155,0),
+        box(.321,.358,.32,night,0,-.768,0),box(.34,.075,.34,gold,0,-.615,0),
+        box(.32,.05,.33,gold,0,-.91,0));
+      const leg=side>0?rig.legL:rig.legR;
+      leg.add(box(.416,.56,.436,night,0,-.768,0),
+        box(.43,.064,.45,gold,0,-.52,0),box(.421,.16,.54,ink,0,-1.02,.05));
+      const sash=box(.21,.75,.51,blue,side*.354,.854,0);
+      sash.rotation.z=side*.18;
+      rig.body.add(sash);
+    }
+    rig.body.add(box(.81,.16,.535,night,0,1.215,0),box(.83,.042,.542,gold,0,1.28,0));
+    jewel(rig.body,0,1.23,.293,.093);
+    jewel(rig.body,0,1.71,.241,.069);
+    const bow=new THREE.Group();
+    const thread=plastic(0xfff4cf);
+    bow.add(box(.11,.42,.12,night,0,0,.04));
+    const strings: THREE.Mesh[]=[];
+    for(const side of [-1,1]){
+      const curve=new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0,side*.16,.04),new THREE.Vector3(0,side*.45,.17),
+        new THREE.Vector3(0,side*.87,-.14),new THREE.Vector3(0,side*1.11,-.105)]);
+      bow.add(new THREE.Mesh(new THREE.TubeGeometry(curve,12,.051,6,false),gold));
+      const edge=new THREE.Mesh(new THREE.TubeGeometry(curve,12,.023,5,false),light);
+      edge.position.z=.047;
+      bow.add(edge);
+      jewel(bow,0,side*.45,.18,.09);
+      const string=box(.014,1,.014,thread);
+      bow.add(string);
+      strings.push(string);
+    }
+    rig.handL.add(aimed(bow));
+    const sword=blade(0xffebb7,.87,.14);
+    rig.handR.add(sword);
+    const tip = new THREE.Vector3(), nock = new THREE.Vector3(), up = new THREE.Vector3(0,1,0), forward = new THREE.Vector3(0,0,1);
+    const arrow=box(.036,.036,1.32,light);
+    bow.add(arrow);
+    const halo=new THREE.Mesh(new THREE.TorusGeometry(.68,.023,5,40),light);
+    halo.position.set(0,2.65,-.58);
+    halo.visible=arrow.visible=false;
+    rig.body.add(halo);
+    ward(rig,"pane",0xfde68a,0xfbbf24);
+    return (f,time)=>{
+      const shooting=f.anim.name==="shoot";
+      const casting=f.anim.name==="cast" || f.anim.name==="ult";
+      const draw=shooting ? Math.sin(Math.PI*Math.min(1,f.anim.t/f.anim.dur)) : 0;
+      if (shooting) {
+        rig.armL.rotation.set(-1.53,0,.03);
+        rig.armR.rotation.set(-1.5+.48*draw,0,.78+.43*draw);
+      }
+      bow.rotation.set(Math.PI/2,shooting?0:-.27,shooting?-.18:.48);
+      nock.set(0,0,-.255);
+      if (shooting) bow.worldToLocal(rig.handR.getWorldPosition(nock));
+      strings.forEach((strand,i)=>{
+        tip.set(0,i===0?-1.11:1.11,-.105);
+        strand.position.lerpVectors(nock,tip,.5);
+        tip.sub(nock);
+        strand.scale.y=tip.length();
+        strand.quaternion.setFromUnitVectors(up,tip.normalize());
+      });
+      arrow.visible=shooting;
+      arrow.position.copy(nock).multiplyScalar(.5 - .23/Math.max(.01,nock.length()));
+      arrow.scale.z=(nock.length()+.46)/1.32;
+      arrow.quaternion.setFromUnitVectors(forward,tip.copy(nock).negate().normalize());
+      sword.visible=!shooting && !casting;
+      halo.visible=casting;
+      const speed=Math.min(1,f.speedNow/8);
+      locks.rotation.set(.21+speed*.4,0,.045*Math.sin(time*2.2));
+      cloak.rotation.x=.085+speed*.31+.035*Math.sin(time*3);
+      light.emissiveIntensity=1.05+draw+(casting?1:.18*Math.sin(time*4));
     };
   },
 };
