@@ -172,6 +172,13 @@ export const severinoCangaceiroLook: LookDef = {
       hat.add(box(0.06, 0.05, 0.05, metal, side * 0.53, 0.28, z));
     }
     for (const x of [-0.24, 0, 0.24]) hat.add(box(0.09, 0.09, 0.05, brass, x, 0.22, 0.44));
+    // Estrelas e costuras do couro.
+    for(const x of [-.25,0,.25]){
+      const star=new THREE.Group();star.position.set(x,.24,.49);
+      for(let i=0;i<4;i++){const ray=box(.035,.15,.025,brass);ray.rotation.z=i*Math.PI/4;star.add(ray);}
+      hat.add(star);
+    }
+    for(let i=0;i<11;i++)hat.add(box(.025,.035,.025,brass,-.4+i*.08,.065,.465));
     rig.head.add(
       box(0.04, 0.28, 0.06, leatherDark, -0.34, 0.32, 0.16),
       box(0.04, 0.28, 0.06, leatherDark, 0.34, 0.32, 0.16),
@@ -185,14 +192,21 @@ export const severinoCangaceiroLook: LookDef = {
       );
     }
 
+    const tails:THREE.Group[]=[];
     for (const side of [-1, 1]) {
       const coatTail = box(0.42, 0.92, 0.58, leatherMid, side * 0.31, 0.76, 0);
       coatTail.rotation.z = side * 0.04;
-      rig.body.add(coatTail);
+      const pivot=new THREE.Group();pivot.position.set(side*.31,1.22,0);
+      coatTail.position.set(0,-.46,0);pivot.add(coatTail);
+      pivot.add(box(.045,.88,.025,leatherLight,-side*.18,-.46,.3));
+      for(let i=0;i<7;i++)pivot.add(box(.04,.025,.025,brass,-side*.18,-.1-i*.11,.32));
+      rig.body.add(pivot);tails.push(pivot);
     }
     rig.body.add(box(0.92, 0.86, 0.10, leatherMid, 0, 1.62, -0.28));
     rig.body.add(box(0.86, 0.20, 0.62, redScarf, 0, 2.08, 0.02));
-    rig.body.add(box(0.18, 0.38, 0.08, redScarf, 0.08, 1.86, 0.29));
+    const scarf=new THREE.Group();scarf.position.set(.08,2.05,.29);
+    scarf.add(box(.18,.38,.08,redScarf,0,-.19,0));rig.body.add(scarf);
+    const scarfEnd=new THREE.Group();scarfEnd.position.y=-.36;scarfEnd.add(box(.15,.24,.045,redScarf,0,-.12,0));scarf.add(scarfEnd);
     const bandolier = box(0.16, 1.22, 0.60, leatherDark, 0, 1.50, 0);
     bandolier.rotation.z = 0.64;
     rig.body.add(bandolier);
@@ -248,12 +262,26 @@ export const severinoCangaceiroLook: LookDef = {
       box(0.05, 0.07, 0.05, gunSteel, 0, 0.15, 1.66),
       box(0.06, 0.10, 0.08, brass, 0, -0.10, 0.26),
     );
+    rifle.add(box(.21,.29,.54,woodStock,0,-.08,-.49),box(.23,.3,.065,gunSteel,0,-.08,-.78),box(.15,.16,.38,woodStock,0,-.04,.88));
+    for(let i=0;i<3;i++)rifle.add(box(.16,.17,.035,brass,0,-.02,.75+i*.13));
     const muzzleGlow = glow(0xffaa00);
     const flash = box(0.16, 0.16, 0.20, muzzleGlow, 0, 0.08, 1.88);
     flash.visible = false;
     rifle.add(flash);
     rig.handR.add(aimed(rifle));
 
+    const ritual=new THREE.Group();rig.root.add(ritual);ritual.visible=false;
+    const amber=new THREE.MeshBasicMaterial({color:0xf59e0b,transparent:true,opacity:.7,depthWrite:false});
+    const ring=new THREE.Group();ritual.add(ring);ring.position.y=.08;
+    for(const radius of [.8,1.05]){
+      const torus=new THREE.Mesh(new THREE.TorusGeometry(radius,.022,6,48),amber);torus.rotation.x=Math.PI/2;ring.add(torus);
+    }
+    for(let i=0;i<8;i++){const a=i*Math.PI/4;const mark=box(.08,.025,.19,amber,Math.cos(a)*.93,0,Math.sin(a)*.93);mark.rotation.y=-a;ring.add(mark);}
+    const dust:THREE.Mesh[]=[];
+    const dustMat=new THREE.MeshBasicMaterial({color:0xb87938,transparent:true,opacity:.32,depthWrite:false});
+    for(let i=0;i<18;i++){const m=new THREE.Mesh(new THREE.IcosahedronGeometry(.09+i%3*.035),i%3===0?amber:dustMat);ritual.add(m);dust.push(m);}
+    const claw=new THREE.Group();rig.handR.add(claw);claw.visible=false;
+    for(let i=0;i<3;i++){const m=new THREE.Mesh(new THREE.ConeGeometry(.045,.32,4),amber);m.position.set((i-1)*.1,-.15,.13);m.rotation.z=Math.PI;claw.add(m);}
     const canvas = document.createElement("canvas");
     const layer = document.createElement("canvas");
     canvas.width = layer.width = 128;
@@ -301,12 +329,21 @@ export const severinoCangaceiroLook: LookDef = {
       poncho.rotation.x = 0.08 + Math.min(0.65, f.speedNow * 0.05) + Math.sin(time * 1.8) * 0.03;
       const frame = Math.floor(time * 12);
       if (frame !== lastFrame) { lastFrame = frame; draw(time, !!f.summon); }
-      shadow.visible = !f.summon;
+      rig.root.visible=!f.dead;
+      const run=Math.min(1,f.speedNow/5),cast=f.anim.name==="cast"||f.anim.name==="ult",ult=f.anim.name==="ult";
+      tails.forEach((g,i)=>{g.rotation.x=-run*.45+Math.sin(time*5+i)*.08;g.rotation.z=(i===0?-1:1)*(.04+run*.12);});
+      scarf.rotation.x=-run*.5+Math.sin(time*4)*.08;scarfEnd.rotation.x=Math.sin(time*6)*(.08+run*.22);
+      ritual.visible=!f.dead&&(cast||f.anim.name==="vanish");
+      amber.color.set(ult?0xff481b:0xf59e0b);ring.rotation.y=time*(ult?3:1.3);ring.scale.setScalar(ult?1.4:1);
+      dust.forEach((m,i)=>{const q=(time*1.2+i/18)%1,a=time*2.8+i*2.4;const radius=.65+q*.65;m.position.set(Math.cos(a)*radius,.12+q*(ult?2.8:1.6),Math.sin(a)*radius);m.rotation.set(time,i,time*2);});
+      claw.visible=!f.dead&&f.anim.name==="slash";
+      shadow.visible = !f.dead && !f.summon;
       shadow.position.set(0.6 + Math.sin(time * 0.7) * 0.12, 1.95 + Math.sin(time * 2) * 0.08, -0.75);
-      material.opacity = 0.82 + Math.sin(time * 11) * 0.1;
-      const shooting = f.anim.name === "shoot" || f.anim.name === "tiro";
-      rifle.visible = shooting || f.vars["versus"] === 1 || (f.summon && f.anim.name !== "slash");
-      flash.visible = shooting && Math.sin(time * 45) > 0;
+      material.opacity = 0.82 + Math.sin(time * (cast?22:11)) * 0.1;
+      shadow.scale.set(cast?2.9:2.5,cast?4.2:3.75,1);
+      const shooting = f.anim.name === "shoot";
+      rifle.visible = !f.dead && (shooting || f.vars["versus"] === 1 || (!!f.summon && f.anim.name !== "slash"));
+      flash.visible = !f.dead && shooting && f.anim.t >= .5 && f.anim.t < .59;
       muzzleGlow.emissiveIntensity = shooting ? 3.5 + Math.sin(time * 40) * 1.2 : 1.2;
       if (f.summon) for (const m of rig.skinMats) m.color.set(0xa16207);
     };
