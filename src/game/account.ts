@@ -6,6 +6,7 @@ interface AuthUser {
   id: string;
   email?: string;
   user_metadata?: Record<string, unknown>;
+  is_anonymous?: boolean;
 }
 interface AuthSession {
   access_token: string;
@@ -239,6 +240,32 @@ async function freshSession(): Promise<AuthSession> {
   saveSession(next);
   return next;
 }
+export async function ensureOnlineGuestSession(): Promise<void> {
+  if (snapshot.user) return;
+  if (!configured) throw new Error("O Online precisa da conexão com o Supabase.");
+  publish({ loading: true, message: "" });
+  try {
+    const username = `Visitante_${Math.random().toString(36).slice(2, 7).toUpperCase()}`;
+    const data = await authRequest<AuthSession>("signup", { data: { username } });
+    if (!data.access_token || !data.user?.id) {
+      throw new Error("O Supabase não retornou uma sessão de visitante.");
+    }
+    const next = sessionFromAuth({ ...data, user: { ...data.user, is_anonymous: true } });
+    saveSession(next);
+    publish({
+      configured,
+      loading: false,
+      user: next.user,
+      guestMode: true,
+      username,
+      ...guestProfile,
+      message: "Você entrou como visitante. Suas partidas não contam para o ranking.",
+    });
+  } catch (error) {
+    publish({ loading: false, message: error instanceof Error ? error.message : "Não foi possível entrar como visitante." });
+    throw error;
+  }
+}
 export async function getAccountAccessToken(): Promise<string> {
   return (await freshSession()).access_token;
 }
@@ -400,7 +427,17 @@ export async function restoreAccount(): Promise<void> {
     publish({ loading: true, message: "" });
     try {
       session = readStoredSession();
-      if (session) {
+      if (session?.user.is_anonymous) {
+        publish({
+          configured,
+          loading: false,
+          user: session.user,
+          guestMode: true,
+          username: String(session.user.user_metadata?.["username"] ?? "Visitante"),
+          ...guestProfile,
+          message: "",
+        });
+      } else if (session) {
         await loadProfile();
         if (guestDirty) {
           try {
@@ -553,7 +590,7 @@ export async function equipTavernArena(arenaId: string): Promise<void> {
   }
 }
 export async function claimMatchGold(sourceId: string, amount: number, won: boolean): Promise<void> {
-  if (!snapshot.user) {
+  if (!snapshot.user || snapshot.user.is_anonymous) {
     saveGuestProfile({
       ...guestProfile,
       gold: guestProfile.gold + amount,
@@ -571,7 +608,7 @@ export async function claimMatchGold(sourceId: string, amount: number, won: bool
   }
 }
 export async function claimTowerCharacter(characterId: string, runId: string): Promise<void> {
-  if (!snapshot.user) {
+  if (!snapshot.user || snapshot.user.is_anonymous) {
     const itemId = `character:${characterId}`;
     if (TAVERN_ITEMS.some((item) => item.id === itemId) && !guestProfile.inventory.includes(itemId)) {
       saveGuestProfile({ ...guestProfile, inventory: [...guestProfile.inventory, itemId] }, "Novo personagem registrado no modo local.");
