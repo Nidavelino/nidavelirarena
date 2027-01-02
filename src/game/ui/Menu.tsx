@@ -72,7 +72,7 @@ export function Menu({
   const localUnlocks = useUnlocks();
   const account = useAccount();
   const accountUnlocks = account.inventory.filter((item) => item.startsWith("character:")).map((item) => item.slice("character:".length));
-  const unlocked = [...new Set([...localUnlocks, ...accountUnlocks])];
+  const unlocked = account.user ? accountUnlocks : localUnlocks;
   const roster = selectionRoster(mode === "debug");
   const open = (r: RosterEntry) => canSelect(r, mode === "debug", unlocked);
   const playable = roster.filter(open);
