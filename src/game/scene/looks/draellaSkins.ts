@@ -456,83 +456,132 @@ export const clairePesteLook: LookDef = {
     ctx.fillRect(0, 0, s, s);
   },
   build(rig) {
-    const coat = plastic(0x1d191c), leather = plastic(0x2e2420), mask = plastic(0xd8c9a8);
-    const wine = plastic(0x6d1a30), black = plastic(0x0c0a0c);
-    const brass = plastic(0xb8914a, { metalness: 0.7 });
-    const glass = new THREE.MeshStandardMaterial({ color: 0x300008, emissive: 0xff1a3c, emissiveIntensity: 1.2 });
-    const green = new THREE.MeshStandardMaterial({ color: 0x0a3010, emissive: 0x39ff5a, emissiveIntensity: 2 });
-    const group = (parent: THREE.Object3D, x = 0, y = 0, z = 0) => {
-      const g = new THREE.Group();
-      g.position.set(x, y, z);
-      parent.add(g);
-      return g;
+    const coat = plastic(0x282235), leather = plastic(0x54332b), wine = plastic(0x88223e);
+    const dark = plastic(0x141120), bronze = plastic(0xd79b53), bone = plastic(0xefd9ad);
+    const jade = plastic(0x12594f), light = new THREE.MeshBasicMaterial({color:0x66ffd2});
+    const lens = plastic(0x074137,{emissive:0x00875c});
+    const mesh = (parent: O, shape: THREE.BufferGeometry, mat: THREE.Material, x:number,y:number,z:number) => {
+      const m = new THREE.Mesh(shape,mat);
+      m.position.set(x,y,z);
+      parent.add(m);
+      return m;
     };
-
-    rig.head.add(
-      box(0.66, 0.64, 0.6, leather, 0, 0.34, -0.02),
-      box(0.5, 0.1, 0.48, leather, 0, 0.68, -0.02),
-      box(0.56, 0.14, 0.52, leather, 0, 0, -0.02),
-      box(0.92, 0.07, 0.88, black, 0, 0.7, -0.02),
-      box(0.54, 0.3, 0.52, black, 0, 0.87, -0.02),
-      box(0.56, 0.07, 0.54, wine, 0, 0.76, -0.02),
-      box(0.46, 0.42, 0.05, mask, 0, 0.34, 0.3),
-    );
-    for (const [w, h, z, y] of [[0.24, 0.22, 0.42, 0.3], [0.17, 0.16, 0.62, 0.22], [0.09, 0.1, 0.78, 0.12]] as const) {
-      const part = box(w, h, 0.24, mask, 0, y, z);
-      part.rotation.x = 0.3;
-      rig.head.add(part);
-    }
-    for (const side of [-1, 1]) {
-      const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.095, 0.05, 10), brass);
-      const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.06, 10), glass);
-      for (const m of [rim, lens]) {
-        m.rotation.x = Math.PI / 2;
-        m.position.set(side * 0.14, 0.44, 0.34);
-        rig.head.add(m);
+    mesh(rig.head,new THREE.SphereGeometry(1,10,8),coat,0,.31,-.076).scale.set(.354,.395,.34);
+    add(rig.head,.54,.083,.09,leather,0,.39,-.34);
+    add(rig.head,.118,.118,.085,bronze,0,.39,-.38).rotation.z=.785;
+    const hat = group(rig.head,0,.64,0);
+    mesh(hat,new THREE.CylinderGeometry(.56,.55,.06,12),dark,0,0,0);
+    mesh(hat,new THREE.CylinderGeometry(.39,.34,.35,10),coat,0,.19,0);
+    mesh(hat,new THREE.CylinderGeometry(.36,.35,.105,10),wine,0,.096,0);
+    add(hat,.102,.102,.055,bronze,0,.1,.35).rotation.z=.785;
+    const mask = group(rig.head,0,.33,.25);
+    mesh(mask,new THREE.SphereGeometry(1,10,7),bone,0,0,0).scale.set(.355,.315,.206);
+    // Elliptical sections narrow and bend down to a single hooked tip.
+    const points:number[] = [], faces:number[] = [];
+    const profile = [[.09,-.06,.208,.169],[.23,-.072,.164,.14],
+      [.37,-.13,.118,.106],[.5,-.222,.074,.078],[.56,-.31,.037,.05],[.57,-.408,.002,.003]] as const;
+    for (const [i,[z,y,w,h]] of profile.entries()) {
+      for(let j=0;j<10;j++){
+        const a=j*Math.PI/5;
+        points.push(w*Math.cos(a),y+h*Math.sin(a),z-Math.sin(a)*i*.009);
+        if(i){
+          const u=i*10+j,v=i*10+(j+1)%10;
+          faces.push(u-10,v-10,u,u,v-10,v);
+        }
       }
     }
-
-    rig.body.add(box(0.8, 0.22, 0.6, leather, 0, 2.02, 0), box(0.98, 0.11, 0.57, leather, 0, 1.1, 0), box(0.15, 0.14, 0.6, brass, 0, 1.1, 0));
-    for (let i = 0; i < 3; i++) rig.body.add(box(0.09, 0.2, 0.09, glass, 0.18 + i * 0.12, 0.95, 0.31));
-    const tails = group(rig.body, 0, 1.08, -0.3);
-    tails.add(box(1.0, 0.8, 0.08, coat, 0, -0.4, 0), box(0.04, 0.8, 0.09, wine, 0, -0.4, 0));
-    for (const side of [-1, 1]) rig.body.add(box(0.1, 0.72, 0.56, coat, side * 0.46, 0.73, 0));
-    for (const arm of [rig.armL, rig.armR]) arm.add(box(0.36, 0.2, 0.36, leather, 0, -0.7, 0));
-    for (const hand of [rig.handL, rig.handR]) hand.add(box(0.29, 0.27, 0.29, leather));
-
-    for (const leg of [rig.legL, rig.legR]) leg.add(box(0.46, 0.46, 0.5, leather, 0, -0.84, 0.02));
-
-    const scars: THREE.Group[] = [];
-    const scar = (p: THREE.Object3D, x: number, y: number, z: number, len: number, angle: number) => {
-      const g = group(p, x, y, z);
-      g.rotation.z = angle;
-      g.add(box(len, 0.035, 0.025, green));
-      for (let i = -1; i <= 1; i++) g.add(box(0.03, 0.14, 0.025, green, i * len * 0.32, 0, 0));
-      scars.push(g);
+    const bill=new THREE.BufferGeometry();
+    bill.setAttribute("position",new THREE.Float32BufferAttribute(points,3));
+    bill.setIndex(faces);
+    bill.computeVertexNormals();
+    bone.side=THREE.DoubleSide;
+    mesh(mask,bill,bone,0,0,0);
+    const growth:THREE.Group[]=[];
+    const transform=(parent:O,x:number,y:number,z:number)=>{
+      const part=group(parent,x,y,z);
+      part.visible=false;
+      growth.push(part);
+      return part;
     };
-    scar(rig.head, -0.04, 0.55, 0.34, 0.42, 0.35);
-    scar(rig.body, -0.1, 1.72, 0.32, 0.65, 0.7);
-    scar(rig.body, 0.18, 1.38, 0.32, 0.4, -0.45);
-    scar(rig.armL, 0, -0.42, 0.2, 0.36, 0.6);
-    scar(rig.armR, 0, -0.3, 0.2, 0.36, -0.7);
-    scar(rig.legL, 0, -0.4, 0.23, 0.34, -0.5);
-    scar(rig.legR, 0, -0.55, 0.23, 0.34, 0.45);
-
-    const tool = group(rig.handR, 0, 0, 0.25);
-    tool.add(box(0.12, 0.12, 0.4, glass), box(0.18, 0.18, 0.04, brass, 0, 0, -0.21), box(0.03, 0.03, 0.4, brass, 0, 0, 0.38));
-
-    let mix = 0, small = 0;
-    return (f, time, dt) => {
-      tool.visible = !rig.showingFlask && !f.dead && !["cast","throw","slash2","inject"].includes(f.anim.name);
-      const big = !rig.showingFlask && f.statuses.some((st) => st.kind === "wolf");
-      const child = f.statuses.some((st) => st.kind === "child");
-      mix += ((big ? 1 : 0) - mix) * (1 - Math.exp(-9 * dt));
-      small += ((child ? 1 : 0) - small) * (1 - Math.exp(-10 * dt));
-      for (const g of scars) {
-        g.visible = mix > 0.05;
-        g.scale.setScalar(Math.max(0.001, mix));
+    for(const side of [-1,1]){
+      const optic=group(mask,side*.168,.078,.158);
+      optic.rotation.y=side*.34;
+      mesh(optic,new THREE.CylinderGeometry(.132,.132,.081,12),bronze,0,0,0).rotation.x=Math.PI/2;
+      mesh(optic,new THREE.SphereGeometry(.107,10,6),lens,0,0,.04).scale.z=.58;
+      add(optic,.052,.022,.015,light,-.03,.037,.096).rotation.z=.36;
+      for(let j=0;j<3;j++) mesh(mask,new THREE.OctahedronGeometry(.023),dark,
+        side*(.158-j*.018),-.09-j*.025,.231+j*.054);
+      add(rig.head,.067,.156,.38,leather,side*.26,.37,0);
+      const crest=transform(rig.head,side*.21,.59,-.06);
+      for(let j=0;j<3;j++){
+        const plume=mesh(crest,new THREE.ConeGeometry(.13,.71-j*.095,5),j===1?jade:dark,
+          side*(.14+j*.06),.18-j*.15,-.08);
+        plume.rotation.set(-.46,0,-side*(.52+j*.36));
       }
-      green.emissiveIntensity = 2 + Math.sin(time * 6) * 0.6;
+      const arm=side>0?rig.armL:rig.armR,hand=side>0?rig.handL:rig.handR;
+      add(arm,.443,.218,.45,coat,0,-.095,0);
+      add(arm,.45,.05,.46,bronze,0,-.21,0);
+      add(arm,.34,.25,.34,leather,0,-.73,0);
+      add(arm,.36,.053,.36,bronze,0,-.66,0);
+      add(hand,.265,.28,.25,dark,0,-.04,0);
+      const claw=transform(hand,0,-.06,0);
+      mesh(claw,new THREE.OctahedronGeometry(.245),jade,0,-.04,0);
+      for(let i=-1;i<=1;i++){
+        const nail=mesh(claw,new THREE.ConeGeometry(.074,.61,5),dark,i*.122,-.357,.08);
+        nail.rotation.x=Math.PI-.34;
+        mesh(claw,new THREE.ConeGeometry(.038,.22,4),light,i*.122,-.612,.185).rotation.x=Math.PI-.54;
+      }
+      const leg=side>0?rig.legL:rig.legR;
+      add(leg,.422,.52,.44,leather,0,-.787,0);
+      add(leg,.432,.14,.52,dark,0,-1.012,.045);
+      add(leg,.447,.066,.46,bronze,0,-.61,0);
+      add(rig.body,.12,.76,.076,wine,side*.154,1.84,.264).rotation.z=-side*.36;
+      add(rig.body,.047,.69,.06,bronze,side*.096,1.83,.298).rotation.z=-side*.36;
+    }
+    add(rig.body,.92,.177,.568,leather,0,1.226,0);
+    add(rig.body,.164,.153,.05,bronze,0,1.226,.305);
+    add(rig.body,.132,.132,.09,jade,0,1.945,.306).rotation.z=.785;
+    const tails=group(rig.body,0,1.25,-.27);
+    for(const side of [-1,1]){
+      add(tails,.48,.96,.12,coat,side*.26,-.46,0).rotation.z=side*.11;
+      add(tails,.065,.94,.135,wine,side*.42,-.46,0).rotation.z=side*.11;
+    }
+    [light,plastic(0xa477ff),plastic(0xffb72b)].forEach((mat,i)=>{
+      const x=.168+i*.099;
+      add(rig.body,.078,.192,.087,mat,x,1.147,.316);
+      add(rig.body,.081,.05,.092,bronze,x,1.266,.316);
+    });
+    add(rig.body,.74,.46,.115,wine,0,1.985,-.251);
+    add(rig.body,.298,.298,.056,bronze,0,1.93,-.314).rotation.z=.785;
+    add(rig.body,.218,.218,.058,coat,0,1.93,-.33).rotation.z=.785;
+    add(rig.body,.094,.152,.051,jade,0,1.93,-.357);
+    const train=transform(rig.body,0,1.33,-.29);
+    for(let i=-2;i<=2;i++){
+      const feather=mesh(train,new THREE.ConeGeometry(.157,1.48-Math.abs(i)*.12,5),i%2?dark:jade,i*.2,-.29,-.46);
+      feather.rotation.set(-2.21,0,i*.24);
+    }
+    const tool=group(rig.handR);
+    add(tool,.104,.1,.38,bronze,0,0,.2);
+    add(tool,.04,.112,.53,plastic(0xc4ddcf),0,0,.65);
+    add(tool,.048,.024,.48,light,0,-.052,.65);
+    const ivory=new THREE.Color(0xefd9ad), obsidian=new THREE.Color(0x413953);
+    let mix=0, small=0;
+    return (f,time,dt)=>{
+      const victory=f.vars["victory"]===1;
+      const big=!victory && f.statuses.some(st=>st.kind==="wolf");
+      const child=!victory && f.statuses.some(st=>st.kind==="child");
+      mix= victory ? 0 : THREE.MathUtils.damp(mix,big?1:0,9,dt);
+      small= victory ? 0 : THREE.MathUtils.damp(small,child?1:0,10,dt);
+      for(const g of growth){
+        g.visible=mix>.025;
+        g.scale.setScalar(mix);
+      }
+      hat.visible=mix<.92;
+      hat.scale.setScalar(1-mix);
+      mask.scale.setScalar(1+mix*.23);
+      bone.color.copy(ivory).lerp(obsidian,mix);
+      lens.emissiveIntensity=1+mix*(1.7+.4*Math.sin(time*6));
+      tool.visible=mix<.2 && !rig.showingFlask && !f.dead && !["cast","throw","slash2","inject"].includes(f.anim.name);
       tails.rotation.x = 0.05 + f.speedNow * 0.06 + Math.sin(time * 2) * 0.04;
       rig.grow = (1 + mix * 0.8) * (1 - small * 0.42);
       rig.head.scale.setScalar(1 + small * 0.35);
