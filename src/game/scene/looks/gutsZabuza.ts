@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { box, plastic, type LookDef } from "../rig";
-import { costume, glow, hair } from "./helpers";
+import { costume, hair } from "./helpers";
 
 const SKIN = 0xcfa278;
 const HAIR_DARK = 0x1a1412;
@@ -167,19 +167,21 @@ export const gutsZabuzaLook: LookDef = {
     const bladeMetal = plastic(BLADE_METAL, { metalness: 0.82, roughness: 0.32 });
     const bladeDark = plastic(BLADE_DARK, { metalness: 0.78, roughness: 0.4 });
     const bladeEdge = plastic(BLADE_EDGE, { metalness: 0.88, roughness: 0.22 });
-    sword.add(box(0.11, 0.68, 1.62, bladeMetal, 0, 0.26, 0.96));
-    sword.add(box(0.13, 0.14, 1.68, bladeDark, 0, 0.58, 0.98));
-    sword.add(box(0.07, 0.14, 1.62, bladeEdge, 0, -0.06, 0.96));
-    const frontBevel = box(0.11, 0.34, 0.62, bladeMetal, 0, 0.40, 2.04);
-    frontBevel.rotation.x = 0.18; sword.add(frontBevel);
-    const tipHook = box(0.11, 0.16, 0.46, bladeDark, 0, 0.58, 2.22);
-    tipHook.rotation.x = 0.28; sword.add(tipHook);
-    sword.add(box(0.16, 0.22, 0.26, plastic(0x111418), 0, 0.64, 1.82));
-    const notchRim = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.045, 6, 12, Math.PI), bladeDark);
-    notchRim.position.set(0, 0.50, 1.82); notchRim.rotation.y = Math.PI / 2; notchRim.rotation.z = Math.PI; sword.add(notchRim);
-    sword.add(box(0.14, 0.22, 0.22, plastic(0x111418), 0, 0.42, 2.14));
-    const holeRing = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.04, 6, 14), bladeEdge);
-    holeRing.position.set(0, 0.42, 2.14); holeRing.rotation.y = Math.PI / 2; sword.add(holeRing);
+    // Extruded executioner blade with a genuine through-hole.
+    const shape = new THREE.Shape();
+    shape.moveTo(0.12,-0.22); shape.lineTo(2.72,-0.22);
+    shape.quadraticCurveTo(3.02,-0.18,3.02,0.22);
+    shape.quadraticCurveTo(3.02,0.68,2.66,0.78);
+    shape.lineTo(0.68,0.78);
+    shape.absarc(0.40,0.78,0.28,0,Math.PI,true);
+    shape.lineTo(0.12,0.78); shape.closePath();
+    const hole = new THREE.Path();
+    hole.absarc(2.55,0.28,0.22,0,Math.PI*2,true);
+    shape.holes.push(hole);
+    const blade = new THREE.Mesh(new THREE.ExtrudeGeometry(shape,{depth:0.10,bevelEnabled:true,bevelThickness:0.025,bevelSize:0.025,bevelSegments:2,steps:1,curveSegments:24}),[bladeMetal,bladeEdge]);
+    blade.rotation.y=-Math.PI/2; blade.position.x=0.05; sword.add(blade);
+    sword.add(box(0.14,0.065,2.48,bladeEdge,0,-0.22,1.39));
+    sword.add(box(0.13,0.06,1.85,bladeDark,0,0.73,1.64));
     rig.handR.add(sword);
     rig.handL.visible = false;
     const supportHand = new THREE.Group();
@@ -188,37 +190,34 @@ export const gutsZabuzaLook: LookDef = {
     for (let i = 0; i < 3; i++) supportHand.add(box(0.28, 0.08, 0.08, wrapLight, 0, -0.02, -0.08 + i * 0.08));
     sword.add(supportHand);
 
-    const spark = glow(0x9fd8ff);
-    sword.add(box(0.08, 0.10, 1.85, spark, 0, -0.08, 1.05));
-    const arcs: THREE.Mesh[] = [];
-    for (let i = 0; i < 4; i++) {
-      const a = box(0.06, 0.34, 0.06, spark, 0, 0.3, 0.75 + i * 0.45);
-      sword.add(a); arcs.push(a);
+    const waterMat = new THREE.MeshBasicMaterial({color:0x65cce7,transparent:true,opacity:0.55,depthWrite:false});
+    const mistMat = new THREE.MeshBasicMaterial({color:0xd5edf1,transparent:true,opacity:0.12,depthWrite:false});
+    const water = new THREE.Group(); sword.add(water);
+    for(let i=0;i<5;i++){
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.30+i*0.025,0.025,6,32,Math.PI*1.6),waterMat);
+      ring.position.z=0.55+i*0.46; water.add(ring);
     }
     const mistGroup = new THREE.Group(); rig.root.add(mistGroup);
     const mistParticles: THREE.Mesh[] = [];
-    for (let i = 0; i < 10; i++) {
-      const p = box(0.14, 0.14, 0.14, spark); p.visible = false;
-      mistGroup.add(p); mistParticles.push(p);
+    const mistGeo = new THREE.SphereGeometry(1,10,6);
+    for(let i=0;i<18;i++){
+      const cloud=new THREE.Mesh(mistGeo,mistMat);
+      mistGroup.add(cloud); mistParticles.push(cloud);
     }
-
-    return (f, time) => {
-      const on = f.statuses.some((s) => s.kind === "dragonpower");
-      spark.emissiveIntensity = on ? 3.2 + Math.sin(time * 32) * 0.9 : 0.3;
-      for (let i = 0; i < arcs.length; i++) {
-        const a = arcs[i]; if (!a) continue;
-        a.visible = on;
-        a.position.y = 0.12 + Math.sin(time * 42 + i * 1.8) * 0.35;
-        a.rotation.x = time * 22 + i;
-        a.rotation.z = Math.cos(time * 28 + i) * 0.6;
-      }
-      for (let i = 0; i < mistParticles.length; i++) {
-        const p = mistParticles[i]; if (!p) continue;
-        p.visible = on; if (!p.visible) continue;
-        const ang = time * 2.4 + (i / mistParticles.length) * Math.PI * 2;
-        const r = 0.7 + (i % 3) * 0.18;
-        p.position.set(Math.cos(ang) * r, 0.5 + ((time * 0.6 + i * 0.17) % 1) * 1.6, Math.sin(ang) * r);
-        p.scale.setScalar(0.7 + Math.sin(time * 6 + i) * 0.25);
+    return (f,time) => {
+      const on=f.statuses.some(s=>s.kind==="dragonpower");
+      const attack=["slash","slash2","heavy","spin","dash","cast","ult"].includes(f.anim.name);
+      water.visible=!f.dead && (on || attack);
+      water.rotation.z=time*3;
+      waterMat.opacity=on?0.65:0.4;
+      mistGroup.visible=!f.dead && (on || attack);
+      for(let i=0;i<mistParticles.length;i++){
+        const p=mistParticles[i]!;
+        const phase=(time*0.35+i*0.173)%1;
+        const ang=time*0.6+i*2.4;
+        const radius=0.45+phase*(on?2.1:1.3);
+        p.position.set(Math.cos(ang)*radius,0.15+phase*0.75,Math.sin(ang)*radius);
+        p.scale.set(0.35+phase*0.8,0.12+phase*0.22,0.4+phase*0.65);
       }
       locks.rotation.z = Math.sin(time * 2.2) * 0.02;
       tie1.rotation.x = 0.22 + Math.min(0.45, f.speedNow * 0.04) + Math.sin(time * 3) * 0.06;
