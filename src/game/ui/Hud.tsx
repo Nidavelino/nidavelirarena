@@ -4,6 +4,7 @@ import { hex } from "../colors";
 import type { GameSession } from "../session";
 import type { Fighter, Phase } from "../sim/types";
 import { RUPTURA_EQUIPMENT_CATALOG } from "../sim/ruptura";
+import { RUPTURA_EQUIPMENT_CATALOG } from "../sim/ruptura";
 import { abilityIcon } from "./icons";
 import { ELEMENTS, elementOf, pickedElement } from "../sim/characters/john";
 import { DODGE_COOLDOWN, GUARD_MAX, defenseOf } from "../sim/world";
@@ -403,6 +404,7 @@ export function Hud({ session, touch, muted, onMute, onRematch, onMenu, arcade, 
   const small = "pointer-events-auto flex size-9 items-center justify-center rounded-full border border-foreground/25 bg-background/50 text-foreground/80";
   const roundText = snap.roundWinner === -1 ? "Empate" : snap.roundWinner === 0 ? "Inimigo abatido" : "Você morreu";
   const line = "border border-border bg-background/40 px-4 py-3 font-display uppercase tracking-[0.2em] text-foreground transition hover:border-primary hover:text-primary";
+  const runTime = snap.ruptura ? `${Math.floor(snap.ruptura.elapsed / 60).toString().padStart(2,"0")}:${Math.floor(snap.ruptura.elapsed % 60).toString().padStart(2,"0")}` : "";
   const runTime = snap.ruptura ? `${Math.floor(snap.ruptura.elapsed / 60).toString().padStart(2,"0")}:${Math.floor(snap.ruptura.elapsed % 60).toString().padStart(2,"0")}` : "";
 
   return (

@@ -408,6 +408,7 @@ const MODES: { id: Panel | "duel" | "survival" | "ruptura" | "tavern" | "trainin
   { id: "arcade", label: "Arcade" },
   { id: "survival", label: "Survival" },
   { id: "ruptura", label: "Ruptura" },
+  { id: "ruptura", label: "Ruptura" },
   { id: "tavern", label: "Taverna" },
   { id: "training", label: "Treinamento" },
   { id: "online", label: "Online" },

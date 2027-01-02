@@ -97,6 +97,7 @@ function Match() {
     | "survival-select"
     | "survival-fighter"
     | "ruptura-select"
+    | "ruptura-select"
     | "training-select"
     | "versus"
     | "arcade-select"
@@ -419,6 +420,10 @@ function Match() {
             music.current?.unlock();
             setScreen("ruptura-select");
           }}
+          onRuptura={() => {
+            music.current?.unlock();
+            setScreen("ruptura-select");
+          }}
           onTraining={() => {
             music.current?.unlock();
             setScreen("training-select");
@@ -435,6 +440,16 @@ function Match() {
       );
     }
     if (screen === "tavern") return <Tavern onBack={() => setScreen("home")} />;
+    if (screen === "ruptura-select") {
+      return (
+        <Menu
+          mode="ruptura"
+          initial={config}
+          onStart={(cfg) => start({ ...cfg, enemy: "guts", arena: "ruptura", ruptura: true, roundTime: 999999, winsNeeded: 1 })}
+          onBack={() => setScreen("home")}
+        />
+      );
+    }
     if (screen === "ruptura-select") {
       return (
         <Menu
