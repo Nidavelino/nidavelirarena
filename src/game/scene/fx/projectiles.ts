@@ -324,6 +324,34 @@ export function createProjectileViews(fx: FxBuilderContext): Record<string, (p: 
       );
       return { object: g, update: (pr, _t, fx) => fx.sparks(pr.x, pr.y, pr.z, 0xc9a66b, 3, 4, 0.4) };
     },
+    "dragon-orb": (p) => {
+      const g=new THREE.Group();
+      const core=new THREE.Mesh(fx.geo.sphere,fx.shared.orbCore);
+      const shell=new THREE.Mesh(fx.geo.sphere,fx.shared.orbShell);
+      shell.scale.setScalar(p.radius);
+      const orbit=new THREE.Group();
+      for(const side of [-1,1]){
+        const crest=new THREE.Mesh(fx.geo.crescent,fx.glow(0x39beff));
+        crest.scale.setScalar(p.radius*.86);
+        crest.rotation.x=side*.61;
+        crest.position.y=side*p.radius*.42;
+        orbit.add(crest);
+        const ring=new THREE.Mesh(fx.geo.hoop,fx.haze(0xb4eeff,.58));
+        ring.scale.setScalar(p.radius*.96);
+        ring.rotation.y=side*.84;
+        orbit.add(ring);
+      }
+      const wake=new THREE.Mesh(fx.geo.spike,fx.glow(0x3097ff));
+      wake.scale.set(p.radius*.84,p.radius*1.85,p.radius*.84);
+      wake.rotation.x=-Math.PI/2;
+      wake.position.z=-p.radius*1.25;
+      g.add(core,shell,orbit,wake);
+      return {object:g,update(pr,time,view){
+        orbit.rotation.z=time*5;
+        core.scale.setScalar(pr.radius*(.42+.065*Math.sin(time*24)));
+        view.sparks(pr.x,pr.y,pr.z,0x8beaff,3,7,.33);
+      }};
+    },
     orb: (p) => {
       const g = new THREE.Group();
       const core = new THREE.Mesh(fx.geo.sphere, fx.shared.orbCore);

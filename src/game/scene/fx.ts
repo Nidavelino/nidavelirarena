@@ -834,7 +834,8 @@ export class Fx {
       liveP.add(p.id);
       let view = this.projectiles.get(p.id);
       if (!view) {
-        const build = this.projectileViews[p.kind];
+        const dragon = p.kind==="orb" && world.fighters.some(f=>f.id===p.ownerId && f.def.id==="guts");
+        const build = this.projectileViews[dragon ? "dragon-orb" : p.kind];
         view = build ? build(p) : { object: new THREE.Mesh(this.geo.sphere, this.shared.generic) };
         if (!build) view.object.scale.setScalar(p.radius);
         this.projectiles.set(p.id, view);

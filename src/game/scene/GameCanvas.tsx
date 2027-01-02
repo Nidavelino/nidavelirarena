@@ -167,6 +167,9 @@ function Stage({
           ? 1
           : 0;
       rig.update(f, time, simDt);
+      if (f.def.id==="guts" && !f.dead && simDt>0 && f.anim.name==="dash") {
+        v.fx.sparks(f.x,f.y+.16,f.z,0xffb75c,3,5,.24,6);
+      }
       if (f.def.id === "glando" && !f.dead && simDt>0 && f.anim.name==="dash") {
         v.fx.sparks(f.x,f.y+.16,f.z,0xa9ecff,3,4,.24,4);
       }
@@ -228,6 +231,12 @@ function Stage({
       } else if (e.type === "slash") {
         const f = world.fighters.find((o) => o.id === e.fighterId);
         if (f?.def.id === "claire") v.fx.claireStrike(f.x,f.y,f.z,f.yaw,e.range,e.arc,f.anim.name);
+        else if (f?.def.id==="guts") {
+          const electric=f.statuses.some(s=>s.kind==="dragonpower");
+          const tilt=f.anim.name==="heavy"?1.26:f.anim.name==="slash2"?-.44:.31;
+          v.fx.slash(f.x,f.y,f.z,f.yaw,e.range,e.arc,electric?0x28b6ff:0x93bbdc,
+            electric?0xdcffff:0xffcf92,e.arc>=3?0:tilt);
+        }
         else if (f) v.fx.slash(f.x, f.y, f.z, f.yaw, e.range, e.arc, e.color, getCharacterFxProfile(f.def.id).accent);
       } else if (e.type === "burst") {
         if (e.kind === "guard") {

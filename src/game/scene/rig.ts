@@ -566,6 +566,43 @@ export class Rig {
         break;
     }
 
+    if (f.def.id === "guts" && !f.dead) {
+      const arc = Math.sin(t*Math.PI);
+      switch (a.name) {
+        case "idle":
+          spread=.21; twist=.14; lean=.055+moving*.17; headX=-.075;
+          break;
+        case "slash": case "slash2": {
+          const direction=a.name==="slash"?1:-1;
+          twist=direction*(ease(clamp01((a.t-.085)/.33))-.5);
+          lean=.21*arc; spread=.32; rx=-.35*arc; lx=.21*arc;
+          break;
+        }
+        case "heavy": {
+          const contact=Math.abs(a.dur-.75)<.001 ? .42 : .25;
+          const strike=ease(clamp01((a.t-contact+.13)/.22));
+          lean=-.19+.53*strike; twist=.24-.44*strike;
+          headX=.1-.31*strike; spread=.38; rx=-.31*strike;
+          break;
+        }
+        case "spin":
+          // Two passes through forward at the simulation's .14 and .44 s hits.
+          spin=Math.PI*2*(a.t<.14 ? -.13*Math.sin(Math.PI*a.t/.14)
+            : a.t<.44 ? (a.t-.14)/.30 : 1+ease(clamp01((a.t-.44)/.26)));
+          spread=.31; lean=.105; lift=.09*Math.sin(t*Math.PI);
+          break;
+        case "dash":
+          lean=.46; headX=-.38; lx=-.82; rx=.62; twist=.09;
+          break;
+        case "cast":
+          lean=-.17*arc; spread=.32; headX=-.39*arc;
+          break;
+        case "ult":
+          lean=-.18+.36*ease(clamp01((a.t-.4)/.2));
+          headX=-lean; spread=.37; twist=.2-.32*t;
+          break;
+      }
+    }
     if (f.def.id === "glando") {
       const strike = ease(clamp01((t-.12)/.28));
       const arc = Math.sin(Math.PI*t);

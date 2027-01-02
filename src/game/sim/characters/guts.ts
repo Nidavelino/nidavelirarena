@@ -80,7 +80,7 @@ export const guts: CharacterDef = {
     {
       id: "furia-draconica",
       name: "Fúria do Dragão Elétrico",
-      description: "O raio do dragão envolve o espadão: 35% a mais de dano por 8 segundos.",
+      description: "O raio do dragão envolve o espadão: 65% a mais de dano por 8 segundos.",
       icon: "bolt",
       cooldown: 14,
       ai: { type: "buff", range: 12 },
