@@ -113,7 +113,6 @@ export const bruceLook: LookDef = {
   build(rig) {
     costume(rig, "bruce", SHIRT_KHAKI, LEATHER);
 
-    const skinMat = plastic(SKIN);
     const shirtMat = plastic(SHIRT_KHAKI, { roughness: 0.9 });
     const shirtDark = plastic(0xa89874, { roughness: 0.9 });
     const pantsMat = plastic(PANTS_BROWN, { roughness: 0.85 });
@@ -125,22 +124,12 @@ export const bruceLook: LookDef = {
     // Cabelo base simples (sem blocos extras exagerados)
     hair(rig, HAIR_BROWN, 0.34);
 
-    // --- CAMISA CAQUI, GOLA E BOLSOS ---
-    rig.body.add(box(0.94, 0.8, 0.56, shirtMat, 0, 1.48, 0));
-    // Gola aberta
-    for (const side of [-1, 1]) {
-      const collar = box(0.16, 0.18, 0.08, shirtDark, side * 0.2, 1.84, 0.26);
-      collar.rotation.z = -side * 0.3;
-      rig.body.add(collar);
-    }
-    // Pele do decote
-    rig.body.add(box(0.22, 0.2, 0.08, skinMat, 0, 1.82, 0.25));
-
-    // Bolsos frontais
-    for (const side of [-1, 1]) {
-      rig.body.add(box(0.24, 0.22, 0.07, shirtDark, side * 0.24, 1.6, 0.28));
-      rig.body.add(box(0.24, 0.07, 0.08, shirtMat, side * 0.24, 1.68, 0.29));
-    }
+    // A camisa pintada fica visível por baixo da bandoleira.
+    const strap = box(0.115, 1.33, 0.055, leatherMat, 0, 1.69, 0.25);
+    strap.rotation.z = -0.66;
+    const clasp = box(0.155, 0.16, 0.065, goldMat, 0.12, 1.85, 0.26);
+    clasp.rotation.z = strap.rotation.z;
+    rig.body.add(strap, clasp, box(0.085, 0.08, 0.04, leatherDark, 0.12, 1.85, 0.29));
 
     // Mangas arregaçadas
     for (const arm of [rig.armL, rig.armR]) {
@@ -197,7 +186,10 @@ export const bruceLook: LookDef = {
     const shield = new THREE.Group();
     shield.add(box(0.7, 0.85, 0.12, silverMat, 0.15, 0, 0.18));
     shield.add(box(0.58, 0.7, 0.04, plastic(0x25384e), 0.15, 0, 0.26));
-    shield.add(box(0.2, 0.2, 0.06, plastic(0xfbbf24), 0.15, 0, 0.31));
+    const crest = box(0.28, 0.28, 0.05, goldMat, 0.15, 0, 0.31);
+    crest.rotation.z = Math.PI / 4;
+    shield.add(crest, box(0.07, 0.54, 0.04, goldMat, 0.15, 0, 0.30),
+      box(0.11, 0.11, 0.04, leatherDark, 0.15, 0, 0.35));
     rig.handL.add(shield);
 
     const pistols: THREE.Group[] = [];
@@ -206,16 +198,19 @@ export const bruceLook: LookDef = {
       gun.add(box(0.14, 0.18, 0.62, silverMat, 0, 0.04, 0.3));
       gun.add(box(0.13, 0.32, 0.15, plastic(0x231c1c), 0, -0.1, 0.04));
       hand.add(aimed(gun));
+      gun.visible = false;
       pistols.push(gun);
     }
 
     const horns = new THREE.Group();
     const red = glow(0xef4444);
     for (const side of [-1, 1]) {
-      const horn = box(0.18, 0.52, 0.18, red, side * 0.27, 0.78, 0);
+      const horn = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.52, 5), red);
+      horn.position.set(side * 0.27, 0.78, 0);
       horn.rotation.z = -side * 0.4;
       horns.add(horn);
     }
+    horns.visible = false;
     rig.head.add(horns);
 
     return (f, time) => {

@@ -36,6 +36,32 @@ interface Pulse {
   driftZ?: number;
 }
 
+// Tronco e ramificações compartilham uma malha, com o impacto na origem.
+function makeBoltGeometry(): THREE.BufferGeometry {
+  const vertices: number[] = [];
+  const indices: number[] = [];
+  function branch(points: [number, number, number, number][]) {
+    for (const [i, [x, y, z, r]] of points.entries()) {
+      const base = vertices.length / 3;
+      vertices.push(x-r,y,z, x,y,z+r, x+r,y,z, x,y,z-r);
+      if (!i) continue;
+      for (let side = 0; side < 4; side++) {
+        const a = base + side, b = base + (side + 1) % 4;
+        indices.push(a-4, b-4, a, a, b-4, b);
+      }
+    }
+  }
+  branch([[0,0,0,.06],[-.36,1.6,.15,.12],[.48,3,-.12,.14],[-.26,3.22,0,.12],
+    [.65,5.4,.35,.17],[-.53,7,-.15,.16],[.22,7.35,0,.16],[-.64,10,.3,.19],
+    [.72,13,-.36,.2],[-.2,14,0,.18],[0,18,0,.2]]);
+  branch([[.65,5.4,.35,.09],[1.6,4,.18,.06],[1.3,3.9,.1,.05],[2.1,2.6,0,0]]);
+  branch([[-.53,7,-.15,.1],[-1.6,5.8,-.5,.06],[-1.32,5.65,-.5,.04],[-2,4,-.8,0]]);
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(vertices, 3));
+  geo.setIndex(indices);
+  return geo;
+}
+
 function makeStarGeometry(): THREE.ShapeGeometry {
   const shape = new THREE.Shape();
   for (let i = 0; i < 16; i++) {
@@ -262,8 +288,9 @@ export class Fx {
     disc: new THREE.CircleGeometry(1, 40),
     hoop: new THREE.RingGeometry(0.8, 1, 32),
     funnel: new THREE.CylinderGeometry(1, 0.8, 1, 10, 1, true),
-    shockwave: new THREE.RingGeometry(0.52, 1, 48),
+    shockwave: new THREE.RingGeometry(0.76, 1, 48),
     star: makeStarGeometry(),
+    bolt: makeBoltGeometry(),
     streak: new THREE.BoxGeometry(0.045, 0.045, 1),
   };
 
@@ -298,7 +325,7 @@ export class Fx {
     for (let i = 0; i < 12; i++) this.rings.push(this.pooled(new THREE.Mesh(thin, additive()), true));
     for (let i = 0; i < 4; i++) this.spheres.push(this.pooled(new THREE.Mesh(this.geo.sphere, additive()), false));
     for (let i = 0; i < 3; i++) {
-      const bolt = this.pooled(new THREE.Mesh(this.geo.box, additive()), false);
+      const bolt = this.pooled(new THREE.Mesh(this.geo.bolt, additive()), false);
       this.bolts.push(bolt);
     }
     for (let i = 0; i < 6; i++) {
@@ -520,7 +547,7 @@ export class Fx {
 
   blast(x: number, y: number, z: number, radius: number, color: number): void {
     // A split-second white flash leads the fireball so the explosion reads instantly.
-    const flash = this.pulse(this.take(this.flashes), "flash", 0xffffff, 0.105, radius * 0.05, radius * 0.5, 3.2);
+    const flash = this.pulse(this.take(this.flashes), "flash", 0xffffff, 0.105, radius * 0.05, radius * 0.38, 3.2);
     if (flash) flash.position.set(x, y, z);
     const fireball = this.pulse(this.take(this.fireballs), "fireball", color, 0.32, radius * 0.08, radius * 0.82, 2.8);
     if (fireball) fireball.position.set(x, y, z);
@@ -569,7 +596,10 @@ export class Fx {
 
   bolt(x: number, z: number, color: number): void {
     const mesh = this.pulse(this.take(this.bolts), "bolt", color, 0.28, 1, 0.1, 3);
-    if (mesh) mesh.position.set(x, 9, z);
+    if (mesh) {
+      mesh.position.set(x, 0, z);
+      mesh.rotation.y = Math.sin(x * 13 + z * 7) * Math.PI;
+    }
     this.ring(x, z, 3.5, color, 0.35);
     this.sparks(x, 1.2, z, color, 30, 11, 0.6);
   }
@@ -643,12 +673,14 @@ export class Fx {
       this.pv[k * 3 + 2] = Math.cos(a) * v;
       this.pl[k] = life * (0.5 + Math.random() * 0.5);
       this.pm[k] = this.pl[k] ?? life;
-      this.ps[k] = 0.08 + Math.random() * 0.12;
-      this.psx[k] = this.ps[k] ?? 0.1;
-      this.psy[k] = this.ps[k] ?? 0.1;
-      this.psz[k] = this.ps[k] ?? 0.1;
-      this.prot[k * 3] = 0;
-      this.prot[k * 3 + 1] = 0;
+      // Traço fino orientado na direção de saída, sem novas partículas.
+      const width = 0.035 + Math.random() * 0.045;
+      this.ps[k] = width;
+      this.psx[k] = width;
+      this.psy[k] = width;
+      this.psz[k] = width + Math.min(0.35, v * 0.028);
+      this.prot[k * 3] = -Math.atan(up);
+      this.prot[k * 3 + 1] = a;
       this.prot[k * 3 + 2] = 0;
       this.pspin[k * 3] = 0;
       this.pspin[k * 3 + 1] = 0;
@@ -707,7 +739,7 @@ export class Fx {
         p.mesh.scale.setScalar(size);
       } else if (p.kind === "bolt") {
         mat.opacity = (1 - k) * 0.95;
-        p.mesh.scale.set(0.5 * (1 - k) + 0.1, 18, 0.5 * (1 - k) + 0.1);
+        p.mesh.scale.set(size, 1, size);
       } else if (p.kind === "streak") {
         mat.opacity = Math.pow(1 - k, 1.25) * 0.95;
         p.mesh.scale.set(0.045, 0.045, size);
@@ -721,7 +753,7 @@ export class Fx {
         mat.opacity = Math.pow(1 - k, 1.7) * 0.95;
         p.mesh.scale.set(size, size, 1);
       } else {
-        mat.opacity = (1 - k) * (p.kind === "sphere" ? 0.7 : p.kind === "shockwave" ? 0.82 : 0.95);
+        mat.opacity = (1 - k) * (p.kind === "sphere" ? 0.7 : p.kind === "shockwave" ? 0.58 : 0.95);
         p.mesh.scale.setScalar(size);
       }
       if (k >= 1) p.mesh.visible = false;
@@ -750,7 +782,7 @@ export class Fx {
         this.prot[i3] = (this.prot[i3] ?? 0) + (this.pspin[i3] ?? 0) * dt;
         this.prot[i3 + 1] = (this.prot[i3 + 1] ?? 0) + (this.pspin[i3 + 1] ?? 0) * dt;
         this.prot[i3 + 2] = (this.prot[i3 + 2] ?? 0) + (this.pspin[i3 + 2] ?? 0) * dt;
-        this.euler.set(this.prot[i3] ?? 0, this.prot[i3 + 1] ?? 0, this.prot[i3 + 2] ?? 0);
+        this.euler.set(this.prot[i3] ?? 0, this.prot[i3 + 1] ?? 0, this.prot[i3 + 2] ?? 0, "YXZ");
         this.q.setFromEuler(this.euler);
         this.s3.set(
           (this.psx[i] ?? this.ps[i] ?? 0.1) * s,

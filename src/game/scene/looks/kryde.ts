@@ -51,10 +51,10 @@ export const krydeLook: LookDef = {
     ctx.strokeStyle = "#141416";
     ctx.lineWidth = s * 0.035;
     ctx.beginPath();
-    ctx.moveTo(s * 0.1, s * 0.28);
-    ctx.lineTo(s * 0.88, s * 0.44);
-    ctx.moveTo(s * 0.12, s * 0.56);
-    ctx.lineTo(s * 0.08, s * 0.68);
+    ctx.moveTo(s * 0.1, s * 0.48);
+    ctx.lineTo(s * 0.92, s * 0.25);
+    ctx.moveTo(s * 0, s * 0.53);
+    ctx.lineTo(s * 0.22, s * 0.49);
     ctx.stroke();
 
     // Nariz e boca neutra
@@ -68,8 +68,8 @@ export const krydeLook: LookDef = {
     for (let i = 0; i < 6; i++) {
       ctx.fillRect(s * (0.06 + i * 0.155), 0, s * 0.13, s * (0.2 + (i % 2) * 0.08));
     }
-    ctx.fillRect(0, 0, s * 0.12, s * 0.56);
-    ctx.fillRect(s * 0.88, 0, s * 0.12, s * 0.56);
+    ctx.fillRect(0, 0, s * 0, s * 0.53);
+    ctx.fillRect(s * 0.88, 0, s * 0, s * 0.53);
   },
 
   chest(ctx, s) {
@@ -145,9 +145,10 @@ export const krydeLook: LookDef = {
     // --- CABELO PRETO ESPETADO ---
     const locks = new THREE.Group();
     rig.head.add(locks);
-    locks.add(box(0.74, 0.22, 0.74, blackMat, 0, 0.66, -0.02));
-    locks.add(box(0.7, 0.44, 0.18, blackMat, 0, 0.36, -0.32));
+    locks.add(box(0.62, 0.2, 0.61, blackMat, 0, 0.66, -0.02));
+    locks.add(box(0.59, 0.44, 0.18, blackMat, 0, 0.36, -0.32));
 
+    const sheen = plastic(0x242335);
     const spikes: Array<[number, number, number, number, number, number]> = [
       [0, 0.84, 0.0, -0.25, 0.1, 0],
       [-0.2, 0.82, -0.02, -0.2, 0, 0.3],
@@ -158,18 +159,15 @@ export const krydeLook: LookDef = {
       [0.3, 0.46, -0.22, -0.5, 0, -0.7],
     ];
     for (const [x, y, z, rx, ry, rz] of spikes) {
-      const spike = box(0.16, 0.3, 0.18, blackMat, x, y, z);
+      const spike = box(0.15, 0.27, 0.18, x < 0 && y > 0.6 ? sheen : blackMat, x, y, z);
       spike.rotation.set(rx, ry, rz);
       locks.add(spike);
     }
-    // Franja espetada caindo sobre a testa
-    for (const [fx, len] of [
-      [-0.22, 0.22],
-      [-0.06, 0.26],
-      [0.12, 0.24],
-      [0.26, 0.2],
-    ] as const) {
-      locks.add(box(0.11, len, 0.1, blackMat, fx, 0.58 - len * 0.3, 0.34));
+    // A franja acompanha a alça e deixa a cicatriz visível.
+    for (const [x, length] of [[-0.24, 0.26], [-0.13, 0.20], [0, 0.14], [0.19, 0.12]] as const) {
+      const lock = box(0.115, length, 0.09, x === 0 ? sheen : blackMat, x, 0.62 - length / 2, 0.27);
+      lock.rotation.z = -0.38;
+      locks.add(lock);
     }
 
     // --- GOLA ALTA COM DEBRUM VERMELHO ---

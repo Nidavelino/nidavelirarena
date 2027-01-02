@@ -40,17 +40,32 @@ export const wanheadaFeriasLook: LookDef = {
   sleeve(ctx,s){ctx.fillStyle="#b5452d";ctx.fillRect(0,0,s,s);for(const [c,y] of [["#38bdf8",.48],["#f472b6",.60],["#fde047",.72]] as const){ctx.fillStyle=c;ctx.fillRect(0,s*y,s,s*.10);}ctx.strokeStyle="#7d2418";ctx.lineWidth=s*.035;ctx.beginPath();ctx.arc(s*.5,s*.26,s*.14,0,Math.PI*2);ctx.stroke();},
   build(rig) {
     costume(rig,"wanheada_ferias",CYAN,CORAL);
-    const skin=plastic(SKIN), cyan=plastic(CYAN,{roughness:.8}), light=plastic(LIGHT), coral=plastic(CORAL), pink=plastic(PINK), yellow=plastic(YELLOW), gold=plastic(0xe6b94c,{metalness:.7,roughness:.3}), hairMat=plastic(HAIR_RED), dark=plastic(0x10141c,{metalness:.5,roughness:.15});
+    const skin=plastic(SKIN), cyan=plastic(CYAN,{roughness:.8}), light=plastic(LIGHT), coral=plastic(CORAL), pink=plastic(PINK), yellow=plastic(YELLOW), gold=plastic(0xe6b94c,{metalness:.7,roughness:.3}), hairMat=plastic(HAIR_RED), dark=plastic(0x10203a);
     const bustL=box(.42,.38,.3,cyan,-.22,1.82,.28),bustR=box(.42,.38,.3,cyan,.22,1.82,.28);bustL.rotation.x=.14;bustR.rotation.x=.14;rig.body.add(bustL,bustR,box(.28,.22,.16,skin,0,1.96,.24),box(.86,.08,.54,light,0,1.96,0),box(.30,.16,.08,coral,0,1.80,.31));
     for(const side of [-1,1]){const ear=new THREE.Mesh(new THREE.ConeGeometry(.09,.32,4),skin);ear.position.set(side*.42,.38,0);ear.rotation.z=-side*Math.PI*.45;rig.head.add(ear,box(.05,.14,.05,gold,side*.38,.22,.16),box(.08,.08,.07,side<0?pink:light,side*.38,.10,.16));}
-    for(const x of [-.19,.19])rig.head.add(box(.25,.15,.05,dark,x,.33,.34));rig.head.add(box(.14,.04,.05,dark,0,.34,.34));
+    for (const side of [-1, 1]) {
+      rig.head.add(box(.225,.138,.045,dark,side*.134,.33,.272),
+        box(.10,.022,.012,light,side*.134-.03,.36,.3),
+        box(.025,.034,.23,dark,side*.25,.35,.18));
+    }
+    rig.head.add(box(.08,.032,.036,gold,0,.34,.27));
     for(const side of [-1,1]){const horn=new THREE.Group();horn.position.set(side*.28,.72,-.04);rig.head.add(horn);let p:THREE.Object3D=horn;for(let i=0;i<7;i++){const seg=new THREE.Group();seg.position.set(side*(i===0?.08:.12),i<4?.08:-.04,0);seg.rotation.z=side*(.25-i*.16);seg.add(box(.2-i*.016,.14,.2-i*.016,plastic(0x8f2424)));p.add(seg);p=seg;}}
     rig.head.add(box(.20,.20,.14,pink,.34,.56,.20),box(.09,.09,.15,yellow,.34,.56,.22),box(.16,.16,.12,light,-.34,.58,.18));
     const locks=hair(rig,HAIR_RED,2.2,{curly:true});rig.head.add(box(.78,.22,.78,hairMat,0,.65,-.04),box(.8,.85,.24,hairMat,0,.15,-.36));
     for(const side of [-1,1])rig.head.add(box(.18,.95,.3,hairMat,side*.44,.05,-.18),box(.16,.45,.26,plastic(0xb8321c),side*.46,-.42,-.16));
-    const lei=[pink,yellow,light,plastic(0xffffff),coral];for(let i=0;i<9;i++){const a=i/8*Math.PI;rig.body.add(box(.11,.11,.11,lei[i%lei.length]!,Math.cos(a)*.34,1.98-Math.sin(a)*.18,.24+Math.sin(a)*.08));}
+    const lei = [pink, yellow, light, plastic(0xffffff), coral];
+    for (let i = 0; i < 9; i++) {
+      const a = i / 8 * Math.PI;
+      const flower = box(.108,.108,.08,lei[i % lei.length]!,Math.cos(a)*.34,
+        2.16-Math.sin(a)*.24,.26+Math.sin(a)*.20);
+      flower.rotation.z = a;
+      rig.body.add(flower);
+    }
     rig.body.add(box(.92,.68,.52,cyan,0,1.42,0),box(.94,.08,.54,light,0,1.56,0),box(.94,.08,.54,yellow,0,1.32,0),box(.98,.20,.58,coral,0,1.06,0),box(.20,.18,.60,yellow,0,1.06,.01));
-    rig.body.add(box(.48,.86,.54,cyan,-.22,.52,0),box(.30,.62,.54,cyan,.28,.64,0),box(.24,.84,.30,light,.30,.30,-.16),box(.18,.18,.08,yellow,-.24,.36,.28),box(.18,.18,.08,pink,-.22,.66,.28));
+    // Cada painel da saída de praia acompanha a perna na corrida.
+    rig.legR.add(box(.46,.76,.54,cyan,0,-.45,0), box(.46,.06,.55,light,0,-.80,0),
+      box(.17,.17,.06,coral,0,-.58,.28),box(.085,.085,.07,yellow,0,-.58,.29));
+    rig.legL.add(box(.46,.53,.54,cyan,0,-.335,0), box(.46,.06,.55,light,0,-.57,0));
     for(const side of [-1,1]){const arm=side<0?rig.armR:rig.armL;arm.add(box(.48,.09,.48,light,0,-.08,0),box(.49,.09,.49,pink,0,-.52,0),box(.49,.09,.49,yellow,0,-.64,0));}
     for(const leg of [rig.legL,rig.legR])leg.add(box(.46,.72,.46,skin,0,-.38,0),box(.49,.07,.49,light,0,-.76,0),box(.49,.06,.58,pink,0,-.98,.04),box(.22,.06,.52,yellow,0,-.94,.06));
     const wings:THREE.Group[]=[];const membrane=plastic(0xff7a59,{side:THREE.DoubleSide,roughness:.8}),bone=plastic(0x261414);

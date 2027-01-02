@@ -21,7 +21,7 @@ export const bruceAurinLook: LookDef = {
     const plate = plastic(0x4a4d58, { metalness: 0.75 }), dark = plastic(0x2c2e38, { metalness: 0.65 });
     const steel = plastic(0x8b909c, { metalness: 0.85 }), cuff = plastic(0x77737a), skin = plastic(0xc99a7c);
     const sole = plastic(0x07070a), hair = plastic(0x3b2317), hairL = plastic(0x55341f);
-    const blueM = new THREE.MeshBasicMaterial({ color: 0x3f8cff });
+    const blueM = new THREE.MeshBasicMaterial({ color: 0x56ccff });
     const add = (p: THREE.Object3D, w: number, h: number, d: number, m: THREE.Material, x = 0, y = 0, z = 0) => {
       const b = box(w, h, d, m, x, y, z); p.add(b); return b;
     };
@@ -63,13 +63,17 @@ export const bruceAurinLook: LookDef = {
     add(rig.body, 0.76, 0.34, 0.58, black, 0, 1.73, 0);
     for (const [x, w] of [[-0.3, 0.14], [-0.14, 0.16], [0.07, 0.23], [0.29, 0.15]] as const) bag(rig.body, x, 1.72, 0.33, w, 0.25);
 
-    const pad = group(rig.body, -0.51, 2.33, 0); pad.rotation.z = 0.25;
+    const pad = group(rig.armR, -0.03, 0.03, 0); pad.rotation.z = 0.25;
     add(pad, 0.34, 0.16, 0.48, plate, 0, 0.05, 0);
     add(pad, 0.31, 0.1, 0.52, dark, -0.04, -0.08, 0);
     add(pad, 0.27, 0.09, 0.46, plate, -0.07, -0.18, 0);
     light(pad, 0.1, 0.028, 0.012, 0.02, 0.09, 0.25);
     light(pad, 0.012, 0.11, 0.03, -0.212, -0.08, 0.08);
-    add(rig.body, 0.22, 0.14, 0.44, dark, 0.5, 2.3, 0);
+    add(rig.armL, 0.39, 0.16, 0.46, dark, 0.01, 0.02, 0);
+    for (const side of [-1, 1]) {
+      light(rig.body, 0.17, 0.035, 0.018, side * 0.075, 2.14, 0.35);
+      lights[lights.length - 1].rotation.z = side * 0.38;
+    }
 
     // Cinto, bolsas e coldres.
     add(rig.body, 0.92, 0.12, 0.56, cloth, 0, 1.27, 0);
@@ -114,7 +118,7 @@ export const bruceAurinLook: LookDef = {
     return (f, time) => {
       rig.root.visible = !f.dead;
       const pulse = 0.85 + Math.sin(time * 3) * 0.15;
-      blueM.color.setHex(0x3f8cff).multiplyScalar(pulse);
+      blueM.color.setHex(0x56ccff).multiplyScalar(pulse);
       lights.forEach((mesh) => mesh.scale.set(1, 0.95 + pulse * 0.05, 1));
     };
   },

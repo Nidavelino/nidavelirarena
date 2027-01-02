@@ -289,19 +289,29 @@ export const naveLook: LookDef = {
   scale: 1,
   build(rig) {
     const g = creature(rig);
-    const hull = plastic(0xe7e5e4, { metalness: 0.7 });
-    const dark = plastic(0x27272a);
-    const light = glow(0xfef08a);
+    const hull = plastic(0x526682);
+    const dark = plastic(0x19223c);
+    const light = glow(0xff882d);
+    const canopy = glow(0x29bddc);
     const ship = new THREE.Group();
     ship.position.y = 1.1;
-    ship.add(box(0.9, 0.42, 2.2, hull), box(0.5, 0.3, 0.9, dark, 0, 0.3, 0.2), box(0.3, 0.1, 0.5, light, 0, 0.42, 0.45));
-    const nose = new THREE.Mesh(new THREE.ConeGeometry(0.4, 0.9, 4), hull);
-    nose.rotation.x = Math.PI / 2; nose.rotation.z = Math.PI / 4; nose.position.z = 1.5; ship.add(nose);
+    ship.add(box(0.9, 0.42, 2.2, hull), box(0.58, 0.27, 1.05, dark, 0, 0.29, 0.16));
+    const glass = box(0.44, 0.19, 0.78, canopy, 0, 0.41, 0.23);
+    glass.rotation.x = 0.14;
+    ship.add(glass);
+    // Pirâmide de base retangular alinhada com a proa (+Z).
+    const prow = new THREE.ConeGeometry(Math.SQRT2, 0.9, 4, 1, false, Math.PI / 4);
+    prow.rotateX(Math.PI / 2).scale(0.45, 0.21, 1);
+    const nose = new THREE.Mesh(prow, hull);
+    nose.position.z = 1.55;
+    ship.add(nose);
     for (const side of [-1, 1]) {
-      const wing = box(1.3, 0.08, 0.9, hull, side * 1.0, -0.05, -0.3);
-      wing.rotation.z = side * -0.18; ship.add(wing);
-      ship.add(box(0.12, 0.12, 0.9, dark, side * 1.55, -0.16, 0.1), box(0.08, 0.08, 0.1, light, side * 1.55, -0.16, 0.6));
-      ship.add(box(0.28, 0.28, 0.2, light, side * 0.3, 0, -1.15));
+      const wing = box(1.3, 0.10, 0.88, hull, side * 1.0, -0.05, -0.3);
+      wing.rotation.set(0, side * 0.33, -side * 0.18);
+      ship.add(wing);
+      ship.add(box(0.18, 0.20, 1.24, dark, side * 1.52, -0.14, -0.27),
+        box(0.13, 0.13, 0.14, light, side * 1.52, -0.14, 0.39),
+        box(0.29, 0.29, 0.25, light, side * 0.26, 0, -1.18));
     }
     g.add(ship);
     return (f, time) => {
