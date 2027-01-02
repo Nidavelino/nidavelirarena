@@ -125,7 +125,6 @@ export const johnAvatarLook: LookDef = {
     const robeDark = plastic(ROBE_DARK);
     const gold = plastic(GOLD, { metalness: 0.35, roughness: 0.45 });
     const red = plastic(RED);
-    const skin = plastic(SKIN);
     const blueGlow = glow(BLUE);
     const wood = plastic(WOOD, { roughness: 0.95 });
     const woodGold = plastic(0xc08a46, { metalness: 0.45 });
@@ -146,10 +145,15 @@ export const johnAvatarLook: LookDef = {
     arrowRight.rotation.z = 0.62;
     headArrow.add(arrowLeft, arrowRight);
     rig.head.add(headArrow);
+    const avatarLight=glow(0xe6faff);
+    const avatarEyes=new THREE.Group();rig.head.add(avatarEyes);avatarEyes.visible=false;
+    for(const x of [-.115,.115])avatarEyes.add(box(.12,.065,.025,avatarLight,x,.31,.305));
+    const topTattoo=box(.075,.025,.43,blueGlow,0,.64,-.025);rig.head.add(topTattoo);
 
     // Túnica em camadas: ombros arredondados, lapelas claras e abas laterais.
     rig.body.add(box(1.02, 0.18, 0.58, robeLight, 0, 2.06, 0));
     rig.body.add(box(0.88, 0.12, 0.52, gold, 0, 1.99, 0.02));
+    const tails:THREE.Group[]=[];
     for (const side of [-1, 1]) {
       const lapel = box(0.24, 0.82, 0.11, robeLight, side * 0.29, 1.58, 0.255);
       lapel.rotation.z = side * -0.12;
@@ -161,7 +165,10 @@ export const johnAvatarLook: LookDef = {
 
       const robeTail = box(0.31, 0.78, 0.14, robeDark, side * 0.39, 0.98, -0.12);
       robeTail.rotation.z = side * 0.08;
-      rig.body.add(robeTail);
+      const fold=new THREE.Group();fold.position.set(side*.39,1.37,-.12);
+      robeTail.position.set(0,-.39,0);fold.add(robeTail);
+      fold.add(box(.32,.065,.16,gold,0,-.73,0));
+      rig.body.add(fold);tails.push(fold);
       rig.body.add(box(0.34, 0.075, 0.16, gold, side * 0.39, 1.35, -0.1));
     }
 
@@ -197,6 +204,7 @@ export const johnAvatarLook: LookDef = {
     const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.055, 2.25, 8), wood);
     glider.add(shaft);
     glider.add(new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.16, 8), woodGold));
+    const sailGroups:THREE.Group[]=[];
     const crossbar = box(1.55, 0.075, 0.075, wood, 0, 0.78, 0);
     glider.add(crossbar);
     for (const side of [-1, 1]) {
@@ -209,7 +217,7 @@ export const johnAvatarLook: LookDef = {
       );
       sail.position.set(side * 0.43, 0.42, -0.025);
       sail.rotation.z = side * -0.28;
-      glider.add(sail);
+      const sailGroup=new THREE.Group();sailGroup.add(sail);glider.add(sailGroup);sailGroups.push(sailGroup);
       const tip = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.24, 5), woodGold);
       tip.position.set(side * 0.78, 0.8, 0);
       tip.rotation.z = side * -Math.PI / 2;
@@ -326,6 +334,18 @@ export const johnAvatarLook: LookDef = {
       orbiters.push(orb);
     }
 
+    const avatarAura=new THREE.Group();rig.root.add(avatarAura);avatarAura.visible=false;
+    const bands:THREE.Group[]=[];
+    for(let i=0;i<4;i++){
+      const band=new THREE.Group();avatarAura.add(band);bands.push(band);
+      const mat=new THREE.MeshBasicMaterial({color:ELEMENTS[i]!.color,transparent:true,opacity:.68,depthWrite:false});
+      const ring=new THREE.Mesh(new THREE.TorusGeometry(1.28+i*.12,.045,7,48,Math.PI*1.65),mat);
+      band.add(ring);
+      for(let j=0;j<7;j++){
+        const mote=new THREE.Mesh(new THREE.OctahedronGeometry(.085+(j%3)*.025),orbMaterials[i]!);
+        const angle=j*Math.PI/4;mote.position.set(Math.cos(angle)*(1.28+i*.12),Math.sin(angle)*(1.28+i*.12),0);band.add(mote);
+      }
+    }
     ward(rig, "pane", BLUE, 0xb6e3ff);
 
     return (f, time) => {
@@ -333,6 +353,14 @@ export const johnAvatarLook: LookDef = {
       const elemental = ELEMENTS[elem] ?? ELEMENTS[0];
       const active = (f.cds[1] ?? 0) > 7.4;
 
+      const avatar=!f.dead && f.anim.name==="ult";
+      avatarEyes.visible=avatar;avatarAura.visible=avatar;
+      blueGlow.color.set(avatar?0xe6faff:BLUE);blueGlow.emissive.set(avatar?0xe6faff:BLUE);
+      blueGlow.emissiveIntensity=avatar?3.2:.35;
+      avatarAura.position.y=1.4;
+      bands.forEach((band,i)=>{band.rotation.set(time*(.8+i*.13)+i*.7,time*(i%2?-.9:.9)+i*.9,time*1.7+i);});
+      tails.forEach((fold,i)=>{fold.rotation.x=.08+Math.min(.65,f.speedNow*.065)+Math.sin(time*5+i)*.08;});
+      handMat.color.set(elemental.color);
       handMat.emissive.set(elemental.color);
       handMat.emissiveIntensity = 1.25 + Math.sin(time * 5) * 0.3;
       handRings.forEach((ring, i) => {
@@ -340,7 +368,7 @@ export const johnAvatarLook: LookDef = {
       });
 
       animals.forEach((animal, i) => {
-        animal.visible = active && i === elem;
+        animal.visible = !f.dead && active && i === elem;
         if (!animal.visible) return;
         const angle = time * 1.25 + i * Math.PI * 0.5;
         animal.position.set(Math.cos(angle) * 1.1, 0.72 + Math.sin(time * 2.5 + i) * 0.1, Math.sin(angle) * 0.82);
@@ -351,8 +379,11 @@ export const johnAvatarLook: LookDef = {
         wing.rotation.z = (i === 0 ? -1 : 1) * (0.18 + Math.sin(time * 12) * 0.38);
       });
 
-      const flying = f.statuses.some((status) => status.kind === "voo");
+      const flying = !f.dead && f.statuses.some((status) => status.kind === "voo");
       wind.visible = flying;
+      glider.rotation.z=flying?0:-.22;
+      glider.rotation.x=flying?-.9:-.08;
+      sailGroups.forEach((g,i)=>{g.rotation.y=(i===0?-1:1)*(flying?0:1.1);});
       if (flying) {
         wind.rotation.y = time * 1.6;
         wind.rotation.x = Math.sin(time * 2) * 0.12;
@@ -363,7 +394,9 @@ export const johnAvatarLook: LookDef = {
       }
 
       orbiters.forEach((orb, i) => {
-        const angle = time * 1.8 + i * Math.PI / 2;
+        orb.visible=!f.dead && (avatar || i===elem);
+        orb.scale.setScalar(avatar?2.1:1);
+        const angle = time * (avatar?5:1.8) + i * Math.PI / 2;
         orb.position.set(Math.cos(angle) * 0.68, 1.63 + Math.sin(time * 2 + i) * 0.13, Math.sin(angle) * 0.48);
         orb.rotation.set(time * 1.6, time * 2, time);
       });
