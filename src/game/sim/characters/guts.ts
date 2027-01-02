@@ -80,14 +80,14 @@ export const guts: CharacterDef = {
     {
       id: "furia-draconica",
       name: "Fúria do Dragão Elétrico",
-      description: "O raio do dragão envolve o espadão: 65% a mais de dano por 8 segundos.",
+      description: "O raio do dragão envolve o espadão: 50% a mais de dano por 8 segundos.",
       icon: "bolt",
       cooldown: 14,
       ai: { type: "buff", range: 12 },
       cast(world, f) {
         setAnim(f, "cast", 0.5);
         f.busy = 0.35;
-        addStatus(f, { kind: "dragonpower", label: "Fúria do Dragão", color: "#4cc9ff", t: 8, damage: 1.65 });
+        addStatus(f, { kind: "dragonpower", label: "Fúria do Dragão", color: "#4cc9ff", t: 8, damage: 1.50 });
         emit(world, { type: "burst", x: f.x, y: 0, z: f.z, radius: 3, color: STORM, kind: "bolt" });
       },
     },
