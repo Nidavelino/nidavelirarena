@@ -117,12 +117,25 @@ export const severinoLook: LookDef = {
     const metal = plastic(0x8a8d96, { metalness: 0.8 });
     const blond = plastic(0xe3cf8f);
 
+    const tails:THREE.Group[]=[];
+    const strands:THREE.Group[]=[];
+    const lining=plastic(0x101e3b);
+    const hairShade=plastic(0xb9a36c);
+    for(const side of [-1,1]){
+      const collar=box(.17,.36,.18,blue,side*.24,1.96,.22);collar.rotation.z=-side*.24;rig.body.add(collar);
+      rig.body.add(box(.33,.08,.42,coat,side*.31,1.96,0));
+      rig.head.add(box(.085,.21,.085,hairShade,side*.25,.12,.25));
+    }
     // Long coat, open in the middle, with blue edges.
     for (const side of [-1, 1]) {
       const tail = box(0.42, 0.85, 0.58, coat, side * 0.31, 0.72, 0);
       tail.rotation.z = side * 0.05;
       tail.add(box(0.05, 0.85, 0.02, blue, -side * 0.19, 0, 0.3));
-      rig.body.add(tail);
+      const pivot=new THREE.Group();pivot.position.set(side*.31,1.145,0);
+      tail.position.set(0,-.425,0);pivot.add(tail);
+      pivot.add(box(.38,.8,.035,lining,0,-.425,-.30));
+      pivot.add(box(.4,.045,.59,blue,0,-.82,0));
+      rig.body.add(pivot);tails.push(pivot);
     }
 
     // Belt with a square buckle.
@@ -139,10 +152,9 @@ export const severinoLook: LookDef = {
 
     // Long blond strands falling over the chest.
     for (const side of [-1, 1]) {
-      rig.body.add(
-        box(0.1, 0.75, 0.06, blond, side * 0.25, 1.72, 0.32),
-        box(0.06, 0.3, 0.05, blond, side * 0.29, 1.3, 0.33),
-      );
+      const strand=new THREE.Group();strand.position.set(side*.25,2.095,.32);
+      strand.add(box(.1,.75,.06,blond,0,-.375,0),box(.06,.3,.05,blond,side*.04,-.795,.01),box(.025,.65,.025,hairShade,side*.025,-.35,.04));
+      rig.body.add(strand);strands.push(strand);
     }
 
     // Blue cuffs with a metal stud.
@@ -162,7 +174,26 @@ export const severinoLook: LookDef = {
     sniper.add(box(0.25, 0.32, 0.45, plastic(0x291616), 0, -0.12, -0.2));
     sniper.add(box(0.16, 0.16, 0.55, plastic(0x080a0f), 0, 0.25, 0.45));
     sniper.add(box(0.12, 0.12, 0.04, glow(0xef4444), 0, 0.25, 0.75));
+    const darkSteel=plastic(0x10131b,{metalness:.65,roughness:.35});
+    sniper.add(box(.21,.25,.72,darkSteel,0,.02,-.48),box(.23,.29,.09,steel,0,.02,-.86));
+    sniper.add(box(.19,.16,.56,darkSteel,0,.02,1.02));
+    sniper.add(box(.18,.18,.25,steel,0,0,2.15));
+    for(let i=0;i<5;i++)sniper.add(box(.22,.035,.065,steel,0,.13,.77+i*.12));
+    const flashMat=new THREE.MeshBasicMaterial({color:0xffd38a,transparent:true,opacity:.9,depthWrite:false});
+    const flash=new THREE.Mesh(new THREE.OctahedronGeometry(.25),flashMat);flash.position.z=2.38;flash.scale.z=2;sniper.add(flash);flash.visible=false;
     rig.handR.add(aimed(sniper));
+    const magic=new THREE.Group();rig.root.add(magic);magic.visible=false;
+    const purple=new THREE.MeshBasicMaterial({color:0xa855f7,transparent:true,opacity:.65,depthWrite:false});
+    const sigil=new THREE.Group();magic.add(sigil);sigil.position.y=.12;
+    for(const radius of [.83,1.08]){
+      const ring=new THREE.Mesh(new THREE.TorusGeometry(radius,.023,6,48),purple);ring.rotation.x=Math.PI/2;sigil.add(ring);
+    }
+    for(let i=0;i<8;i++){const a=i*Math.PI/4;const rune=box(.065,.025,.21,purple,Math.cos(a)*.95,0,Math.sin(a)*.95);rune.rotation.y=-a;sigil.add(rune);}
+    const motes:THREE.Mesh[]=[];
+    for(let i=0;i<16;i++){const mote=new THREE.Mesh(new THREE.OctahedronGeometry(.065+i%3*.025),purple);magic.add(mote);motes.push(mote);}
+    const claws=new THREE.Group();rig.handR.add(claws);claws.visible=false;
+    for(let i=0;i<3;i++){const claw=new THREE.Mesh(new THREE.ConeGeometry(.055,.36,4),purple);claw.position.set((i-1)*.1,-.17,.13);claw.rotation.z=Math.PI;claws.add(claw);}
+
 
     // --- Sombra: mulher de vestido com glitch ---
     const canvas = document.createElement("canvas");
@@ -227,11 +258,23 @@ export const severinoLook: LookDef = {
         draw(time, !!f.summon);
       }
       // A Espreitadora acompanha apenas o Severino original; clones não herdam a entidade.
-      shadow.visible = !f.summon;
+      const cast=f.anim.name==="cast" || f.anim.name==="ult";
+      const ult=f.anim.name==="ult";
+      const run=Math.min(1,f.speedNow/5);
+      tails.forEach((g,i)=>{g.rotation.x=-run*.48+Math.sin(time*5+i)*.07;g.rotation.z=(i===0?-1:1)*(.05+run*.12);});
+      strands.forEach((g,i)=>{g.rotation.x=-run*.22+Math.sin(time*4+i)*.045;});
+      magic.visible=!f.dead && (cast || f.anim.name==="vanish");
+      purple.color.set(ult?0xef4444:0xa855f7);
+      sigil.rotation.y=time*(ult?4:1.5);sigil.scale.setScalar(ult?1.45:1);
+      motes.forEach((m,i)=>{const a=time*3+i*Math.PI/8;const phase=(time*1.4+i/16)%1;m.position.set(Math.cos(a)*(1-phase*.45),.2+phase*2.6,Math.sin(a)*(1-phase*.45));m.rotation.set(time*2,i,time);});
+      claws.visible=!f.dead && f.anim.name==="slash";
+      flash.visible=!f.dead && f.anim.name==="shoot" && f.anim.t>=.5 && f.anim.t<.59;
+      shadow.visible = !f.dead && !f.summon;
       shadow.position.set(0.6 + Math.sin(time * 0.7) * 0.12, 1.95 + Math.sin(time * 2) * 0.08, -0.75);
-      material.opacity = 0.82 + Math.sin(time * 11) * 0.1;
+      material.opacity = 0.82 + Math.sin(time * (cast?23:11)) * 0.1;
+      shadow.scale.set(cast?2.9:2.5,cast?4.2:3.75,1);
 
-      sniper.visible = f.anim.name === "shoot" || f.vars["versus"] === 1 || (f.summon && f.anim.name !== "slash");
+      sniper.visible = !f.dead && (f.anim.name === "shoot" || f.vars["versus"] === 1 || (!!f.summon && f.anim.name !== "slash"));
 
       if (f.summon) {
         for (const m of rig.skinMats) {
