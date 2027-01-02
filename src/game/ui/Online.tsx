@@ -184,16 +184,16 @@ export function OnlinePanel() {
                     onData: (data) => {
                       const packet = data && typeof data === "object" ? data as Record<string, unknown> : null;
                       if (packet?.type === "match-start" && !isHost &&
-                          packet.roomCode === room.room_code &&
-                          packet.hostUserId === room.host_user_id &&
-                          packet.guestUserId === room.guest_user_id &&
-                          typeof packet.matchId === "string" && Number.isSafeInteger(packet.seed) &&
-                          typeof packet.hostFighterId === "string" && typeof packet.guestFighterId === "string") {
+                          packet["roomCode"] === room.room_code &&
+                          packet["hostUserId"] === room.host_user_id &&
+                          packet["guestUserId"] === room.guest_user_id &&
+                          typeof packet["matchId"] === "string" && Number.isSafeInteger(packet["seed"]) &&
+                          typeof packet["hostFighterId"] === "string" && typeof packet["guestFighterId"] === "string") {
                         handedOffRef.current = true;
                         window.dispatchEvent(new CustomEvent("arena-online-start", { detail: {
-                          matchId: packet.matchId, seed: packet.seed, roomCode: room.room_code,
+                          matchId: packet["matchId"], seed: packet["seed"], roomCode: room.room_code,
                           hostUserId: room.host_user_id, guestUserId: room.guest_user_id,
-                          hostFighterId: packet.hostFighterId, guestFighterId: packet.guestFighterId,
+                          hostFighterId: packet["hostFighterId"], guestFighterId: packet["guestFighterId"],
                           peer,
                         } }));
                         return;
