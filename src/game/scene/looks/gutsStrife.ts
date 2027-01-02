@@ -56,7 +56,6 @@ export const gutsStrifeLook: LookDef = {
   },
   build(rig) {
     costume(rig, "cloud", UNIFORM_DARK, LEATHER);
-    const skinMat = plastic(SKIN);
     const uniformMat = plastic(UNIFORM_DARK, { roughness: 0.85 });
     const uniformShadow = plastic(UNIFORM_SHADOW, { roughness: 0.9 });
     const leatherMat = plastic(LEATHER, { roughness: 0.82 });
@@ -71,6 +70,7 @@ export const gutsStrifeLook: LookDef = {
     locks.add(box(0.74, 0.22, 0.74, hairMat, 0, 0.66, -0.02));
     locks.add(box(0.72, 0.50, 0.16, hairShadow, 0, 0.36, -0.32));
     for (const side of [-1, 1]) locks.add(box(0.14, 0.42, 0.34, hairMat, side * 0.38, 0.38, -0.06));
+    rig.armL.add(box(.72,.10,.72,silverMat,.10,.17,0));
     const spikes: Array<[number, number, number, number, number, number, number]> = [
       [0,0.90,-0.04,0.15,0.46,0,-0.25],[-0.20,0.86,-0.06,0.14,0.42,0.35,-0.25],
       [0.20,0.86,-0.06,0.14,0.42,-0.35,-0.25],[-0.34,0.74,-0.12,0.13,0.38,0.65,-0.35],
@@ -108,31 +108,62 @@ export const gutsStrifeLook: LookDef = {
     sword.add(box(0.12,0.12,0.82,leatherDark,0,0,-0.34));
     for(let i=0;i<5;i++) sword.add(box(0.14,0.14,0.06,leatherMat,0,0,-0.68+i*0.15));
     sword.add(box(0.16,0.16,0.12,goldMat,0,0,-0.78),box(0.24,0.68,0.16,goldMat,0,0.24,0.08),box(0.28,0.18,0.12,silverMat,0,-0.12,0.08));
-    sword.add(box(0.12,0.72,2.18,bladeMat,0,0.26,1.22));
-    sword.add(box(0.14,0.12,2.22,plastic(0x252930,{metalness:0.8,roughness:0.45}),0,0.58,1.24));
-    sword.add(box(0.08,0.16,2.18,edgeMat,0,-0.10,1.22));
-    const tip=box(0.12,0.42,0.54,bladeMat,0,0.32,2.48); tip.rotation.x=0.48; sword.add(tip);
-    const tipEdge=box(0.08,0.18,0.52,edgeMat,0,0.06,2.44); tipEdge.rotation.x=0.48; sword.add(tipEdge);
-    for(const y of [0.42,0.14]) {
-      const ring=new THREE.Mesh(new THREE.TorusGeometry(0.10,0.035,6,12),silverMat);
-      ring.position.set(0,y,0.42); ring.rotation.y=Math.PI/2; sword.add(ring);
-      sword.add(box(0.14,0.12,0.12,plastic(0x11161e),0,y,0.42));
+    const profile=new THREE.Shape();
+    profile.moveTo(.16,-.34); profile.lineTo(2.65,-.34); profile.lineTo(3.12,.48); profile.lineTo(.16,.48); profile.closePath();
+    const blade=new THREE.Mesh(new THREE.ExtrudeGeometry(profile,{depth:.14,bevelEnabled:true,bevelThickness:.035,bevelSize:.035,bevelSegments:2,steps:1}),[bladeMat,edgeMat]);
+    blade.rotation.y=-Math.PI/2; blade.position.x=.07; sword.add(blade);
+    sword.add(box(.17,.12,2.49,edgeMat,0,-.31,1.405));
+    const bevel=box(.17,.12,.94,edgeMat,0,.07,2.885); bevel.rotation.x=-1.05; sword.add(bevel);
+    const materia=glow(0x53ffae), materiaBlue=glow(0x53bfff);
+    for(const side of [-1,1]) for(const [i,y] of [.28,-.02].entries()){
+      const ring=new THREE.Mesh(new THREE.TorusGeometry(.105,.035,8,20),silverMat);
+      ring.position.set(side*.12,y,.47); ring.rotation.y=Math.PI/2; sword.add(ring);
+      const gem=new THREE.Mesh(new THREE.SphereGeometry(.08,12,8),i?materiaBlue:materia);
+      gem.scale.x=.45; gem.position.set(side*.125,y,.47); sword.add(gem);
     }
-    rig.handR.add(sword); rig.handL.visible=false;
-    const support=new THREE.Group(); support.position.set(0,0,-0.44); support.rotation.x=-0.18;
-    support.add(box(0.25,0.24,0.23,skinMat,0,-0.02,0),box(0.29,0.10,0.25,leatherDark,0,-0.12,0)); sword.add(support);
+    rig.body.add(sword);
+    const desired=new THREE.Quaternion(), angles=new THREE.Euler(0,0,0,"YXZ");
+    const target=new THREE.Vector3(), down=new THREE.Vector3(0,-1,0);
+    let initialized=false;
+    function grip(arm:THREE.Group,hand:THREE.Group,z:number){
+      target.set(0,0,z).applyQuaternion(sword.quaternion).add(sword.position).sub(arm.position);
+      arm.scale.y=Math.max(.1,target.length()/.95);
+      hand.scale.y=1/arm.scale.y;
+      arm.quaternion.setFromUnitVectors(down,target.normalize());
+    }
     const harness=new THREE.Group(); harness.position.set(0,1.66,-0.30);
     harness.add(box(0.14,0.86,0.08,leatherMat,-0.16,0,0),box(0.14,0.86,0.08,leatherMat,0.16,0,0)); rig.body.add(harness);
-    const spark=glow(0x38bdf8); sword.add(box(0.07,0.12,2.1,spark,0,-0.10,1.24));
-    const arcs: THREE.Mesh[]=[];
-    for(let i=0;i<4;i++){const a=box(0.06,0.36,0.06,spark,0,0.22,0.65+i*0.52); sword.add(a); arcs.push(a);}
-    const materia=glow(0x22d3ee); sword.add(box(0.08,0.08,0.08,materia,0,0.42,0.43));
-    return (f,time)=>{
+    const energy=new THREE.Group(); sword.add(energy);
+    const mako=new THREE.MeshBasicMaterial({color:0x64ffd0,transparent:true,opacity:.6,depthWrite:false});
+    for(let i=0;i<4;i++){
+      const ring=new THREE.Mesh(new THREE.TorusGeometry(.44+i*.04,.024,6,40,Math.PI*1.45),mako);
+      ring.position.z=.65+i*.62; energy.add(ring);
+    }
+    const charge=new THREE.Mesh(new THREE.IcosahedronGeometry(1,2),mako); charge.position.z=3.1; sword.add(charge);
+    return (f,time,dt)=>{
       const on=f.statuses.some(s=>s.kind==="dragonpower");
-      spark.emissiveIntensity=on?3.4+Math.sin(time*32)*0.9:0.25;
-      materia.emissiveIntensity=on?3.6+Math.cos(time*24)*0.8:0.4;
-      for(let i=0;i<arcs.length;i++){const a=arcs[i]; if(!a) continue; a.visible=on; a.position.y=0.26+Math.sin(time*42+i*1.8)*0.32; a.rotation.x=time*22+i; a.rotation.z=Math.cos(time*28+i)*0.6;}
-      locks.rotation.z=Math.sin(time*2.2)*0.02;
+      const {name,t,dur}=f.anim;
+      const step=(mid:number,width:number)=>THREE.MathUtils.smoothstep(t,mid-width,mid+width);
+      let yaw=-.94,pitch=-.51,roll=.29,height=1.845,reach=.696;
+      if(f.dead){pitch=.26;yaw=-1.26;height=1.55;}
+      else if(f.vars["victory"]===1 || f.vars["versus"]===1){pitch=-1.07;yaw=-1.21;height=2.036;}
+      else if(name==="slash" || name==="slash2"){const dir=name==="slash"?1:-1,u=step(.25,.158);yaw=dir*(u*2.52-1.26);pitch=dir*(u-.53);roll=dir*1.07;reach=.72+.18*Math.sin(Math.PI*u);}
+      else if(name==="heavy"){const u=step(Math.abs(dur-.75)<.001?.42:.25,.121);pitch=-1.83+u*2.02;yaw=-.22+.36*u;height=2.68-1.04*u;reach=.52+.32*u;}
+      else if(name==="spin"){pitch=.037;yaw=.04;roll=1.57;reach=.87;}
+      else if(name==="dash"){pitch=-.49;yaw=-.12;reach=.897;}
+      else if(name==="guard"){yaw=-1.49;pitch=-.47;roll=1.44;height=1.75;}
+      else if(name==="cast" || name==="ult"){const fire=name==="ult"?step(.55,.132):0;pitch=-1.27+fire*1.42;yaw=-.43*(1-fire);height=2.41-.63*fire;}
+      const follow=initialized && dt>0?1-Math.exp(-32*dt):1; initialized=true;
+      sword.position.lerp(target.set(-.112,height,reach),follow);
+      desired.setFromEuler(angles.set(pitch,yaw,roll,"YXZ")); sword.quaternion.slerp(desired,follow);
+      grip(rig.armR,rig.handR,.186); grip(rig.armL,rig.handL,-.213);
+      energy.visible=!f.dead && (on || ["slash","slash2","heavy","spin","cast","ult"].includes(name));
+      energy.rotation.z=time*5; mako.opacity=on?.75:.45;
+      materia.emissiveIntensity=on?2.8+.5*Math.sin(time*12):.6;
+      materiaBlue.emissiveIntensity=materia.emissiveIntensity;
+      charge.visible=!f.dead && name==="ult" && t<.55 && f.vars["victory"]!==1;
+      charge.scale.setScalar(.08+.55*Math.min(1,t/.55));
+      locks.rotation.z=Math.sin(time*2.2)*.02;
     };
   }
 };
