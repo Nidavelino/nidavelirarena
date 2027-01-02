@@ -1,6 +1,21 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useAccount } from "../account";
-import { createOnlineRoom, getOnlineRoom, joinOnlineRoom, leaveOnlineRoom, type OnlineRoom } from "../online";
+import { BOSS_ENTRIES, ROSTER, type RosterEntry } from "../roster";
+import {
+  createOnlineRoom,
+  getOnlineRoom,
+  joinOnlineRoom,
+  leaveOnlineRoom,
+  setOnlineFighter,
+  setOnlineReady,
+  type OnlineRoom,
+} from "../online";
+
+function fighterOptions(unlocked: string[]): RosterEntry[] {
+  return [...ROSTER, ...BOSS_ENTRIES].filter(
+    (fighter) => fighter.playable && (fighter.locked !== true || unlocked.includes(`character:${fighter.id}`)),
+  );
+}
 
 export function OnlinePanel() {
   const account = useAccount();
@@ -8,6 +23,16 @@ export function OnlinePanel() {
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+
+  const fighters = useMemo(() => fighterOptions(account.inventory), [account.inventory]);
+  const fighterName = (id: string | null) => fighters.find((fighter) => fighter.id === id)?.name ?? id ?? "Aguardando...";
+  const isHost = Boolean(room && account.user && room.host_user_id === account.user.id);
+  const myFighter = room ? (isHost ? room.host_fighter_id : room.guest_fighter_id) : null;
+  const opponentFighter = room ? (isHost ? room.guest_fighter_id : room.host_fighter_id) : null;
+  const myReady = room ? (isHost ? room.host_ready : room.guest_ready) : false;
+  const opponentReady = room ? (isHost ? room.guest_ready : room.host_ready) : false;
+  const bothJoined = Boolean(room?.guest_user_id);
+  const bothReady = Boolean(room && room.host_ready && room.guest_ready);
 
   useEffect(() => {
     if (!room) return;
@@ -81,24 +106,66 @@ export function OnlinePanel() {
           </div>
         </>
       ) : (
-        <div className="setting-row flex flex-col gap-3 p-4 text-center">
-          <p className="font-display text-sm uppercase tracking-widest text-muted-foreground">Código da sala</p>
-          <p className="font-display text-4xl tracking-[0.25em] text-primary">{room.room_code}</p>
-          <button type="button" onClick={() => void navigator.clipboard?.writeText(room.room_code)} className="preview-control">Copiar código</button>
-          <div className="border-t border-border pt-3 text-left text-sm">
-            <p className="text-foreground">Anfitrião: <strong>{room.host_username}</strong></p>
-            <p className="mt-1 text-foreground">Adversário: <strong>{room.guest_username ?? "Aguardando jogador..."}</strong></p>
+        <div className="setting-row flex flex-col gap-3 p-4">
+          <div className="text-center">
+            <p className="font-display text-sm uppercase tracking-widest text-muted-foreground">Código da sala</p>
+            <p className="font-display text-4xl tracking-[0.25em] text-primary">{room.room_code}</p>
+            <button type="button" onClick={() => void navigator.clipboard?.writeText(room.room_code)} className="preview-control mt-2">Copiar código</button>
           </div>
-          <p role="status" className="text-xs text-muted-foreground">
-            {room.status === "ready" ? "Os dois jogadores estão na sala. A próxima etapa será a seleção dos lutadores." : "Sala aberta. Envie o código para o outro jogador."}
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="border border-primary/30 p-3 text-left">
+              <p className="font-display text-xs uppercase tracking-widest text-primary">Anfitrião</p>
+              <p className="mt-1 font-semibold text-foreground">{room.host_username}</p>
+              <p className="text-sm text-muted-foreground">{fighterName(room.host_fighter_id)}</p>
+              <p className={`mt-1 text-xs ${room.host_ready ? "text-emerald-400" : "text-muted-foreground"}`}>{room.host_ready ? "Pronto" : "Escolhendo..."}</p>
+            </div>
+            <div className="border border-ember/30 p-3 text-left">
+              <p className="font-display text-xs uppercase tracking-widest text-ember">Adversário</p>
+              <p className="mt-1 font-semibold text-foreground">{room.guest_username ?? "Aguardando jogador..."}</p>
+              <p className="text-sm text-muted-foreground">{fighterName(room.guest_fighter_id)}</p>
+              <p className={`mt-1 text-xs ${room.guest_ready ? "text-emerald-400" : "text-muted-foreground"}`}>{room.guest_ready ? "Pronto" : "Escolhendo..."}</p>
+            </div>
+          </div>
+
+          <label className="flex flex-col gap-2 text-left text-sm text-muted-foreground">
+            Seu lutador
+            <select
+              value={myFighter ?? ""}
+              disabled={busy}
+              onChange={(event) => void run(() => setOnlineFighter(event.target.value))}
+              className="w-full border border-border bg-background px-3 py-3 font-display text-base text-foreground"
+            >
+              {fighters.map((fighter) => <option key={fighter.id} value={fighter.id}>{fighter.name}</option>)}
+            </select>
+          </label>
+
+          <button
+            type="button"
+            disabled={busy || !bothJoined || !myFighter}
+            onClick={() => void run(() => setOnlineReady(!myReady))}
+            className="mode-button px-3 py-3 font-display text-sm uppercase tracking-widest disabled:opacity-50"
+          >
+            {busy ? "Salvando..." : myReady ? "Cancelar Pronto" : "Pronto"}
+          </button>
+
+          <p role="status" className="text-center text-xs text-muted-foreground">
+            {!bothJoined
+              ? "Envie o código para seu adversário entrar na sala."
+              : bothReady
+                ? "Os dois jogadores estão prontos! A seleção foi salva; a conexão da luta será a próxima etapa."
+                : opponentReady
+                  ? "Seu adversário está pronto. Escolha seu lutador e confirme."
+                  : "Escolha seu lutador. Quando ambos confirmarem Pronto, a sala estará preparada."}
           </p>
+
           <button type="button" disabled={busy} onClick={() => void run(async () => { await leaveOnlineRoom(); setRoom(null); })} className="preview-control disabled:opacity-50">
             Sair da sala
           </button>
         </div>
       )}
       {message && <p role="status" className="text-xs text-muted-foreground">{message}</p>}
-      <p className="text-center text-[11px] text-muted-foreground">As salas atualizam automaticamente. A luta online e a sincronização do combate serão ativadas na próxima etapa.</p>
+      <p className="text-center text-[11px] text-muted-foreground">A escolha e o estado Pronto ficam salvos na sala. A luta em tempo real será conectada na próxima etapa.</p>
     </div>
   );
 }
