@@ -230,7 +230,9 @@ function Match() {
         const arcadeReward = arcadeStage < arcadeFloorRewards.length
           ? arcadeFloorRewards[arcadeStage] ?? 0
           : arcadeBossRewards[config.enemy] ?? 0;
-        const amount = config.survival
+        const amount = config.ruptura
+          ? (session.world.ruptura?.gold ?? 0)
+          : config.survival
           ? survivalReward
           : config.arcade
             ? arcadeReward
@@ -252,7 +254,7 @@ function Match() {
     };
     frame = requestAnimationFrame(watchResult);
     return () => cancelAnimationFrame(frame);
-  }, [session, account.user?.id, config.arcade?.kind, config.survival, run?.stage]);
+  }, [session, account.user?.id, config.arcade?.kind, config.survival, config.ruptura, run?.stage]);
 
   // Pause when the tab is hidden.
   useEffect(() => {
@@ -646,7 +648,7 @@ function Match() {
           const arcadeReward = arcadeStage < 6
             ? [6, 8, 10, 12, 16, 18][arcadeStage] ?? 0
             : ({ glando: 25, brunj: 25, misty: 25, lucifer: 50 } as Record<string, number>)[config.enemy] ?? 0;
-          return config.survival ? survivalReward : config.arcade ? arcadeReward : 0;
+          return config.ruptura ? (session.world.ruptura?.gold ?? 0) : config.survival ? survivalReward : config.arcade ? arcadeReward : 0;
         }}
       />
       {!ready && (

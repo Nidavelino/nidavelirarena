@@ -47,7 +47,7 @@ interface Snap {
   defense: { name: string; dodge: boolean; cd: number; cdMax: number; guard: number } | null;
   /** John only: current element and the one a release would pick. */
   john: { elem: number; pick: number; picking: boolean } | null;
-  ruptura: { elapsed: number; level: number; xp: number; xpNext: number; kills: number; equipment: { id: string; level: number }[]; choices: { id: string; kind: string; name: string; description: string; icon: string; rarity: string }[] | null } | null;
+  ruptura: { elapsed: number; level: number; xp: number; xpNext: number; kills: number; gold: number; equipment: { id: string; level: number }[]; choices: { id: string; kind: string; name: string; description: string; icon: string; rarity: string }[] | null } | null;
 }
 
 function snapFighter(f: Fighter): FighterSnap {
@@ -99,7 +99,7 @@ function snapshot(s: GameSession): Snap {
     charge: chargeLabel(s.player),
     defense: snapDefense(s.player),
     john: s.player.def.id === "john" ? { elem: elementOf(s.player), pick: pickedElement(s.player), picking: s.player.charging?.index === 3 } : null,
-    ruptura: w.ruptura ? { elapsed: w.ruptura.elapsed, level: w.ruptura.level, xp: w.ruptura.xp, xpNext: w.ruptura.xpNext, kills: w.ruptura.kills, equipment: w.ruptura.equipment.map((gear) => ({ ...gear })), choices: w.ruptura.choices ? w.ruptura.choices.map((option) => ({ ...option })) : null } : null,
+    ruptura: w.ruptura ? { elapsed: w.ruptura.elapsed, level: w.ruptura.level, xp: w.ruptura.xp, xpNext: w.ruptura.xpNext, kills: w.ruptura.kills, gold: w.ruptura.gold, equipment: w.ruptura.equipment.map((gear) => ({ ...gear })), choices: w.ruptura.choices ? w.ruptura.choices.map((option) => ({ ...option })) : null } : null,
   };
 }
 
@@ -414,7 +414,7 @@ export function Hud({ session, touch, muted, onMute, onRematch, onMenu, arcade, 
             <div className="shrink-0 text-center">
               <span className="block text-[10px] uppercase tracking-[0.2em] text-primary">Ruptura</span>
               <span className="font-display text-2xl leading-none text-primary sm:text-3xl">{runTime}</span>
-              <span className="block text-[10px] text-muted-foreground">Nível {snap.ruptura.level} · {snap.ruptura.kills} abates</span>
+              <span className="block text-[10px] text-muted-foreground">Nível {snap.ruptura.level} · {snap.ruptura.kills} abates · ◈ {snap.ruptura.gold}</span>
             </div>
           </div>
           <div className="mt-2 flex flex-wrap items-center justify-center gap-1.5 px-3">
@@ -549,7 +549,7 @@ export function Hud({ session, touch, muted, onMute, onRematch, onMenu, arcade, 
               <>
                 <h2 className={`souls-text text-4xl sm:text-6xl ${won ? "text-primary" : "text-destructive"}`}>{session.config.ruptura ? "Expedição encerrada" : won ? (arcade?.winTitle ?? "Vitória alcançada") : "Você morreu"}</h2>
                 {session.config.ruptura && snap.ruptura ? (
-                  <p className="mt-3 text-sm text-muted-foreground">Sobreviveu por <strong className="text-foreground">{runTime}</strong> · {snap.ruptura.kills} inimigos derrotados · nível {snap.ruptura.level}</p>
+                  <p className="mt-3 text-sm text-muted-foreground">Sobreviveu por <strong className="text-foreground">{runTime}</strong> · {snap.ruptura.kills} inimigos derrotados · nível {snap.ruptura.level} · {snap.ruptura.gold} moedas</p>
                 ) : (
                   <p className="mt-3 text-sm italic text-muted-foreground">{snap.p.name} {snap.wins[0]} × {snap.wins[1]} {snap.e.name}</p>
                 )}
