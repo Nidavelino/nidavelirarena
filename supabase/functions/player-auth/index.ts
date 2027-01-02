@@ -70,8 +70,8 @@ Deno.serve(async (request: Request) => {
     const action = body["action"];
     const password = typeof body["password"] === "string" ? body["password"] : "";
 
-    if (password.length < 8 || password.length > 72) {
-      return response({ error: "A senha precisa ter entre 8 e 72 caracteres." }, 400);
+    if (password.length < 3 || password.length > 72) {
+      return response({ error: "A senha precisa ter entre 3 e 72 caracteres." }, 400);
     }
 
     let email = "";
