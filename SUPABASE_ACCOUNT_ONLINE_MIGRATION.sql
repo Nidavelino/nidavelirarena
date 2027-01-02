@@ -236,3 +236,170 @@ revoke all on function public.set_online_fighter(text) from public, anon;
 revoke all on function public.set_online_ready(boolean) from public, anon;
 grant execute on function public.set_online_fighter(text) to authenticated;
 grant execute on function public.set_online_ready(boolean) to authenticated;
+
+
+-- Follow-up hardening: preserve the other player's room when a guest creates a room,
+-- reject null fighter IDs, and optimize auth.uid() policy evaluation.
+-- Harden account/room persistence and keep the server catalog aligned with the current game.
+update public.tavern_catalog set active = false where item_id not in ('skin:claire:chapeuzinho','skin:claire:peste','skin:guts:ashen','skin:severino:invocador','skin:severino:cangaceiro','skin:yukio:human-torch','skin:yukio:dragon-slayer','skin:inosuke:unmasked','skin:inosuke:zoro','skin:valefor:darth-vader','skin:valefor:doctor-doom','skin:darkkano:velho-mestre','skin:darkkano:cientista','skin:ember:trunks','skin:ember:forjador','skin:guts:berserker','skin:wanheada:pirate','skin:wanheada:ferias','skin:zahir:mendigo-dos-mares','skin:zahir:fada-bailarina','skin:john:avatar','skin:john:lucy','skin:bruce:aurin','skin:bruce:monster-hunter','skin:bruce:cavaleiro','skin:draella:adventurer','skin:draella:druid','character:kahel','character:kryde','character:glando','character:brunj','character:misty','character:lucifer','arena:aurin','arena:coliseu','arena:geada-vermelha','arena:campanario','arena:observatorio','arena:arcanium','arena:lucifer','arena:ruinas-01','arena:astral-02','arena:industrial-03','music:battle-default','music:battle-alt','music:rising-fight-spirit','music:boss-brunj','music:boss-misty','music:boss-glando','music:boss-lucifer','music:boss-rasga-mortalha','music:boss-baba-yaga','music:campanario','music:geada');
+
+create or replace function public.create_online_room()
+returns setof public.online_rooms
+language plpgsql
+security definer
+set search_path = public, auth, pg_temp
+as $$
+declare
+  v_user uuid := auth.uid();
+  v_username text;
+  v_code text;
+  v_room public.online_rooms%rowtype;
+begin
+  if v_user is null then raise exception 'Entre na sua conta para criar uma sala.'; end if;
+  select username into v_username from public.player_profiles where user_id = v_user;
+  v_username := coalesce(nullif(v_username, ''), 'Jogador');
+
+  -- If this player was a guest elsewhere, release that seat instead of deleting the host's room.
+  update public.online_rooms
+  set guest_user_id = null, guest_username = null, guest_fighter_id = null,
+      guest_ready = false, host_ready = false, status = 'waiting', updated_at = now()
+  where guest_user_id = v_user;
+  delete from public.online_rooms where host_user_id = v_user;
+
+  loop
+    v_code := upper(substr(encode(gen_random_bytes(4), 'hex'), 1, 6));
+    exit when not exists (select 1 from public.online_rooms where room_code = v_code);
+  end loop;
+  insert into public.online_rooms(room_code, host_user_id, host_username, host_fighter_id, host_ready)
+  values (v_code, v_user, v_username, 'claire', false)
+  returning * into v_room;
+  return next v_room;
+end;
+$$;
+
+create or replace function public.join_online_room(p_room_code text)
+returns setof public.online_rooms
+language plpgsql
+security definer
+set search_path = public, auth, pg_temp
+as $$
+declare
+  v_user uuid := auth.uid();
+  v_username text;
+  v_room public.online_rooms%rowtype;
+begin
+  if v_user is null then raise exception 'Entre na sua conta para entrar em uma sala.'; end if;
+  select username into v_username from public.player_profiles where user_id = v_user;
+  v_username := coalesce(nullif(v_username, ''), 'Jogador');
+  select * into v_room from public.online_rooms
+  where room_code = upper(trim(p_room_code)) for update;
+  if not found then raise exception 'Sala não encontrada. Confira o código.'; end if;
+  if v_room.host_user_id = v_user then return next v_room; return; end if;
+  if v_room.guest_user_id is not null and v_room.guest_user_id <> v_user then
+    raise exception 'Esta sala já está cheia.';
+  end if;
+
+  update public.online_rooms
+  set guest_user_id = null, guest_username = null, guest_fighter_id = null,
+      guest_ready = false, host_ready = false, status = 'waiting', updated_at = now()
+  where guest_user_id = v_user and room_code <> v_room.room_code;
+  delete from public.online_rooms
+  where host_user_id = v_user and room_code <> v_room.room_code;
+
+  update public.online_rooms
+  set guest_user_id = v_user, guest_username = v_username,
+      guest_fighter_id = coalesce(guest_fighter_id, 'guts'),
+      host_ready = false, guest_ready = false, status = 'ready', updated_at = now()
+  where room_code = v_room.room_code returning * into v_room;
+  return next v_room;
+end;
+$$;
+
+create or replace function public.set_online_fighter(p_character_id text)
+returns setof public.online_rooms
+language plpgsql
+security definer
+set search_path = public, auth, pg_temp
+as $$
+declare
+  v_user uuid := auth.uid();
+  v_room public.online_rooms%rowtype;
+begin
+  if v_user is null then raise exception 'Entre na sua conta para escolher um lutador.'; end if;
+  if p_character_id is null or p_character_id not in (
+    'claire','severino','guts','wanheada','zahir','darkkano','john','ember',
+    'bruce','draella','yukio','valefor','inosuke','kahel','kryde','glando','brunj','misty','lucifer'
+  ) then raise exception 'Lutador inválido.'; end if;
+  if p_character_id in ('kahel','kryde','glando','brunj','misty','lucifer')
+     and not exists (
+       select 1 from public.player_inventory
+       where user_id = v_user and item_id = 'character:' || p_character_id
+     ) then
+    raise exception 'Você ainda não desbloqueou este lutador.';
+  end if;
+  select * into v_room from public.online_rooms
+  where host_user_id = v_user or guest_user_id = v_user
+  order by created_at desc limit 1 for update;
+  if not found then raise exception 'Você não está em uma sala.'; end if;
+  if v_room.host_user_id = v_user then
+    update public.online_rooms set host_fighter_id = p_character_id, host_ready = false, updated_at = now()
+    where room_code = v_room.room_code returning * into v_room;
+  else
+    update public.online_rooms set guest_fighter_id = p_character_id, guest_ready = false, updated_at = now()
+    where room_code = v_room.room_code returning * into v_room;
+  end if;
+  return next v_room;
+end;
+$$;
+
+create or replace function public.set_online_ready(p_ready boolean)
+returns setof public.online_rooms
+language plpgsql
+security definer
+set search_path = public, auth, pg_temp
+as $$
+declare
+  v_user uuid := auth.uid();
+  v_room public.online_rooms%rowtype;
+begin
+  if v_user is null then raise exception 'Entre na sua conta para confirmar presença.'; end if;
+  select * into v_room from public.online_rooms
+  where host_user_id = v_user or guest_user_id = v_user
+  order by created_at desc limit 1 for update;
+  if not found then raise exception 'Você não está em uma sala.'; end if;
+  if p_ready and (v_room.guest_user_id is null or v_room.guest_fighter_id is null) then
+    raise exception 'Aguardando o segundo jogador escolher um lutador.';
+  end if;
+  if v_room.host_user_id = v_user then
+    if p_ready and v_room.host_fighter_id is null then raise exception 'Escolha seu lutador primeiro.'; end if;
+    update public.online_rooms set host_ready = coalesce(p_ready,false), updated_at = now()
+    where room_code = v_room.room_code returning * into v_room;
+  else
+    if p_ready and v_room.guest_fighter_id is null then raise exception 'Escolha seu lutador primeiro.'; end if;
+    update public.online_rooms set guest_ready = coalesce(p_ready,false), updated_at = now()
+    where room_code = v_room.room_code returning * into v_room;
+  end if;
+  return next v_room;
+end;
+$$;
+
+drop policy if exists "Players can view their own online rooms" on public.online_rooms;
+create policy "Players can view their own online rooms" on public.online_rooms
+  for select to authenticated
+  using (host_user_id = (select auth.uid()) or guest_user_id = (select auth.uid()));
+
+drop policy if exists "Players can read their profile" on public.player_profiles;
+create policy "Players can read their profile" on public.player_profiles
+  for select to authenticated using (user_id = (select auth.uid()));
+drop policy if exists "Players can read their inventory" on public.player_inventory;
+create policy "Players can read their inventory" on public.player_inventory
+  for select to authenticated using (user_id = (select auth.uid()));
+drop policy if exists "Players can read their loadouts" on public.player_loadouts;
+create policy "Players can read their loadouts" on public.player_loadouts
+  for select to authenticated using (user_id = (select auth.uid()));
+drop policy if exists "Players can read their match rewards" on public.player_match_rewards;
+create policy "Players can read their match rewards" on public.player_match_rewards
+  for select to authenticated using (user_id = (select auth.uid()));
+drop policy if exists "Players can read their tower rewards" on public.player_tower_rewards;
+create policy "Players can read their tower rewards" on public.player_tower_rewards
+  for select to authenticated using (user_id = (select auth.uid()));
