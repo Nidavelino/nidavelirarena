@@ -4,7 +4,7 @@ import { Music, Sfx, type MusicTrack } from "./audio";
 import GameCanvas from "./scene/GameCanvas";
 import { BOSSES, CHARACTERS } from "./sim/characters";
 import { GameSession, type MatchConfig, type OnlineMatchConfig } from "./session";
-import { submitOnlineMatchResult } from "./online";
+import { leaveOnlineRoom, submitOnlineMatchResult } from "./online";
 import { getSurvivalUnlock, SURVIVAL_TUNING } from "./sim/survival";
 import { STORIES } from "../data/survivalStories";
 import { ArcadeResult, TowerSelect } from "./ui/Arcade";
@@ -177,6 +177,7 @@ function Match() {
     return () => {
       if (onlineSessionRef.current === session) onlineSessionRef.current = null;
       session.config.online?.close();
+      void leaveOnlineRoom().catch((error) => console.error("Falha ao sair da sala online:", error));
     };
   }, [session]);
 
@@ -607,10 +608,10 @@ function Match() {
         touch={touch}
         muted={muted}
         onMute={() => setSettings({ sound: muted })}
-        onRematch={() => (config.training ? start(config) : versus(config))}
+        onRematch={() => (config.online ? (setSession(null), setScreen("home")) : config.training ? start(config) : versus(config))}
         onMenu={() => {
           setSession(null);
-          setScreen(config.training ? "training-select" : config.debug ? "debug-select" : "select");
+          setScreen(config.online ? "home" : config.training ? "training-select" : config.debug ? "debug-select" : "select");
         }}
         {...(arcade ? { arcade } : {})}
         goldReward={() => {
