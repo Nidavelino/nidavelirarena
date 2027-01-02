@@ -81,10 +81,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" },
-      { title: "Arena de Aurin" },
+      { title: "Arena de Aurin 0.3" },
       { name: "description", content: "Jogo de luta em arena 3D de fantasia sombria, para PC e celular." },
       { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Arena de Aurin" },
+      { property: "og:title", content: "Arena de Aurin 0.3" },
       { property: "og:description", content: "Jogo de luta em arena 3D de fantasia sombria, para PC e celular." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
