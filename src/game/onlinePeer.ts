@@ -12,16 +12,10 @@ const PING_MS = 1_000;
 type Signal =
   | { kind: "offer"; sdp: RTCSessionDescriptionInit }
   | { kind: "answer"; sdp: RTCSessionDescriptionInit }
-  | { kind: "candidate"; candidate: RTCIceCandidateInit };
+  | { kind: "candidate"; candidate: RTCIceCandidateInit }
+  | { kind: "ready" };
 
-type RealtimeEnvelope = {
-  event?: string;
-  payload?: {
-    type?: string;
-    event?: string;
-    payload?: Signal;
-  };
-};
+type RealtimeEnvelope = { event?: string; payload?: Signal };
 
 export type PeerStatus = "connecting" | "connected" | "disconnected" | "failed";
 
@@ -45,6 +39,7 @@ export class OnlinePeerLink {
   private pingTimer = 0;
   private signalRef = 0;
   private joined = false;
+  private offerCreated = false;
   private closed = false;
   private remoteDescriptionReady = false;
   private pendingCandidates: RTCIceCandidateInit[] = [];
@@ -113,8 +108,10 @@ export class OnlinePeerLink {
             window.clearTimeout(timeout);
             this.heartbeatTimer = window.setInterval(() => this.heartbeat(), HEARTBEAT_MS);
             resolve();
-            if (this.options.role === "host") void this.createOffer();
-            else this.options.onStatus("connecting", "Aguardando oferta do anfitrião...");
+            if (this.options.role === "guest") {
+              this.options.onStatus("connecting", "Aguardando oferta do anfitrião...");
+              void this.signal({ kind: "ready" });
+            }
           } else if (payload?.status === "error") {
             window.clearTimeout(timeout);
             reject(new Error(payload.response?.reason ?? "A sala recusou a conexão."));
@@ -123,8 +120,8 @@ export class OnlinePeerLink {
         }
         if (message.event === "broadcast") {
           const envelope = message.payload as RealtimeEnvelope | undefined;
-          const signal = envelope?.payload?.payload;
-          if (envelope?.payload?.event === "signal" && signal) void this.receiveSignal(signal);
+          const signal = envelope?.payload;
+          if (envelope?.event === "signal" && signal) void this.receiveSignal(signal);
         }
       };
       socket.onerror = () => {
@@ -164,7 +161,10 @@ export class OnlinePeerLink {
     const peer = this.peer;
     if (!peer || this.closed) return;
     try {
-      if (signal.kind === "offer" && this.options.role === "guest") {
+      if (signal.kind === "ready" && this.options.role === "host" && !this.offerCreated) {
+        this.offerCreated = true;
+        await this.createOffer();
+      } else if (signal.kind === "offer" && this.options.role === "guest") {
         await peer.setRemoteDescription(signal.sdp);
         this.remoteDescriptionReady = true;
         await this.flushCandidates();
