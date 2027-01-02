@@ -85,3 +85,16 @@ export async function setOnlineReady(ready: boolean): Promise<OnlineRoom> {
 export async function leaveOnlineRoom(): Promise<void> {
   await rpc<null>("leave_online_room");
 }
+
+
+export interface OnlineLeaderboardEntry {
+  rank_position: number;
+  username: string;
+  avatar_id: string;
+  wins: number;
+  losses: number;
+}
+
+export async function getOnlineLeaderboard(limit = 50): Promise<OnlineLeaderboardEntry[]> {
+  return rpc<OnlineLeaderboardEntry[]>("get_online_leaderboard", { p_limit: limit });
+}
