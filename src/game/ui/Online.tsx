@@ -25,10 +25,9 @@ export function OnlinePanel() {
   const [message, setMessage] = useState("");
 
   const fighters = useMemo(() => fighterOptions(account.inventory), [account.inventory]);
-  const fighterName = (id: string | null) => fighters.find((fighter) => fighter.id === id)?.name ?? id ?? "Aguardando...";
+  const fighterName = (id: string | null) => [...ROSTER, ...BOSS_ENTRIES].find((fighter) => fighter.id === id)?.name ?? id ?? "Aguardando...";
   const isHost = Boolean(room && account.user && room.host_user_id === account.user.id);
   const myFighter = room ? (isHost ? room.host_fighter_id : room.guest_fighter_id) : null;
-  const opponentFighter = room ? (isHost ? room.guest_fighter_id : room.host_fighter_id) : null;
   const myReady = room ? (isHost ? room.host_ready : room.guest_ready) : false;
   const opponentReady = room ? (isHost ? room.guest_ready : room.host_ready) : false;
   const bothJoined = Boolean(room?.guest_user_id);
