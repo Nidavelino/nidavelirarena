@@ -566,6 +566,51 @@ export class Rig {
         break;
     }
 
+    if (f.def.id === "glando") {
+      const strike = ease(clamp01((t-.12)/.28));
+      const arc = Math.sin(Math.PI*t);
+      switch (a.name) {
+        case "idle":
+          bx = -.48 + swing*.32; bz = -.38; ax = -.87 + breathe; az = .42;
+          twist = .18; headX = -.075; spread = .12;
+          break;
+        case "slash": case "slash2": {
+          const sign = a.name==="slash" ? 1 : -1;
+          twist = sign*(.67-1.36*strike);
+          bx = -1.31 - sign*(.53-strike); bz = sign*(-1.18+strike*1.97);
+          ax = .53*arc; lean = .23*arc; spread = .24;
+          break;
+        }
+        case "heavy": {
+          // The fourth basic lands earlier than the charged freezing cut.
+          const swingAt = a.dur>1 ? .75 : .15;
+          const cut = ease(clamp01((a.t-swingAt+.105)/.21));
+          bx = -2.69+cut*2.51; bz = -.87+cut*1.42;
+          ax = -1.47+cut*1.91; az = .28;
+          twist = .74-cut*1.48; lean = -.21+cut*.57; spread = .32;
+          break;
+        }
+        case "throw":
+          ax = -2.42+strike*1.07; az = .98-strike*1.27; bx = .42;
+          twist = -.56+strike*.94; lean = .24*arc;
+          break;
+        case "dash":
+          lean = .66; headX = -.43; bx = -1.92; bz = -.55;
+          ax = .83; az = .47; lx = .77; rx = -.81;
+          break;
+        case "cast":
+          ax = -2.9+ease(t)*2.25; az = .44; bx = -.43;
+          lean = -.16+.51*ease(t); spread = .31;
+          break;
+        case "ult": {
+          const slam = ease(clamp01((a.t-.36)/.23));
+          ax = bx = -2.77 + 2.18*slam; az = .74; bz = -.74;
+          lean = -.29+.71*slam; headX = -.19+.38*slam;
+          spread = .35; lift = .21*Math.sin(Math.PI*clamp01(a.t/.5));
+          break;
+        }
+      }
+    }
     const winner = f.hp > 0 && !f.summon && f.vars["victory"] === 1;
     if (f.def.id === "claire") {
       const wolf = f.statuses.some(s => s.kind === "wolf");
@@ -724,7 +769,7 @@ export class Rig {
     else if (this.flashing) for (const m of this.flashMats) m.emissive.setScalar(0);
     this.flashing = flash > 0.01;
 
-    const frozen = !winner && f.statuses.some(s => s.kind === "frozen");
+    const frozen = !winner && f.statuses.some(s => s.kind === "frozen" || (s.kind === "stun" && s.label === "Congelado"));
     if (frozen && !this.iceShell) {
       this.iceShell = new THREE.Mesh(new THREE.IcosahedronGeometry(1),
         new THREE.MeshBasicMaterial({color:0x89ddff, transparent:true, opacity:.31, depthWrite:false}));

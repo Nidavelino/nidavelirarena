@@ -167,6 +167,9 @@ function Stage({
           ? 1
           : 0;
       rig.update(f, time, simDt);
+      if (f.def.id === "glando" && !f.dead && simDt>0 && f.anim.name==="dash") {
+        v.fx.sparks(f.x,f.y+.16,f.z,0xa9ecff,3,4,.24,4);
+      }
       // Oculta a raiz inteira após atualizar o rig, incluindo acessórios
       // anexados diretamente à cabeça, ao corpo ou à raiz.
       const claire = f.def.id === "claire";
@@ -232,6 +235,11 @@ function Stage({
           const yaw = source ? Math.atan2(e.x - source.x, e.z - source.z) : 0;
           v.fx.guardImpact(e.x, e.y, e.z, e.color, yaw);
         } else if (e.kind === "ring") v.fx.ring(e.x, e.z, e.radius, e.color, 0.6);
+        else if (e.kind === "ice-age") {
+          v.fx.ring(e.x,e.z,e.radius,e.color,.66);
+          v.fx.ring(e.x,e.z,e.radius*.67,0xe4fcff,.5);
+          v.fx.shards(e.x,e.y,e.z,0x71d4ff,35,16);
+        }
         else if (e.kind === "bolt") v.fx.bolt(e.x, e.z, e.color);
         else if (e.kind === "ult") {
           v.fx.ring(e.x, e.z, e.radius * 1.4, e.color, 0.6);

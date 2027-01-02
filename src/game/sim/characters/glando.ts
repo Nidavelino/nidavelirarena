@@ -187,7 +187,7 @@ export const glando: CharacterDef = {
         f.rootT = 0.75;
         emit(world, { type: "burst", x: f.x, y: 0, z: f.z, radius: 15, color: ICE, kind: "ult" });
         after(world, f, 0.5, () => {
-          explode(world, f, f.team, 0, 0, { radius: 18, damage: 30, kb: 14, kbUp: 6, color: ICE });
+          explode(world, f, f.team, 0, 0, { radius: 18, damage: 30, kb: 14, kbUp: 6, color: ICE, kind: "ice-age" });
           // Espalha zonas de gelo por toda a arena
           icePatch(world, f, 0, 0, 12, 6, 5);
           icePatch(world, f, -8, -6, 6, 5, 4);

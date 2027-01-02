@@ -18,7 +18,24 @@ export function createProjectileViews(fx: FxBuilderContext): Record<string, (p: 
     dagger: fx.shot(0xe5e7eb, 0.06, 0.2, 0.7),
     icespike: fx.shot(0x9be7ff, 0.25, 0.25, 1.4, 1),
     icelance: fx.shot(0xbfefff, 0.3, 0.3, 3.2, 2),
-    "ice-lance": fx.shot(0x7dd3fc, 0.18, 0.18, 2.6, 1.4),
+    "ice-lance": () => {
+      const g = new THREE.Group();
+      const point = new THREE.Mesh(fx.geo.spike,fx.shared.ice);
+      point.rotation.x=Math.PI/2;
+      point.scale.set(.71,1.52,.71);
+      point.position.z=.42;
+      g.add(point,fx.part(fx.solid(0xcffaff,1.45),.105,.105,2.26,0,0,-.27));
+      for(const side of [-1,1]){
+        const fin=fx.part(fx.glow(0x4295ff),.092,.12,1.08,side*.205,0,-.63);
+        fin.rotation.y=-side*.31;
+        g.add(fin);
+      }
+      g.add(fx.part(fx.haze(0x93ebff,.38),.15,.15,1.55,0,0,-1.83));
+      return {object:g,update(pr,time,view){
+        g.rotation.z=time*10;
+        view.sparks(pr.x,pr.y,pr.z,0x9eefff,2,2,.21,1);
+      }};
+    },
     shock: fx.shot(0xfff27a, 0.2, 0.2, 1.2, 2),
     fireball: fx.ball(0xff7a1a, 3),
     bluefire: fx.ball(0x38bdf8, 3),

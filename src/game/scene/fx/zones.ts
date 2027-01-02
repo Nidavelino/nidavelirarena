@@ -33,7 +33,9 @@ export function createZoneViews(fx: FxBuilderContext): Record<string, (z: Zone) 
       ring.scale.setScalar(z.radius * 0.96);
 
       // Cristais pentagonais reais, distribuídos em espiral e erguendo-se do chão.
-      const count = Math.min(36, Math.max(16, Math.round(z.radius * 3)));
+      const prison = Math.abs(z.radius-4.4)<.01;
+      const field = z.radius>=6;
+      const count = prison ? 18 : field ? 24 : 10;
       const iceMat = fx.shared.ice.clone();
       const spikes = new THREE.InstancedMesh(fx.geo.spike, iceMat, count);
       spikes.frustumCulled = false;
@@ -42,9 +44,9 @@ export function createZoneViews(fx: FxBuilderContext): Record<string, (z: Zone) 
       const rotation = new THREE.Quaternion();
       const scale = new THREE.Vector3();
       for (let i = 0; i < count; i++) {
-        const angle = i * 2.399963;
-        const distance = z.radius * Math.sqrt((i + 0.5) / count) * 0.9;
-        const height = (0.85 + (i % 5) * 0.28) * Math.min(1.6, 0.85 + z.radius * 0.08);
+        const angle = prison ? i*2*Math.PI/count : i*2.399963;
+        const distance = z.radius * (prison ? .89 : .46 + .47*Math.sqrt((i+.5)/count));
+        const height = prison ? 1.42+(i%3)*.44 : (field ? .64 : .32)*(1+(i%4)*.34);
         const width = 0.34 + (i % 3) * 0.08;
         position.set(Math.sin(angle) * distance, height / 2, Math.cos(angle) * distance);
         rotation.setFromEuler(new THREE.Euler(Math.sin(i) * 0.16, angle, Math.cos(i) * 0.16));
@@ -52,7 +54,21 @@ export function createZoneViews(fx: FxBuilderContext): Record<string, (z: Zone) 
         matrix.compose(position, rotation, scale);
         spikes.setMatrixAt(i, matrix);
       }
-      g.add(floor, ring, spikes);
+      const frost = fx.haze(0xc5faff,.42);
+      const snow = new THREE.InstancedMesh(fx.geo.box,frost,18);
+      for(let i=0;i<6;i++){
+        const a=i*Math.PI/3;
+        for(const branch of [-1,0,1]){
+          const direction=a+branch*.83;
+          const r=z.radius;
+          position.set(r*(Math.sin(a)*.39+Math.sin(direction)*.11),.082,
+            r*(Math.cos(a)*.39+Math.cos(direction)*.11));
+          rotation.setFromAxisAngle(new THREE.Vector3(0,1,0),direction);
+          scale.set(.014*r,.01,(branch ? .24 : .8)*r);
+          snow.setMatrixAt(i*3+branch+1,matrix.compose(position,rotation,scale));
+        }
+      }
+      g.add(floor, ring, spikes, snow);
       return {
         object: g,
         update: (zn, time) => {
@@ -61,7 +77,9 @@ export function createZoneViews(fx: FxBuilderContext): Record<string, (z: Zone) 
           const fade = Math.min(1, zn.life / 0.45);
           spikes.scale.y = Math.max(0.01, easedRise * fade);
           iceMat.opacity = 0.88 * fade;
-          floorMat.opacity = 0.22 * fade;
+          snow.scale.setScalar(.05+.95*easedRise);
+          frost.opacity=(field ? .29 : .53)*fade;
+          floorMat.opacity = (field ? .13 : .22)*fade;
           ringMat.opacity = (0.38 + Math.sin(time * 5) * 0.1) * fade;
           ring.rotation.z = time * 0.3;
         },
@@ -87,7 +105,7 @@ export function createZoneViews(fx: FxBuilderContext): Record<string, (z: Zone) 
         object: g,
         update: (zn, time) => {
           const progress = Math.min(1, Math.max(0, (zn.dur - zn.life) / zn.dur));
-          ring.scale.setScalar(z.radius * (0.65 + progress * 0.35));
+          ring.scale.setScalar(z.radius * (1.05 - progress * .86));
           ring.rotation.z = -time * 1.4;
           ringMat.opacity = 0.25 + progress * 0.5;
           iceMat.opacity = 0.55 + progress * 0.35;

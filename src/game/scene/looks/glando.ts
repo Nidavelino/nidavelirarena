@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { box, plastic, type LookDef } from "../rig";
-import { belt, boots, costume, eyes, glow, hair } from "./helpers";
+import { glow } from "./helpers";
 
 const SKIN_BLUE = 0x5c6d87; // Pele azul-ardósia
 const PLUM = 0x3b2040; // Roxo-ameixa do colete e braceletes
@@ -129,7 +129,6 @@ export const glandoLook: LookDef = {
   },
 
   build(rig) {
-    costume(rig, "glando", PLUM, GOLD);
 
     const skinMat = plastic(SKIN_BLUE);
     const plumMat = plastic(PLUM, { roughness: 0.8 });
@@ -140,159 +139,105 @@ export const glandoLook: LookDef = {
     const hornWhite = plastic(0xe5e7eb, { roughness: 0.6 });
     const hornGrey = plastic(0x9ca3af, { roughness: 0.7 });
 
-    // --- ORELHAS PONTUDAS + BRINCOS DOURADOS ---
-    for (const side of [-1, 1]) {
-      const ear = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.32, 4), skinMat);
-      ear.position.set(side * 0.4, 0.38, 0);
-      ear.rotation.z = -side * Math.PI * 0.46;
-      rig.head.add(ear);
-      // Brinco dourado
-      rig.head.add(box(0.04, 0.14, 0.04, goldMat, side * 0.38, 0.2, 0.1));
-      rig.head.add(box(0.06, 0.06, 0.06, goldMat, side * 0.38, 0.1, 0.1));
+    const ice = glow(0x59dfff);
+    const frost = plastic(0x87cdf8, {emissive:0x184879});
+    const deep = plastic(0x253669);
+    function crystal(parent:THREE.Object3D, mat:THREE.Material, x:number,y:number,z:number,w:number,h:number) {
+      const m=new THREE.Mesh(new THREE.OctahedronGeometry(1),mat);
+      m.position.set(x,y,z);
+      m.scale.set(w,h,w);
+      parent.add(m);
+      return m;
     }
-
-    // --- CHIFRES BRANCOS CURVOS SEGMENTADOS ---
-    for (const side of [-1, 1]) {
-      const hornGroup = new THREE.Group();
-      hornGroup.position.set(side * 0.28, 0.66, -0.02);
-      rig.head.add(hornGroup);
-
-      // Base mais grossa cinza/prateada
-      const seg1 = box(0.18, 0.26, 0.2, hornGrey, side * 0.04, 0.12, -0.02);
-      seg1.rotation.z = -side * 0.35;
-      seg1.rotation.x = -0.2;
-      // Meio curvado para frente/cima
-      const seg2 = box(0.16, 0.26, 0.18, hornWhite, side * 0.14, 0.34, 0.04);
-      seg2.rotation.z = -side * 0.55;
-      seg2.rotation.x = 0.3;
-      // Ponta afilada
-      const tip = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.26, 4), hornWhite);
-      tip.position.set(side * 0.22, 0.54, 0.1);
-      tip.rotation.z = -side * 0.25;
-      tip.rotation.x = 0.45;
-
-      hornGroup.add(seg1, seg2, tip);
+    const locks=new THREE.Group();
+    rig.head.add(locks);
+    locks.add(box(.58,.16,.56,hairDark,0,.616,-.02),box(.59,.52,.18,hairDark,0,.367,-.27));
+    for(let i=-2;i<=2;i++){
+      const curl=new THREE.Mesh(new THREE.IcosahedronGeometry(.142,0),i%2?hairMat:hairDark);
+      curl.position.set(i*.123,.638-.02*Math.abs(i),.18);
+      locks.add(curl);
     }
-
-    // --- CABELO ROXO ESCURO CACHEADO ---
-    const locks = hair(rig, HAIR_PURPLE, 0.45, { curly: true });
-    rig.head.add(box(0.78, 0.26, 0.78, hairMat, 0, 0.64, -0.02));
-    rig.head.add(box(0.74, 0.54, 0.22, hairDark, 0, 0.34, -0.34));
-    // Cachos na franja e laterais
-    for (let i = -2; i <= 2; i++) {
-      rig.head.add(box(0.14, 0.22 + (i % 2) * 0.08, 0.14, hairMat, i * 0.15, 0.56, 0.34));
+    const mantle=new THREE.Group();
+    mantle.position.set(0,2.02,-.344);
+    rig.body.add(mantle);
+    mantle.visible=false;
+    const panels:THREE.Group[]=[];
+    for(const side of [-1,1]){
+      const ear=new THREE.Mesh(new THREE.ConeGeometry(.093,.42,5),skinMat);
+      ear.rotation.z=-side*1.16;
+      ear.position.set(side*.389,.371,.02);
+      const hoop=new THREE.Mesh(new THREE.TorusGeometry(.069,.016,5,12),goldMat);
+      hoop.position.set(side*.39,.262,.062);
+      rig.head.add(ear,hoop);
+      locks.add(box(.104,.455,.34,hairMat,side*.278,.41,-.057));
+      // Taper each horn along a curved spine, keeping a faceted silhouette.
+      const path=new THREE.CatmullRomCurve3([
+        new THREE.Vector3(side*.202,.627,-.076),new THREE.Vector3(side*.439,.824,-.132),
+        new THREE.Vector3(side*.484,1.072,-.063),new THREE.Vector3(side*.368,1.266,.096)]);
+      const horn=new THREE.TubeGeometry(path,9,.123,6,false);
+      const vertices=horn.getAttribute("position");
+      for(let j=0;j<=9;j++){
+        const center=path.getPointAt(j/9);
+        for(let k=0;k<=6;k++){
+          const n=j*7+k;
+          const v=new THREE.Vector3().fromBufferAttribute(vertices,n).lerp(center,.99*(j/9)**1.42);
+          vertices.setXYZ(n,v.x,v.y,v.z);
+        }
+      }
+      horn.computeVertexNormals();
+      rig.head.add(new THREE.Mesh(horn,hornWhite));
+      const band=new THREE.Mesh(new THREE.CylinderGeometry(.12,.136,.086,6),goldMat);
+      band.position.copy(path.getPointAt(.21));
+      band.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),path.getTangentAt(.21));
+      rig.head.add(band);
+      for(let i=0;i<3;i++){
+        const spike=crystal(mantle,i===1?ice:frost,side*(.48+i*.236),.41-i*.156,-.06*i,.183,.78-.11*i);
+        spike.rotation.z=-side*(.35+.34*i);
+      }
+      const lapel=box(.254,.867,.54,plumMat,side*.356,1.803,0);
+      const trim=box(.054,.864,.565,goldMat,side*.245,1.789,0);
+      lapel.rotation.z=trim.rotation.z=-side*.21;
+      rig.body.add(lapel,trim);
+      const arm=side>0?rig.armL:rig.armR;
+      arm.add(box(.465,.195,.461,plumMat,0,-.061,0),box(.47,.058,.47,goldMat,0,-.151,0),
+        box(.36,.369,.365,deep,0,-.714,0),box(.38,.066,.39,goldMat,0,-.55,0),
+        box(.371,.046,.38,goldMat,0,-.89,0));
+      crystal(arm,frost,0,-.713,.192,.078,.163);
+      const leg=side>0?rig.legL:rig.legR;
+      leg.add(box(.427,.51,.461,pantsMat,0,-.32,0),box(.428,.483,.461,hairDark,0,-.838,0),
+        box(.438,.068,.482,goldMat,0,-.612,0),box(.433,.148,.562,deep,0,-1.032,.052));
+      const panel=new THREE.Group();
+      panel.position.set(.389*side,1.224,0);
+      panel.rotation.z=side*.235;
+      panel.add(box(.238,.693,.52,plumMat,0,-.332,0),box(.242,.048,.534,goldMat,0,-.633,0));
+      panels.push(panel);
+      rig.body.add(panel);
     }
-    for (const side of [-1, 1]) {
-      rig.head.add(box(0.16, 0.62, 0.28, hairMat, side * 0.4, 0.22, -0.1));
-      rig.head.add(box(0.14, 0.48, 0.2, hairDark, side * 0.42, -0.04, 0.08));
+    rig.body.add(box(.96,.856,.112,plumMat,0,1.805,-.237),
+      box(.956,.201,.585,deep,0,1.277,0),box(.97,.043,.59,goldMat,0,1.352,0));
+    crystal(rig.body,ice,0,1.292,.307,.111,.147);
+    crystal(rig.body,frost,0,1.846,-.33,.18,.342);
+    const sword=new THREE.Group();
+    rig.handR.add(sword);
+    sword.add(box(.113,.112,.54,hairDark),box(.134,.61,.126,goldMat,0,0,.255),
+      box(.11,.238,1.64,deep,0,0,1.125),box(.116,.059,1.69,ice,0,-.121,1.141),
+      box(.115,.047,1.64,hornGrey,0,.119,1.125));
+    const tip=new THREE.Mesh(new THREE.ConeGeometry(1,.589,4),frost);
+    tip.scale.set(.062,1,.155);
+    tip.position.z=2.228;
+    tip.rotation.x=Math.PI/2;
+    sword.add(tip);
+    for(const side of [-1,1]){
+      crystal(sword,ice,side*.065,0,.286,.083,.125);
+      for(let i=0;i<3;i++) crystal(sword,frost,side*.058,0,.59+i*.32,.046,.078);
     }
-
-    // --- COLETE ROXO-AMEIXA COM BORDAS DOURADAS E COLARES ---
-    // Abas frontais do colete curto
-    for (const side of [-1, 1]) {
-      rig.body.add(box(0.28, 0.68, 0.56, plumMat, side * 0.34, 1.66, 0));
-      // Borda dourada vertical e inferior
-      rig.body.add(box(0.06, 0.68, 0.58, goldMat, side * 0.22, 1.66, 0));
-      rig.body.add(box(0.28, 0.06, 0.58, goldMat, side * 0.34, 1.32, 0));
-    }
-    // Detalhe dourado nas costas
-    rig.body.add(box(0.94, 0.68, 0.1, plumMat, 0, 1.66, -0.26));
-
-    // Correntes/colares dourados no peito
-    const chain1 = box(0.44, 0.06, 0.08, goldMat, 0, 1.84, 0.28);
-    chain1.rotation.z = 0.22;
-    const chain2 = box(0.44, 0.06, 0.08, goldMat, 0, 1.84, 0.28);
-    chain2.rotation.z = -0.22;
-    rig.body.add(chain1, chain2);
-
-    const chain3 = box(0.56, 0.06, 0.08, goldMat, 0, 1.6, 0.28);
-    rig.body.add(chain3);
-
-    // Estrelas/diamantes dourados no colete
-    for (const [x, y] of [
-      [-0.34, 1.88],
-      [0.34, 1.88],
-      [-0.34, 1.46],
-      [0.34, 1.46],
-    ] as const) {
-      rig.body.add(box(0.1, 0.1, 0.06, goldMat, x, y, 0.29));
-    }
-
-    // --- BRAÇOS AZUIS COM BRACELE TES ROXOS E DOURADOS ---
-    for (const arm of [rig.armL, rig.armR]) {
-      arm.add(box(0.54, 0.32, 0.54, plumMat, 0, -0.24, 0));
-      arm.add(box(0.56, 0.07, 0.56, goldMat, 0, -0.1, 0));
-      arm.add(box(0.56, 0.07, 0.56, goldMat, 0, -0.38, 0));
-    }
-
-    // --- CINTO, CALÇA E BOTAS ---
-    rig.body.add(box(0.98, 0.14, 0.58, plastic(0x231620), 0, 1.06, 0));
-    rig.body.add(box(0.98, 0.06, 0.6, goldMat, 0, 1.06, 0));
-    // Detalhes dourados em zigue-zague nas laterais do quadril
-    for (const side of [-1, 1]) {
-      rig.body.add(box(0.08, 0.28, 0.08, goldMat, side * 0.42, 0.86, 0.24));
-    }
-
-    for (const leg of [rig.legL, rig.legR]) {
-      leg.add(box(0.5, 0.68, 0.5, pantsMat, 0, -0.32, 0));
-      // Friso dourado na barra da calça
-      leg.add(box(0.52, 0.06, 0.52, goldMat, 0, -0.64, 0));
-      // Bota roxa escura
-      leg.add(box(0.54, 0.44, 0.56, plastic(0x261a30), 0, -0.82, 0.02));
-      leg.add(box(0.56, 0.1, 0.6, plastic(0x1d1326), 0, -0.96, 0.04));
-    }
-
-    // --- ESPADA DE GELO E CRISTAL FLUTUANTE ---
-    const ice = glow(0x38bdf8);
-    const bladeMat = new THREE.MeshStandardMaterial({
-      color: 0xe0f7ff,
-      emissive: 0x38bdf8,
-      emissiveIntensity: 1.35,
-      metalness: 0.18,
-      roughness: 0.2,
-    });
-    const hiltMat = goldMat;
-
-    const swordPommel = box(0.12, 0.12, 0.1, hiltMat, 0, 0.02, -0.2);
-    const swordHandle = box(0.09, 0.09, 0.44, plastic(0x1c1917), 0, 0.02, 0.04);
-    const swordGuard = box(0.46, 0.12, 0.09, hiltMat, 0, 0.02, 0.28);
-    const swordBlade = box(0.12, 0.05, 1.9, bladeMat, 0, 0.02, 1.24);
-    const swordCore = box(0.05, 0.07, 1.65, ice, 0, 0.02, 1.22);
-    const swordTip = box(0.08, 0.04, 0.28, ice, 0, 0.02, 2.28);
-
-    rig.handR.add(swordPommel, swordHandle, swordGuard, swordBlade, swordCore, swordTip);
-
-    // Cristais facetados flutuantes: ombro e costas, com brilho de gelo vivo.
-    const shard = box(0.16, 0.34, 0.16, ice, -0.68, 0.55, 0);
-    shard.rotation.z = 0.25;
-    rig.torso.add(shard);
-    const iceShards: THREE.Mesh[] = [];
-    for (let i = 0; i < 5; i++) {
-      const crystal = new THREE.Mesh(new THREE.OctahedronGeometry(0.16 + (i % 2) * 0.045, 0), ice);
-      crystal.position.set(Math.cos((i / 5) * Math.PI * 2) * 0.48, 0.28 + (i % 3) * 0.2, Math.sin((i / 5) * Math.PI * 2) * 0.32);
-      crystal.rotation.set(i * 0.7, i * 1.1, i * 0.45);
-      rig.torso.add(crystal);
-      iceShards.push(crystal);
-    }
-
-    // --- PARTÍCULAS DE GELO/FAÍSCAS NA MÃO ESQUERDA ---
-    const sparkMat = new THREE.MeshStandardMaterial({
-      color: 0xbae6fd,
-      emissive: 0x38bdf8,
-      emissiveIntensity: 2.6,
-      roughness: 0.1,
-    });
-    const frostSparks: THREE.Mesh[] = [];
-    for (let i = 0; i < 16; i++) {
-      const sMesh = box(0.06, 0.06, 0.06, sparkMat);
-      rig.handL.add(sMesh);
-      frostSparks.push(sMesh);
-    }
-
+    const palm=crystal(rig.handL,ice,0,-.24,.09,.109,.192);
+    const sparks=Array.from({length:6},()=>crystal(rig.handL,frost,0,0,0,.036,.082));
     // --- FURÃO PRAGA ---
     const praga = new THREE.Group();
     praga.name = "Praga";
     praga.position.set(1.05, 0, 0.35);
+    const paws:THREE.Mesh[]=[];
     const fur = plastic(0x754526);
     const cream = plastic(0xd6b88b);
     const dark = plastic(0x241710);
@@ -306,45 +251,50 @@ export const glandoLook: LookDef = {
       head.add(box(0.1, 0.13, 0.08, fur, side * 0.12, 0.17, -0.03));
       head.add(box(0.1, 0.08, 0.04, dark, side * 0.09, 0.04, 0.15));
       head.add(box(0.035, 0.035, 0.025, plastic(0x080808), side * 0.09, 0.04, 0.177));
-      for (const z of [-0.25, 0.25]) praga.add(box(0.09, 0.19, 0.14, dark, side * 0.1, 0.095, z));
+      for (const z of [-0.25, 0.25]) {
+        const paw=box(.09,.19,.14,dark,side*.1,.095,z);
+        paws.push(paw);
+        praga.add(paw);
+      }
     }
     const tail = box(0.12, 0.12, 0.55, fur, 0, 0.27, -0.62);
     praga.add(head, tail);
     rig.root.add(praga);
 
-    return (f, time) => {
-      const enraged = f.vars["phase"] === 2 || f.statuses.some((s) => s.kind === "praga" || s.kind === "furia-furao" || s.kind === "overheat");
-
-      head.rotation.y = Math.sin(time * 1.8) * 0.2;
-      tail.rotation.y = Math.sin(time * 4) * 0.22;
-      ice.emissiveIntensity = (enraged ? 3.8 : 2.1) + Math.sin(time * (enraged ? 12 : 5)) * 0.45;
-      bladeMat.emissiveIntensity = 1.1 + Math.sin(time * 4.5) * 0.35;
-
-      shard.position.y = 0.55 + Math.sin(time * 3.5) * 0.08;
-      shard.rotation.y = time * (enraged ? 3.2 : 1.1);
-      iceShards.forEach((crystal, i) => {
-        const a = time * 0.8 + (i / iceShards.length) * Math.PI * 2;
-        crystal.position.x = Math.cos(a) * 0.48;
-        crystal.position.z = Math.sin(a) * 0.32;
-        crystal.position.y = 0.28 + (i % 3) * 0.2 + Math.sin(time * 2.8 + i) * 0.09;
-        crystal.rotation.x += 0.012;
-        crystal.rotation.y += 0.018;
-        crystal.scale.setScalar(0.88 + Math.sin(time * 5 + i) * 0.12);
+    praga.add(box(.314,.297,.072,plumMat,0,.305,.297));
+    crystal(praga,ice,0,.21,.343,.035,.055);
+    let growth=0, stride=0;
+    return (f,time,dt) => {
+      const speed=Math.min(1,f.speedNow/7);
+      const action=f.anim.name;
+      const charge=action==="heavy" && f.anim.dur>1 ? Math.min(1,f.anim.t/.75) : 0;
+      const casting=action==="cast" || action==="ult" || action==="throw";
+      growth=THREE.MathUtils.damp(growth,f.vars["phase"]===2?1:0,6,dt);
+      mantle.visible=growth>.01;
+      mantle.scale.setScalar(growth*(1+.038*Math.sin(time*4)));
+      mantle.rotation.x=-.23+.073*Math.sin(time*3);
+      hornWhite.color.setRGB(.82-.46*growth,.88,1);
+      ice.emissiveIntensity=1.05+growth*.49+charge*1.36+.19*Math.sin(time*5);
+      locks.rotation.z=.036*Math.sin(time*3);
+      panels.forEach((m,i)=>{m.rotation.x=.14+speed*(.42+Math.sin(time*9+i)*.11);});
+      sword.rotation.y=THREE.MathUtils.damp(sword.rotation.y,action==="idle"?-.76:0,19,dt);
+      const extended=action==="dash" || action==="slash" || action==="slash2" || action==="heavy";
+      sword.rotation.x=THREE.MathUtils.damp(sword.rotation.x,extended?1.31:.1,24,dt);
+      sword.scale.z=1+.1*growth+.09*charge;
+      palm.rotation.y=time*3;
+      sparks.forEach((m,i)=>{
+        const a=time*(casting?6:2)+i*Math.PI/3;
+        const r=casting ? .473 : .22;
+        m.position.set(Math.sin(a)*r,-.212+.126*Math.sin(a*2),.09+Math.cos(a)*r);
+        m.rotation.z=a;
       });
-
-      // Faíscas de gelo orbitando a mão esquerda
-      for (let i = 0; i < frostSparks.length; i++) {
-        const sp = frostSparks[i];
-        if (!sp) continue;
-        const a = time * 2.4 + (i / frostSparks.length) * Math.PI * 2;
-        const r = 0.32 + (i % 4) * 0.075 + (enraged ? 0.14 : 0);
-        sp.position.set(Math.cos(a) * r, Math.sin(time * 3 + i) * 0.22, Math.sin(a) * r);
-        sp.scale.setScalar((0.7 + Math.sin(time * 8 + i) * 0.3) * (enraged ? 1.4 : 1));
-      }
-
-      for (const m of rig.skinMats) {
-        m.emissive.setRGB(enraged ? 0.12 : 0, enraged ? 0.26 : 0, enraged ? 0.45 : 0);
-      }
+      stride+=dt*speed*16;
+      paws.forEach((paw,i)=>{paw.rotation.x=Math.sin(stride+(i===0||i===3?0:Math.PI))*.69*speed;});
+      praga.position.y=.036*Math.abs(Math.sin(stride))*speed;
+      head.rotation.y=.24*Math.sin(time*1.8)*(1-speed);
+      head.rotation.x=casting?-.35:.054*Math.sin(time*3);
+      tail.rotation.y=Math.sin(time*5)*.253;
+      tail.rotation.x=.28+speed*.27;
     };
   },
 };
