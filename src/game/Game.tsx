@@ -3,7 +3,8 @@ import { availableTowerRewards, createRun, floorMatch, type ArcadeRun } from "./
 import { Music, Sfx, type MusicTrack } from "./audio";
 import GameCanvas from "./scene/GameCanvas";
 import { BOSSES, CHARACTERS } from "./sim/characters";
-import { GameSession, type MatchConfig } from "./session";
+import { GameSession, type MatchConfig, type OnlineMatchConfig } from "./session";
+import { submitOnlineMatchResult } from "./online";
 import { getSurvivalUnlock, SURVIVAL_TUNING } from "./sim/survival";
 import { STORIES } from "../data/survivalStories";
 import { ArcadeResult, TowerSelect } from "./ui/Arcade";
@@ -117,6 +118,8 @@ function Match() {
   const account = useAccount();
   const towerRunId = useRef("");
   const rewardedSessions = useRef(new WeakSet<GameSession>());
+  const onlineSessionRef = useRef<GameSession | null>(null);
+  const pendingOnlinePackets = useRef<unknown[]>([]);
   const muted = !settings.sound;
   const [touch, setTouch] = useState(() => window.matchMedia("(pointer: coarse)").matches);
   const layer = useRef<HTMLDivElement>(null);
@@ -126,6 +129,56 @@ function Match() {
   useEffect(() => {
     void restoreAccount();
   }, []);
+
+  useEffect(() => {
+    type StartDetail = {
+      matchId: string; seed: number; roomCode: string; hostUserId: string; guestUserId: string;
+      hostFighterId: string; guestFighterId: string;
+      peer: { send: (packet: unknown) => boolean; close: () => void };
+    };
+    const onPacket = (event: Event) => {
+      const packet = (event as CustomEvent<unknown>).detail;
+      if (onlineSessionRef.current) onlineSessionRef.current.receiveOnlinePacket(packet);
+      else if (pendingOnlinePackets.current.length < 300) pendingOnlinePackets.current.push(packet);
+    };
+    const onStart = (event: Event) => {
+      const detail = (event as CustomEvent<StartDetail>).detail;
+      if (!detail || !detail.matchId || !detail.peer || !Number.isSafeInteger(detail.seed)) return;
+      const role = account.user?.id === detail.hostUserId ? "host" : account.user?.id === detail.guestUserId ? "guest" : null;
+      if (!role) return;
+      const online: OnlineMatchConfig = {
+        role, seed: detail.seed, matchId: detail.matchId, roomCode: detail.roomCode,
+        hostUserId: detail.hostUserId, guestUserId: detail.guestUserId,
+        send: (packet) => detail.peer.send(packet), close: () => detail.peer.close(),
+      };
+      const cfg: MatchConfig = {
+        player: detail.hostFighterId, enemy: detail.guestFighterId,
+        difficulty: "normal", winsNeeded: 2, roundTime: 90, seed: detail.seed, online,
+      };
+      sfx.current?.unlock();
+      music.current?.unlock();
+      const next = new GameSession(cfg, sfx.current ?? new Sfx(), touch);
+      onlineSessionRef.current = next;
+      setConfig(cfg);
+      setSession(next);
+      for (const packet of pendingOnlinePackets.current.splice(0)) next.receiveOnlinePacket(packet);
+    };
+    window.addEventListener("arena-online-packet", onPacket);
+    window.addEventListener("arena-online-start", onStart);
+    return () => {
+      window.removeEventListener("arena-online-packet", onPacket);
+      window.removeEventListener("arena-online-start", onStart);
+    };
+  }, [account.user?.id, touch]);
+
+  useEffect(() => {
+    if (!session?.config.online) return;
+    onlineSessionRef.current = session;
+    return () => {
+      if (onlineSessionRef.current === session) onlineSessionRef.current = null;
+      session.config.online?.close();
+    };
+  }, [session]);
 
   const start = useCallback(
     (cfg: MatchConfig) => {
@@ -183,7 +236,15 @@ function Match() {
         const sourceId = typeof crypto !== "undefined" && "randomUUID" in crypto
           ? crypto.randomUUID()
           : "match-" + Date.now() + "-" + Math.random().toString(36).slice(2);
-        void claimMatchGold(sourceId, amount, won);
+        if (session.config.online) {
+          const online = session.config.online;
+          const winnerUserId = session.world.matchWinner === 0 ? online.hostUserId : online.guestUserId;
+          void submitOnlineMatchResult(online.matchId, winnerUserId).catch((error) => {
+            console.error("Falha ao confirmar resultado online:", error);
+          });
+        } else {
+          void claimMatchGold(sourceId, amount, won);
+        }
       }
       if (!claimed) frame = requestAnimationFrame(watchResult);
     };
@@ -194,7 +255,7 @@ function Match() {
   // Pause when the tab is hidden.
   useEffect(() => {
     const onHide = () => {
-      if (document.hidden && session && session.world.phase !== "matchEnd") session.paused = true;
+      if (document.hidden && session && !session.config.online && session.world.phase !== "matchEnd") session.paused = true;
     };
     document.addEventListener("visibilitychange", onHide);
     return () => document.removeEventListener("visibilitychange", onHide);
