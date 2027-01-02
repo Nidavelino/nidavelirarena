@@ -321,8 +321,7 @@ export const claireChapeuzinhoLook: LookDef = {
       box(0.3, 0.09, 0.34, furDark, 0, 0.07, 0.42),
       box(0.15, 0.1, 0.09, black, 0, 0.32, 0.69),
       box(0.14, 0.05, 0.03, eye, -0.16, 0.45, 0.33),
-      box(0.17, 0.15, 0.03, black, 0.16, 0.45, 0.33),
-      box(0.68, 0.05, 0.02, black, 0, 0.53, 0.33)
+      box(0.14, 0.05, 0.03, eye, 0.16, 0.45, 0.33)
     );
     for (const s of [-1, 1]) {
       cone(wolfHead, 0.15, 0.4, fur, s * 0.22, 0.84, -0.04, -s * 0.25);
