@@ -41,6 +41,15 @@ export function OnlinePanel() {
   useEffect(() => () => { peerRef.current?.close(); }, []);
 
   useEffect(() => {
+    if (!room) {
+      peerRef.current?.close();
+      peerRef.current = null;
+      setPeerStatus(null);
+      setPing(null);
+    }
+  }, [room?.room_code]);
+
+  useEffect(() => {
     if (!room) return;
     let active = true;
     const refresh = async () => {
