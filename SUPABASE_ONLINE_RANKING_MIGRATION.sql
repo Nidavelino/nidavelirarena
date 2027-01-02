@@ -125,7 +125,7 @@ begin
   if v_user not in (v_match.host_user_id, v_match.guest_user_id) then
     raise exception 'Você não participou desta partida.';
   end if;
-  if p_winner_user_id not in (v_match.host_user_id, v_match.guest_user_id) then
+  if p_winner_user_id is null or p_winner_user_id not in (v_match.host_user_id, v_match.guest_user_id) then
     raise exception 'Vencedor inválido.';
   end if;
   if v_match.status <> 'pending' then
@@ -190,7 +190,7 @@ $$;
 
 create or replace function public.get_online_leaderboard(p_limit integer default 50)
 returns table (
-  position bigint,
+  rank_position bigint,
   username text,
   avatar_id text,
   wins integer,
