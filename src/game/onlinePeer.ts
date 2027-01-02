@@ -2,8 +2,8 @@ import { getAccountAccessToken } from "./account";
 
 const SUPABASE_URL = (import.meta.env.VITE_SUPABASE_URL ?? "")
   .trim()
-  .replace(/\\/rest\\/v1\\/?$/i, "")
-  .replace(/\\/+$/, "");
+  .replace(/\/rest\/v1\/?$/i, "")
+  .replace(/\/+$/, "");
 const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? import.meta.env.VITE_SUPABASE_ANON_KEY ?? "";
 const STUN_SERVERS: RTCIceServer[] = [{ urls: "stun:stun.l.google.com:19302" }];
 const HEARTBEAT_MS = 25_000;
