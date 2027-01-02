@@ -162,7 +162,7 @@ export class GameSession {
     if (!this.config.online || !packet || typeof packet !== "object") return;
     const value = packet as Partial<OnlineInputFrame>;
     const i = value.intent;
-    if (value.type !== "input" || !Number.isSafeInteger(value.frame) || (value.frame ?? -1) < this.onlineSimulationFrame || !i ||
+    if (value.type !== "input" || !Number.isSafeInteger(value.frame) || (value.frame ?? -1) < this.onlineSimulationFrame || (value.frame ?? 0) > this.onlineSimulationFrame + 180 || !i ||
         !Number.isFinite(i.mx) || !Number.isFinite(i.mz) || typeof i.jump !== "boolean" || typeof i.attack !== "boolean" ||
         !Number.isInteger(i.ability) || i.ability < -1 || i.ability > 4 || !Number.isInteger(i.hold) || i.hold < 0 || i.hold > 31 || typeof i.defend !== "boolean") return;
     if (this.onlineRemoteFrames.size >= 240 && !this.onlineRemoteFrames.has(value.frame!)) return;
