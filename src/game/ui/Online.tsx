@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useAccount } from "../account";
+import { ensureOnlineGuestSession, useAccount } from "../account";
 import { OnlinePeerLink, type PeerStatus } from "../onlinePeer";
 import { BOSS_ENTRIES, ROSTER, type RosterEntry } from "../roster";
 import {
@@ -87,9 +87,18 @@ export function OnlinePanel() {
   }
   if (!account.user) {
     return (
-      <div className="setting-row flex flex-col gap-2 p-4 text-center">
-        <p className="font-display text-lg text-primary">Entre na sua conta</p>
-        <p className="text-sm text-muted-foreground">O Online usa sua conta da Arena para identificar os jogadores e proteger as salas.</p>
+      <div className="setting-row flex flex-col gap-3 p-4 text-center">
+        <p className="font-display text-lg text-primary">Jogue Online como visitante</p>
+        <p className="text-sm text-muted-foreground">Você pode criar salas e jogar sem cadastro. Partidas de visitante não entram no ranking nem salvam vitórias e derrotas na conta.</p>
+        <button
+          type="button"
+          disabled={busy || account.loading}
+          onClick={() => void run(async () => { await ensureOnlineGuestSession(); })}
+          className="mode-button px-3 py-3 font-display text-sm uppercase tracking-widest disabled:opacity-50"
+        >
+          {busy || account.loading ? "Conectando..." : "Continuar como visitante"}
+        </button>
+        {message && <p role="status" className="text-xs text-muted-foreground">{message}</p>}
       </div>
     );
   }
@@ -100,6 +109,7 @@ export function OnlinePanel() {
         <>
           <div className="setting-row flex flex-col gap-2 p-4">
             <p className="font-display text-lg text-primary">Criar uma sala</p>
+            {account.user?.is_anonymous && <p className="text-xs text-amber-300">Modo visitante: esta partida não conta para o ranking.</p>}
             <p className="text-sm text-muted-foreground">Crie uma sala privada e envie o código para seu adversário.</p>
             <button type="button" disabled={busy} onClick={() => void run(createOnlineRoom)} className="mode-button px-3 py-3 font-display text-sm uppercase tracking-widest disabled:opacity-50">
               {busy ? "Criando..." : "Criar sala"}
