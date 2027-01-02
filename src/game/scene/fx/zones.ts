@@ -827,9 +827,11 @@ export function createZoneViews(fx: FxBuilderContext): Record<string, (z: Zone) 
       rune.position.y = 0.1;
       rune.scale.setScalar(z.radius * 0.8);
       g.add(disc, rune);
+      const outer=new THREE.Mesh(fx.geo.hoop,fx.glow(0xc084fc));outer.rotation.x=-Math.PI/2;outer.position.y=.12;outer.scale.setScalar(z.radius);g.add(outer);
+      const glyphs=compass(z.radius*.83,0xc084fc);glyphs.rotation.x=-Math.PI/2;glyphs.position.y=.15;g.add(glyphs);
       const flames: THREE.Mesh[] = [];
-      for (let i = 0; i < 5; i++) {
-        const a = (i / 5) * Math.PI * 2;
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * Math.PI * 2;
         const flame = fx.part(
           i % 2 ? fx.solid(0x9333ea, 1.6) : fx.solid(0x15091c, 1),
           0.16,
@@ -847,6 +849,7 @@ export function createZoneViews(fx: FxBuilderContext): Record<string, (z: Zone) 
         update: (zn, time) => {
           const armed = zn.dur - zn.life >= 0.6;
           mat.opacity = armed ? 0.55 : 0.2;
+          glyphs.rotation.z=-time*(armed?1:4);outer.scale.setScalar(zn.radius*(.95+.05*Math.sin(time*8)));
           rune.rotation.z = time * (armed ? 1.2 : 6);
           for (let i = 0; i < flames.length; i++) {
             const fl = flames[i];
@@ -862,8 +865,10 @@ export function createZoneViews(fx: FxBuilderContext): Record<string, (z: Zone) 
       const strands: THREE.Mesh[] = [];
       const hairMat = fx.solid(0x0c0810, 1);
       const sheen = fx.solid(0x7c3aed, 1.5);
-      for (let i = 0; i < 9; i++) {
-        const a = (i / 9) * Math.PI * 2;
+      const coils:THREE.Mesh[]=[];
+      for(let i=0;i<3;i++){const m=new THREE.Mesh(fx.geo.hoop,fx.glow(0x9333ea));m.rotation.x=Math.PI/2;g.add(m);coils.push(m);}
+      for (let i = 0; i < 15; i++) {
+        const a = (i / 15) * Math.PI * 2;
         const r = i === 0 ? 0 : 0.55;
         const strand = fx.part(
           i % 2 === 0 ? sheen : hairMat,
@@ -889,6 +894,7 @@ export function createZoneViews(fx: FxBuilderContext): Record<string, (z: Zone) 
             st.position.y = st.scale.y / 2;
             st.rotation.z = Math.sin(time * 3 + i) * 0.04;
           }
+          coils.forEach((m,i)=>{m.position.y=(.4+i*1.4)*rise;m.scale.setScalar((.9-i*.12)*rise);m.rotation.z=time*2+i;});
           g.rotation.y = time * 0.6;
         },
       };
