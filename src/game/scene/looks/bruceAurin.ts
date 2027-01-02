@@ -72,7 +72,8 @@ export const bruceAurinLook: LookDef = {
     add(rig.armL, 0.39, 0.16, 0.46, dark, 0.01, 0.02, 0);
     for (const side of [-1, 1]) {
       light(rig.body, 0.17, 0.035, 0.018, side * 0.075, 2.14, 0.35);
-      lights[lights.length - 1].rotation.z = side * 0.38;
+      const strip = lights[lights.length - 1];
+      if (strip) strip.rotation.z = side * 0.38;
     }
 
     // Cinto, bolsas e coldres.

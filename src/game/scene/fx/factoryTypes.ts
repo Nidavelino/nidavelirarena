@@ -20,6 +20,7 @@ export interface FxBuilderContext extends FxRuntime {
     needle: THREE.BoxGeometry;
     sphere: THREE.SphereGeometry;
     box: THREE.BoxGeometry;
+    spike: THREE.ConeGeometry;
     disc: THREE.CircleGeometry;
     hoop: THREE.RingGeometry;
     funnel: THREE.CylinderGeometry;

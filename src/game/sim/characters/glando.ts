@@ -15,6 +15,10 @@ import {
 } from "../world";
 
 const ICE = 0x7dd3fc;
+/** Vida da segunda barra; a primeira fica em maxHp. */
+export const GLANDO_SECOND_BAR = 90;
+/** Tempo de preparação antes do Corte Congelante causar dano. */
+export const FREEZING_CUT_WINDUP = 0.75;
 
 function icePatch(world: World, f: Fighter, x: number, z: number, radius: number, life: number, tickDmg = 5): void {
   spawnZone(world, f, {
@@ -37,6 +41,7 @@ export const glando: CharacterDef = {
   title: "O Sangue Frio",
   color: ICE,
   maxHp: 120,
+  lives: 2,
   speed: 7.4,
   defense: {
     kind: "dodge",
@@ -54,6 +59,20 @@ export const glando: CharacterDef = {
     hitDelay: 0.12,
     kb: 3.5,
     anim: "slash",
+  },
+  onLastHit(world, f) {
+    if (f.vars["phase"] === 2) return false;
+    f.vars["phase"] = 2;
+    f.maxHp = GLANDO_SECOND_BAR;
+    f.hp = GLANDO_SECOND_BAR;
+    f.statuses = [];
+    f.dash = null;
+    f.charging = null;
+    setAnim(f, "ult", 0.9);
+    f.busy = 0.9;
+    f.rootT = 0.65;
+    emit(world, { type: "burst", x: f.x, y: 0, z: f.z, radius: 5, color: ICE, kind: "ult" });
+    return true;
   },
   abilities: [
     {
@@ -99,7 +118,7 @@ export const glando: CharacterDef = {
     {
       id: "prisao-de-gelo",
       name: "Prisão de Gelo",
-      description: "Congela uma área grande ao redor do inimigo, causando dano contínuo.",
+      description: "Ergue espinhos de gelo ao redor do inimigo, causando dano contínuo na área.",
       icon: "ice_cube",
       cooldown: 9,
       ai: { type: "zone", range: 14 },
@@ -117,29 +136,42 @@ export const glando: CharacterDef = {
     {
       id: "corte-congelante",
       name: "Corte Congelante",
-      description: "Um golpe pesado com a espada de gelo. O inimigo atingido fica congelado e atordoado por um instante.",
+      description: "Carrega a espada por um instante antes de cortar. O inimigo atingido fica congelado e atordoado.",
       icon: "snowflake",
       cooldown: 12,
       ai: { type: "melee", range: 4.2 },
       cast(world, f) {
-        const target = face(world, f, 5);
-        setAnim(f, "slash", 0.48);
-        f.busy = 0.38;
-        const fx = f.x + Math.sin(f.yaw) * 1.8;
-        const fz = f.z + Math.cos(f.yaw) * 1.8;
-        emit(world, { type: "burst", x: fx, y: 1.05, z: fz, radius: 2.5, color: ICE, kind: "ring" });
-        melee(world, f, {
-          range: 3.8,
-          arc: 1.42,
-          damage: 16,
-          kb: 4,
+        face(world, f, 5);
+        setAnim(f, "heavy", 1.12);
+        f.busy = FREEZING_CUT_WINDUP + 0.32;
+        f.rootT = FREEZING_CUT_WINDUP;
+        spawnZone(world, f, {
+          kind: "icecharge",
+          x: f.x,
+          z: f.z,
+          radius: 2.3,
+          life: FREEZING_CUT_WINDUP,
+          interval: 99,
           color: ICE,
-          onHit(enemy) {
-            stun(enemy, 1.15, "Congelado", "#bae6fd");
-            emit(world, { type: "burst", x: enemy.x, y: 0.9, z: enemy.z, radius: 1.65, color: ICE, kind: "ring" });
-          },
+          onTick() {},
         });
-        if (!target) emit(world, { type: "burst", x: fx, y: 0.35, z: fz, radius: 1.4, color: 0xe0f2fe, kind: "ring" });
+        after(world, f, FREEZING_CUT_WINDUP, () => {
+          const fx = f.x + Math.sin(f.yaw) * 1.8;
+          const fz = f.z + Math.cos(f.yaw) * 1.8;
+          emit(world, { type: "burst", x: fx, y: 1.05, z: fz, radius: 2.5, color: ICE, kind: "ring" });
+          const dealt = melee(world, f, {
+            range: 3.8,
+            arc: 1.42,
+            damage: 16,
+            kb: 4,
+            color: ICE,
+            onHit(enemy) {
+              stun(enemy, 1.15, "Congelado", "#bae6fd");
+              emit(world, { type: "burst", x: enemy.x, y: 0.9, z: enemy.z, radius: 1.65, color: ICE, kind: "ring" });
+            },
+          });
+          if (dealt <= 0) emit(world, { type: "burst", x: fx, y: 0.35, z: fz, radius: 1.4, color: 0xe0f2fe, kind: "ring" });
+        });
       },
     },
     {

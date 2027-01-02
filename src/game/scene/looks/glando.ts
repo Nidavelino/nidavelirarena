@@ -313,7 +313,7 @@ export const glandoLook: LookDef = {
     rig.root.add(praga);
 
     return (f, time) => {
-      const enraged = f.statuses.some((s) => s.kind === "praga" || s.kind === "furia-furao" || s.kind === "overheat");
+      const enraged = f.vars["phase"] === 2 || f.statuses.some((s) => s.kind === "praga" || s.kind === "furia-furao" || s.kind === "overheat");
 
       head.rotation.y = Math.sin(time * 1.8) * 0.2;
       tail.rotation.y = Math.sin(time * 4) * 0.22;

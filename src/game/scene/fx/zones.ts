@@ -7,29 +7,92 @@ export function createZoneViews(fx: FxBuilderContext): Record<string, (z: Zone) 
   return {
     ice: (z) => {
       const g = new THREE.Group();
-      const floor = new THREE.Mesh(fx.geo.disc, fx.haze(0x7dd3fc, 0.24));
+      const floorMat = fx.haze(0x7dd3fc, 0.22);
+      const floor = new THREE.Mesh(fx.geo.disc, floorMat);
       floor.rotation.x = -Math.PI / 2;
       floor.position.y = 0.035;
       floor.scale.setScalar(z.radius);
-      g.add(floor);
-      for (let i = 0; i < 8; i++) {
-        const a = (i * Math.PI) / 4;
-        const shard = fx.part(
-          fx.shared.ice,
-          0.18,
-          0.6,
-          0.18,
-          Math.sin(a) * z.radius * 0.8,
-          0.3,
-          Math.cos(a) * z.radius * 0.8,
-        );
-        shard.rotation.z = 0.25;
-        g.add(shard);
+
+      const ringMat = fx.haze(0xe0f2fe, 0.45);
+      const ring = new THREE.Mesh(fx.geo.hoop, ringMat);
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.y = 0.075;
+      ring.scale.setScalar(z.radius * 0.96);
+
+      // Cristais pentagonais reais, distribuídos em espiral e erguendo-se do chão.
+      const count = Math.min(36, Math.max(16, Math.round(z.radius * 3)));
+      const iceMat = fx.shared.ice.clone();
+      const spikes = new THREE.InstancedMesh(fx.geo.spike, iceMat, count);
+      spikes.frustumCulled = false;
+      const matrix = new THREE.Matrix4();
+      const position = new THREE.Vector3();
+      const rotation = new THREE.Quaternion();
+      const scale = new THREE.Vector3();
+      for (let i = 0; i < count; i++) {
+        const angle = i * 2.399963;
+        const distance = z.radius * Math.sqrt((i + 0.5) / count) * 0.9;
+        const height = (0.85 + (i % 5) * 0.28) * Math.min(1.6, 0.85 + z.radius * 0.08);
+        const width = 0.34 + (i % 3) * 0.08;
+        position.set(Math.sin(angle) * distance, height / 2, Math.cos(angle) * distance);
+        rotation.setFromEuler(new THREE.Euler(Math.sin(i) * 0.16, angle, Math.cos(i) * 0.16));
+        scale.set(width, height, width);
+        matrix.compose(position, rotation, scale);
+        spikes.setMatrixAt(i, matrix);
       }
+      g.add(floor, ring, spikes);
       return {
         object: g,
-        update: (zn) => {
-          g.scale.setScalar(Math.min(1, zn.life / 0.4));
+        update: (zn, time) => {
+          const rise = Math.min(1, (zn.dur - zn.life) / 0.24);
+          const easedRise = 1 - Math.pow(1 - rise, 3);
+          const fade = Math.min(1, zn.life / 0.45);
+          spikes.scale.y = Math.max(0.01, easedRise * fade);
+          iceMat.opacity = 0.88 * fade;
+          floorMat.opacity = 0.22 * fade;
+          ringMat.opacity = (0.38 + Math.sin(time * 5) * 0.1) * fade;
+          ring.rotation.z = time * 0.3;
+        },
+      };
+    },
+    icecharge: (z) => {
+      const g = new THREE.Group();
+      const ringMat = fx.haze(0x7dd3fc, 0.65);
+      const ring = new THREE.Mesh(fx.geo.hoop, ringMat);
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.y = 0.09;
+
+      const iceMat = fx.shared.ice.clone();
+      const shards = new THREE.InstancedMesh(fx.geo.spike, iceMat, 8);
+      shards.frustumCulled = false;
+      shards.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      const matrix = new THREE.Matrix4();
+      const position = new THREE.Vector3();
+      const rotation = new THREE.Quaternion();
+      const scale = new THREE.Vector3();
+      g.add(ring, shards);
+      return {
+        object: g,
+        update: (zn, time) => {
+          const progress = Math.min(1, Math.max(0, (zn.dur - zn.life) / zn.dur));
+          ring.scale.setScalar(z.radius * (0.65 + progress * 0.35));
+          ring.rotation.z = -time * 1.4;
+          ringMat.opacity = 0.25 + progress * 0.5;
+          iceMat.opacity = 0.55 + progress * 0.35;
+          for (let i = 0; i < 8; i++) {
+            const angle = (i / 8) * Math.PI * 2 + time * 2.4;
+            const radius = z.radius * (0.95 - progress * 0.55);
+            const height = 0.5 + progress * 0.9;
+            position.set(
+              Math.sin(angle) * radius,
+              0.45 + progress * 0.75 + Math.sin(time * 8 + i) * 0.08,
+              Math.cos(angle) * radius,
+            );
+            rotation.setFromEuler(new THREE.Euler(Math.sin(angle) * 0.35, angle, Math.cos(angle) * 0.35));
+            scale.set(0.22 + progress * 0.12, height, 0.22 + progress * 0.12);
+            matrix.compose(position, rotation, scale);
+            shards.setMatrixAt(i, matrix);
+          }
+          shards.instanceMatrix.needsUpdate = true;
         },
       };
     },

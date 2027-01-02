@@ -285,6 +285,7 @@ export class Fx {
     needle: new THREE.BoxGeometry(0.09, 0.09, 1.2),
     sphere: new THREE.SphereGeometry(1, 8, 6),
     box: new THREE.BoxGeometry(1, 1, 1),
+    spike: new THREE.ConeGeometry(0.5, 1, 5),
     disc: new THREE.CircleGeometry(1, 40),
     hoop: new THREE.RingGeometry(0.8, 1, 32),
     funnel: new THREE.CylinderGeometry(1, 0.8, 1, 10, 1, true),
