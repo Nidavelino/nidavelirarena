@@ -29,6 +29,25 @@ export interface MatchConfig {
   training?: boolean;
   /** Survival: id of the story (src/data/survivalStories.ts) whose waves are fought. */
   survival?: string;
+  online?: OnlineMatchConfig;
+  seed?: number;
+}
+
+export interface OnlineMatchConfig {
+  role: "host" | "guest";
+  seed: number;
+  matchId: string;
+  roomCode: string;
+  hostUserId: string;
+  guestUserId: string;
+  send: (packet: unknown) => boolean;
+  close: () => void;
+}
+
+export interface OnlineInputFrame {
+  type: "input";
+  frame: number;
+  intent: { mx: number; mz: number; jump: boolean; attack: boolean; ability: number; hold: number; defend: boolean };
 }
 
 // Camera feel.
@@ -68,6 +87,10 @@ export class GameSession {
     { name: "", at: -9 },
   ];
   private lastCount = 4;
+  private onlineCaptureFrame = 0;
+  private onlineSimulationFrame = 0;
+  private readonly onlineLocalFrames = new Map<number, OnlineInputFrame["intent"]>();
+  private readonly onlineRemoteFrames = new Map<number, OnlineInputFrame["intent"]>();
 
   constructor(
     public config: MatchConfig,
@@ -80,7 +103,7 @@ export class GameSession {
       p1: getCharacter(config.player),
       p2: getCharacter(config.enemy),
       ...(config.arena || config.survival ? { arena: config.arena ?? config.survival } : {}),
-      seed: Math.floor(Math.random() * 1e9),
+      seed: config.seed ?? Math.floor(Math.random() * 1e9),
       ...(config.winsNeeded !== undefined ? { winsNeeded: config.winsNeeded } : {}),
       ...(config.roundTime !== undefined ? { roundTime: config.roundTime } : {}),
       ...(config.training ? { training: true } : {}),
@@ -92,92 +115,117 @@ export class GameSession {
     if (config.survival) initSurvival(this.world, config.survival);
     const [p, e] = this.world.fighters;
     if (!p || !e) throw new Error("World has no fighters");
-    this.player = p;
-    this.enemy = e;
+    if (config.online) { p.isBot = false; e.isBot = false; }
+    this.player = config.online?.role === "guest" ? e : p;
+    this.enemy = config.online?.role === "guest" ? p : e;
     if (config.playerSkin) p.skinId = config.playerSkin;
     if (config.enemySkin) e.skinId = config.enemySkin;
     this.input.onToggleLock = () => {
       this.lockOn = !this.lockOn;
     };
     this.input.onTogglePause = () => {
-      if (this.world.phase !== "matchEnd") this.paused = !this.paused;
+      if (!this.config.online && this.world.phase !== "matchEnd") this.paused = !this.paused;
     };
   }
 
-  /** Advances the match one frame. */
-  tick(dt: number): void {
+  /** Capture and send one fixed-step local input frame for the peer simulation. */
+  captureOnlineInput(): void {
+    if (!this.config.online || this.paused || this.world.phase === "matchEnd") return;
     const input = this.input;
-    this.frameEvents = [];
     const look = input.consumeLook();
-    if (this.paused) {
-      input.takeAbility();
-      return;
-    }
-    const world = this.world;
-    const p = this.player;
-
-    // Camera: hand first, then the lock-on easing toward the enemy.
-    input.sinceLook += dt;
-    this.camYaw -= look.dx * LOOK_SENS + input.turnKeys() * KEY_TURN * dt;
+    input.sinceLook += 1 / 60;
+    this.camYaw -= look.dx * LOOK_SENS + input.turnKeys() * KEY_TURN / 60;
     this.camPitch = Math.min(PITCH_MAX, Math.max(PITCH_MIN, this.camPitch + look.dy * LOOK_SENS));
     if (input.turnKeys() !== 0) input.sinceLook = 0;
     if (this.lockOn && !this.enemy.dead && input.sinceLook > 0.6) {
-      const want = Math.atan2(this.enemy.x - p.x, this.enemy.z - p.z);
+      const want = Math.atan2(this.enemy.x - this.player.x, this.enemy.z - this.player.z);
       const diff = wrap(want - this.camYaw);
-      this.camYaw += diff * (1 - Math.exp(-LOCK_TURN * dt));
+      this.camYaw += diff * (1 - Math.exp(-LOCK_TURN / 60));
     }
     this.camYaw = wrap(this.camYaw);
-
-    // Movement is relative to where the camera looks.
     const { fwd, strafe } = input.axes();
     const fx = Math.sin(this.camYaw);
     const fz = Math.cos(this.camYaw);
-    p.intent.mx = fx * fwd - fz * strafe;
-    p.intent.mz = fz * fwd + fx * strafe;
-    p.intent.jump = input.jump();
-    p.intent.attack = input.attack();
-    p.intent.ability = input.takeAbility();
-    p.intent.hold = input.holdMask();
-    p.intent.defend = input.defend();
+    const intent = { mx: fx * fwd - fz * strafe, mz: fz * fwd + fx * strafe, jump: input.jump(), attack: input.attack(), ability: input.takeAbility(), hold: input.holdMask(), defend: input.defend() };
+    const frame = this.onlineCaptureFrame;
+    if (!this.config.online.send({ type: "input", frame, intent })) {
+      if (intent.ability >= 0) input.pressAbility(intent.ability);
+      return;
+    }
+    this.onlineLocalFrames.set(frame, intent);
+    this.onlineCaptureFrame += 1;
+    while (this.onlineLocalFrames.size > 180) { const oldest = this.onlineLocalFrames.keys().next().value; if (oldest === undefined) break; this.onlineLocalFrames.delete(oldest); }
+  }
 
-    // Quase congela a ação por um instante, mantendo a leitura do impacto sem travar a câmera.
-    const combatDt = this.hitStop > 0 ? dt * 0.08 : dt;
+  /** Accept only bounded, well-formed peer input frames. */
+  receiveOnlinePacket(packet: unknown): void {
+    if (!this.config.online || !packet || typeof packet !== "object") return;
+    const value = packet as Partial<OnlineInputFrame>;
+    const i = value.intent;
+    if (value.type !== "input" || !Number.isSafeInteger(value.frame) || (value.frame ?? -1) < this.onlineSimulationFrame || !i ||
+        !Number.isFinite(i.mx) || !Number.isFinite(i.mz) || typeof i.jump !== "boolean" || typeof i.attack !== "boolean" ||
+        !Number.isInteger(i.ability) || i.ability < -1 || i.ability > 4 || !Number.isInteger(i.hold) || i.hold < 0 || i.hold > 31 || typeof i.defend !== "boolean") return;
+    if (this.onlineRemoteFrames.size >= 240 && !this.onlineRemoteFrames.has(value.frame!)) return;
+    this.onlineRemoteFrames.set(value.frame!, { mx: Math.max(-1, Math.min(1, i.mx)), mz: Math.max(-1, Math.min(1, i.mz)), jump: i.jump, attack: i.attack, ability: i.ability, hold: i.hold, defend: i.defend });
+  }
+
+  /** Advances the match one frame. Returns false while waiting for the peer input. */
+  tick(dt: number): boolean {
+    const input = this.input;
+    this.frameEvents = [];
+    if (this.paused) { input.takeAbility(); return true; }
+    const world = this.world;
+    const p = this.player;
+    let combatDt = this.hitStop > 0 ? dt * 0.08 : dt;
+    if (this.config.online) {
+      const frame = this.onlineSimulationFrame;
+      const local = this.onlineLocalFrames.get(frame);
+      const remote = this.onlineRemoteFrames.get(frame);
+      if (!local || !remote) return false;
+      const host = world.fighters.find((fighter) => fighter.team === 0);
+      const guest = world.fighters.find((fighter) => fighter.team === 1);
+      if (!host || !guest) return false;
+      Object.assign(this.config.online.role === "host" ? host.intent : guest.intent, local);
+      Object.assign(this.config.online.role === "host" ? guest.intent : host.intent, remote);
+      this.onlineLocalFrames.delete(frame); this.onlineRemoteFrames.delete(frame); this.onlineSimulationFrame += 1;
+      combatDt = dt;
+    } else {
+      const look = input.consumeLook();
+      input.sinceLook += dt;
+      this.camYaw -= look.dx * LOOK_SENS + input.turnKeys() * KEY_TURN * dt;
+      this.camPitch = Math.min(PITCH_MAX, Math.max(PITCH_MIN, this.camPitch + look.dy * LOOK_SENS));
+      if (input.turnKeys() !== 0) input.sinceLook = 0;
+      if (this.lockOn && !this.enemy.dead && input.sinceLook > 0.6) {
+        const want = Math.atan2(this.enemy.x - p.x, this.enemy.z - p.z);
+        const diff = wrap(want - this.camYaw);
+        this.camYaw += diff * (1 - Math.exp(-LOCK_TURN * dt));
+      }
+      this.camYaw = wrap(this.camYaw);
+      const { fwd, strafe } = input.axes(); const fx = Math.sin(this.camYaw); const fz = Math.cos(this.camYaw);
+      p.intent.mx = fx * fwd - fz * strafe; p.intent.mz = fz * fwd + fx * strafe;
+      p.intent.jump = input.jump(); p.intent.attack = input.attack(); p.intent.ability = input.takeAbility(); p.intent.hold = input.holdMask(); p.intent.defend = input.defend();
+    }
     this.hitStop = Math.max(0, this.hitStop - dt);
     if (this.config.training) {
-      // The target never chooses actions, but its physical velocity is left
-      // untouched so knockback and pull effects can still move it.
-      this.enemy.intent.mx = 0;
-      this.enemy.intent.mz = 0;
-      this.enemy.intent.jump = false;
-      this.enemy.intent.attack = false;
-      this.enemy.intent.ability = -1;
-      this.enemy.intent.hold = 0;
-      this.enemy.intent.defend = false;
-    } else {
+      this.enemy.intent.mx = 0; this.enemy.intent.mz = 0; this.enemy.intent.jump = false; this.enemy.intent.attack = false;
+      this.enemy.intent.ability = -1; this.enemy.intent.hold = 0; this.enemy.intent.defend = false;
+    } else if (!this.config.online) {
       thinkBots(world, combatDt, this.config.tuning ?? this.config.difficulty);
     }
     if (world.survival) {
       stepSurvival(world, combatDt);
-      // The HUD bar and the lock-on follow the nearest enemy still standing.
       if (this.enemy.dead || !world.fighters.includes(this.enemy)) {
         let best: Fighter | null = null;
-        for (const f of world.fighters) {
-          if (f.team !== 1 || f.dead || f.vars["surv"] !== 1) continue;
-          if (!best || Math.hypot(f.x - p.x, f.z - p.z) < Math.hypot(best.x - p.x, best.z - p.z)) best = f;
-        }
+        for (const f of world.fighters) { if (f.team !== 1 || f.dead || f.vars["surv"] !== 1) continue; if (!best || Math.hypot(f.x - p.x, f.z - p.z) < Math.hypot(best.x - p.x, best.z - p.z)) best = f; }
         if (best) this.enemy = best;
       }
     }
     step(world, combatDt);
-    p.intent.ability = -1;
-
-    this.shake = Math.max(0, this.shake - dt * 2.4);
-    this.camPunch = Math.max(0, this.camPunch - dt * 5.2);
-    this.frameEvents = world.events;
-    world.events = [];
-    this.playEvents();
+    if (!this.config.online) p.intent.ability = -1;
+    this.shake = Math.max(0, this.shake - dt * 2.4); this.camPunch = Math.max(0, this.camPunch - dt * 5.2);
+    this.frameEvents = world.events; world.events = []; this.playEvents();
+    return true;
   }
-
   private playEvents(): void {
     const world = this.world;
     for (const e of this.frameEvents) {
