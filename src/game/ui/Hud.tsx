@@ -381,6 +381,23 @@ export interface ArcadeHud {
 
 export function Hud({ session, touch, muted, onMute, onRematch, onMenu, arcade, goldReward }: { session: GameSession; touch: boolean; muted: boolean; onMute: () => void; onRematch: () => void; onMenu: () => void; arcade?: ArcadeHud; goldReward?: () => number }) {
   const [snap, setSnap] = useState(() => snapshot(session));
+  const [bestRuptura, setBestRuptura] = useState(0);
+  useEffect(() => {
+    if (!session.config.ruptura) {
+      setBestRuptura(0);
+      return;
+    }
+    const stored = Number(window.localStorage.getItem("arena-ruptura-best") ?? 0);
+    setBestRuptura(Number.isFinite(stored) ? Math.max(0, stored) : 0);
+  }, [session]);
+  useEffect(() => {
+    if (!session.config.ruptura || snap.phase !== "matchEnd" || !snap.ruptura) return;
+    const next = Math.max(bestRuptura, snap.ruptura.elapsed);
+    if (next > bestRuptura) {
+      setBestRuptura(next);
+      window.localStorage.setItem("arena-ruptura-best", String(next));
+    }
+  }, [session, snap.phase, snap.ruptura?.elapsed, bestRuptura]);
   useEffect(() => {
     setSnap(snapshot(session));
     const id = window.setInterval(() => setSnap(snapshot(session)), 50);
@@ -403,7 +420,9 @@ export function Hud({ session, touch, muted, onMute, onRematch, onMenu, arcade, 
   const small = "pointer-events-auto flex size-9 items-center justify-center rounded-full border border-foreground/25 bg-background/50 text-foreground/80";
   const roundText = snap.roundWinner === -1 ? "Empate" : snap.roundWinner === 0 ? "Inimigo abatido" : "Você morreu";
   const line = "border border-border bg-background/40 px-4 py-3 font-display uppercase tracking-[0.2em] text-foreground transition hover:border-primary hover:text-primary";
-  const runTime = snap.ruptura ? `${Math.floor(snap.ruptura.elapsed / 60).toString().padStart(2,"0")}:${Math.floor(snap.ruptura.elapsed % 60).toString().padStart(2,"0")}` : "";
+  const formatRunTime = (seconds: number) => `${Math.floor(seconds / 60).toString().padStart(2,"0")}:${Math.floor(seconds % 60).toString().padStart(2,"0")}`;
+  const runTime = snap.ruptura ? formatRunTime(snap.ruptura.elapsed) : "";
+  const bestRunTime = formatRunTime(Math.max(bestRuptura, snap.ruptura?.elapsed ?? 0));
 
   return (
     <div className="pointer-events-none absolute inset-0 select-none">
@@ -549,7 +568,8 @@ export function Hud({ session, touch, muted, onMute, onRematch, onMenu, arcade, 
               <>
                 <h2 className={`souls-text text-4xl sm:text-6xl ${won ? "text-primary" : "text-destructive"}`}>{session.config.ruptura ? "Expedição encerrada" : won ? (arcade?.winTitle ?? "Vitória alcançada") : "Você morreu"}</h2>
                 {session.config.ruptura && snap.ruptura ? (
-                  <p className="mt-3 text-sm text-muted-foreground">Sobreviveu por <strong className="text-foreground">{runTime}</strong> · {snap.ruptura.kills} inimigos derrotados · nível {snap.ruptura.level} · {snap.ruptura.gold} moedas</p>
+                  <p className="mt-3 text-sm text-muted-foreground">Sobreviveu por <strong className="text-foreground">{runTime}</strong> · {snap.ruptura.kills} inimigos derrotados · nível {snap.ruptura.level} · {snap.ruptura.gold} moedas
+                    <span className="mt-1 block text-xs text-primary">Recorde pessoal: {bestRunTime}</span></p>
                 ) : (
                   <p className="mt-3 text-sm italic text-muted-foreground">{snap.p.name} {snap.wins[0]} × {snap.wins[1]} {snap.e.name}</p>
                 )}
