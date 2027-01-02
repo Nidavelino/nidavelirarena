@@ -7,8 +7,12 @@ export interface OnlineRoom {
   room_code: string;
   host_user_id: string;
   host_username: string;
+  host_fighter_id: string;
+  host_ready: boolean;
   guest_user_id: string | null;
   guest_username: string | null;
+  guest_fighter_id: string | null;
+  guest_ready: boolean;
   status: "waiting" | "ready";
   created_at: string;
   updated_at: string;
@@ -61,9 +65,21 @@ export async function joinOnlineRoom(code: string): Promise<OnlineRoom> {
 
 export async function getOnlineRoom(code: string): Promise<OnlineRoom | null> {
   const rows = await request<OnlineRoom[]>(
-    `online_rooms?select=room_code,host_user_id,host_username,guest_user_id,guest_username,status,created_at,updated_at&room_code=eq.${encodeURIComponent(code)}&limit=1`,
+    `online_rooms?select=room_code,host_user_id,host_username,host_fighter_id,host_ready,guest_user_id,guest_username,guest_fighter_id,guest_ready,status,created_at,updated_at&room_code=eq.${encodeURIComponent(code)}&limit=1`,
   );
   return rows[0] ?? null;
+}
+
+export async function setOnlineFighter(characterId: string): Promise<OnlineRoom> {
+  const rows = await rpc<OnlineRoom[]>("set_online_fighter", { p_character_id: characterId });
+  if (!rows[0]) throw new Error("Não foi possível salvar o lutador escolhido.");
+  return rows[0];
+}
+
+export async function setOnlineReady(ready: boolean): Promise<OnlineRoom> {
+  const rows = await rpc<OnlineRoom[]>("set_online_ready", { p_ready: ready });
+  if (!rows[0]) throw new Error("Não foi possível atualizar sua confirmação.");
+  return rows[0];
 }
 
 export async function leaveOnlineRoom(): Promise<void> {
