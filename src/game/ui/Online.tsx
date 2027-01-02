@@ -183,7 +183,7 @@ export function OnlinePanel() {
                     onPing: setPing,
                     onData: (data) => {
                       const packet = data && typeof data === "object" ? data as Record<string, unknown> : null;
-                      if (packet?.type === "match-start" && !isHost &&
+                      if (packet?.["type"] === "match-start" && !isHost &&
                           packet["roomCode"] === room.room_code &&
                           packet["hostUserId"] === room.host_user_id &&
                           packet["guestUserId"] === room.guest_user_id &&
