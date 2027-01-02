@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { box, plastic, type LookDef } from "../rig";
-import { aimed, blade, blocking, boots, eyes, glow, hair, ward } from "./helpers";
+import { aimed, blade, blocking, eyes, glow, ward } from "./helpers";
 
 /** Brunj: a tall green orc with white hair combed back, round gold glasses, a white pirate coat and a moonlight greatsword. */
 export const brunjLook: LookDef = {
@@ -355,288 +355,189 @@ export const luciferLook: LookDef = {
     }
   },
   build(rig) {
-    const hairColor = 0xa61024;
-    const hairDark = plastic(0x6e0d1e);
-    const hairBright = plastic(0xc81d37);
-
-    // 1ª fase: cabelo vermelho longo preso em rabo de cavalo alto, com franja e mechas laterais
-    const tiedHair = hair(rig, hairColor, 1.85, { ponytail: true });
-    // Franja estilosa dividida e mechas caindo nas laterais do rosto
-    for (const side of [-1, 1]) {
-      const sideLock = box(0.11, 0.56, 0.08, hairBright, side * 0.28, 0.34, 0.16);
-      sideLock.rotation.z = side * 0.08;
-      sideLock.rotation.x = 0.08;
-      tiedHair.add(sideLock);
-
-      const bang = box(0.16, 0.24, 0.07, hairBright, side * 0.14, 0.49, 0.25);
-      bang.rotation.z = side * 0.28;
-      tiedHair.add(bang);
+    const white = plastic(0xfff5de), shadow = plastic(0xd3c7bb);
+    const wine = plastic(0x671129), ruby = plastic(0xb81632), scarlet = plastic(0xe43842);
+    const gold = plastic(0xe8b75b), onyx = plastic(0x211727), ivory = glow(0xffedac);
+    const ember = glow(0xf51d3f);
+    function group(parent: THREE.Object3D, x=0, y=0, z=0) {
+      const g = new THREE.Group();
+      g.position.set(x,y,z);
+      parent.add(g);
+      return g;
     }
-    // Volume no topo e fita dourada no rabo de cavalo
-    tiedHair.add(
-      box(0.58, 0.12, 0.52, hairDark, 0, 0.57, -0.02),
-      box(0.29, 0.09, 0.14, plastic(0xc9a24b, { metalness: 0.6 }), 0, 0.55, -0.32),
-    );
-
-    // 2ª fase: cabelo vermelho bem longo e solto, com franja mais selvagem
-    const looseHair = hair(rig, hairColor, 2.15);
-    for (const side of [-1, 1]) {
-      const wildBang = box(0.17, 0.28, 0.08, hairBright, side * 0.16, 0.48, 0.255);
-      wildBang.rotation.z = side * 0.35;
-      looseHair.add(wildBang);
-
-      const shoulderLock = box(0.13, 0.82, 0.09, hairDark, side * 0.32, 0.22, 0.12);
-      shoulderLock.rotation.z = side * 0.12;
-      looseHair.add(shoulderLock);
-    }
-    looseHair.add(box(0.6, 0.13, 0.54, hairBright, 0, 0.57, -0.02));
-    looseHair.visible = false;
-
-    boots(rig, 0x261c1a);
-
-    const white = plastic(0xf1ede6);
-    const lining = plastic(0x6e0d1e, { side: THREE.DoubleSide });
-    const fur = plastic(0x7d0d22);
-    const gold = plastic(0xc9a24b, { metalness: 0.6 });
-    const darkLeather = plastic(0x181316);
-    const chainMat = plastic(0x9ca3af, { metalness: 0.7 });
-    const gem = glow(0xdc143c);
-
-    // 1ª fase: sobretudo longo branco com forro carmesim, gola/punhos de pele, gemas e cintos duplos
-    const coat = new THREE.Group();
-
-    // Terno interno branco com gola alta e bordado frontal em vermelho/dourado
-    coat.add(
-      box(0.92, 1.02, 0.48, white, 0, 1.72, 0),
-      box(0.42, 0.16, 0.42, white, 0, 2.26, 0.01),
-      box(0.14, 0.86, 0.03, lining, 0, 1.74, 0.25),
-      box(0.05, 0.86, 0.035, gold, -0.09, 1.74, 0.252),
-      box(0.05, 0.86, 0.035, gold, 0.09, 1.74, 0.252),
-    );
-
-    // Ombreiras e gola de pele vermelha escura
-    coat.add(
-      box(1.12, 0.18, 0.56, fur, 0, 2.22, -0.04),
-      box(0.2, 0.55, 0.14, fur, -0.38, 1.98, 0.21),
-      box(0.2, 0.55, 0.14, fur, 0.38, 1.98, 0.21),
-    );
-
-    // Abas longas do sobretudo aberto (frente esquerda/direita e costas)
-    const backTail = box(1.04, 1.48, 0.06, white, 0, 0.92, -0.29);
-    const backLining = box(0.98, 1.44, 0.03, lining, 0, 0.92, -0.255);
-    const backGold = box(1.0, 0.08, 0.07, gold, 0, 0.26, -0.29);
-    const backRed = box(0.86, 0.16, 0.07, lining, 0, 0.38, -0.29);
-    coat.add(backTail, backLining, backGold, backRed);
-
-    for (const side of [-1, 1]) {
-      const flap = box(0.42, 1.38, 0.06, white, side * 0.34, 0.88, 0.24);
-      flap.rotation.y = side * 0.18;
-      const flapLining = box(0.38, 1.34, 0.03, lining, side * 0.31, 0.88, 0.205);
-      flapLining.rotation.y = side * 0.18;
-      const hemGold = box(0.4, 0.08, 0.07, gold, side * 0.34, 0.27, 0.24);
-      hemGold.rotation.y = side * 0.18;
-      const hemRed = box(0.26, 0.24, 0.07, lining, side * 0.34, 0.44, 0.24);
-      hemRed.rotation.y = side * 0.18;
-      coat.add(flap, flapLining, hemGold, hemRed);
-
-      // Capa lateral do sobretudo
-      const sidePanel = box(0.06, 1.36, 0.56, white, side * 0.52, 0.89, -0.02);
-      const sideInner = box(0.03, 1.32, 0.5, lining, side * 0.485, 0.89, -0.02);
-      coat.add(sidePanel, sideInner);
-
-      // Gema vermelha em losango no ombro/peito
-      const diamond = box(0.11, 0.11, 0.05, gem, side * 0.3, 1.72, 0.265);
-      diamond.rotation.z = Math.PI / 4;
-      const frame = box(0.15, 0.15, 0.04, gold, side * 0.3, 1.72, 0.258);
-      frame.rotation.z = Math.PI / 4;
-      coat.add(frame, diamond);
+    function gem(parent: THREE.Object3D,x:number,y:number,z:number,size:number) {
+      const stone = new THREE.Mesh(new THREE.OctahedronGeometry(size),ember);
+      stone.position.set(x,y,z);
+      stone.scale.y=1.42;
+      parent.add(stone);
     }
 
-    // Dois cintos pretos com fivela vermelha e corrente lateral
-    for (const y of [1.26, 1.1]) {
-      coat.add(box(0.96, 0.09, 0.52, darkLeather, 0, y, 0));
-      const buckle = box(0.12, 0.12, 0.05, gem, 0, y, 0.275);
-      buckle.rotation.z = Math.PI / 4;
-      coat.add(buckle);
+    // Keep the brow clear in both forms, changing only the length behind it.
+    rig.head.add(box(.595,.146,.59,ruby,0,.605,-.02),box(.55,.48,.18,wine,0,.385,-.243));
+    const pony=group(rig.head,0,.596,-.344);
+    pony.add(box(.241,.172,.219,gold),box(.27,1.26,.225,ruby,0,-.61,-.056),
+      box(.122,1.13,.076,scarlet,.032,-.56,-.166));
+    const mane=group(rig.head,0,.54,-.295);
+    mane.visible=false;
+    for(let i=-3;i<=3;i++){
+      const len=1.93-Math.abs(i)*.232;
+      const strand=box(.145,len,.202,i%2?ruby:wine,i*.137,-len*.46,-.093);
+      strand.rotation.z=i*.061;
+      mane.add(strand);
     }
-    coat.add(box(0.04, 0.42, 0.04, chainMat, -0.44, 0.96, 0.22), box(0.32, 0.04, 0.04, chainMat, -0.28, 0.78, 0.25));
-
-    rig.body.add(coat);
-
-    // Mangas largas brancas com punho de pele vermelha e detalhe dourado
-    const sleeves: THREE.Object3D[] = [];
-    for (const arm of [rig.armL, rig.armR]) {
-      const upper = box(0.46, 0.58, 0.46, white, 0, -0.27, 0);
-      const lower = box(0.4, 0.46, 0.4, white, 0, -0.7, 0);
-      const cuff = box(0.46, 0.16, 0.46, fur, 0, -0.88, 0);
-      const trim = box(0.44, 0.05, 0.44, gold, 0, -0.78, 0);
-      arm.add(upper, lower, cuff, trim);
-      sleeves.push(upper, lower, cuff, trim);
+    const coat=group(rig.body), tails=group(coat,0,1.25,-.29);
+    const sleeves: THREE.Group[]=[];
+    const fallen=group(rig.body);
+    fallen.visible=false;
+    coat.add(box(.899,1.066,.491,white,0,1.707,0),box(.238,.95,.065,onyx,0,1.79,.25),
+      box(.92,.228,.36,wine,0,2.232,-.14));
+    const brooch=box(.204,.204,.061,gold,0,1.926,.328);
+    brooch.rotation.z=Math.PI/4;
+    coat.add(brooch);
+    gem(coat,0,1.928,.371,.087);
+    rig.body.add(box(.946,.168,.54,onyx,0,1.24,0),box(.956,.036,.561,gold,0,1.305,0),
+      box(.212,.166,.074,gold,0,1.239,.291));
+    gem(rig.body,0,1.245,.348,.059);
+    fallen.add(box(.035,.689,.029,ember,0,1.78,.228),box(.456,.038,.036,ember,0,1.89,.229));
+    gem(fallen,0,1.887,.255,.068);
+    for(const side of [-1,1]){
+      const bang=box(.179,.16,.098,side<0?scarlet:ruby,side*.152,.541,.245);
+      bang.rotation.z=side*.39;
+      const lock=box(.088,.488,.16,scarlet,side*.274,.365,.117);
+      lock.rotation.z=side*.109;
+      rig.head.add(bang,lock,box(.09,.44,.34,ruby,side*.263,.405,-.072));
+      const loose=box(.117,.93,.145,ruby,side*.342,-.268,.47);
+      loose.rotation.z=side*.164;
+      mane.add(loose);
+      const lapel=box(.167,.934,.084,wine,side*.206,1.861,.266);
+      const piping=box(.033,.932,.095,gold,side*.275,1.839,.268);
+      lapel.rotation.z=piping.rotation.z=-side*.42;
+      coat.add(lapel,piping);
+      for(const y of [1.48,1.66,1.84]) coat.add(box(.05,.05,.042,gold,side*.362,y,.25));
+      const tail=box(.554,1.162,.12,white,side*.326,-.532,0);
+      const hem=box(.066,1.17,.139,gold,side*.565,-.503,0);
+      tail.rotation.z=hem.rotation.z=side*.15;
+      tails.add(tail,hem,box(.52,1.108,.05,wine,side*.328,-.524,.074));
+      const panel=group(coat,side*.402,1.162,.265);
+      panel.rotation.z=side*.211;
+      panel.add(box(.287,.944,.076,white,0,-.43,0),box(.043,.932,.083,gold,-side*.121,-.43,0),
+        box(.286,.076,.088,wine,0,-.81,0));
+      const rag=box(.264,.568,.078,wine,side*.336,.967,.247);
+      rag.rotation.z=side*.254;
+      fallen.add(rag);
+      const arm=side>0?rig.armL:rig.armR, leg=side>0?rig.legL:rig.legR;
+      const sleeve=group(arm);
+      sleeve.add(box(.424,.563,.424,white,0,-.271,0),box(.37,.425,.37,shadow,0,-.708,0),
+        box(.465,.176,.484,wine,0,-.019,0),box(.465,.051,.49,gold,0,-.113,0),
+        box(.424,.176,.424,wine,0,-.84,0),box(.429,.049,.429,gold,0,-.754,0));
+      sleeves.push(sleeve);
+      arm.add(box(.342,.09,.342,gold,0,-.891,0));
+      leg.add(box(.429,.482,.487,onyx,0,-.847,0),box(.439,.06,.498,gold,0,-.624,0),
+        box(.428,.148,.557,onyx,0,-1.038,.05));
     }
 
-    // 2ª fase: trapos da roupa rasgada e marca brilhante no peito
-    const rags = new THREE.Group();
-    for (const [x, r] of [
-      [-0.3, 0.3],
-      [0.05, -0.2],
-      [0.32, 0.25],
-    ] as const) {
-      const rag = box(0.2, 0.4, 0.04, white, x, 1.22, 0.24);
-      rag.rotation.z = r;
-      rags.add(rag);
-    }
-    rags.visible = false;
-    rig.body.add(rags);
-
-    // Asas carmesim em camadas (osso escuro, cobertura superior e penas longas em degradê)
-    const wingBone = plastic(0x2a0912);
-    const featherDark = plastic(0x6e0d1e, { side: THREE.DoubleSide });
-    const featherMid = plastic(0xb8142a, { side: THREE.DoubleSide });
-    const featherTip = glow(0xef233c);
-    const wings: THREE.Group[] = [];
-
-    for (const side of [-1, 1]) {
-      const wing = new THREE.Group();
-      wing.position.set(side * 0.26, 2.02, -0.3);
-
-      // Arco estrutural superior com detalhe dourado na junta
-      const arm1 = box(0.88, 0.12, 0.1, wingBone, side * 0.42, 0.38, -0.02);
-      arm1.rotation.z = side * 0.42;
-      const arm2 = box(0.92, 0.1, 0.09, wingBone, side * 1.12, 0.42, -0.08);
-      arm2.rotation.z = side * -0.28;
-      const crest = box(0.16, 0.16, 0.12, gold, side * 0.78, 0.58, -0.03);
-      crest.rotation.z = Math.PI / 4;
-      wing.add(arm1, arm2, crest);
-
-      // Penas primárias longas (parte externa, em leque)
-      for (let i = 0; i < 6; i++) {
-        const len = 1.65 - i * 0.14;
-        const x = side * (0.28 + i * 0.26);
-        const y = 0.24 - Math.abs(i - 2.2) * 0.09 - i * 0.08;
-        const feather = box(
-          0.22,
-          len,
-          0.045,
-          i % 2 === 0 ? featherMid : featherDark,
-          x,
-          y - len * 0.35,
-          -0.06 - i * 0.025,
-        );
-        feather.rotation.z = side * (-0.18 - i * 0.21);
-        wing.add(feather);
-
-        // Ponta brilhante nas 3 penas maiores
-        if (i < 3) {
-          const tip = box(0.16, 0.28, 0.05, featherTip, 0, -len * 0.5, 0);
-          feather.add(tip);
+    // Two layers of tapered, ridged feathers batched into one mesh per wing.
+    const plumage=plastic(0xffffff,{vertexColors:true,side:THREE.DoubleSide});
+    function wingMesh(side:number) {
+      const positions:number[]=[], colors:number[]=[], indices:number[]=[];
+      function feather(x:number,y:number,u:number,v:number,w:number,z:number,color:number){
+        const start=positions.length/3, dx=u-x, dy=v-y, len=Math.hypot(dx,dy);
+        const tint=new THREE.Color(color);
+        for(const [along,across,depth,k] of [
+          [0,0,0,.46],[.32,1,0,.8],[.57,0,.087,1.26],[.36,-1,0,.53],
+          [.72,-.63,0,.72],[1,0,0,1.58],[.7,.61,0,1],
+        ] as const){
+          positions.push(side*(x+dx*along-dy*w*across/len),y+dy*along+dx*w*across/len,z+depth);
+          colors.push(tint.r*k,tint.g*k,tint.b*k);
         }
+        for(const i of [0,1,2,0,2,3,3,2,4,4,2,5,5,2,6,6,2,1]) indices.push(start+i);
       }
-
-      // Camada menor de cobertura por cima (dá volume de asa de verdade)
-      for (let i = 0; i < 4; i++) {
-        const covert = box(0.24, 0.62 - i * 0.06, 0.06, featherDark, side * (0.26 + i * 0.25), 0.16 - i * 0.07, 0.02);
-        covert.rotation.z = side * (-0.28 - i * 0.2);
-        wing.add(covert);
+      for(let i=0;i<10;i++){
+        const t=i/9;
+        feather(.045+t*.89,.08+t*.547,.38+2.36*t,-1.26+2.55*t*t,
+          .232,.013*i,i%2?0x9b102a:0x700d26);
       }
-
-      rig.body.add(wing);
-      wings.push(wing);
+      for(let i=0;i<8;i++){
+        const t=i/7;
+        feather(.01+t*.603,.04+t*.432,.25+1.83*t,-.654+1.94*t*t,
+          .185,.155+.012*i,i%2?0xd62039:0xb91336);
+      }
+      for(let i=0;i<5;i++){
+        feather(.03+i*.173,.022+i*.131,.57+i*.253,.27+i*.282,.118,.278+i*.012,0xe73943);
+      }
+      const geo=new THREE.BufferGeometry();
+      geo.setAttribute("position",new THREE.Float32BufferAttribute(positions,3));
+      geo.setAttribute("color",new THREE.Float32BufferAttribute(colors,3));
+      geo.setIndex(indices);
+      geo.computeVertexNormals();
+      return new THREE.Mesh(geo,plumage);
     }
-
-    // Espada de luz (oculta na 1ª fase, aparece na 2ª fase)
-    const light = glow(0xfff3b0);
-    const sword = new THREE.Group();
-    sword.add(
-      box(0.08, 0.08, 0.3, gold, 0, 0, 0.06),
-      box(0.08, 0.36, 0.07, gold, 0, 0, 0.24),
-      box(0.06, 0.16, 1.8, light, 0, 0, 1.18),
-    );
-    sword.visible = false;
-    rig.handR.add(sword);
-
-    // Aura da 2ª fase: anel no chão, halo de energia em volta do corpo e chamas subindo
-    const fury = glow(0xdc143c);
-    const aura = new THREE.Group();
-
-    const auraMat = new THREE.MeshBasicMaterial({
-      color: 0xef233c,
-      transparent: true,
-      opacity: 0.28,
-      depthWrite: false,
-      side: THREE.DoubleSide,
-      toneMapped: false,
+    const wings=[-1,1].map(side=>{
+      const w=group(rig.body,side*.267,2.054,-.584);
+      const front=wingMesh(side);
+      const back=front.clone();
+      back.scale.z=-1;
+      back.position.z=-.012;
+      w.add(front,back);
+      w.rotation.set(0,side*.91,-side*.58);
+      w.scale.setScalar(.79);
+      return {w,side};
     });
-    const ringMat = new THREE.MeshBasicMaterial({
-      color: 0xff4d6d,
-      transparent: true,
-      opacity: 0.75,
-      depthWrite: false,
-      toneMapped: false,
-    });
-
-    // Anel no chão
-    const groundRing = new THREE.Mesh(new THREE.TorusGeometry(1.15, 0.045, 6, 32), ringMat);
-    groundRing.rotation.x = Math.PI / 2;
-    groundRing.position.y = 0.08;
-    aura.add(groundRing);
-
-    // Cilindro translúcido de energia ao redor do corpo
-    const shell = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.15, 2.7, 16, 1, true), auraMat);
-    shell.position.y = 1.4;
-    aura.add(shell);
-
-    // Fitas/fagulhas verticais girando em volta dele
-    const sparks: THREE.Mesh[] = [];
-    for (let i = 0; i < 6; i++) {
-      const a = (i / 6) * Math.PI * 2;
-      const spark = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.48, 4), ringMat);
-      spark.position.set(Math.cos(a) * 1.0, 0.8 + (i % 3) * 0.55, Math.sin(a) * 1.0);
-      spark.userData["angle"] = a;
-      spark.userData["offset"] = i * 1.05;
+    const sword=group(rig.handR);
+    sword.visible=false;
+    sword.add(box(.098,.098,.53,onyx),box(.132,.613,.115,gold,0,0,.257),
+      box(.082,.208,1.77,ivory,0,0,1.19),box(.091,.052,1.486,gold,0,0,1.05));
+    const point=new THREE.Mesh(new THREE.ConeGeometry(1,.378,4),ivory);
+    point.rotation.x=Math.PI/2;
+    point.scale.set(.044,1,.107);
+    point.position.z=2.26;
+    sword.add(point);
+    gem(sword,0,0,-.271,.098);
+    const aura=group(rig.root);
+    aura.visible=false;
+    const ring=new THREE.Mesh(new THREE.TorusGeometry(1.06,.024,5,40),ember);
+    ring.rotation.x=Math.PI/2;
+    ring.position.y=.091;
+    aura.add(ring);
+    const sparks=Array.from({length:8},()=>{
+      const spark=new THREE.Mesh(new THREE.OctahedronGeometry(.056),ember);
       aura.add(spark);
-      sparks.push(spark);
-    }
-
-    aura.visible = false;
-    rig.body.add(aura);
-
-    return (f, time) => {
-      const risen = f.vars["phase"] === 2;
-      const fly = !f.grounded && f.statuses.some((s) => s.hover !== undefined);
-      coat.visible = !risen;
-      for (const sl of sleeves) sl.visible = !risen;
-      tiedHair.visible = !risen;
-      looseHair.visible = risen;
-      rags.visible = risen;
-      aura.visible = risen;
-      sword.visible = risen;
-      gem.emissiveIntensity = 1.2 + Math.sin(time * 3) * 0.25;
-      light.emissiveIntensity = 1.6 + Math.sin(time * 5) * 0.4;
-      fury.emissiveIntensity = 2 + Math.sin(time * 9) * 0.8;
-      if (risen) {
-        groundRing.rotation.z = time * 1.6;
-        groundRing.scale.setScalar(1 + Math.sin(time * 5) * 0.06);
-        shell.rotation.y = -time * 1.2;
-        auraMat.opacity = 0.22 + Math.sin(time * 7) * 0.09;
-        for (const s of sparks) {
-          const base = Number(s.userData["angle"] ?? 0);
-          const off = Number(s.userData["offset"] ?? 0);
-          const angle = base + time * 2.4;
-          const rise = (time * 1.5 + off) % 2.4;
-          s.position.set(Math.cos(angle) * 0.98, 0.25 + rise, Math.sin(angle) * 0.98);
-          s.scale.setScalar(0.75 + Math.sin(time * 10 + off) * 0.25);
-        }
+      return spark;
+    });
+    let spread=0, guard=0;
+    return (f,time,dt)=>{
+      const risen=f.vars["phase"]===2;
+      const flight=!f.grounded && f.statuses.some(s=>s.hover!==undefined);
+      const birth=f.statuses.find(s=>s.kind==="renascer");
+      const flash=birth?Math.max(0,1-(birth.dur-birth.t)/.86):0;
+      const speed=Math.min(1,f.speedNow/7);
+      spread=THREE.MathUtils.damp(spread,risen?1:0,6,dt);
+      guard=THREE.MathUtils.damp(guard,blocking(f)?1:0,22,dt);
+      coat.visible=pony.visible=!risen;
+      for(const sleeve of sleeves) sleeve.visible=!risen;
+      fallen.visible=mane.visible=aura.visible=risen;
+      sword.visible=risen && guard<.5;
+      sword.rotation.y=f.anim.name==="idle"?-.84:0;
+      sword.scale.z=.15+.85*spread;
+      tails.rotation.x=.104+.44*speed+.04*Math.sin(time*2);
+      pony.rotation.x=.18+.34*speed;
+      mane.rotation.x=.26+.28*speed+.13*flash;
+      mane.rotation.z=.044*Math.sin(time*3);
+      ember.emissiveIntensity=1.16+.23*Math.sin(time*5)+flash*1.6;
+      if(risen){
+        ring.scale.setScalar(1+.037*Math.sin(time*5)+flash*.41);
+        sparks.forEach((spark,i)=>{
+          const h=(time*.62+i*.377)%1,a=i*2.4+time*.96;
+          spark.position.set(Math.cos(a)*1.01,.16+h*2.45,Math.sin(a)*1.01);
+          spark.scale.set(.61,2.46,.61).multiplyScalar(Math.sin(h*Math.PI));
+        });
       }
-      for (let i = 0; i < wings.length; i++) {
-        const w = wings[i];
-        if (!w) continue;
-        const side = i === 0 ? -1 : 1;
-        const beat = fly ? Math.sin(time * 11) * 0.45 : Math.sin(time * 1.4) * 0.05;
-        w.scale.setScalar((risen ? 1.35 : 1) * (fly ? 1.15 : 0.9));
-        // Bloqueio: as asas fecham à frente do corpo.
-        const shut = blocking(f);
-        w.rotation.y = side * (shut ? -1.75 : fly ? -0.15 + beat : 0.55 + beat);
-        w.rotation.z = side * (fly ? -0.2 : 0.15);
+      for(const {w,side} of wings){
+        const beat=flight ? .36*Math.sin(time*9):.052*Math.sin(time*1.94);
+        const angle=.91-.57*spread+beat-.23*flash;
+        w.rotation.y=side*THREE.MathUtils.lerp(angle,-1.795,guard);
+        w.rotation.z=side*THREE.MathUtils.lerp(-.58+.74*spread+.15*flash,-.34,guard);
+        w.scale.setScalar((.79+.31*spread)*(flight?1.08:1));
       }
     };
   },
