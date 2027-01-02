@@ -11,7 +11,7 @@ import { severinoCangaceiroLook } from "./severinoCangaceiro";
 import { wanheadaLook } from "./wanheada";
 import { wanheadaPirateLook } from "./wanheadaPirate";
 import { wanheadaFeriasLook } from "./wanheadaFerias";
-import { bocasLook, formigaLook, houndLook, naveLook, totodileLook } from "./minions";
+import { bocasLook, formigaLook, houndLook, magentaLook, naveLook, totodileLook } from "./minions";
 import { brunjLook, luciferLook, mistyLook } from "./bosses";
 import { krydeLook } from "./kryde";
 import { zahirLook } from "./zahir";
@@ -54,6 +54,7 @@ export const LOOKS: Record<string, LookDef> = {
   guts: gutsLook,
   severino: severinoLook,
   hound: houndLook,
+  magenta: magentaLook,
   bocas: bocasLook,
   "formiga-fogo": formigaLook,
   totodile: totodileLook,
