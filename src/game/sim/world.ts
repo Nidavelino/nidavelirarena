@@ -125,7 +125,7 @@ export function spawnFighter(
     : undefined;
   const extra = Math.max(0, Math.min(2, (player?.vars["rupturaSummonMultiplier"] ?? 1) - 1));
   for (let index = 0; index < extra; index++) {
-    const companion = makeFighter(world, def, team, x + (index + 1) * 1.15, z - (index + 1) * 0.65, yaw);
+    const companion = makeFighter(world, def, team, true, x + (index + 1) * 1.15, z - (index + 1) * 0.65, yaw);
     companion.summon = true;
     companion.lifeT = o.life;
     companion.allowed = o.allowed ?? [];
