@@ -248,7 +248,8 @@ function Stage({
     focus.current.x += (p.x - focus.current.x) * k;
     focus.current.y += (p.y * 0.6 + 1.8 - focus.current.y) * k;
     focus.current.z += (p.z - focus.current.z) * k;
-    const dist = portrait ? CAM_DISTANCE_PORTRAIT : CAM_DISTANCE;
+    const baseDistance = portrait ? CAM_DISTANCE_PORTRAIT : CAM_DISTANCE;
+    const dist = baseDistance * (session.config.ruptura ? 1.48 : 1);
     const cp = Math.cos(session.camPitch);
     const sp = Math.sin(session.camPitch);
     cam.position.set(

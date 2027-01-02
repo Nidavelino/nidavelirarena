@@ -55,15 +55,17 @@ function spawnMob(world: World): void {
   const state = world.ruptura!;
   const player = world.fighters.find((f) => f.team === 0 && !f.summon)!;
   const elapsed = state.elapsed;
-  const pool = elapsed > 240 && world.rng() < 0.28 ? [STORY.tank, ...STORY.specialists] : ENEMY_POOL;
-  const enemy = pool[Math.floor(world.rng() * pool.length)] ?? STORY.basics[0]!;
+  const enemy = STORY.basics[0]!;
   const angle = world.rng() * Math.PI * 2;
   const radius = 24 + world.rng() * 13;
   const x = player.x + Math.cos(angle) * radius;
   const z = player.z + Math.sin(angle) * radius;
   const greed = state.attributes["caveira-gananciosa"] ?? 0;
   const power = (0.9 + Math.min(1.65, (elapsed / 60) * 0.16)) * (1 + greed * 0.14);
-  const mob = spawnFighter(world, enemyDef(enemy, power, STORY.id, STORY.region), 1, x, z, Math.atan2(player.x-x, player.z-z), { life: Infinity, allowed: [0,1,2,3] });
+  const placeholder = enemyDef(enemy, power, STORY.id, STORY.region);
+  placeholder.id = "nave";
+  placeholder.name = "Navio Pirata";
+  const mob = spawnFighter(world, placeholder, 1, x, z, Math.atan2(player.x-x, player.z-z), { life: Infinity, allowed: [0,1,2,3] });
   mob.vars["rupturaXp"] = mob.def.maxHp >= 100 ? 9 : 4;
   mob.vars["rupturaGold"] = mob.def.maxHp >= 100 ? 3 : 1;
 }

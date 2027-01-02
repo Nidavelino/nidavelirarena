@@ -152,25 +152,25 @@ function Bar({ f, wins, winsNeeded, flip, testId }: { f: FighterSnap; wins: numb
 /** John's four elements, each with its animal; the one a release would pick is lit. */
 function ElementWheel({ john }: { john: NonNullable<Snap["john"]> }) {
   return (
-    <div role="group" aria-label="Elementos de John" className={`flex gap-1.5 border border-foreground/20 bg-background/70 p-1.5 transition-transform ${john.picking ? "scale-125" : ""}`}>
-      {ELEMENTS.map((e, i) => {
-        const Icon = ELEMENT_ICONS[i] ?? Snowflake;
-        const current = i === john.elem;
-        const next = john.picking && i === john.pick;
+    <div
+      role="group"
+      aria-label="Elementos de John"
+      className="grid size-[54px] grid-cols-2 grid-rows-2 gap-[2px] rounded-full border border-white/20 bg-black/30 p-[3px] shadow-lg backdrop-blur-sm"
+    >
+      {ELEMENTS.map((element, index) => {
+        const Icon = ELEMENT_ICONS[index] ?? Snowflake;
+        const current = index === john.elem;
+        const next = john.picking && index === john.pick;
         return (
           <div
-            key={e.name}
+            key={element.name}
             data-current={current}
             data-next={next}
-            aria-label={`${e.name}: ${e.animal}${current ? " (atual)" : ""}`}
-            className={`flex w-12 flex-col items-center gap-0.5 border px-1 py-1 ${next ? "border-primary bg-primary/15" : current ? "border-foreground/60" : "border-transparent opacity-45"}`}
+            aria-label={`${element.name}: ${element.animal}${current ? " (atual)" : ""}`}
+            className={`flex items-center justify-center rounded-full transition-all duration-150 ${next ? "scale-110 bg-white/25 opacity-100 ring-2 ring-white shadow-[0_0_12px_currentColor]" : current ? "bg-white/15 opacity-100" : "opacity-35"}`}
+            style={{ color: element.css }}
           >
-            <span className="flex items-center gap-1">
-              <Icon className="size-4" style={{ color: e.css }} aria-hidden />
-              <span className="text-base leading-none" aria-hidden>{e.emoji}</span>
-            </span>
-            <span className="text-[9px] uppercase leading-none tracking-wider text-foreground">{e.name}</span>
-            <span className="text-[9px] leading-none text-muted-foreground">{e.animal}</span>
+            <Icon className={`size-4 ${next ? "scale-110" : ""}`} aria-hidden />
           </div>
         );
       })}
@@ -358,6 +358,7 @@ function TouchControls({ session, snap }: { session: GameSession; snap: Snap }) 
             <DefenseButton session={session} defense={snap.defense} size={58} showKey={false} />
           </div>
         )}
+        {snap.john && <div className="absolute right-0 bottom-[132px]"><ElementWheel john={snap.john} /></div>}
       </div>
     </div>
   );
@@ -515,12 +516,7 @@ export function Hud({ session, touch, muted, onMute, onRematch, onMenu, arcade, 
 
       {touch ? (
         <>
-          {(snap.john || snap.charge) && (
-            <div className="absolute inset-x-0 top-[22%] flex flex-col items-center gap-2">
-              {snap.charge && <p className="border border-primary/50 bg-background/70 px-3 py-1 font-display text-sm uppercase tracking-[0.2em] text-primary" data-testid="charge-tier">{snap.charge}</p>}
-              {snap.john && <ElementWheel john={snap.john} />}
-            </div>
-          )}
+          {snap.charge && <div className="absolute inset-x-0 top-[22%] flex justify-center"><p className="border border-primary/50 bg-background/70 px-3 py-1 font-display text-sm uppercase tracking-[0.2em] text-primary" data-testid="charge-tier">{snap.charge}</p></div>}
           <TouchControls session={session} snap={snap} />
         </>
       ) : (
