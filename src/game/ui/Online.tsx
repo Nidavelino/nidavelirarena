@@ -38,6 +38,8 @@ export function OnlinePanel() {
   const bothJoined = Boolean(room?.guest_user_id);
   const bothReady = Boolean(room && room.host_ready && room.guest_ready);
 
+  useEffect(() => () => { peerRef.current?.close(); }, []);
+
   useEffect(() => {
     if (!room) return;
     let active = true;
@@ -144,6 +146,39 @@ export function OnlinePanel() {
             </select>
           </label>
 
+          {bothReady && (
+            <div className="border border-primary/25 bg-background/50 p-3 text-center">
+              <p className="font-display text-xs uppercase tracking-widest text-primary">Conexão entre jogadores</p>
+              <p className="mt-1 text-sm text-foreground">{peerStatus === "connected" ? "Conexão direta estabelecida" : peerStatus === "connecting" ? "Conectando..." : peerStatus === "failed" ? "Falha na conexão" : peerStatus === "disconnected" ? "Conexão interrompida" : "Prontos para testar a conexão"}</p>
+              {peerDetail && <p className="mt-1 text-xs text-muted-foreground">{peerDetail}</p>}
+              {ping !== null && <p className="mt-1 font-display text-sm text-primary">Ping P2P: {ping} ms</p>}
+              <button
+                type="button"
+                disabled={peerStatus === "connecting" || peerStatus === "connected"}
+                onClick={() => {
+                  peerRef.current?.close();
+                  setPeerStatus("connecting");
+                  setPeerDetail("Abrindo canal direto...");
+                  const peer = new OnlinePeerLink({
+                    roomCode: room.room_code,
+                    role: isHost ? "host" : "guest",
+                    onStatus: (status, detail) => { setPeerStatus(status); setPeerDetail(detail ?? ""); },
+                    onPing: setPing,
+                    onData: () => undefined,
+                  });
+                  peerRef.current = peer;
+                  void peer.connect().catch((error) => {
+                    setPeerStatus("failed");
+                    setPeerDetail(error instanceof Error ? error.message : "Não foi possível conectar.");
+                  });
+                }}
+                className="preview-control mt-2 w-full disabled:opacity-50"
+              >
+                {peerStatus === "failed" || peerStatus === "disconnected" ? "Tentar novamente" : peerStatus === "connected" ? "Conectado" : "Testar conexão direta"}
+              </button>
+            </div>
+          )}
+
           <button
             type="button"
             disabled={busy || !bothJoined || !myFighter}
@@ -157,7 +192,7 @@ export function OnlinePanel() {
             {!bothJoined
               ? "Envie o código para seu adversário entrar na sala."
               : bothReady
-                ? "Os dois jogadores estão prontos! A seleção foi salva; a conexão da luta será a próxima etapa."
+                ? "Os dois jogadores estão prontos! Testem a conexão direta para medir a latência."
                 : opponentReady
                   ? "Seu adversário está pronto. Escolha seu lutador e confirme."
                   : "Escolha seu lutador. Quando ambos confirmarem Pronto, a sala estará preparada."}
