@@ -76,7 +76,7 @@ function snapDefense(f: Fighter): Snap["defense"] {
 
 function snapshot(s: GameSession): Snap {
   const w = s.world;
-  const cast = s.lastCast[1];
+  const cast = s.lastCast[s.enemy.team];
   return {
     phase: w.phase,
     phaseT: w.phaseT,
