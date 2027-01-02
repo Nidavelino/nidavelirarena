@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { box, plastic, type LookDef } from "../rig";
 import { ELEMENTS, elementOf } from "../../sim/characters/john";
-import { belt, boots, eyes, glow, hair, ward } from "./helpers";
+import { glow, hair, ward } from "./helpers";
 
 const SKIN = 0xf1d9c5;
 const SHIRT = 0x121214;
@@ -129,7 +129,6 @@ export const johnLook: LookDef = {
 
   build(rig) {
     const shirtMat = plastic(SHIRT, { roughness: 0.85 });
-    const skinMat = plastic(SKIN);
     const blackMat = plastic(0x101014, { roughness: 0.9 });
     const blueSashMat = plastic(BLUE_SASH, { roughness: 0.8 });
     const silverMat = plastic(0xcbd5e1, { metalness: 0.75, roughness: 0.3 });
@@ -152,6 +151,10 @@ export const johnLook: LookDef = {
     }
     locks.add(box(0.7, 0.46, 0.22, blackMat, 0, 0.28, -0.34));
 
+    for(let i=0;i<15;i++){
+      const curl=box(.19,.17,.19,blackMat,Math.sin(i*2.4)*.32,.72+(i%3)*.07,Math.cos(i*2.4)*.32);
+      curl.rotation.set(i*.41,i*.72,i*.28);locks.add(curl);
+    }
     // --- BRINCOS DE CRISTAL AZUL EM CRUZ ---
     for (const side of [-1, 1]) {
       const earring = box(0.06, 0.2, 0.06, crystalBlue, side * 0.38, 0.14, 0.08);
@@ -224,53 +227,71 @@ export const johnLook: LookDef = {
       handFx.push(cube);
     }
 
-    // --- ANIMAIS ELEMENTAIS (Bisonte, Lobo, Cobra) ---
-    const animals: THREE.Group[] = [];
-
-    // Bisonte de Gelo
-    const bison = new THREE.Group();
-    for (const side of [-1, 1]) bison.add(box(0.55, 0.17, 0.18, plastic(0xdfd4ba), side * 0.5, 0.6, 0.1));
-    bison.add(box(0.7, 0.2, 0.2, plastic(0x604831), 0, 0.48, 0.35));
-
-    // Lobo de Fogo
-    const wolf = new THREE.Group();
-    for (const side of [-1, 1]) wolf.add(box(0.17, 0.35, 0.16, plastic(0x713c20), side * 0.23, 0.78, 0));
-    wolf.add(box(0.3, 0.2, 0.23, plastic(0xa86a3b), 0, 0.2, 0.37));
-
-    // Cobra d'Água
-    const snake = new THREE.Group();
-    snake.add(box(0.5, 0.2, 0.22, plastic(0x27875a), 0, 0.2, 0.35));
-    for (const side of [-1, 1]) snake.add(box(0.06, 0.16, 0.05, plastic(0xf4f4df), side * 0.15, 0.08, 0.47));
-
-    for (const g of [bison, wolf, snake]) {
-      rig.head.add(g);
-      animals.push(g);
+    // Layered elemental spirit masks and articulated raven wings.
+    const animals: THREE.Group[]=[];
+    const ice=plastic(0x8bdcff,{metalness:.25,roughness:.32});
+    const frost=glow(0xb8efff), flame=glow(0xff812b), water=glow(0x399dff), thunder=glow(0xffe34c);
+    const darkIce=plastic(0x345a80), ember=plastic(0x702b18), deepWater=plastic(0x164b79);
+    const bison=new THREE.Group();
+    bison.add(box(.78,.48,.52,darkIce,0,.43,.28),box(.58,.28,.35,ice,0,.22,.61));
+    for(const side of [-1,1]){
+      const horn=box(.62,.17,.19,frost,side*.53,.62,.22);horn.rotation.z=side*.38;bison.add(horn);
+      const tip=new THREE.Mesh(new THREE.ConeGeometry(.12,.42,4),ice);tip.position.set(side*.82,.85,.22);tip.rotation.z=-side*.25;bison.add(tip);
+      bison.add(box(.12,.08,.08,frost,side*.23,.46,.56));
     }
-
-    // Asas de energia escura para o status de voo
-    const wings = new THREE.Group();
-    for (const side of [-1, 1]) {
-      const wing = box(1.4, 0.7, 0.08, plastic(0x141723), side * 0.85, 1.8, -0.3);
-      wing.rotation.z = side * 0.25;
-      wings.add(wing);
+    for(let i=-2;i<=2;i++){const shard=new THREE.Mesh(new THREE.ConeGeometry(.12,.35,4),ice);shard.position.set(i*.15,.82,-.02);bison.add(shard);}
+    const wolf=new THREE.Group();
+    wolf.add(box(.65,.45,.46,ember,0,.44,.25),box(.38,.22,.48,ember,0,.26,.58),box(.32,.08,.38,flame,0,.16,.59));
+    for(const side of [-1,1]){
+      const ear=new THREE.Mesh(new THREE.ConeGeometry(.17,.46,4),ember);ear.position.set(side*.24,.82,.14);ear.rotation.z=-side*.24;wolf.add(ear);
+      wolf.add(box(.14,.07,.07,flame,side*.19,.47,.51));
+      for(let i=0;i<3;i++){const tuft=new THREE.Mesh(new THREE.ConeGeometry(.13,.35,4),flame);tuft.position.set(side*(.29+i*.07),.38-i*.09,.04);tuft.rotation.z=-side*.8;wolf.add(tuft);}
     }
-    rig.body.add(wings);
-
+    const snake=new THREE.Group();
+    snake.add(box(.62,.35,.45,deepWater,0,.38,.3),box(.48,.18,.48,water,0,.22,.55));
+    for(const side of [-1,1]){
+      const hood=box(.28,.57,.13,deepWater,side*.37,.42,.08);hood.rotation.z=-side*.27;snake.add(hood);
+      snake.add(box(.1,.07,.08,water,side*.19,.43,.55));
+      const fang=new THREE.Mesh(new THREE.ConeGeometry(.045,.22,4),silverMat);fang.rotation.z=Math.PI;fang.position.set(side*.16,.1,.68);snake.add(fang);
+    }
+    const raven=new THREE.Group();
+    raven.add(box(.56,.36,.42,blackMat,0,.45,.29));
+    const beak=new THREE.Mesh(new THREE.ConeGeometry(.17,.4,4),thunder);beak.rotation.x=Math.PI/2;beak.position.set(0,.32,.65);raven.add(beak);
+    for(const side of [-1,1])raven.add(box(.12,.07,.08,thunder,side*.19,.48,.52));
+    for(const g of [bison,wolf,snake,raven]){g.visible=false;rig.head.add(g);animals.push(g);}
+    const wings=new THREE.Group();rig.body.add(wings);wings.visible=false;
+    const feathers:THREE.Group[]=[];
+    for(const side of [-1,1]){
+      const wing=new THREE.Group();wing.position.set(side*.37,1.8,-.34);wings.add(wing);feathers.push(wing);
+      for(let i=0;i<7;i++){
+        const feather=box(.22,1.05-i*.075,.11,blackMat,side*(.22+i*.21),-.15-i*.035,-.05);
+        feather.rotation.z=side*(.75+i*.085);wing.add(feather);
+        const edge=box(.045,.72-i*.055,.12,thunder,side*(.27+i*.21),-.16-i*.035,-.05);edge.rotation.z=feather.rotation.z;wing.add(edge);
+      }
+    }
+    const aura=new THREE.Group();rig.root.add(aura);aura.visible=false;
+    const auraMat=new THREE.MeshBasicMaterial({color:0x7dd3fc,transparent:true,opacity:.55,depthWrite:false});
+    for(let i=0;i<12;i++){const mote=new THREE.Mesh(new THREE.OctahedronGeometry(.09),auraMat);aura.add(mote);}
     // Barreira/Painel elemental
     ward(rig, "pane", 0x9be7ff, 0xbfefff);
 
     return (f, time) => {
       const elem = elementOf(f);
-      handMat.emissive.set((ELEMENTS[elem] ?? ELEMENTS[0]).color);
+      const color=(ELEMENTS[elem] ?? ELEMENTS[0]).color;
+      handMat.color.set(color); handMat.emissive.set(color); auraMat.color.set(color);
+      const casting=["throw","cast","ult","slash","slash2","spin","dash"].includes(f.anim.name);
+      aura.visible=!f.dead && casting;
+      aura.children.forEach((m,i)=>{const phase=(time*1.6+i/12)%1;const angle=time*3+i*Math.PI/6;m.position.set(Math.cos(angle)*(0.7+phase*.65),.3+phase*1.8,Math.sin(angle)*(0.7+phase*.65));m.scale.setScalar(1-phase*.6);m.rotation.set(time*2,i,time);});
       handMat.emissiveIntensity = 1.5 + Math.sin(time * 5) * 0.4;
 
       const active = (f.cds[1] ?? 0) > 7.4;
       for (let i = 0; i < animals.length; i++) {
         const g = animals[i];
-        if (g) g.visible = active && i === elem;
+        if (g) g.visible = !f.dead && active && i === elem;
       }
 
-      wings.visible = f.statuses.some((s) => s.kind === "voo");
+      wings.visible = !f.dead && f.statuses.some((s) => s.kind === "voo");
+      feathers.forEach((wing,i)=>{wing.rotation.y=(i===0?-1:1)*(.25+Math.sin(time*12)*.55);});
       wings.rotation.x = Math.sin(time * 12) * 0.3;
 
       for (const m of handFx) m.rotation.set(time * 2, time, time * 1.5);
