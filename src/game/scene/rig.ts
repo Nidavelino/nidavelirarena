@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { createClaireProps } from "./claireProps";
 import { hex } from "../colors";
 import type { Fighter } from "../sim/types";
 import type { SkinPalette } from "../tavernCatalog";
@@ -169,6 +170,11 @@ export class Rig {
   private phase = 0;
   private spin = 0;
   private koT = 0;
+  get showingDefeat(): boolean { return this.koT < 1; }
+  private iceShell?: THREE.Mesh;
+  private claireProps?: ReturnType<typeof createClaireProps>;
+  private idleTime = 0;
+  showingFlask = false;
   private flashing = false;
   private onUpdate: ((f: Fighter, time: number, dt: number) => void) | void;
   private flip = 0;
@@ -561,7 +567,73 @@ export class Rig {
     }
 
     const winner = f.hp > 0 && !f.summon && f.vars["victory"] === 1;
-    if (winner) {
+    if (f.def.id === "claire") {
+      const wolf = f.statuses.some(s => s.kind === "wolf");
+      const child = f.statuses.some(s => s.kind === "child");
+      const idle = a.name === "idle" && !wolf && !child && !winner && !f.dead &&
+        !moving && f.vars["versus"] !== 1 && f.vars["entry"] !== 1 && !f.statuses.some(s => s.stun);
+      this.idleTime = idle ? this.idleTime + dt : 0;
+      const beat = this.idleTime % 10;
+      const weak = f.hp < f.maxHp * 0.25;
+      const mix = !weak && beat > 6 && beat < 8;
+      const startle = mix ? Math.sin(Math.PI * clamp01((beat - 7.4) / 0.6)) : 0;
+      this.showingFlask = winner || (!weak && ((beat > 1 && beat < 4) || mix));
+      const stroke = ease(clamp01((t - 0.08) / 0.29));
+      const reach = Math.sin(Math.PI * clamp01(t / 0.7));
+      const recover = 1 - ease(clamp01((t - 0.43) / 0.57));
+      switch (a.name) {
+        case "idle":
+          if (wolf) {
+            lean = 0.38; headX = -0.24; ax -= 0.65; bx -= 0.4; az = 0.52; bz = -0.52;
+          } else if (child) {
+            twist = Math.sin(time * 6) * 0.2; lean = 0.22; az = 0.7; bz = -0.7;
+          } else if (weak) {
+            lean = 0.24 + Math.sin(time * 7) * 0.045; ax = -0.48; az = -0.58; headX = 0.16;
+          } else if (moving) {
+            bx = 0.72 + swing * 0.22; lean = 0.24; headX = -0.12;
+          }
+          break;
+        case "scalpel0": case "chimera0":
+          bx = -1.55 * recover; bz = (-1.15 + 1.92 * stroke) * recover;
+          twist = (0.62 - 1.23 * stroke) * recover; lean = reach * 0.22; break;
+        case "scalpel1":
+          bx = (-0.6 - stroke * 1.85) * recover; bz = (0.7 - stroke * 1.6) * recover;
+          twist = (-0.58 + stroke * 1.15) * recover; break;
+        case "chimera1":
+          ax = -1.55 * recover; az = (1.15 - 1.92 * stroke) * recover;
+          twist = (-0.62 + 1.23 * stroke) * recover; lean = reach * 0.22; break;
+        case "scalpel2":
+          bx = -1.63 * reach; ax = 0.8 * reach; lean = 0.32 * reach; twist = -0.36 * reach;
+          rx = -0.52 * reach; break;
+        case "chimera2":
+          lean = 0.16 + 0.52 * reach; headX = -0.58 * reach;
+          ax = bx = 0.62 * reach; az = 0.68; bz = -0.68; break;
+        case "scalpel3":
+          spin = Math.PI * 2 * ease(clamp01(t / 0.82));
+          bx = -1.24; bz = -1.12; az = 0.86; spread = 0.33; break;
+        case "chimera3":
+          ax = bx = (0.34 - stroke * 3.15) * recover;
+          az = 0.38; bz = -0.38; lean = (0.49 - 0.76 * stroke) * recover;
+          lift = 0.18 * reach; spread = 0.32; headX = -0.22 * reach; break;
+        case "inject":
+          bx = f.charging ? -1.82 : -1.39; bz = .24; ax = -1.16; az = -.35; headX = .18; twist = -.19;
+          break;
+        case "hop": spin = Math.PI * 2 * ease(t); break;
+        case "cast": bx = -2.8 + 2.2 * ease(clamp01(t * 2)); ax = -0.6; break;
+        case "ult":
+          lean = 0.55 - 0.85 * stroke; headX = 0.35 - 0.7 * stroke;
+          ax = bx = -2.72 + 1.9 * stroke; az = -0.3 + stroke; bz = -az; break;
+      }
+      if (this.showingFlask) {
+        ax = mix ? -1.88 + startle * 0.6 : -0.12;
+        bx = -2.13 + breathe - startle * 0.42;
+        az = mix ? -0.42 + startle : 0.12; bz = 0.30 - startle;
+        twist = -0.08; headX = -0.06 + breathe; lean = -0.04 - startle * 0.23;
+        spin = flip = lx = rx = spread = lift = 0;
+      }
+      this.claireProps ??= createClaireProps(this);
+      this.claireProps(f, time, this.koT, mix, winner);
+    } else if (winner) {
       ax = -2.6;
       bx = f.def.id === "darkkano" ? -1.1 : -2.2;
       az = 0.35;
@@ -576,7 +648,7 @@ export class Rig {
       bx -= entry * 0.3;
       twist += Math.sin(time * 2) * 0.12;
     }
-    const stance = f.vars["versus"] === 1 ? VERSUS_POSE[f.def.id] : undefined;
+    const stance = !(winner && f.def.id === "claire") && f.vars["versus"] === 1 ? VERSUS_POSE[f.def.id] : undefined;
     if (stance) {
       const sway = Math.sin(time * 1.8 + f.id) * 0.05;
       ax = (stance.ax ?? 0) + sway;
@@ -590,7 +662,7 @@ export class Rig {
       headX = stance.headX ?? 0;
       spread = stance.spread ?? 0;
     }
-    if (f.statuses.some((s) => s.stun === true)) {
+    if (!(winner && f.def.id === "claire") && f.statuses.some((s) => s.stun === true)) {
       ax = 0.15;
       bx = 0.15;
       lean = 0.22;
@@ -652,7 +724,16 @@ export class Rig {
     else if (this.flashing) for (const m of this.flashMats) m.emissive.setScalar(0);
     this.flashing = flash > 0.01;
 
-    const top = f.statuses[0];
+    const frozen = !winner && f.statuses.some(s => s.kind === "frozen");
+    if (frozen && !this.iceShell) {
+      this.iceShell = new THREE.Mesh(new THREE.IcosahedronGeometry(1),
+        new THREE.MeshBasicMaterial({color:0x89ddff, transparent:true, opacity:.31, depthWrite:false}));
+      this.iceShell.scale.set(1.24,1.85,1.03);
+      this.iceShell.position.y = 1.4;
+      this.root.add(this.iceShell);
+    }
+    if (this.iceShell) this.iceShell.visible = frozen;
+    const top = winner && f.def.id === "claire" ? undefined : f.statuses[0];
     this.ring.visible = top !== undefined;
     if (top) {
       (this.ring.material as THREE.MeshBasicMaterial).color.set(top.color);

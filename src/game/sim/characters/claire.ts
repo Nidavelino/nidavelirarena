@@ -71,7 +71,13 @@ export const claire: CharacterDef = {
             life: 0.3,
             height: 1.2,
             pierce: true,
-            onHit: (w, _p, _t, dealt) => heal(w, f, dealt),
+            onHit: (w, _p, target, dealt) => {
+              if (heal(w, f, dealt) > 0) {
+                f.vars["drainX"] = target.x;
+                f.vars["drainZ"] = target.z;
+                f.vars["drainAt"] = w.time;
+              }
+            },
           });
         });
       },
@@ -107,6 +113,8 @@ export const claire: CharacterDef = {
         f.busy = 0.4;
         const x = target ? target.x : f.x + Math.sin(f.yaw) * 6;
         const z = target ? target.z : f.z + Math.cos(f.yaw) * 6;
+        f.vars["mistX"] = x;
+        f.vars["mistZ"] = z;
         after(world, f, 0.25, () => {
           const zone = spawnZone(world, f, {
             kind: "mist",
@@ -139,6 +147,7 @@ export const claire: CharacterDef = {
       cooldown: 2,
       ai: { type: "buff", range: 14 },
       cast(world, f) {
+        f.vars["combo"] = 0;
         setAnim(f, "ult", 0.7);
         f.busy = 0.5;
         addStatus(f, {
@@ -151,6 +160,7 @@ export const claire: CharacterDef = {
           attackSpeed: 1.5,
           lifesteal: 0.25,
           onEnd(w, me) {
+            me.vars["combo"] = 0;
             addStatus(me, { kind: "child", label: "Criança", color: "#fbcfe8", t: CHILD_TIME, silence: true, speed: 0.85, damage: 0.6 });
             emit(w, { type: "burst", x: me.x, y: 0.5, z: me.z, radius: 2, color: 0xfbcfe8, kind: "ring" });
           },

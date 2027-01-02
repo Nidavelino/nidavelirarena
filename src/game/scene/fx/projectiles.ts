@@ -5,7 +5,12 @@ import type { FxBuilderContext, ProjectileView } from "./factoryTypes";
 /** All projectile visuals live here; simulation kinds remain the stable public keys. */
 export function createProjectileViews(fx: FxBuilderContext): Record<string, (p: Projectile) => ProjectileView> {
   return {
-    needle: () => ({ object: new THREE.Mesh(fx.geo.needle, fx.shared.needle) }),
+    needle: () => {
+      const g = new THREE.Group();
+      g.add(new THREE.Mesh(fx.geo.needle,fx.solid(0xd8f2ff,1.4)),
+        fx.part(fx.shared.needle,.042,.042,1.1,0,0,-.94));
+      return {object:g};
+    },
     sniper: fx.shot(0xfff1a8, 0.08, 0.08, 2.6),
     laser: fx.shot(0xff3344, 0.14, 0.14, 2.2),
     bullet: fx.shot(0xffd27a, 0.1, 0.1, 0.7),
@@ -31,6 +36,13 @@ export function createProjectileViews(fx: FxBuilderContext): Record<string, (p: 
       );
       for (const x of [-0.26, 0.26])
         g.add(fx.part(bright, 0.16, 0.12, 0.06, x, 0.2, 0.67), fx.part(dark, 0.3, 0.3, 0.2, x * 1.9, 0.62, -0.1));
+      for (const side of [-1,1]) {
+        const fang = new THREE.Mesh(fx.geo.spike,fx.solid(0xffe9b4,1.5));
+        fang.scale.set(.105,.23,.105);
+        fang.rotation.z = Math.PI;
+        fang.position.set(side*.21,-.32,1.09);
+        g.add(fang);
+      }
       const jaw = new THREE.Group();
       jaw.position.set(0, -0.3, 0.5);
       jaw.add(fx.part(blood, 0.55, 0.14, 0.7, 0, 0, 0.3));
@@ -51,7 +63,10 @@ export function createProjectileViews(fx: FxBuilderContext): Record<string, (p: 
       return {
         object: g,
         update: (pr, time, fx) => {
-          jaw.rotation.x = 0.35 + Math.sin(time * 40) * 0.35;
+          const progress = Math.max(0,1-pr.life/.3);
+          jaw.rotation.x = .09 + Math.sin(progress*Math.PI)*.84;
+          mane.rotation.z = Math.PI/4 + Math.sin(time*14)*.09;
+          g.scale.setScalar(pr.radius*.85*Math.min(1,.44+progress*3));
           fx.sparks(pr.x, pr.y, pr.z, 0xff2d55, 3, 5, 0.35);
         },
       };

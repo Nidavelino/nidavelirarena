@@ -72,6 +72,8 @@ export const claireLook: LookDef = {
       rect("#3a1216", x < 0.5 ? x - 0.135 : x + 0.095, 0.4, 0.04, 0.035);
       rect("rgba(236,110,120,0.35)", x - 0.11, 0.62, 0.16, 0.055);
     }
+    for (const x of [0.3, 0.7]) rect("#d9a29f", x - .07, .581, .14, .018);
+    rect("#b23449", .55, .715, .04, .03);
     rect("#dfaea0", 0.485, 0.63, 0.03, 0.03);
     rect("#c4495e", 0.43, 0.735, 0.14, 0.022);
     rect("#e4808c", 0.455, 0.757, 0.09, 0.025);
@@ -89,6 +91,10 @@ export const claireLook: LookDef = {
     };
     v("#8f2a44", 0.27, 0.43);
     v("#f8e0d6", 0.21, 0.35);
+    ctx.fillStyle = "#450c20";
+    for (const [x,y,r] of [[.26,.54,.035],[.31,.63,.016],[.21,.59,.012]] as const) {
+      ctx.beginPath(); ctx.arc(x*s,y*s,r*s,0,Math.PI*2); ctx.fill();
+    }
   },
   sleeve(ctx, s) {
     veins(ctx, s, 5, 5);
@@ -144,6 +150,13 @@ export const claireLook: LookDef = {
     slab(hair, 0.11, 0.05, 0.05, gold, 0.22, 0.53, 0.31, -0.34);
 
     // Forma Ultimate: cabeça monstruosa.
+    const pendant = glow(0x690024,0xff2345);
+    add(rig.body,new THREE.Mesh(new THREE.OctahedronGeometry(.093),pendant),0,1.98,.286).scale.y = 1.36;
+    slab(rig.armR,.29,.33,.31,leather,0,-.85,0);
+    slab(rig.armL,.3,.17,.3,leather,0,-.94,0);
+    slab(rig.armR,.31,.045,.33,gold,0,-.71,0);
+    const spine = add(rig.body,new THREE.Group());
+    for (let i=0; i<5; i++) cone(spine,.114,.54-i*.055,crystal,0,2.14-i*.19,-.33,0,-1.06);
     const ultHead = add(rig.head, new THREE.Group());
     for (const s of [-1, 1]) {
       for (let i = 0; i < 4; i++)
@@ -151,11 +164,13 @@ export const claireLook: LookDef = {
       slab(ultHead, 0.11, 0.035, 0.02, glowYellow, s * 0.1, 0.305, 0.25, s * 0.18);
     }
     slab(ultHead, 0.38, 0.19, 0.03, plastic(0x240408), 0, 0.13, 0.245);
+    const jaw = add(ultHead,new THREE.Group(),0,.09,.24);
+    slab(jaw,.37,.07,.24,plastic(0x6c1027),0,-.045,.09);
     for (let i = 0; i < 7; i++) {
       const x = -0.15 + i * 0.05;
       const big = i === 1 || i === 5;
       cone(ultHead, big ? 0.028 : 0.02, big ? 0.15 : 0.07, bone, x, big ? 0.16 : 0.19, 0.275, Math.PI);
-      cone(ultHead, 0.019, big ? 0.11 : 0.065, bone, x + 0.025, big ? 0.09 : 0.07, 0.27);
+      cone(jaw, 0.019, big ? 0.11 : 0.065, bone, x + 0.025, .025, .18);
     }
 
     // Garras de cristal nas mãos e antebraços.
@@ -193,7 +208,7 @@ export const claireLook: LookDef = {
     slab(rig.body, 0.2, 0.24, 0.15, leather, -0.4, 1.0, 0.2);
     const rune = plastic(0xffffff, { map: runeTexture(), transparent: true, alphaTest: 0.15 });
     add(rig.body, new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.2), rune), -0.15, 0.92, 0.31);
-    [glowRed, glowYellow, glowYellow].forEach((m, i) => {
+    [glowRed, glowYellow, glow(0x034364,0x35ccff)].forEach((m, i) => {
       const x = 0.16 + i * 0.11;
       slab(rig.body, 0.08, 0.17, 0.08, m, x, 0.97, 0.31);
       slab(rig.body, 0.06, 0.06, 0.06, leather, x, 1.09, 0.31);
@@ -209,9 +224,12 @@ export const claireLook: LookDef = {
     // Ferramentas na forma humana.
     const steel = plastic(0xdfe7ee, { metalness: 0.8 });
     const tool = add(rig.handR, new THREE.Group());
-    slab(tool, 0.1, 0.1, 0.46, steel, 0, 0, 0.2);
+    slab(tool, 0.1, 0.1, 0.46, plastic(WINE), 0, 0, 0.2);
     slab(tool, 0.11, 0.05, 0.3, glowRed, 0, 0, 0.2);
     slab(tool, 0.035, 0.09, 0.46, steel, 0, 0, 0.66);
+    slab(tool,.14,.15,.05,gold,0,0,.42);
+    const poison = glow(0x490559,0xc041ff);
+    const edge = slab(tool,.041,.028,.46,poison,0,-.044,.66);
     const flask = add(rig.handR, new THREE.Group());
     slab(flask, 0.2, 0.26, 0.2, glowRed, 0, -0.14, 0.1);
     slab(flask, 0.09, 0.16, 0.09, steel, 0, 0.06, 0.1);
@@ -224,20 +242,29 @@ export const claireLook: LookDef = {
     let small = 0;
 
     return (f, time, dt) => {
-      const wolf = f.statuses.some((s) => s.kind === "wolf");
-      const child = f.statuses.some((s) => s.kind === "child");
+      const victory = f.vars["victory"] === 1;
+      const form = f.statuses.find(s => s.kind === "wolf");
+      const wolf = !victory && !!form;
+      const child = !victory && f.statuses.some((s) => s.kind === "child");
       mix += ((wolf ? 1 : 0) - mix) * (1 - Math.exp(-9 * dt));
       small += ((child ? 1 : 0) - small) * (1 - Math.exp(-10 * dt));
+      if (victory) mix = small = 0;
+      const bite = f.anim.name === "chimera2" ? Math.max(0,1-f.anim.t/f.anim.dur*3.5) : 0;
+      jaw.rotation.x = .17 + bite*1.12 + Math.sin(time*6)*.09;
+      hair.rotation.z = Math.sin(time*9)*Math.min(.065,f.speedNow*.009);
+      pendant.emissiveIntensity = .24 + f.ult*.01*(1.6+Math.sin(time*(3+f.ult*.05)));
+      edge.visible = !victory && f.statuses.some(s => s.kind === "venom");
       const ult = mix > 0.05;
-      const posing = f.vars["versus"] === 1;
+      const posing = !victory && f.vars["versus"] === 1;
 
-      for (const g of [ultHead, tail, ...claws]) {
+      for (const g of [ultHead, spine, tail, ...claws]) {
         g.visible = ult;
         g.scale.setScalar(Math.max(0.001, mix));
       }
-      tail.rotation.set(Math.sin(time * 2) * 0.1 * mix, Math.sin(time * 3.5) * 0.18 * mix, 0);
-      crystal.emissiveIntensity = 1.3 + Math.sin(time * 5) * 0.45;
-      tool.visible = mix < 0.25 && !posing;
+      tail.rotation.set(Math.sin(time * 2) * 0.1 * mix, (Math.sin(time * 3.5)*.26 + bite*.48) * mix, 0);
+      crystal.emissiveIntensity = 1.3 + Math.sin(time * 5) * 0.45 + (form && form.t < .55 ? 1+Math.sin(time*31) : 0);
+      tool.visible = mix < 0.25 && !posing && !rig.showingFlask && !f.dead &&
+        !["cast","throw","slash2","inject"].includes(f.anim.name);
       flask.visible = mix < 0.25 && posing;
 
       rig.grow = (1 + mix * 0.8) * (1 - small * 0.42);

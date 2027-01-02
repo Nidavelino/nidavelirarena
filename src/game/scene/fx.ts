@@ -30,7 +30,7 @@ interface Pulse {
   dur: number;
   from: number;
   to: number;
-  kind: "arc" | "ring" | "sphere" | "bolt" | "flash" | "fireball" | "shockwave" | "smoke" | "star" | "streak";
+  kind: "thrust" | "arc" | "ring" | "sphere" | "bolt" | "flash" | "fireball" | "shockwave" | "smoke" | "star" | "streak";
   rise?: number;
   driftX?: number;
   driftZ?: number;
@@ -463,6 +463,7 @@ export class Fx {
     arc: number,
     color: number,
     accent = 0xffffff,
+    tilt = 0,
   ): void {
     const full = arc >= 3;
     const mesh = this.pulse(
@@ -480,6 +481,7 @@ export class Fx {
       // The fan is modelled toward -Y of the ring, which is +Z once laid flat.
       layer.rotation.order = "YXZ";
       layer.rotation.y = yaw;
+      if (tilt) layer.rotateY(tilt);
     };
     orient(mesh, y + 1.1);
 
@@ -494,6 +496,27 @@ export class Fx {
       1.7,
     );
     if (inner) orient(inner, y + 1.12);
+  }
+
+  claireStrike(x: number, y: number, z: number, yaw: number, range: number, arc: number, motion: string): void {
+    const slash = (tilt: number, height: number, size = range) =>
+      this.slash(x,y+height,z,yaw,size,arc,0xd91043,0xffc6cc,tilt);
+    if (motion === "chimera3") {
+      for (const side of [-1,1]) slash(side * 1.21, .65);
+    } else if (motion === "chimera2") {
+      this.star(x+Math.sin(yaw)*1.9,y+1.46,z+Math.cos(yaw)*1.9,yaw,0xffb454,.75,.16);
+    } else if (motion === "scalpel2") {
+      const line = this.pulse(this.take(this.streaks),"thrust",0xffcdda,.15,.3,range,2);
+      if (line) {
+        line.position.set(x+Math.sin(yaw)*range*.5,y+1.08,z+Math.cos(yaw)*range*.5);
+        line.rotation.set(0,yaw,0);
+      }
+    } else {
+      const beast = motion.startsWith("chimera");
+      const angle = motion.endsWith("1") ? -.52 : motion.endsWith("3") ? .04 : .28;
+      slash(angle, beast ? .55 : 0);
+      if (beast) slash(angle,.32,range*.91);
+    }
   }
 
   ring(x: number, z: number, radius: number, color: number, dur = 0.45): void {
@@ -741,6 +764,9 @@ export class Fx {
       } else if (p.kind === "bolt") {
         mat.opacity = (1 - k) * 0.95;
         p.mesh.scale.set(size, 1, size);
+      } else if (p.kind === "thrust") {
+        mat.opacity = 1-k;
+        p.mesh.scale.set(2,2,size);
       } else if (p.kind === "streak") {
         mat.opacity = Math.pow(1 - k, 1.25) * 0.95;
         p.mesh.scale.set(0.045, 0.045, size);

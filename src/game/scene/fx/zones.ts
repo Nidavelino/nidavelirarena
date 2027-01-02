@@ -153,13 +153,26 @@ export function createZoneViews(fx: FxBuilderContext): Record<string, (z: Zone) 
       disc.position.y = 0.06;
       disc.scale.setScalar(z.radius);
       g.add(disc);
+      const seal = new THREE.Mesh(fx.geo.hoop, fx.haze(0xfa254a,.42));
+      seal.rotation.x = -Math.PI/2;
+      seal.scale.setScalar(z.radius);
+      seal.position.y = .08;
+      g.add(seal);
+      const glyph = fx.haze(0xff8ba5,.5);
+      for (let i=0;i<6;i++) {
+        const a = i*Math.PI/3;
+        const rune = fx.part(glyph,.085,.025,z.radius*1.45,
+          Math.sin(a)*z.radius*.42,.104,Math.cos(a)*z.radius*.42);
+        rune.rotation.y = a+Math.PI/2;
+        g.add(rune);
+      }
       const shards: THREE.Mesh[] = [];
       const puffs: THREE.Mesh[] = [];
       for (let i = 0; i < 16; i++) {
         const a = (i / 16) * Math.PI * 2 + (i % 3) * 0.4;
-        const d = z.radius * (0.25 + ((i * 37) % 70) / 100);
-        const shard = new THREE.Mesh(fx.geo.box, fx.shared.shard);
-        shard.scale.set(0.3, 0.9 + (i % 4) * 0.5, 0.3);
+        const d = z.radius * (.84 + (i%3)*.045);
+        const shard = new THREE.Mesh(fx.geo.spike, i%2 ? fx.shared.shard : fx.solid(0xad1d45,1.1));
+        shard.scale.set(0.52, 0.9 + (i % 4) * 0.5, 0.52);
         shard.position.set(Math.sin(a) * d, 0.3, Math.cos(a) * d);
         shard.rotation.set(0.3 * Math.sin(i), i, 0.3 * Math.cos(i));
         shard.castShadow = true;
@@ -169,9 +182,9 @@ export function createZoneViews(fx: FxBuilderContext): Record<string, (z: Zone) 
       const puffMat = fx.shared.mistPuff.clone();
       for (let i = 0; i < 9; i++) {
         const a = (i / 9) * Math.PI * 2;
-        const puff = new THREE.Mesh(fx.geo.box, puffMat);
-        puff.scale.set(2.8, 1.0, 2.8);
-        puff.position.set(Math.sin(a) * z.radius * 0.55, 0.7 + (i % 3) * 0.35, Math.cos(a) * z.radius * 0.55);
+        const puff = new THREE.Mesh(fx.geo.sphere, puffMat);
+        puff.scale.set(1.9, .48, 1.9);
+        puff.position.set(Math.sin(a) * z.radius * 0.55, 0.25 + (i % 3) * 0.14, Math.cos(a) * z.radius * 0.55);
         g.add(puff);
         puffs.push(puff);
       }
@@ -179,7 +192,10 @@ export function createZoneViews(fx: FxBuilderContext): Record<string, (z: Zone) 
         object: g,
         update: (zn, time) => {
           const fade = Math.min(1, zn.life / 0.6, (zn.dur - zn.life) / 0.3);
-          (disc.material as THREE.MeshBasicMaterial).opacity = 0.4 * fade;
+          seal.material.opacity = .38*fade;
+          glyph.opacity = fade*(.42 + .12*Math.sin(time*4));
+          puffMat.color.setHex(0x96dfff);
+          (disc.material as THREE.MeshBasicMaterial).opacity = 0.19 * fade;
           puffMat.opacity = 0.09 * fade;
           for (let i = 0; i < shards.length; i++) {
             const s = shards[i];

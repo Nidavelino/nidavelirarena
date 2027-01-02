@@ -843,16 +843,21 @@ export function tryBasic(world: World, f: Fighter): boolean {
   face(world, f, b.range + 5);
   f.basicCd = (b.cooldown * BASIC_PACE) / haste;
   f.busy = (b.hitDelay * BASIC_PACE + 0.18) / haste;
-  const chain = world.time - (f.vars["comboAt"] ?? -99) < 1.35 ? (f.vars["combo"] ?? 0) : 0;
+  const claire = f.def.id === "claire";
+  const chimera = claire && hasStatus(f, "wolf");
+  const chain = world.time - (f.vars["comboAt"] ?? -99) < (claire ? 0.9 : 1.35) ? (f.vars["combo"] ?? 0) : 0;
   const finisher = chain === 3 && !f.summon;
   f.vars["combo"] = (chain + 1) % 4;
   f.vars["comboAt"] = world.time;
-  setAnim(f, finisher ? "heavy" : chain % 2 === 1 ? "slash2" : b.anim, (b.cooldown * BASIC_PACE) / haste);
+  const motion = claire ? (chimera ? "chimera" : "scalpel") + chain : finisher ? "heavy" : chain % 2 === 1 ? "slash2" : b.anim;
+  setAnim(f, motion, f.basicCd);
+  // Redistribute the existing 32 points only for the human scalpel.
+  const power = claire && !chimera ? ([6, 7, 8, 11][chain] ?? b.damage) : b.damage;
   after(world, f, (b.hitDelay * BASIC_PACE) / haste, () => {
     melee(world, f, {
       range: b.range,
       arc: b.arc,
-      damage: b.damage,
+      damage: power,
       kb: finisher ? 12 : b.kb,
       kbUp: finisher ? 7 : 0,
       heavy: finisher,

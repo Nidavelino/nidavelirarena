@@ -523,7 +523,8 @@ export const clairePesteLook: LookDef = {
 
     let mix = 0, small = 0;
     return (f, time, dt) => {
-      const big = f.statuses.some((st) => st.kind === "wolf");
+      tool.visible = !rig.showingFlask && !f.dead && !["cast","throw","slash2","inject"].includes(f.anim.name);
+      const big = !rig.showingFlask && f.statuses.some((st) => st.kind === "wolf");
       const child = f.statuses.some((st) => st.kind === "child");
       mix += ((big ? 1 : 0) - mix) * (1 - Math.exp(-9 * dt));
       small += ((child ? 1 : 0) - small) * (1 - Math.exp(-10 * dt));

@@ -169,7 +169,23 @@ function Stage({
       rig.update(f, time, simDt);
       // Oculta a raiz inteira após atualizar o rig, incluindo acessórios
       // anexados diretamente à cabeça, ao corpo ou à raiz.
-      rig.root.visible = !f.dead;
+      const claire = f.def.id === "claire";
+      rig.root.visible = !f.dead || (claire && rig.showingDefeat);
+      if (claire && !f.dead && simDt > 0 && world.phase === "fight") {
+        const age = world.time - (f.vars["drainAt"] ?? -1);
+        if (age >= 0 && age < .36) {
+          const u = age / .36;
+          const x = THREE.MathUtils.lerp(f.vars["drainX"] ?? f.x, f.x, u);
+          const z = THREE.MathUtils.lerp(f.vars["drainZ"] ?? f.z, f.z, u);
+          v.fx.sparks(x, f.y+1+Math.sin(Math.PI*u)*.65,z,0xff1745,2,1,.105,0);
+        }
+        const hop = f.anim.name === "hop";
+        const haste = f.speedNow > 1 && f.statuses.some(s => s.kind === "haste");
+        if (hop || haste) v.fx.sparks(f.x,f.y+.28,f.z,hop ? 0xdc1243 : 0x38bdf8,2,2,.18,1);
+        if (f.statuses.some(s => s.kind === "wolf") && Math.floor(world.time*9) !== Math.floor((world.time-simDt)*9)) {
+          v.fx.sparks(f.x+Math.sin(f.yaw),f.y+3.3,f.z+Math.cos(f.yaw),0xfa4568,2,1,.28,-3);
+        }
+      }
     }
     if (v.rigs.size > world.fighters.length) {
       for (const [id, rig] of v.rigs) {
@@ -208,7 +224,8 @@ function Stage({
         }
       } else if (e.type === "slash") {
         const f = world.fighters.find((o) => o.id === e.fighterId);
-        if (f) v.fx.slash(f.x, f.y, f.z, f.yaw, e.range, e.arc, e.color, getCharacterFxProfile(f.def.id).accent);
+        if (f?.def.id === "claire") v.fx.claireStrike(f.x,f.y,f.z,f.yaw,e.range,e.arc,f.anim.name);
+        else if (f) v.fx.slash(f.x, f.y, f.z, f.yaw, e.range, e.arc, e.color, getCharacterFxProfile(f.def.id).accent);
       } else if (e.type === "burst") {
         if (e.kind === "guard") {
           const source = e.sourceId === undefined ? undefined : world.fighters.find((o) => o.id === e.sourceId);

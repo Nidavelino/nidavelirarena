@@ -330,7 +330,7 @@ export const claireChapeuzinhoLook: LookDef = {
     let small = 0;
 
     return (f, time, dt) => {
-      const wolf = f.statuses.some((st) => st.kind === "wolf");
+      const wolf = !rig.showingFlask && f.statuses.some((st) => st.kind === "wolf");
       const child = f.statuses.some((st) => st.kind === "child");
       mix += ((wolf ? 1 : 0) - mix) * (1 - Math.exp(-9 * dt));
       small += ((child ? 1 : 0) - small) * (1 - Math.exp(-10 * dt));
@@ -347,7 +347,7 @@ export const claireChapeuzinhoLook: LookDef = {
       cape.visible = mix < 0.85;
       const humanScale = Math.max(0.001, 1 - mix);
       cape.scale.setScalar(humanScale);
-      basket.visible = mix < 0.25;
+      basket.visible = mix < 0.25 && !rig.showingFlask;
 
       cape.rotation.x = 0.10 + f.speedNow * 0.055 + Math.sin(time * 2.4) * 0.05;
       tail.rotation.y = Math.sin(time * 3.5) * 0.3;
