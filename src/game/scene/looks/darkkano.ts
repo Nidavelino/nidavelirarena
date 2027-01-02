@@ -154,9 +154,30 @@ export const darkkanoLook: LookDef = {
     sheathGroup.add(box(0.09, 0.11, 1.25, leatherMat, 0, 0, -0.42));
     sheathGroup.add(box(0.11, 0.13, 0.07, goldMat, 0, 0, 0.22));
     rig.body.add(sheathGroup);
+    const fringe:THREE.Group[]=[];
+    for(const side of [-1,1]){
+      const g=new THREE.Group();g.position.set(side*.35,.46,.21);g.add(box(.1,.48,.11,hairMat,0,-.24,0),box(.055,.23,.07,hairMat,side*.035,-.52,.02));rig.head.add(g);fringe.push(g);
+      for(let i=0;i<3;i++)rig.body.add(box(.025,.44,.025,clothDark,side*(.14+i*.1),.72,.32));
+    }
     const katana = blade(0xc4b5fd, 2.2, 0.13);
     katana.add(box(0.12, 0.13, 0.06, goldMat, 0, 0, 0.24));
+    katana.add(box(.32,.07,.22,goldMat,0,0,.24));
+    const auraMat=new THREE.MeshBasicMaterial({color:0xa855f7,transparent:true,opacity:.65,depthWrite:false});
+    const swordAura=new THREE.Group();katana.add(swordAura);
+    for(let i=0;i<7;i++){const m=new THREE.Mesh(new THREE.OctahedronGeometry(.075),auraMat);m.position.set(0,0,.42+i*.24);swordAura.add(m);}
     rig.handR.add(katana);
+    const ritual=new THREE.Group();rig.root.add(ritual);
+    const rings:THREE.Mesh[]=[];
+    for(const radius of [1.1,2.2,3.4]){
+      const m=new THREE.Mesh(new THREE.TorusGeometry(radius,.035,6,64),auraMat);m.rotation.x=Math.PI/2;ritual.add(m);rings.push(m);
+    }
+    const motes:THREE.Mesh[]=[];
+    for(let i=0;i<24;i++){const m=new THREE.Mesh(new THREE.OctahedronGeometry(.08+i%3*.04),auraMat);ritual.add(m);motes.push(m);}
+    const dashHair=new THREE.Group();rig.root.add(dashHair);
+    const tendrils:THREE.Group[]=[];
+    for(let i=0;i<5;i++){const g=new THREE.Group();g.position.set((i-2)*.16,2.5,-.25);dashHair.add(g);tendrils.push(g);
+      for(let j=0;j<5;j++){const m=box(.12-j*.015,.13,.48,hairMat,0,-j*.19,-j*.38);m.rotation.x=-.4;g.add(m);}
+    }
 
     const lash = new THREE.Group();
     lash.position.set(0, 2.8, -0.3);
@@ -167,6 +188,7 @@ export const darkkanoLook: LookDef = {
       const segment = new THREE.Group();
       if (i > 0) segment.position.z = 0.7;
       segment.add(box(0.22 - i * 0.022, 0.1, 0.75, whipMat, 0, 0, 0.35));
+      segment.add(box(.035,.035,.68,purpleGem,0,.07,.35));
       anchor.add(segment);
       whip.push(segment);
       anchor = segment;
@@ -177,7 +199,17 @@ export const darkkanoLook: LookDef = {
     return (f, time) => {
       const isWhip = f.anim.name === "whip";
       const isDash = f.anim.name === "hairdash";
-      lash.visible = isWhip;
+      const alive=!f.dead,ult=f.anim.name==="ult",cast=f.anim.name==="cast",dash=isDash||f.anim.name==="dash";
+      lash.visible = alive&&isWhip;
+      dashHair.visible=alive&&dash;
+      tendrils.forEach((g,i)=>{g.rotation.y=(i-2)*.18+Math.sin(time*14+i)*.12;g.rotation.x=.22+Math.sin(time*10+i)*.15;});
+      fringe.forEach((g,i)=>{g.rotation.x=dash?.55:Math.sin(time*3+i)*.06;});
+      swordAura.visible=alive&&(isDash||f.anim.name==="slash"||f.anim.name==="slash2");
+      swordAura.children.forEach((m,i)=>{m.scale.setScalar(.7+Math.abs(Math.sin(time*18+i))*.9);m.rotation.z=time*6+i;});
+      ritual.visible=alive&&(ult||cast);
+      rings.forEach((m,i)=>{m.visible=ult||i===0;m.position.y=.08+i*.035;m.rotation.z=time*(i%2?-2:2);m.scale.setScalar(ult?1+Math.sin(time*12+i)*.07:.8);});
+      motes.forEach((m,i)=>{const q=(time*1.8+i/24)%1,a=time*4+i*2.4,r=(ult?3.4:1.1)*(1-q*.55);m.position.set(Math.cos(a)*r,.1+q*3,Math.sin(a)*r);m.rotation.set(time*4,i,time);});
+      auraMat.opacity=ult?.9:.65;
       lash.rotation.y = Math.sin(f.anim.t * 12) * 0.9;
       for (let i = 0; i < whip.length; i++) {
         const piece = whip[i];
