@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { hex } from "../colors";
 import type { GameSession } from "../session";
 import type { Fighter, Phase } from "../sim/types";
+import { RUPTURA_EQUIPMENT_CATALOG } from "../sim/ruptura";
 import { abilityIcon } from "./icons";
 import { ELEMENTS, elementOf, pickedElement } from "../sim/characters/john";
 import { DODGE_COOLDOWN, GUARD_MAX, defenseOf } from "../sim/world";
@@ -46,6 +47,7 @@ interface Snap {
   defense: { name: string; dodge: boolean; cd: number; cdMax: number; guard: number } | null;
   /** John only: current element and the one a release would pick. */
   john: { elem: number; pick: number; picking: boolean } | null;
+  ruptura: { elapsed: number; level: number; xp: number; xpNext: number; kills: number; equipment: { id: string; level: number }[]; choices: { id: string; kind: string; name: string; description: string; icon: string; rarity: string }[] | null } | null;
 }
 
 function snapFighter(f: Fighter): FighterSnap {
@@ -97,6 +99,7 @@ function snapshot(s: GameSession): Snap {
     charge: chargeLabel(s.player),
     defense: snapDefense(s.player),
     john: s.player.def.id === "john" ? { elem: elementOf(s.player), pick: pickedElement(s.player), picking: s.player.charging?.index === 3 } : null,
+    ruptura: w.ruptura ? { elapsed: w.ruptura.elapsed, level: w.ruptura.level, xp: w.ruptura.xp, xpNext: w.ruptura.xpNext, kills: w.ruptura.kills, equipment: w.ruptura.equipment.map((gear) => ({ ...gear })), choices: w.ruptura.choices ? w.ruptura.choices.map((option) => ({ ...option })) : null } : null,
   };
 }
 
@@ -400,17 +403,39 @@ export function Hud({ session, touch, muted, onMute, onRematch, onMenu, arcade, 
   const small = "pointer-events-auto flex size-9 items-center justify-center rounded-full border border-foreground/25 bg-background/50 text-foreground/80";
   const roundText = snap.roundWinner === -1 ? "Empate" : snap.roundWinner === 0 ? "Inimigo abatido" : "Você morreu";
   const line = "border border-border bg-background/40 px-4 py-3 font-display uppercase tracking-[0.2em] text-foreground transition hover:border-primary hover:text-primary";
+  const runTime = snap.ruptura ? `${Math.floor(snap.ruptura.elapsed / 60).toString().padStart(2,"0")}:${Math.floor(snap.ruptura.elapsed % 60).toString().padStart(2,"0")}` : "";
 
   return (
     <div className="pointer-events-none absolute inset-0 select-none">
-      <div className="flex items-start gap-2 px-3 pt-[calc(env(safe-area-inset-top)+0.6rem)] sm:gap-4 sm:px-6">
-        <Bar f={snap.p} wins={snap.wins[0]} winsNeeded={snap.winsNeeded} flip={false} testId="hp-player" />
-        <div className="flex shrink-0 flex-col items-center">
-          <span className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">{session.config.training ? "Treino livre" : snap.wave || (arcade ? arcade.short : `Rodada ${snap.round}`)}</span>
-          <span className="font-display text-2xl leading-none text-primary sm:text-3xl">{session.config.training ? "∞" : Math.ceil(snap.roundTime)}</span>
+      {session.config.ruptura && snap.ruptura ? (
+        <>
+          <div className="flex items-start gap-3 px-3 pt-[calc(env(safe-area-inset-top)+0.6rem)] sm:px-6">
+            <Bar f={snap.p} wins={0} winsNeeded={0} flip={false} testId="hp-player" />
+            <div className="shrink-0 text-center">
+              <span className="block text-[10px] uppercase tracking-[0.2em] text-primary">Ruptura</span>
+              <span className="font-display text-2xl leading-none text-primary sm:text-3xl">{runTime}</span>
+              <span className="block text-[10px] text-muted-foreground">Nível {snap.ruptura.level} · {snap.ruptura.kills} abates</span>
+            </div>
+          </div>
+          <div className="mt-2 flex flex-wrap items-center justify-center gap-1.5 px-3">
+            {Array.from({length:5},(_,index)=> {
+              const gear=snap.ruptura!.equipment[index];
+              const item=gear?RUPTURA_EQUIPMENT_CATALOG.find((entry)=>entry.id===gear.id):undefined;
+              return <span key={index} className="flex size-8 items-center justify-center border border-foreground/20 bg-background/60 text-xs" title={gear?item?.name+" · nível "+gear.level:"Espaço de equipamento vazio"}>{gear?(item?.icon??"✦"):"·"}{gear&&<span className="absolute translate-x-3 -translate-y-3 text-[9px] text-primary">{gear.level}</span>}</span>;
+            })}
+          </div>
+          <div className="mx-3 mt-1 h-1 overflow-hidden rounded-full bg-background/70"><div className="h-full bg-primary" style={{width:`${Math.min(100,snap.ruptura.xp/snap.ruptura.xpNext*100)}%`}} /></div>
+        </>
+      ) : (
+        <div className="flex items-start gap-2 px-3 pt-[calc(env(safe-area-inset-top)+0.6rem)] sm:gap-4 sm:px-6">
+          <Bar f={snap.p} wins={snap.wins[0]} winsNeeded={snap.winsNeeded} flip={false} testId="hp-player" />
+          <div className="flex shrink-0 flex-col items-center">
+            <span className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">{session.config.training ? "Treino livre" : snap.wave || (arcade ? arcade.short : `Rodada ${snap.round}`)}</span>
+            <span className="font-display text-2xl leading-none text-primary sm:text-3xl">{session.config.training ? "∞" : Math.ceil(snap.roundTime)}</span>
+          </div>
+          <Bar f={snap.e} wins={snap.wins[1]} winsNeeded={snap.winsNeeded} flip testId="hp-enemy" />
         </div>
-        <Bar f={snap.e} wins={snap.wins[1]} winsNeeded={snap.winsNeeded} flip testId="hp-enemy" />
-      </div>
+      )}
 
       {session.config.training && (
         <div className="pointer-events-auto absolute left-1/2 top-[calc(env(safe-area-inset-top)+5.4rem)] z-20 -translate-x-1/2">
@@ -495,15 +520,39 @@ export function Hud({ session, touch, muted, onMute, onRematch, onMenu, arcade, 
         </div>
       )}
 
-      {(snap.paused || snap.phase === "matchEnd") && (
+      {session.config.ruptura && snap.ruptura?.choices && (
+        <div className="pointer-events-auto absolute inset-0 z-40 flex items-center justify-center bg-background/85 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-xl border border-primary/45 bg-background/95 p-4 shadow-2xl sm:p-6">
+            <p className="text-center font-display text-xs uppercase tracking-[0.28em] text-primary">Ruptura · nível {snap.ruptura.level}</p>
+            <h2 className="souls-text mt-2 text-center text-3xl text-foreground sm:text-4xl">Escolha uma melhoria</h2>
+            <p className="mb-4 mt-2 text-center text-sm text-muted-foreground">Seu poder cresce. A ameaça também.</p>
+            <div className="grid gap-2">
+              {snap.ruptura.choices.map((option) => (
+                <button key={option.id} type="button" onClick={() => session.chooseRupturaUpgrade(option.id)} className="flex items-start gap-3 border border-border bg-background/70 p-3 text-left transition hover:border-primary hover:bg-primary/10">
+                  <span className="flex size-10 shrink-0 items-center justify-center border border-primary/30 bg-primary/10 text-xl">{option.icon}</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="flex flex-wrap items-center gap-2 font-display text-sm uppercase tracking-wider text-foreground">{option.name}<span className={`text-[9px] tracking-[0.18em] ${option.rarity==="lendaria"?"text-amber-300":option.rarity==="epica"?"text-fuchsia-300":option.rarity==="rara"?"text-sky-300":"text-muted-foreground"}`}>{option.rarity}</span></span>
+                    <span className="mt-1 block text-xs leading-relaxed text-muted-foreground">{option.description}</span>
+                  </span>
+                </button>
+              ))}
+            </div>
+            <p className="mt-3 text-center text-[10px] uppercase tracking-wider text-muted-foreground">Equipamentos disponíveis: {snap.ruptura.equipment.length}/5</p>
+          </div>
+        </div>
+      )}
+
+      {(snap.paused || snap.phase === "matchEnd") && !snap.ruptura?.choices && (
         <div className="pointer-events-auto absolute inset-0 flex items-center justify-center bg-background/75 backdrop-blur-xs">
           <div className="souls-band w-full px-4 py-10 text-center">
             {snap.phase === "matchEnd" ? (
               <>
-                <h2 className={`souls-text text-4xl sm:text-6xl ${won ? "text-primary" : "text-destructive"}`}>{won ? (arcade?.winTitle ?? "Vitória alcançada") : "Você morreu"}</h2>
-                <p className="mt-3 text-sm italic text-muted-foreground">
-                  {snap.p.name} {snap.wins[0]} × {snap.wins[1]} {snap.e.name}
-                </p>
+                <h2 className={`souls-text text-4xl sm:text-6xl ${won ? "text-primary" : "text-destructive"}`}>{session.config.ruptura ? "Expedição encerrada" : won ? (arcade?.winTitle ?? "Vitória alcançada") : "Você morreu"}</h2>
+                {session.config.ruptura && snap.ruptura ? (
+                  <p className="mt-3 text-sm text-muted-foreground">Sobreviveu por <strong className="text-foreground">{runTime}</strong> · {snap.ruptura.kills} inimigos derrotados · nível {snap.ruptura.level}</p>
+                ) : (
+                  <p className="mt-3 text-sm italic text-muted-foreground">{snap.p.name} {snap.wins[0]} × {snap.wins[1]} {snap.e.name}</p>
+                )}
                 {(goldReward?.() ?? 0) > 0 && (
                   <div className="mx-auto mt-5 inline-flex items-center gap-2 border border-primary/40 bg-primary/10 px-5 py-3 font-display text-lg uppercase tracking-[0.12em] text-primary">
                     <span aria-hidden>◈</span>

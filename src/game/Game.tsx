@@ -96,6 +96,7 @@ function Match() {
     | "debug-select"
     | "survival-select"
     | "survival-fighter"
+    | "ruptura-select"
     | "training-select"
     | "versus"
     | "arcade-select"
@@ -414,6 +415,10 @@ function Match() {
             music.current?.unlock();
             setScreen("survival-select");
           }}
+          onRuptura={() => {
+            music.current?.unlock();
+            setScreen("ruptura-select");
+          }}
           onTraining={() => {
             music.current?.unlock();
             setScreen("training-select");
@@ -430,6 +435,16 @@ function Match() {
       );
     }
     if (screen === "tavern") return <Tavern onBack={() => setScreen("home")} />;
+    if (screen === "ruptura-select") {
+      return (
+        <Menu
+          mode="ruptura"
+          initial={config}
+          onStart={(cfg) => start({ ...cfg, enemy: "guts", arena: "ruptura", ruptura: true, roundTime: 999999, winsNeeded: 1 })}
+          onBack={() => setScreen("home")}
+        />
+      );
+    }
     if (screen === "survival-select") {
       return (
         <SurvivalSelect
@@ -546,7 +561,17 @@ function Match() {
     }
     leaveSurvival();
   };
-  const arcade: ArcadeHud | undefined = config.survival
+  const arcade: ArcadeHud | undefined = config.ruptura
+    ? {
+        short: "RUPTURA",
+        winTitle: "Expedição encerrada",
+        winLabel: "Continuar",
+        onWin: () => { setSession(null); setScreen("home"); },
+        onRetry: () => start(config),
+        onQuit: () => { setSession(null); setScreen("home"); },
+        quitLabel: "Sair da Ruptura",
+      }
+    : config.survival
     ? {
         short: "Survival",
         winTitle: "História concluída",
@@ -611,7 +636,7 @@ function Match() {
         onRematch={() => (config.online ? (setSession(null), setScreen("home")) : config.training ? start(config) : versus(config))}
         onMenu={() => {
           setSession(null);
-          setScreen(config.online ? "home" : config.training ? "training-select" : config.debug ? "debug-select" : "select");
+          setScreen(config.online ? "home" : config.ruptura ? "ruptura-select" : config.training ? "training-select" : config.debug ? "debug-select" : "select");
         }}
         {...(arcade ? { arcade } : {})}
         goldReward={() => {

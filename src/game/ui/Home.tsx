@@ -403,10 +403,11 @@ function AccountPanel() {
     </form>
   );
 }
-const MODES: { id: Panel | "duel" | "survival" | "tavern" | "training"; label: string }[] = [
+const MODES: { id: Panel | "duel" | "survival" | "ruptura" | "tavern" | "training"; label: string }[] = [
   { id: "duel", label: "1x1" },
   { id: "arcade", label: "Arcade" },
   { id: "survival", label: "Survival" },
+  { id: "ruptura", label: "Ruptura" },
   { id: "tavern", label: "Taverna" },
   { id: "training", label: "Treinamento" },
   { id: "online", label: "Online" },
@@ -420,6 +421,7 @@ export function Home({
   onDuel,
   onArcade,
   onSurvival,
+  onRuptura,
   onTraining,
   onDebug,
   onTavern,
@@ -427,6 +429,7 @@ export function Home({
   onDuel: () => void;
   onArcade: () => void;
   onSurvival: () => void;
+  onRuptura: () => void;
   onTraining: () => void;
   onDebug: () => void;
   onTavern: () => void;
@@ -463,7 +466,9 @@ export function Home({
                     ? onArcade()
                     : m.id === "survival"
                       ? onSurvival()
-                      : m.id === "training"
+                      : m.id === "ruptura"
+                        ? onRuptura()
+                        : m.id === "training"
                         ? onTraining()
                         : m.id === "tavern"
                           ? onTavern()
@@ -471,7 +476,10 @@ export function Home({
               }
               className="mode-button px-4 py-4 text-center font-display text-xl"
             >
-              {m.label}
+              <span className="inline-flex items-center justify-center gap-2">
+                {m.label}
+                {m.id === "ruptura" && <span className="border border-primary/70 bg-primary/15 px-1.5 py-0.5 text-[9px] leading-none tracking-[0.16em] text-primary">NOVO</span>}
+              </span>
             </button>
           ))}
         </nav>
