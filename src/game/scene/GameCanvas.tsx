@@ -17,6 +17,8 @@ const CAM_DISTANCE_PORTRAIT = 10.5;
 const CAM_FOLLOW = 12;
 const FOV_WIDE = 58;
 const FOV_PORTRAIT = 74;
+const FIXED_STEP = 1 / 60;
+const MAX_CATCH_UP_STEPS = 8;
 
 type CameraFadeRecord = {
   original: THREE.Material | THREE.Material[];
@@ -64,6 +66,7 @@ function Stage({
   const view = useRef<View | null>(null);
   const focus = useRef(new THREE.Vector3(session.player.x, 1.8, session.player.z));
   const frames = useRef(0);
+  const accumulator = useRef(0);
   const shakeOff = useRef(new THREE.Vector3());
   const cameraRay = useRef(new THREE.Raycaster());
   const fadedMeshes = useRef(new Map<THREE.Mesh, CameraFadeRecord>());
@@ -113,11 +116,17 @@ function Stage({
   useFrame((state, delta) => {
     const v = view.current;
     if (!v) return;
-    const dt = Math.min(delta, 0.05);
-    session.tick(dt);
+    const dt = Math.min(delta, 0.1);
+    accumulator.current = Math.min(accumulator.current + dt, FIXED_STEP * MAX_CATCH_UP_STEPS);
+    let steps = 0;
+    while (accumulator.current >= FIXED_STEP && steps < MAX_CATCH_UP_STEPS) {
+      session.tick(FIXED_STEP);
+      accumulator.current -= FIXED_STEP;
+      steps += 1;
+    }
     const world = session.world;
     const time = state.clock.elapsedTime;
-    const simDt = session.paused ? 0 : dt;
+    const simDt = session.paused ? 0 : Math.min(dt, FIXED_STEP * MAX_CATCH_UP_STEPS);
     v.fx.setQuality(getSettings().quality);
     v.fx.beginFrame();
 
