@@ -99,6 +99,7 @@ export class GameSession {
   ) {
     this.sfx = sfx;
     this.lockOn = touch;
+    this.camYaw = config.online?.role === "guest" ? Math.PI : 0;
     this.world = createWorld({
       p1: getCharacter(config.player),
       p2: getCharacter(config.enemy),
