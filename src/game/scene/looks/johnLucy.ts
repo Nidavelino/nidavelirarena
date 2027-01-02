@@ -1,5 +1,7 @@
 import * as THREE from "three";
 import { box, plastic, type LookDef } from "../rig";
+import { ELEMENTS, elementOf } from "../../sim/characters/john";
+import { glow } from "./helpers";
 
 /** Lucy — mulher adulta, loira, com roupa preta de academia. */
 export const lucyLook: LookDef = {
@@ -61,7 +63,7 @@ export const lucyLook: LookDef = {
     add(rig.body, 0.49, 0.09, 0.3, band, 0, 1.42);
     add(rig.body, 0.54, 0.16, 0.33, black, 0, 1.31);
     add(rig.body, 0.58, 0.16, 0.35, black, 0, 1.18);
-    const legs = rig.body.children.filter((c) => c instanceof THREE.Group && Math.abs(c.position.y - 1.12) < 0.05);
+    const legs = [rig.legL, rig.legR];
     for (const leg of legs) {
       const s = Math.sign(leg.position.x) || 1;
       add(leg, 0.36, 0.5, 0.38, black, 0, -0.24);
@@ -70,6 +72,8 @@ export const lucyLook: LookDef = {
       add(leg, 0.39, 0.13, 0.5, black, 0, -1.03, 0.06); // tênis
       add(leg, 0.41, 0.045, 0.52, white, 0, -1.098, 0.06);
       add(leg, 0.15, 0.02, 0.14, grey, 0, -0.955, 0.24);
+      for(let i=0;i<3;i++)add(leg,.18,.025,.035,white,0,-.955,.15+i*.055);
+      add(leg,.025,.38,.045,band,-s*.18,-.26,.06);
     }
 
     // ---------- munhequeiras e relógio ----------
@@ -97,13 +101,84 @@ export const lucyLook: LookDef = {
       [0.26, 0.24, -0.03, -0.08, gold], [0.3, 0.28, -0.24, -0.15, goldLight], [0.26, 0.28, -0.48, -0.16, gold],
       [0.2, 0.24, -0.71, -0.13, goldDark], [0.12, 0.18, -0.89, -0.1, goldLight],
     ];
-    for (const [w, h, y, z, m] of parts) add(tail, w, h, 0.17, m, 0, y, z);
+    const joints:THREE.Group[]=[];
+    let parent=tail, prevY=0,prevZ=0;
+    for (const [w,h,y,z,m] of parts){
+      const joint=group(parent,0,y-prevY,z-prevZ);
+      add(joint,w,h,.17,m);
+      add(joint,w*.18,h*.88,.025,goldLight,-w*.24,0,.09);
+      joints.push(joint);parent=joint;prevY=y;prevZ=z;
+    }
+    const fringe:THREE.Mesh[]=[];
+    for(const side of [-1,1]){
+      const lock=add(rig.head,.045,.31,.07,goldLight,side*.285,.31,.25);
+      fringe.push(lock);
+      add(rig.body,.025,.22,.025,grey,side*.245,2.02,.16);
+    }
+    const energy=glow(0x7dd3fc);
+    const handFX:THREE.Group[]=[];
+    for(const hand of [rig.handL,rig.handR]){
+      const fx=group(hand,0,-.04,.06);handFX.push(fx);
+      for(let i=0;i<2;i++){
+        const ring=new THREE.Mesh(new THREE.TorusGeometry(.19+i*.045,.018,6,28,Math.PI*1.6),energy);
+        ring.rotation.x=Math.PI/2+i*.6;fx.add(ring);
+      }
+      fx.visible=false;
+    }
+    const aura=group(rig.root,0,0,0);
+    const mats=ELEMENTS.map(e=>glow(e.color));
+    const motes:THREE.Mesh[]=[];
+    for(let i=0;i<16;i++){
+      const mote=new THREE.Mesh(new THREE.OctahedronGeometry(.075+(i%3)*.025),mats[i%4]!);
+      aura.add(mote);motes.push(mote);
+    }
+    const wings=group(rig.body,0,1.85,-.24);
+    const wingMat=new THREE.MeshBasicMaterial({color:0xffe76a,transparent:true,opacity:.7,depthWrite:false});
+    const wingSides:THREE.Group[]=[];
+    for(const side of [-1,1]){
+      const wing=group(wings,side*.24,0,0);wingSides.push(wing);
+      for(let i=0;i<6;i++){
+        const feather=add(wing,.13,.8-i*.07,.045,wingMat,side*(.15+i*.16),-.13-i*.035,0);
+        feather.rotation.z=side*(.65+i*.12);
+      }
+    }
+    const spirits=ELEMENTS.map((_e,i)=>{
+      const g=group(rig.root,0,0,0);
+      const m=mats[i]!;
+      if(i===0){
+        for(const side of [-1,1]){const horn=new THREE.Mesh(new THREE.ConeGeometry(.12,.48,4),m);horn.position.set(side*.32,.16,0);horn.rotation.z=-side*.65;g.add(horn);}
+        add(g,.48,.28,.35,m);
+      }else if(i===1){
+        add(g,.38,.3,.35,m);add(g,.24,.16,.28,m,0,-.05,.24);
+        for(const side of [-1,1]){const ear=new THREE.Mesh(new THREE.ConeGeometry(.11,.32,4),m);ear.position.set(side*.15,.25,0);g.add(ear);}
+      }else if(i===2){
+        for(let j=0;j<7;j++)add(g,.15,.15,.18,m,Math.sin(j*.8)*.15,Math.sin(j*.6)*.12,-j*.15);
+        add(g,.26,.19,.24,m,0,.04,.12);
+      }else{
+        add(g,.24,.25,.32,m);
+        for(const side of [-1,1]){const w=add(g,.55,.07,.22,m,side*.33,.04,0);w.rotation.z=side*.25;}
+      }
+      g.visible=false;return g;
+    });
+    aura.visible=false;wings.visible=false;
 
     return (f, time) => {
       rig.root.visible = !f.dead;
       const run = Math.min(1, f.speedNow / 5);
       tail.rotation.x = 0.05 + run * 0.6 + Math.sin(time * 2.5) * 0.04;
       tail.rotation.z = Math.sin(time * (2 + run * 7)) * (0.04 + run * 0.18);
+      const elem=elementOf(f), color=(ELEMENTS[elem]??ELEMENTS[0]).color;
+      const ult=f.anim.name==="ult", casting=["throw","cast","slash","slash2","spin","dash","ult"].includes(f.anim.name);
+      const flying=f.statuses.some(s=>s.kind==="voo");
+      joints.forEach((j,i)=>{j.rotation.x=Math.sin(time*5-i*.65)*(.035+run*.08);j.rotation.z=Math.sin(time*(3+run*5)-i*.7)*(.035+run*.09);});
+      fringe.forEach((m,i)=>{m.rotation.z=(i===0?-1:1)*(.06+run*.12)+Math.sin(time*4+i)*.035;});
+      energy.color.set(color);energy.emissive.set(color);energy.emissiveIntensity=ult?3:1.5;
+      handFX.forEach((g,i)=>{g.visible=!f.dead && casting;g.rotation.y=time*(i===0?5:-5);});
+      aura.visible=!f.dead && casting;
+      motes.forEach((m,i)=>{m.material=mats[ult?i%4:elem]??mats[0]!;const a=time*(ult?5:2.4)+i*Math.PI/8;const radius=ult?1.3:.75; m.position.set(Math.cos(a)*radius,.55+(i%4)*.42+Math.sin(a)*.16,Math.sin(a)*radius);m.rotation.set(time*3,i,time);});
+      wings.visible=!f.dead && flying;
+      wingSides.forEach((g,i)=>{g.rotation.y=(i===0?-1:1)*Math.sin(time*12)*.65;});
+      spirits.forEach((g,i)=>{g.visible=!f.dead && i===elem && ((f.cds[1]??0)>7.4 || (i===3 && flying));g.position.set(Math.cos(time*3)*.65,2.9+Math.sin(time*5)*.12,Math.sin(time*3)*.65);g.rotation.y=-time*3;});
     };
   },
 };
