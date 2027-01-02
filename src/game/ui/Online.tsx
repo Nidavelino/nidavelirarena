@@ -40,14 +40,6 @@ export function OnlinePanel() {
 
   useEffect(() => () => { peerRef.current?.close(); }, []);
 
-  useEffect(() => {
-    if (!room) {
-      peerRef.current?.close();
-      peerRef.current = null;
-      setPeerStatus(null);
-      setPing(null);
-    }
-  }, [room?.room_code]);
 
   useEffect(() => {
     if (!room) return;
@@ -58,6 +50,10 @@ export function OnlinePanel() {
         if (active) {
           if (current) setRoom(current);
           else {
+            peerRef.current?.close();
+            peerRef.current = null;
+            setPeerStatus(null);
+            setPing(null);
             setRoom(null);
             setMessage("A sala foi encerrada.");
           }
