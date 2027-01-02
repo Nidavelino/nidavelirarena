@@ -191,9 +191,9 @@ export function OnlinePanel() {
                           typeof packet["hostFighterId"] === "string" && typeof packet["guestFighterId"] === "string") {
                         handedOffRef.current = true;
                         window.dispatchEvent(new CustomEvent("arena-online-start", { detail: {
-                          matchId: packet["matchId"], seed: packet["seed"], roomCode: room.room_code,
+                          matchId: String(packet["matchId"]), seed: Number(packet["seed"]), roomCode: room.room_code,
                           hostUserId: room.host_user_id, guestUserId: room.guest_user_id,
-                          hostFighterId: packet["hostFighterId"], guestFighterId: packet["guestFighterId"],
+                          hostFighterId: String(packet["hostFighterId"]), guestFighterId: String(packet["guestFighterId"]),
                           peer,
                         } }));
                         return;
