@@ -4,8 +4,9 @@ import { useState, type FormEvent } from "react";
 import { setSettings, useSettings } from "../settings";
 import { createAccount, signIn, signOut, useAccount } from "../account";
 import { OnlinePanel } from "./Online";
+import { getOnlineLeaderboard, type OnlineLeaderboardEntry } from "../online";
 
-type Panel = "modes" | "arcade" | "online" | "settings" | "account";
+type Panel = "modes" | "arcade" | "online" | "ranking" | "settings" | "account";
 
 function Toggle({
   label,
@@ -203,6 +204,56 @@ function AvatarChoice({
   );
 }
 
+function RankingPanel() {
+  const [entries, setEntries] = useState<OnlineLeaderboardEntry[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    void getOnlineLeaderboard(50)
+      .then((rows) => { if (active) setEntries(rows); })
+      .catch((reason) => { if (active) setError(reason instanceof Error ? reason.message : "Não foi possível carregar o ranking."); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, []);
+
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="setting-row p-3">
+        <p className="font-display text-sm uppercase tracking-widest text-primary">Ranking oficial de vitórias online</p>
+        <p className="mt-1 text-xs text-muted-foreground">Somente contas permanentes aparecem aqui. Partidas com visitantes não pontuam.</p>
+      </div>
+      {loading ? (
+        <p className="py-6 text-center text-sm text-muted-foreground">Carregando classificação...</p>
+      ) : error ? (
+        <p role="alert" className="setting-row p-3 text-sm text-destructive">{error}</p>
+      ) : entries.length === 0 ? (
+        <div className="setting-row p-5 text-center">
+          <p className="font-display text-lg text-primary">O ranking está esperando seu primeiro campeão.</p>
+          <p className="mt-1 text-xs text-muted-foreground">As vitórias aparecerão depois que partidas online forem concluídas e confirmadas pelos dois jogadores.</p>
+        </div>
+      ) : (
+        <ol className="flex flex-col gap-2">
+          {entries.map((entry) => (
+            <li key={entry.rank_position} className="setting-row grid grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-3 p-3">
+              <span className="font-display text-lg text-primary">#{entry.rank_position}</span>
+              <span className="min-w-0">
+                <span className="block truncate font-display text-sm text-foreground">{entry.username}</span>
+                <span className="block text-[11px] text-muted-foreground">{entry.losses} derrotas</span>
+              </span>
+              <span className="text-right">
+                <span className="block font-display text-xl text-primary">{entry.wins}</span>
+                <span className="block text-[10px] uppercase tracking-wider text-muted-foreground">vitórias</span>
+              </span>
+            </li>
+          ))}
+        </ol>
+      )}
+    </div>
+  );
+}
+
 function AccountPanel() {
   const account = useAccount();
   const [mode, setMode] = useState<"signin" | "signup">("signin");
@@ -359,6 +410,7 @@ const MODES: { id: Panel | "duel" | "survival" | "tavern" | "training"; label: s
   { id: "tavern", label: "Taverna" },
   { id: "training", label: "Treinamento" },
   { id: "online", label: "Online" },
+  { id: "ranking", label: "Ranking" },
   { id: "account", label: "Conta" },
   { id: "settings", label: "Configurações" },
 ];
@@ -435,12 +487,13 @@ export function Home({
               Voltar
             </button>
             <h2 className="truncate font-display text-2xl uppercase tracking-widest text-primary">
-              {panel === "online" ? "Online" : panel === "account" ? "Conta do jogador" : "Configurações"}
+              {panel === "online" ? "Online" : panel === "account" ? "Conta do jogador" : panel === "ranking" ? "Ranking" : "Configurações"}
             </h2>
           </div>
           {panel === "settings" && <SettingsPanel onDebug={onDebug} />}
           {panel === "account" && <AccountPanel />}
           {panel === "online" && <OnlinePanel />}
+          {panel === "ranking" && <RankingPanel />}
         </section>
       )}
     </div>
