@@ -854,7 +854,7 @@ export function tryBasic(world: World, f: Fighter): boolean {
   // Redistribute the existing 32 points only for the human scalpel.
   const power = claire && !chimera ? ([6, 7, 8, 11][chain] ?? b.damage) : b.damage;
   after(world, f, (b.hitDelay * BASIC_PACE) / haste, () => {
-    melee(world, f, {
+    const dealt = melee(world, f, {
       range: b.range,
       arc: b.arc,
       damage: power,
@@ -864,6 +864,8 @@ export function tryBasic(world: World, f: Fighter): boolean {
       hitstun: finisher ? 0.65 : 0.14,
       onHit: (target) => b.onHit?.(world, f, target),
     });
+    // Count the swing once, even when both claws hit a crowd.
+    if (chimera && dealt > 0 && hasStatus(f, "wolf")) heal(world, f, 5);
   });
   return true;
 }

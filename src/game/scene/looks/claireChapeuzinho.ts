@@ -1,18 +1,56 @@
 import * as THREE from "three";
-import { box, plastic, type LookDef } from "../rig";
+import { box, canvasTexture, plastic, type LookDef } from "../rig";
 import { claireLook } from "./claire";
 
 const SKIN = 0xf8e0d6;
-const RED = 0xb3121f;
-const RED_BRIGHT = 0xc91827;
-const RED_DARK = 0x730b14;
+const RED = 0x96102c;
+const RED_BRIGHT = 0xbf1935;
+const RED_DARK = 0x550c22;
 const CREAM = 0xf7f2e8;
 const CREAM_SHADOW = 0xdfd5c2;
 const GOLD = 0xe6c25a;
-const LEATHER = 0x4a2c18;
-const LEATHER_DARK = 0x28160c;
-const FUR = 0x6e635b;
-const FUR_DARK = 0x453e39;
+const LEATHER = 0x67371f;
+const LEATHER_DARK = 0x341b18;
+const FUR = 0x494252;
+const FUR_DARK = 0x241e2e;
+
+// Painted on the existing panels so the outfit keeps Claire's rig.
+function embroidery(moon: boolean) {
+  const map = canvasTexture(256, (ctx, n) => {
+    const velvet = ctx.createLinearGradient(0,0,n,0);
+    for (const [i, color] of ["#650820","#b91836","#84102c","#c51c36","#650820"].entries())
+      velvet.addColorStop(i / 4, color);
+    ctx.fillStyle = velvet;
+    ctx.fillRect(0,0,n,n);
+    ctx.strokeStyle = "#ffc56d";
+    ctx.lineWidth = moon ? 4 : 8;
+    ctx.setLineDash([9,5]);
+    ctx.strokeRect(13,10,230,236);
+    ctx.setLineDash([]);
+    ctx.fillStyle = "#ffcf78";
+    if (moon) {
+      ctx.beginPath();
+      ctx.arc(128,124,76,0,Math.PI*2);
+      ctx.fill();
+      ctx.fillStyle = velvet;
+      ctx.beginPath();
+      ctx.arc(153,102,65,0,Math.PI*2);
+      ctx.fill();
+    }
+    for (const y of moon ? [119] : [52,128,204]) {
+      const x = moon ? 160 : 128;
+      const w = moon ? 16 : 54;
+      ctx.beginPath();
+      ctx.moveTo(x,y-27); ctx.lineTo(x+w,y); ctx.lineTo(x,y+27);
+      ctx.lineTo(x-w,y); ctx.closePath(); ctx.stroke();
+    }
+    for (let i=0;i<35;i++) {
+      ctx.fillStyle = i%2 ? "#4c0c22" : "#e25448";
+      ctx.fillRect((i*73)%n,n-1-(i*29)%24,3,5+i%10);
+    }
+  });
+  return plastic(0xffffff,{map});
+}
 
 export const claireChapeuzinhoLook: LookDef = {
   frame: "slender",
@@ -79,6 +117,8 @@ export const claireChapeuzinhoLook: LookDef = {
   },
 
   build(rig) {
+    const braid = embroidery(false);
+    const moon = embroidery(true);
     const red = plastic(RED, { roughness: 0.82 });
     const redBright = plastic(RED_BRIGHT, { roughness: 0.8 });
     const redDark = plastic(RED_DARK, { roughness: 0.88 });
@@ -88,14 +128,21 @@ export const claireChapeuzinhoLook: LookDef = {
     const hairMat = plastic(0xc31f35, { roughness: 0.85 });
     const leather = plastic(LEATHER, { roughness: 0.85 });
     const leatherDark = plastic(LEATHER_DARK, { roughness: 0.9 });
-    const fur = plastic(FUR, { roughness: 0.9 });
+    const fur = plastic(FUR, { map: canvasTexture(128, (ctx,n) => {
+      ctx.fillStyle = "#faf5ff";
+      ctx.fillRect(0,0,n,n);
+      for (let i=0; i<190; i++) {
+        ctx.fillStyle = i%2 ? "#c1adbc" : "#dfd7ef";
+        ctx.fillRect(i*47%n,i*31%n,3,6+i%12);
+      }
+    }) });
     const furDark = plastic(FUR_DARK, { roughness: 0.92 });
     const black = plastic(0x151112, { roughness: 0.9 });
     const bone = plastic(0xfff6e6);
 
     const eye = new THREE.MeshStandardMaterial({
       color: 0x403000,
-      emissive: 0xffc400,
+      emissive: 0xff7900,
       emissiveIntensity: 2,
     });
 
@@ -200,7 +247,7 @@ export const claireChapeuzinhoLook: LookDef = {
     for (const side of [-1, 1]) {
       rig.body.add(box(0.28, 0.26, 0.62, red, side * 0.38, 1.92, 0.01));
       rig.body.add(box(0.30, 0.07, 0.64, gold, side * 0.39, 1.78, 0.01));
-      const frontPanel = box(0.22, 1.04, 0.58, red, side * 0.43, 1.26, 0.06);
+      const frontPanel = box(0.22, 1.04, 0.58, [red,red,red,red,braid,red], side * 0.43, 1.26, 0.06);
       frontPanel.rotation.z = side * 0.04;
       rig.body.add(frontPanel);
       rig.body.add(box(0.035, 1.02, 0.60, gold, side * 0.31, 1.26, 0.07));
@@ -223,7 +270,7 @@ export const claireChapeuzinhoLook: LookDef = {
     const cape = group(rig.body, 0, 2.04, -0.35);
     cape.add(
       box(1.08, 0.62, 0.08, red, 0, -0.26, 0),
-      box(1.28, 0.72, 0.08, redBright, 0, -0.86, -0.04),
+      box(1.28, 0.72, 0.08, [redBright,redBright,redBright,redBright,redBright,moon], 0, -0.86, -0.04),
       box(1.36, 0.42, 0.08, redDark, 0, -1.38, -0.06),
       box(0.84, 0.96, 0.04, cream, 0, -0.78, 0.04)
     );

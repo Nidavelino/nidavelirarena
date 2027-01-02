@@ -142,7 +142,7 @@ export const claire: CharacterDef = {
     {
       id: "forma-quimerica",
       name: "Forma Quimérica",
-      description: "ULTIMATE. Por 5 segundos fica mais rápida, mais forte, ataca mais depressa e rouba vida. Ao acabar, vira criança por 2 segundos e não usa habilidades.",
+      description: "ULTIMATE. Por 5 segundos fica mais rápida, mais forte, ataca mais depressa e recupera 5 de vida por ataque básico que causar dano. Ao acabar, vira criança por 2 segundos e não usa habilidades.",
       icon: "wolf",
       cooldown: 2,
       ai: { type: "buff", range: 14 },
@@ -158,7 +158,6 @@ export const claire: CharacterDef = {
           speed: 1.45,
           damage: 1.6,
           attackSpeed: 1.5,
-          lifesteal: 0.25,
           onEnd(w, me) {
             me.vars["combo"] = 0;
             addStatus(me, { kind: "child", label: "Criança", color: "#fbcfe8", t: CHILD_TIME, silence: true, speed: 0.85, damage: 0.6 });
