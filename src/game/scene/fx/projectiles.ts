@@ -235,12 +235,19 @@ export function createProjectileViews(fx: FxBuilderContext): Record<string, (p: 
       return { object: g, update: (pr, _t, fx) => fx.sparks(pr.x, 0.4, pr.z, 0x7dd3fc, 3, 6, 0.4) };
     },
     blackwave: (p) => {
-      const g = new THREE.Group();
-      g.add(
-        fx.part(fx.solid(0x12001f, 1), p.radius * 2, 1.7, 0.25),
-        fx.part(fx.solid(0x9333ea, 1.2), p.radius * 2.1, 1.8, 0.08, 0, 0, -0.15),
-      );
-      return { object: g, update: (pr, _t, fx) => fx.sparks(pr.x, pr.y, pr.z, 0x9333ea, 2, 5, 0.4) };
+      const g=new THREE.Group();
+      const core=new THREE.Mesh(fx.geo.crescent,fx.solid(0x12001f,1));
+      const edge=new THREE.Mesh(fx.geo.crescent,fx.solid(0xc084fc,2.4));
+      const echo=new THREE.Mesh(fx.geo.crescent,fx.haze(0x9333ea,.45));
+      core.scale.setScalar(1.08);edge.position.z=.08;echo.position.z=-.4;echo.scale.setScalar(.85);
+      g.add(core,edge,echo);g.scale.setScalar(p.radius);
+      const flames:THREE.Mesh[]=[];
+      for(let i=0;i<12;i++){const m=new THREE.Mesh(fx.geo.spike,fx.glow(i%2?0x9333ea:0x21082e));g.add(m);flames.push(m);}
+      return {object:g,update(pr,time,view){
+        g.rotation.z=-.25+Math.sin(time*9)*.12;
+        flames.forEach((m,i)=>{const a=-1.2+i/11*2.4;m.position.set(Math.sin(a),Math.cos(a)*.65,-.15-(time*3+i/12)%1);m.scale.set(.12,.25+Math.abs(Math.sin(time*18+i))*.4,.12);m.rotation.z=-a;});
+        view.sparks(pr.x,pr.y,pr.z,0xc084fc,4,5,.35);
+      }};
     },
     lightarrow: () => {
       const g = new THREE.Group();
