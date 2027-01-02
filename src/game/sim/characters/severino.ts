@@ -1,7 +1,10 @@
 import type { AbilityDef, CharacterDef, Fighter, World } from "../types";
 import {
   after,
-  bleed,
+  addStatus,
+  heal,
+  melee,
+  stun,
   clampToArena,
   emit,
   explode,
@@ -30,6 +33,11 @@ const none: AbilityDef = {
   cast() {},
 };
 
+export const magenta:CharacterDef={
+ id:"magenta",name:"Magenta",title:"Semente",color:0xd946ef,maxHp:12,speed:0,
+ basic:{name:"Flor",damage:0,range:0,arc:0,cooldown:99,hitDelay:0,kb:0,anim:"slash"},
+ abilities:[none,none,none,none,none],onSpawn(_w,f){f.rootT=4;}
+};
 /** Second seed: a black dog that fights beside Severino. Few hit points. */
 export const hound: CharacterDef = {
   id: "hound",
@@ -39,22 +47,23 @@ export const hound: CharacterDef = {
   maxHp: 22,
   speed: 17,
   basic: { name: "Mordida", damage: 7, range: 2.3, arc: 1.2, cooldown: 0.4, hitDelay: 0.16, kb: 2, anim: "slash" },
-  abilities: [none, none, none, none, none],
+  abilities: [{
+    id:"hound-stun",name:"Mordida Sombria",description:"Atordoa brevemente.",icon:"paw",cooldown:4,ai:{type:"melee",range:2.5},
+    cast(w,f){face(w,f,10);setAnim(f,"heavy",.45);f.busy=.4;after(w,f,.2,()=>melee(w,f,{range:2.5,arc:1.2,damage:9,kb:2,color:SHADOW,onHit:t=>stun(t,.35)}));}
+  },none,none,none,none],
 };
 
 /** Third seed: a headless, armless demon in a dress of mouths. Enemies nearby target it. */
 export const bocas: CharacterDef = {
   id: "bocas",
-  name: "A Risonha",
+  name: "Slime",
   title: "Semente",
   color: 0x7f1d1d,
   maxHp: 45,
-  speed: 9,
-  basic: { name: "Mordidas", damage: 10, range: 2.5, arc: 1.4, cooldown: 0.7, hitDelay: 0.2, kb: 3, anim: "slash" },
-  abilities: [none, none, none, none, none],
-  onSpawn(_world, f) {
-    f.vars["taunt"] = 1;
-  },
+  speed: 0,
+  basic:{name:"Imóvel",damage:0,range:0,arc:0,cooldown:99,hitDelay:0,kb:0,anim:"slash"},
+  abilities:[{id:"slime-ray",name:"Raio Carmesim",description:"Dispara um raio vermelho.",icon:"crosshair",cooldown:1.2,ai:{type:"ranged",range:22},cast(w,f){face(w,f,40);setAnim(f,"shoot",.4);f.busy=.35;after(w,f,.16,()=>{face(w,f,40);spawnProjectile(w,f,{kind:"shock",speed:42,radius:.35,damage:7,kb:1,life:.65,height:1.4,color:0xff244d});});}},none,none,none,none],
+  onSpawn(_world,f){f.rootT=9;},
 };
 
 /** Fourth seed: a fire ant warrior. Basic attack, dash and leap. */
@@ -100,7 +109,10 @@ export const formigaFogo: CharacterDef = {
         );
       },
     },
-    none,
+    {id:"formiga-voo",name:"Garras Aéreas",description:"Voa baixo e golpeia alvos próximos.",icon:"rocket",cooldown:6,ai:{type:"melee",range:4},cast(w,f){
+      face(w,f,12);addStatus(f,{kind:"voo",label:"Voo baixo",color:"#ef4444",t:2.5,hover:1.35});setAnim(f,"heavy",.65);f.busy=.6;
+      after(w,f,.4,()=>melee(w,f,{range:3.5,arc:1.5,damage:12,kb:4,color:HELL}));
+    }},
     none,
     none,
   ],
@@ -151,7 +163,7 @@ function dragon(world: World, f: Fighter): void {
   });
 }
 
-const SEED_NAMES = ["Moscas", "Cão Negro", "A Risonha", "Formiga de Fogo"];
+const SEED_NAMES = ["Magenta", "Cão Negro", "Slime", "Formiga de Fogo"];
 
 /** What grows from the seed at each charge level, weakest first. */
 function hatch(world: World, f: Fighter, tier: number, x: number, z: number): void {
@@ -159,32 +171,14 @@ function hatch(world: World, f: Fighter, tier: number, x: number, z: number): vo
   const target = nearestEnemy(world, f);
   const yaw = yawTo(x, z, target, f.yaw);
   if (tier === 0) {
-    // Three overlapping swarms spread slightly, like a cloud of biting flies.
-    for (const angle of [-0.22, 0, 0.22]) {
-      spawnProjectile(world, f, {
-        kind: "swarm",
-        from: { x, z, yaw },
-        angle,
-        speed: 26,
-        radius: 0.9,
-        damage: 4,
-        life: 1.2,
-        height: 1.3,
-        color: HELL,
-        onHit: (_w, _p, target) => bleed(target, f, 4, 4),
-      });
-    }
+    spawnFighter(world,magenta,f.team,x,z,yaw,{life:3});
+    heal(world,f,12);
   } else if (tier === 1) {
-    spawnFighter(world, hound, f.team, x, z, yaw, { life: 8 });
+    spawnFighter(world, hound, f.team, x, z, yaw, { life: 8, allowed:[0] });
   } else if (tier === 2) {
-    const m = spawnFighter(world, bocas, f.team, x, z, yaw, { life: 8 });
-    const laugh = () => {
-      emit(world, { type: "text", fighterId: m.id, text: "Ha ha ha!", color: "#fca5a5" });
-      after(world, m, 1.3, laugh);
-    };
-    laugh();
+    spawnFighter(world,bocas,f.team,x,z,yaw,{life:8,allowed:[0]});
   } else {
-    spawnFighter(world, formigaFogo, f.team, x, z, yaw, { life: 12, allowed: [0, 1] });
+    spawnFighter(world, formigaFogo, f.team, x, z, yaw, { life: 12, allowed: [0, 1, 2] });
   }
 }
 
@@ -220,7 +214,7 @@ export const severino: CharacterDef = {
       id: "semente-demonio",
       name: "Semente Demoníaca",
       description:
-        "Planta uma semente que nasce em 1 segundo. Quanto mais segurar, mais forte: um enxame de moscas que causa sangramento, um cão negro aliado, a Risonha que atrai os ataques ou uma Formiga de Fogo.",
+        "Planta uma semente que nasce em 1 segundo. Quanto mais segurar, mais forte: Magenta cura 12 HP, Cão Negro atordoa brevemente, Slime dispara raios parado ou Formiga de Fogo combate também em voo baixo.",
       icon: "skull",
       cooldown: 6,
       ai: { type: "buff", range: 22 },
