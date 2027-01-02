@@ -33,6 +33,19 @@ create table if not exists public.online_match_results (
 
 create index if not exists online_match_results_room_created_idx
   on public.online_match_results (room_code, created_at desc);
+create index if not exists online_match_results_host_user_idx
+  on public.online_match_results (host_user_id);
+create index if not exists online_match_results_guest_user_idx
+  on public.online_match_results (guest_user_id);
+create index if not exists online_match_results_host_report_idx
+  on public.online_match_results (host_reported_winner);
+create index if not exists online_match_results_guest_report_idx
+  on public.online_match_results (guest_reported_winner);
+create index if not exists online_match_results_winner_idx
+  on public.online_match_results (winner_user_id);
+create index if not exists player_profiles_online_leaderboard_idx
+  on public.player_profiles (online_wins desc, online_losses asc, username asc)
+  where online_wins > 0;
 
 alter table public.online_match_results enable row level security;
 revoke all on public.online_match_results from public, anon, authenticated;
