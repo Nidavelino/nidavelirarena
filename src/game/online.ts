@@ -98,3 +98,14 @@ export interface OnlineLeaderboardEntry {
 export async function getOnlineLeaderboard(limit = 50): Promise<OnlineLeaderboardEntry[]> {
   return rpc<OnlineLeaderboardEntry[]>("get_online_leaderboard", { p_limit: limit });
 }
+
+
+/** Host creates or resumes the server-side match record after both players are ready. */
+export async function beginOnlineMatch(roomCode: string): Promise<string> {
+  return rpc<string>("begin_online_match", { p_room_code: roomCode.trim().toUpperCase() });
+}
+
+/** Each participant independently confirms the same winner; the server counts once. */
+export async function submitOnlineMatchResult(matchId: string, winnerUserId: string): Promise<string> {
+  return rpc<string>("submit_online_match_result", { p_match_id: matchId, p_winner_user_id: winnerUserId });
+}
