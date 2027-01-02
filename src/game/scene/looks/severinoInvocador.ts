@@ -144,6 +144,38 @@ export const severinoInvocadorLook: LookDef = {
       );
     }
 
+    for(const side of [-1,1]){
+      const collar=box(.16,.34,.18,deepViolet,side*.24,2.02,.22);collar.rotation.z=-side*.28;rig.body.add(collar);
+      rig.body.add(box(.32,.09,.38,coat,side*.32,1.98,0));
+      for(let i=0;i<4;i++)rig.body.add(box(.035,.08,.025,i%2?cyanGlow:magentaGlow,side*.31,1.46+i*.13,.32));
+    }
+    const book=new THREE.Group();rig.body.add(book);
+    const spine=new THREE.Group();book.add(spine);
+    spine.add(box(.09,.48,.14,metal));
+    const paper=plastic(0xd8c6b1);
+    const covers:THREE.Group[]=[];
+    const pages:THREE.Group[]=[];
+    for(const side of [-1,1]){
+      const cover=new THREE.Group();spine.add(cover);covers.push(cover);
+      cover.add(box(.32,.49,.055,deepViolet,side*.17,0,-.055));
+      for(const y of [-.21,.21])cover.add(box(.32,.035,.07,metal,side*.17,y,-.055));
+      cover.add(box(.26,.42,.065,paper,side*.15,0,0));
+      for(let i=0;i<4;i++)cover.add(box(.17,.012,.009,magentaGlow,side*.15,.13-i*.08,.04));
+      const page=new THREE.Group();spine.add(page);pages.push(page);
+      page.add(box(.27,.42,.012,paper,side*.145,0,.055));
+      for(let i=0;i<4;i++)page.add(box(.17,.012,.008,cyanGlow,side*.145,.13-i*.08,.065));
+    }
+    const seal=new THREE.Group();rig.root.add(seal);seal.visible=false;
+    for(const radius of [.85,1.15]){
+      const ring=new THREE.Mesh(new THREE.TorusGeometry(radius,.025,6,48),magentaGlow);ring.rotation.x=Math.PI/2;seal.add(ring);
+    }
+    const glyphs:THREE.Mesh[]=[];
+    for(let i=0;i<12;i++){const a=i*Math.PI/6;const glyph=box(.07,.025,.19,i%2?cyanGlow:magentaGlow,Math.cos(a),.08,Math.sin(a));glyph.rotation.y=-a;seal.add(glyph);glyphs.push(glyph);}
+    const orbit=new THREE.Group();rig.root.add(orbit);
+    const motes:THREE.Mesh[]=[];
+    for(let i=0;i<18;i++){const m=new THREE.Mesh(new THREE.OctahedronGeometry(.055+i%3*.025),i%2?cyanGlow:magentaGlow);orbit.add(m);motes.push(m);}
+    const claws=new THREE.Group();rig.handR.add(claws);claws.visible=false;
+    for(let i=0;i<3;i++){const m=new THREE.Mesh(new THREE.ConeGeometry(.055,.38,4),magentaGlow);m.position.set((i-1)*.1,-.18,.13);m.rotation.z=Math.PI;claws.add(m);}
     // Manto de sombras líquido: planos cruzados e sprite para cobertura em 360°.
     const canvas = document.createElement("canvas");
     const layer = document.createElement("canvas");
@@ -230,6 +262,9 @@ export const severinoInvocadorLook: LookDef = {
     sniper.add(box(0.25, 0.32, 0.45, pureShadow, 0, -0.12, -0.2));
     sniper.add(box(0.16, 0.16, 0.55, pureShadow, 0, 0.25, 0.45));
     sniper.add(box(0.12, 0.12, 0.04, magentaGlow, 0, 0.25, 0.75));
+    sniper.add(box(.21,.24,.55,coat,0,-.03,-.48),box(.19,.19,.22,metal,0,0,2.15));
+    for(let i=0;i<4;i++)sniper.add(box(.025,.045,.15,cyanGlow,.09,.04,.55+i*.23));
+    const flash=new THREE.Mesh(new THREE.OctahedronGeometry(.18),magentaGlow);flash.position.z=2.35;flash.scale.z=2;sniper.add(flash);flash.visible=false;
     rig.handR.add(aimed(sniper));
 
     const drawCloak = (t: number, burst: boolean) => {
@@ -274,7 +309,21 @@ export const severinoInvocadorLook: LookDef = {
       rig.body.position.y = baseBodyY + Math.sin(time * 2.5) * 0.07;
       locks.rotation.z = Math.sin(time * 2) * 0.04;
 
-      const burst = noise(Math.floor(time * 3)) > 0.65;
+      const cast=f.anim.name==="cast"||f.anim.name==="ult",ult=f.anim.name==="ult",shoot=f.anim.name==="shoot";
+      const active=!f.dead;
+      book.visible=active&&!f.summon&&!shoot;
+      book.position.set(-.83+Math.sin(time*1.8)*.08,1.65+Math.sin(time*3)*.12,.38);
+      book.rotation.set(-.65,Math.sin(time*1.5)*.25,.12);
+      covers.forEach((g,i)=>{g.rotation.y=(i===0?-1:1)*(cast?.15:.48);});
+      pages.forEach((g,i)=>{g.rotation.y=(i===0?-1:1)*(.2+Math.sin(time*(cast?9:2)+i)*.18);});
+      seal.visible=active&&cast;seal.rotation.y=time*(ult?3:1.2);seal.scale.setScalar(ult?1.5:1);
+      glyphs.forEach((g,i)=>{g.scale.y=1+Math.sin(time*8+i)*.5;});
+      orbit.visible=active&&(cast||f.anim.name==="vanish");
+      motes.forEach((m,i)=>{const q=(time*1.3+i/18)%1,a=time*(ult?5:2)+i*2.4;const radius=(ult?1.35:.85)*(1-q*.3);m.position.set(Math.cos(a)*radius,.2+q*2.7,Math.sin(a)*radius);m.rotation.set(time*3,i,time);});
+      claws.visible=active&&f.anim.name==="slash";
+      flash.visible=active&&shoot&&Math.sin(time*45)>0;
+      fluidCloakGroup.scale.set(ult?1.25:1,1+Math.sin(time*3)*.045,ult?1.25:1);
+      const burst = cast || noise(Math.floor(time * 3)) > 0.65;
       const frame = Math.floor(time * 12);
       if (frame !== lastFrame) {
         lastFrame = frame;
@@ -309,7 +358,7 @@ export const severinoInvocadorLook: LookDef = {
       }
 
       sniper.visible =
-        f.anim.name === "shoot" || f.vars["versus"] === 1 || (f.summon && f.anim.name !== "slash");
+        !f.dead && (f.anim.name === "shoot" || f.vars["versus"] === 1 || (!!f.summon && f.anim.name !== "slash"));
 
       if (f.summon) {
         for (const m of rig.skinMats) {
