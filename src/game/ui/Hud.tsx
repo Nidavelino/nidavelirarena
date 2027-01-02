@@ -522,12 +522,11 @@ export function Hud({ session, touch, muted, onMute, onRematch, onMenu, arcade, 
       ) : (
         <div className="absolute inset-x-0 bottom-0 flex flex-col items-center gap-2 pb-10">
           {snap.charge && <p className="border border-primary/50 bg-background/70 px-3 py-1 font-display text-sm uppercase tracking-[0.2em] text-primary" data-testid="charge-tier">{snap.charge}</p>}
-          {snap.john && <ElementWheel john={snap.john} />}
           <div className="flex items-end gap-3">
             {[0, 1, 2, 3, 4].map((i) => (
               <AbilityButton key={i} session={session} index={i} cd={snap.cds[i] ?? 0} ult={snap.p.ult} size={i === 4 ? 68 : 58} showKey />
             ))}
-            {snap.defense && <span className="ml-3"><DefenseButton session={session} defense={snap.defense} size={58} showKey /></span>}
+            {snap.defense && <span className="ml-3 flex flex-col items-center gap-1">{snap.john && <ElementWheel john={snap.john} />}<DefenseButton session={session} defense={snap.defense} size={58} showKey /></span>}
           </div>
           <p className="px-3 text-center text-[11px] text-muted-foreground/80">
             WASD mover · Espaço pular · Clique ou J atacar · Shift {snap.defense?.dodge ? "esquivar" : "defender (segure)"} · Botão direito ou Q/E câmera · T mira · P pausa
