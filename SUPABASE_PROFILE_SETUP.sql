@@ -15,6 +15,10 @@ create table if not exists public.player_profiles (
   updated_at timestamptz not null default now()
 );
 
+-- A função player-auth usa service_role para verificar nomes no servidor.
+-- Ignorar RLS não substitui a permissão de acesso à tabela.
+grant all on table public.player_profiles to service_role;
+
 create table if not exists public.player_inventory (
   user_id uuid not null references auth.users(id) on delete cascade,
   item_id text not null,

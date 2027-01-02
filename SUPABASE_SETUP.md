@@ -17,6 +17,32 @@ Depois execute também `SUPABASE_USERNAME_ACCOUNTS_SETUP.sql`. Esse segundo scri
 
 O perfil novo começa com **500 moedas**. A Taverna usa o catálogo do banco e as operações de compra/equipamento são executadas por funções transacionais: o saldo não fica negativo e um item comprado não pode ser cobrado duas vezes para o mesmo jogador.
 
+### Erro 500 ao verificar o nome
+
+A mensagem de `player-auth` significa que a consulta a `player_profiles` falhou; sozinha, ela não prova que o script de nomes está ausente. Os scripts antigos não concediam explicitamente acesso à tabela para `service_role`, o papel usado pela função. Esse papel ignora RLS, mas ainda precisa de privilégios na tabela.
+
+Se a tabela já existe, execute no **Supabase → SQL Editor → New query**:
+
+```sql
+grant all on table public.player_profiles to service_role;
+```
+
+Essa correção não apaga contas, não altera nomes/saldos e não abre os perfis para visitantes. Não conceda acesso a `anon` para contornar o erro. Tente criar a conta novamente; para essa correção de permissão não é necessário republicar o jogo nem a função.
+
+Se o erro continuar, consulte **Edge Functions → player-auth → Logs** para identificar o erro original da consulta. Para conferir a estrutura e a permissão sem ler dados de jogadores, execute:
+
+```sql
+select to_regclass('public.player_profiles') as profiles_table;
+select column_name
+from information_schema.columns
+where table_schema = 'public' and table_name = 'player_profiles'
+  and column_name in ('user_id', 'username', 'avatar_id');
+select has_table_privilege('service_role', 'public.player_profiles', 'SELECT')
+  as server_can_read_profiles;
+```
+
+Se a tabela estiver ausente, execute primeiro `SUPABASE_PROFILE_SETUP.sql`. Se faltar `avatar_id`, execute depois `SUPABASE_USERNAME_ACCOUNTS_SETUP.sql`; esse script pode renomear perfis antigos com nomes repetidos, conforme descrito acima. As permissões reais e o erro interno da função só podem ser confirmados no Supabase conectado ao jogo.
+
 ## 3. Login por nome e senha
 
 Para não exigir e-mail na tela, a Arena usa uma função segura do Supabase:

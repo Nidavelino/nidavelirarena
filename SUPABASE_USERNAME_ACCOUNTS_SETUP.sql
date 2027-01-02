@@ -1,6 +1,10 @@
 -- Arena de Aurin: nomes de jogador, retratos e login por nome
 -- Execute DEPOIS de SUPABASE_PROFILE_SETUP.sql e antes de publicar a nova versão.
 
+-- Corrige também projetos que executaram a configuração antiga sem esse grant.
+-- Somente o servidor pode verificar nomes; não conceder acesso a anon.
+grant all on table public.player_profiles to service_role;
+
 -- Cada perfil recebe um retrato padrão. Novas contas terão o avatar escolhido
 -- na criação; contas antigas continuam com Claire até que o jogador troque.
 alter table public.player_profiles
