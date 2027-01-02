@@ -3,6 +3,7 @@ import { ensureOnlineGuestSession, useAccount } from "../account";
 import { OnlinePeerLink, type PeerStatus } from "../onlinePeer";
 import { BOSS_ENTRIES, ROSTER, type RosterEntry } from "../roster";
 import {
+  beginOnlineMatch,
   createOnlineRoom,
   getOnlineRoom,
   joinOnlineRoom,
@@ -28,6 +29,7 @@ export function OnlinePanel() {
   const [peerDetail, setPeerDetail] = useState("");
   const [ping, setPing] = useState<number | null>(null);
   const peerRef = useRef<OnlinePeerLink | null>(null);
+  const handedOffRef = useRef(false);
 
   const fighters = useMemo(() => fighterOptions(account.inventory), [account.inventory]);
   const fighterName = (id: string | null) => [...ROSTER, ...BOSS_ENTRIES].find((fighter) => fighter.id === id)?.name ?? id ?? "Aguardando...";
@@ -38,7 +40,7 @@ export function OnlinePanel() {
   const bothJoined = Boolean(room?.guest_user_id);
   const bothReady = Boolean(room && room.host_ready && room.guest_ready);
 
-  useEffect(() => () => { peerRef.current?.close(); }, []);
+  useEffect(() => () => { if (!handedOffRef.current) peerRef.current?.close(); }, []);
 
 
   useEffect(() => {
@@ -179,7 +181,25 @@ export function OnlinePanel() {
                     role: isHost ? "host" : "guest",
                     onStatus: (status, detail) => { setPeerStatus(status); setPeerDetail(detail ?? ""); },
                     onPing: setPing,
-                    onData: () => undefined,
+                    onData: (data) => {
+                      const packet = data && typeof data === "object" ? data as Record<string, unknown> : null;
+                      if (packet?.type === "match-start" && !isHost &&
+                          packet.roomCode === room.room_code &&
+                          packet.hostUserId === room.host_user_id &&
+                          packet.guestUserId === room.guest_user_id &&
+                          typeof packet.matchId === "string" && Number.isSafeInteger(packet.seed) &&
+                          typeof packet.hostFighterId === "string" && typeof packet.guestFighterId === "string") {
+                        handedOffRef.current = true;
+                        window.dispatchEvent(new CustomEvent("arena-online-start", { detail: {
+                          matchId: packet.matchId, seed: packet.seed, roomCode: room.room_code,
+                          hostUserId: room.host_user_id, guestUserId: room.guest_user_id,
+                          hostFighterId: packet.hostFighterId, guestFighterId: packet.guestFighterId,
+                          peer,
+                        } }));
+                        return;
+                      }
+                      window.dispatchEvent(new CustomEvent("arena-online-packet", { detail: data }));
+                    },
                   });
                   peerRef.current = peer;
                   void peer.connect().catch((error) => {
@@ -191,6 +211,47 @@ export function OnlinePanel() {
               >
                 {peerStatus === "failed" || peerStatus === "disconnected" ? "Tentar novamente" : peerStatus === "connected" ? "Conectado" : "Testar conexão direta"}
               </button>
+              {isHost && peerStatus === "connected" && (
+                <button
+                  type="button"
+                  disabled={busy || !bothReady}
+                  onClick={async () => {
+                    const peer = peerRef.current;
+                    if (!peer || peerStatus !== "connected") return;
+                    setBusy(true);
+                    setMessage("");
+                    try {
+                      const matchId = await beginOnlineMatch(room.room_code);
+                      const seedBuffer = new Uint32Array(1);
+                      crypto.getRandomValues(seedBuffer);
+                      const seed = seedBuffer[0] ?? 1;
+                      const startPacket = {
+                        type: "match-start", matchId, seed, roomCode: room.room_code,
+                        hostUserId: room.host_user_id, guestUserId: room.guest_user_id,
+                        hostFighterId: room.host_fighter_id, guestFighterId: room.guest_fighter_id,
+                      };
+                      if (!peer.send(startPacket)) throw new Error("Não foi possível enviar o início da partida. Tente novamente.");
+                      handedOffRef.current = true;
+                      window.dispatchEvent(new CustomEvent("arena-online-start", { detail: {
+                        matchId, seed, roomCode: room.room_code,
+                        hostUserId: room.host_user_id, guestUserId: room.guest_user_id,
+                        hostFighterId: room.host_fighter_id, guestFighterId: room.guest_fighter_id,
+                        peer,
+                      } }));
+                    } catch (error) {
+                      setMessage(error instanceof Error ? error.message : "Não foi possível iniciar a partida.");
+                    } finally {
+                      setBusy(false);
+                    }
+                  }}
+                  className="mode-button mt-2 w-full px-3 py-3 font-display text-sm uppercase tracking-widest disabled:opacity-50"
+                >
+                  {busy ? "Iniciando..." : "Iniciar combate"}
+                </button>
+              )}
+              {!isHost && peerStatus === "connected" && (
+                <p className="mt-2 text-xs text-muted-foreground">Conexão pronta. Aguardando o anfitrião iniciar o combate...</p>
+              )}
             </div>
           )}
 
@@ -207,7 +268,7 @@ export function OnlinePanel() {
             {!bothJoined
               ? "Envie o código para seu adversário entrar na sala."
               : bothReady
-                ? "Os dois jogadores estão prontos! Testem a conexão direta para medir a latência."
+                ? "Os dois jogadores estão prontos! Conectem-se para iniciar o combate."
                 : opponentReady
                   ? "Seu adversário está pronto. Escolha seu lutador e confirme."
                   : "Escolha seu lutador. Quando ambos confirmarem Pronto, a sala estará preparada."}
@@ -219,7 +280,7 @@ export function OnlinePanel() {
         </div>
       )}
       {message && <p role="status" className="text-xs text-muted-foreground">{message}</p>}
-      <p className="text-center text-[11px] text-muted-foreground">A sala usa o Supabase para sinalização segura e WebRTC para o canal direto entre os jogadores. A sincronização dos comandos e a entrada na luta ainda estão em desenvolvimento.</p>
+      <p className="text-center text-[11px] text-muted-foreground">A sala usa o Supabase para sinalização e WebRTC para sincronizar os comandos de combate diretamente entre os jogadores.</p>
     </div>
   );
 }
