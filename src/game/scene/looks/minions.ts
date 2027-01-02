@@ -25,6 +25,18 @@ function legs(g: THREE.Group, mat: THREE.Material, w: number, h: number, x: numb
 
 const blank = { skin: 0x111111, torso: 0x111111, arms: 0x111111, legs: 0x111111, face() {} };
 
+export const magentaLook:LookDef={
+ ...blank,scale:1,build(rig){
+ const g=creature(rig), stem=plastic(0x100b16), petal=plastic(0x9d27b8), light=glow(0xe879f9);
+ g.add(box(.12,1.15,.12,stem,0,.57,0));
+ for(const side of [-1,1]){const leaf=box(.42,.09,.23,stem,side*.19,.45,0);leaf.rotation.z=side*.45;g.add(leaf);}
+ const bloom=new THREE.Group();bloom.position.y=1.18;g.add(bloom);
+ const petals:THREE.Mesh[]=[];
+ for(let i=0;i<8;i++){const a=i*Math.PI/4;const p=new THREE.Mesh(new THREE.IcosahedronGeometry(.26,1),petal);p.scale.set(.75,.38,1.35);p.position.set(Math.sin(a)*.28,.05,Math.cos(a)*.28);p.rotation.y=a;bloom.add(p);petals.push(p);}
+ bloom.add(new THREE.Mesh(new THREE.OctahedronGeometry(.17),light));
+ return(f,time)=>{g.visible=!f.dead;bloom.rotation.y=time*.7;petals.forEach((p,i)=>{p.rotation.x=Math.sin(time*3+i)*.17;});bloom.scale.setScalar(.9+Math.sin(time*4)*.1);};
+ }
+};
 /** Severino's black dog. */
 export const houndLook: LookDef = {
   ...blank,
@@ -48,16 +60,22 @@ export const houndLook: LookDef = {
     const tail = box(0.1, 0.1, 0.6, fur, 0, 1.0, -0.9);
     tail.rotation.x = 0.6;
     g.add(tail);
+    const mane=plastic(0x24212c), fang=plastic(0xd8d2c5);
+    g.add(box(.65,.58,.48,mane,0,.92,.38));
+    for(let i=0;i<5;i++){const spike=new THREE.Mesh(new THREE.ConeGeometry(.09,.28,4),mane);spike.position.set(0,1.15,.45-i*.22);g.add(spike);}
+    for(const side of [-1,1]){head.add(box(.045,.13,.045,fang,side*.09,-.15,.53));head.add(box(.11,.16,.23,mane,side*.22,.01,.04));}
     const paws = legs(g, fur, 0.16, 0.62, 0.17, 0.48, -0.48);
     let phase = 0;
     return (f, time, dt) => {
       phase += dt * (3 + f.speedNow * 1.6);
       const run = Math.min(1, f.speedNow / 5);
       paws.forEach((p, i) => { p.rotation.x = Math.sin(phase + (i % 3 === 0 ? 0 : Math.PI)) * 0.9 * run; });
-      const bite = f.anim.name === "slash" ? Math.sin(Math.min(1, f.anim.t / f.anim.dur) * Math.PI) : 0;
+      const bite = (f.anim.name === "slash" || f.anim.name === "heavy") ? Math.sin(Math.min(1, f.anim.t / f.anim.dur) * Math.PI) : 0;
       head.position.z = 0.75 + bite * 0.45;
       jaw.rotation.x = 0.15 + bite * 0.6 + Math.sin(time * 6) * 0.04;
       tail.rotation.y = Math.sin(time * 9) * 0.4;
+      g.position.y=Math.abs(Math.sin(phase))*run*.09;
+      eye.emissiveIntensity=f.anim.name==='heavy'?3:1.5;
     };
   },
 };
@@ -68,7 +86,7 @@ export const bocasLook: LookDef = {
   scale: 1,
   build(rig) {
     const g = creature(rig);
-    const black = plastic(0x070608);
+    const black = plastic(0xa30c29,{roughness:.22,metalness:.15});
     const skirt = new THREE.Mesh(new THREE.ConeGeometry(0.85, 1.7, 10, 1, true), black);
     skirt.position.y = 0.85;
     const bodice = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.36, 0.9, 10), black);
@@ -93,11 +111,14 @@ export const bocasLook: LookDef = {
       mouths.push(m);
     }
     return (f, time) => {
+      const firing=f.anim.name==="shoot";
+      bodice.scale.set(1+Math.sin(time*4)*.06,1,1+Math.sin(time*4)*.06);
+      gum.emissiveIntensity=firing?3:.8;
       // The mouths open and close out of step: it laughs as it runs and as it bites.
-      const wild = f.speedNow > 1 || f.anim.name === "slash" ? 1 : 0.5;
+      const wild = firing ? 1 : 0.5;
       mouths.forEach((m, i) => { m.scale.y = 0.5 + Math.abs(Math.sin(time * (7 + (i % 4)) + i)) * 1.6 * wild; });
       g.rotation.z = Math.sin(time * 9) * 0.05 * wild;
-      g.position.y = Math.abs(Math.sin(time * 9)) * 0.08 * wild;
+      g.position.y = 0;
       skirt.scale.x = 1 + Math.sin(time * 5) * 0.04;
     };
   },
@@ -236,7 +257,9 @@ export const formigaLook: LookDef = {
       legsUp.forEach((p, i) => { p.rotation.x = swing * (i ? -0.7 : 0.7); });
       upper.forEach((p, i) => { p.rotation.x = swing * still * (i ? 0.5 : -0.5) - lift * big; });
       lower.forEach((p, i) => { p.rotation.x = swing * still * (i ? -0.3 : 0.3) - lift * small; });
-      wings.forEach((p) => { p.rotation.x = 0.14 + run * 0.35 + Math.sin(time * 14) * 0.05 * run; });
+      const flying=f.statuses.some(s=>s.kind==="voo");
+      wings.forEach((p,i)=>{p.rotation.x=flying?1.15+Math.sin(time*36)*.5:.14+run*.35;p.rotation.z=(i===0?-1:1)*(flying?1.1+Math.sin(time*36)*.55:.16);});
+      if(flying){legsUp.forEach((p,i)=>{p.rotation.x=-.35+i*.12;});torso.rotation.x=.16+lean;}
       torso.rotation.x = 0.08 + run * 0.12 + lean;
       head.rotation.y = Math.sin(time * 1.7 + f.id) * 0.15;
       red.emissiveIntensity = 0.6 + Math.sin(time * 6 + f.id) * 0.2;
