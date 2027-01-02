@@ -47,7 +47,7 @@ export interface AccountSnapshot {
 
 const URL = (import.meta.env.VITE_SUPABASE_URL ?? "").trim().replace(/\/rest\/v1\/?$/i, "").replace(/\/+$/, "");
 const PUBLIC_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? import.meta.env.VITE_SUPABASE_ANON_KEY ?? "";
-const SESSION_KEY = "aurin-supabase-session";
+const SESSION_KEY = "aurin-supabase-session"; // Stored per tab so two players can use separate accounts in parallel.
 const LOCAL_PROFILE_KEY = "aurin-local-player-v1";
 const ACCOUNT_ARENA_PREFIX = "aurin-account-arena:";
 const configured = Boolean(URL && PUBLIC_KEY);
@@ -148,8 +148,15 @@ function saveGuestProfile(next: LocalPlayerProfile, message = ""): void {
 function readStoredSession(): AuthSession | null {
   if (typeof window === "undefined") return null;
   try {
-    const raw = window.localStorage.getItem(SESSION_KEY);
-    return raw ? (JSON.parse(raw) as AuthSession) : null;
+    const tabSession = window.sessionStorage.getItem(SESSION_KEY);
+    if (tabSession) return JSON.parse(tabSession) as AuthSession;
+    // One-time migration from the old shared localStorage session.
+    const legacy = window.localStorage.getItem(SESSION_KEY);
+    if (!legacy) return null;
+    const parsed = JSON.parse(legacy) as AuthSession;
+    window.sessionStorage.setItem(SESSION_KEY, JSON.stringify(parsed));
+    window.localStorage.removeItem(SESSION_KEY);
+    return parsed;
   } catch {
     return null;
   }
@@ -158,8 +165,10 @@ function saveSession(next: AuthSession | null): void {
   session = next;
   if (typeof window !== "undefined") {
     try {
-      if (next) window.localStorage.setItem(SESSION_KEY, JSON.stringify(next));
-      else window.localStorage.removeItem(SESSION_KEY);
+      if (next) window.sessionStorage.setItem(SESSION_KEY, JSON.stringify(next));
+      else window.sessionStorage.removeItem(SESSION_KEY);
+      // Never keep the active session shared between tabs.
+      window.localStorage.removeItem(SESSION_KEY);
     } catch {
       // The session remains available for this tab even when storage is disabled.
     }
@@ -245,6 +254,7 @@ async function loadProfile(): Promise<void> {
       `player_loadouts?select=character_id,skin_id&user_id=eq.${userId}`, active.access_token),
   ]);
   const profile = profiles[0];
+  if (!profile) throw new Error("O perfil desta conta ainda não foi criado no servidor. Entre em contato com o suporte.");
   let selectedArena = readAccountArena(active.user.id);
   // This column is added by SUPABASE_TAVERN_LOCAL_MIGRATION.sql. Older projects
   // keep working until that one-time migration is executed.
@@ -348,9 +358,21 @@ async function finishAuthentication(next: AuthSession, successMessage: string, i
       ? ` Seus dados locais continuam salvos neste aparelho; a migração será tentada novamente depois. (${error.message})`
       : " Seus dados locais continuam salvos neste aparelho; a migração ainda está pendente.";
   }
-  await loadProfile();
-  if (migrationMessage) publish({ message: successMessage + migrationMessage });
-  else publish({ message: successMessage });
+  try {
+    await loadProfile();
+    if (migrationMessage) publish({ message: successMessage + migrationMessage });
+    else publish({ message: successMessage });
+  } catch (error) {
+    publish({
+      configured,
+      loading: false,
+      user: next.user,
+      guestMode: false,
+      username: String(next.user.user_metadata?.["username"] ?? next.user.email ?? "Jogador"),
+      message: successMessage + " A sessão foi iniciada, mas não consegui carregar o perfil agora. Tente atualizar a tela." +
+        (error instanceof Error ? ` (${error.message})` : "") + migrationMessage,
+    });
+  }
 }
 export async function createAccount(username: string, password: string, avatarId: string): Promise<void> {
   publish({ loading: true, message: "" });
@@ -393,8 +415,18 @@ export async function restoreAccount(): Promise<void> {
         publishGuest();
       }
     } catch (error) {
-      saveSession(null);
-      publishGuest(error instanceof Error ? error.message : "Não foi possível recuperar a conta.");
+      // Keep a valid tab session when only the profile request failed (e.g. temporary network outage).
+      if (session) {
+        publish({
+          loading: false,
+          user: session.user,
+          guestMode: false,
+          username: String(session.user.user_metadata?.["username"] ?? session.user.email ?? "Jogador"),
+          message: error instanceof Error ? error.message : "Não foi possível atualizar o perfil agora.",
+        });
+      } else {
+        publishGuest(error instanceof Error ? error.message : "Não foi possível recuperar a conta.");
+      }
     }
   })().finally(() => {
     restorePromise = null;
@@ -504,13 +536,20 @@ export async function equipTavernArena(arenaId: string): Promise<void> {
     saveGuestProfile({ ...guestProfile, selectedArena: arenaId }, "Arena escolhida e salva no aparelho.");
     return;
   }
-  saveAccountArena(snapshot.user.id, arenaId);
-  publish({ selectedArena: arenaId, message: "Arena selecionada neste aparelho." });
+  const previousArena = snapshot.selectedArena;
+  publish({ loading: true, message: "" });
   try {
     await rpc("equip_tavern_arena", { p_arena_id: arenaId });
-    publish({ message: "Arena escolhida e sincronizada com sua conta." });
-  } catch {
-    publish({ message: "Arena escolhida e salva neste aparelho. A sincronização online ficará pendente até a atualização do Supabase." });
+    saveAccountArena(snapshot.user.id, arenaId);
+    await loadProfile();
+    publish({ message: "Arena escolhida e salva na sua conta." });
+  } catch (error) {
+    publish({
+      loading: false,
+      selectedArena: previousArena,
+      message: error instanceof Error ? `Não foi possível salvar a arena: ${error.message}` : "Não foi possível salvar a arena.",
+    });
+    throw error;
   }
 }
 export async function claimMatchGold(sourceId: string, amount: number, won: boolean): Promise<void> {
