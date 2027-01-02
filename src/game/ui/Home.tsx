@@ -1,6 +1,6 @@
 import { ArrowLeft, Coins, UserRound, LockKeyhole } from "lucide-react";
 import { usePortrait } from "../scene/CharacterPreview";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { setSettings, useSettings } from "../settings";
 import { createAccount, signIn, signOut, useAccount } from "../account";
 import { OnlinePanel } from "./Online";
