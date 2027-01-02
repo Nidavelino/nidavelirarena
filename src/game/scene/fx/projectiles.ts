@@ -250,14 +250,20 @@ export function createProjectileViews(fx: FxBuilderContext): Record<string, (p: 
     },
 
     moonwave: (p) => {
-      // A crescent of moonlight standing on its edge.
       const g = new THREE.Group();
-      g.add(
-        fx.part(fx.solid(0x60a5fa, 2.2), p.radius * 2, 1.9, 0.14),
-        fx.part(fx.solid(0xdbeafe, 2.6), p.radius * 1.5, 1.5, 0.1, 0, 0, 0.12),
-        fx.part(fx.glow(0x60a5fa), p.radius * 2.4, 2.3, 0.3, 0, 0, -0.2),
-      );
-      return { object: g, update: (pr, _t, fx) => fx.sparks(pr.x, pr.y, pr.z, 0x93c5fd, 2, 5, 0.4) };
+      const edge = new THREE.Mesh(fx.geo.crescent,fx.solid(0xb7f4ff,1.6));
+      const trail = new THREE.Mesh(fx.geo.crescent,fx.glow(0x337aff));
+      const echo = new THREE.Mesh(fx.geo.crescent,fx.haze(0x8473ff,.44));
+      trail.position.z = -.14;
+      echo.position.z = -.39;
+      echo.scale.setScalar(.85);
+      g.add(edge,trail,echo);
+      g.scale.setScalar(p.radius);
+      g.rotation.z = -.28;
+      return { object:g, update(pr,time,view) {
+        g.rotation.z = -.28 + .09*Math.sin(time*8);
+        view.sparks(pr.x,pr.y,pr.z,0x87eaff,2,3,.22);
+      }};
     },
     sandorb: (p) => {
       const g = new THREE.Group();

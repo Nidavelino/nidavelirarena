@@ -4,6 +4,19 @@ import type { FxBuilderContext, ZoneView } from "./factoryTypes";
 
 /** All persistent area visuals live here, separate from projectile rendering. */
 export function createZoneViews(fx: FxBuilderContext): Record<string, (z: Zone) => ZoneView> {
+  // Orbiting compass points keep the center of the target unobstructed.
+  const compass = (radius:number, color:number) => {
+    const markers = new THREE.Group();
+    for(let i=0;i<8;i++){
+      const angle=i*Math.PI/4;
+      const marker=new THREE.Mesh(fx.geo.spike,fx.solid(color,1.4));
+      marker.position.set(Math.sin(angle)*radius,Math.cos(angle)*radius,0);
+      marker.rotation.z=Math.PI-angle;
+      marker.scale.set(.12*radius,(i%2?.13:.23)*radius,.06);
+      markers.add(marker);
+    }
+    return markers;
+  };
   return {
     ice: (z) => {
       const g = new THREE.Group();
@@ -518,26 +531,37 @@ export function createZoneViews(fx: FxBuilderContext): Record<string, (z: Zone) 
       const mark = new THREE.Mesh(fx.geo.hoop, fx.glow(0xff7a1a));
       mark.rotation.x = -Math.PI / 2;
       mark.position.y = 0.1;
-      mark.scale.setScalar(z.radius);
-      const aim = new THREE.Mesh(fx.geo.hoop, fx.solid(0xff7a1a, 2.2));
+      const radius = z.radius + .2; // blast extends beyond the simulation's marker
+      mark.scale.setScalar(radius);
+      const aim = new THREE.Mesh(fx.geo.hoop, fx.solid(0xffc65a, 1.6));
       aim.rotation.x = -Math.PI / 2;
-      aim.position.y = 0.12;
+      aim.position.y = .12;
       const rock = new THREE.Group();
-      rock.add(
-        fx.part(fx.solid(0x2a1a12, 1), 1.5, 1.5, 1.5),
-        fx.part(fx.solid(0xff7a1a, 2.4), 1.0, 1.0, 1.0, 0.3, 0.3, 0.3),
-        fx.part(fx.glow(0xffc233), 1.1, 5, 1.1, 0, 3.4, 0),
-      );
-      g.add(mark, aim, rock);
+      const core = new THREE.Mesh(fx.geo.sphere, fx.solid(0xfb5a12,1.3));
+      core.scale.setScalar(.79);
+      for(let i=0;i<3;i++){
+        const chunk=fx.part(fx.solid(0x372037,1),1.62,.87,1.11);
+        chunk.rotation.set(i*1.17,i*.75,i*.86);
+        core.add(chunk);
+      }
+      const flame=new THREE.Mesh(fx.geo.spike,fx.glow(0xff7a16));
+      flame.scale.set(1.49,4.6,1.49);
+      flame.position.y=2.35;
+      const ember=new THREE.Mesh(fx.geo.spike,fx.solid(0xffca68,1.6));
+      ember.scale.set(1.1,3.4,1.1);
+      ember.position.y=1.96;
+      rock.add(core,flame,ember);
+      rock.rotation.z=-Math.atan2(6,34);
+      g.add(mark,aim,rock);
       return {
-        object: g,
-        update: (zn, time) => {
-          const k = Math.min(1, (zn.dur - zn.life) / zn.interval);
-          aim.scale.setScalar(Math.max(0.05, zn.radius * (1 - k)));
-          rock.visible = k < 1;
-          rock.position.set((1 - k) * 6, 0.8 + (1 - k) * 34, 0);
-          rock.rotation.set(time * 3, time * 2, 0);
-          mark.rotation.z = time;
+        object:g,
+        update(zn,time) {
+          const k=Math.min(1,(zn.dur-zn.life)/zn.interval);
+          aim.scale.setScalar(Math.max(.05,radius*(1-k)));
+          rock.visible=aim.visible=mark.visible=k<1;
+          rock.position.set((1-k)*6,.8+(1-k)*34,0);
+          core.rotation.set(time*3,time*2,0);
+          flame.scale.y=4.6+.35*Math.sin(time*26);
         },
       };
     },
@@ -594,13 +618,20 @@ export function createZoneViews(fx: FxBuilderContext): Record<string, (z: Zone) 
       hole.scale.set(0.9, 1.6, 1);
       hole.position.z = -0.04;
       const sword = fx.part(fx.solid(0x93c5fd, 2.4), 0.12, 0.4, 2.2, 0, 0, 0.6);
-      inner.add(hoop, hole, sword);
+      const glyphs=compass(1.03,0xb2f6ff);
+      glyphs.position.z=.06;
+      const dial=new THREE.Group();
+      dial.scale.y=1.68;
+      dial.add(glyphs);
+      sword.add(fx.part(fx.solid(0x152966,1),.131,.24,2.12));
+      inner.add(hoop,hole,sword,dial);
       g.add(inner);
       return {
         object: g,
         update: (zn, time) => {
           const k = Math.min(1, zn.life / 0.25, (zn.dur - zn.life) / 0.2);
           inner.scale.setScalar(0.01 + k);
+          glyphs.rotation.z=time*2;
           hoop.rotation.z = Math.sin(time * 6) * 0.1;
           sword.position.z = -1 + Math.min(1, (zn.dur - zn.life) / 0.5) * 2.2;
         },
@@ -611,7 +642,12 @@ export function createZoneViews(fx: FxBuilderContext): Record<string, (z: Zone) 
       const outer = new THREE.Mesh(fx.geo.hoop, fx.glow(0x60a5fa));
       outer.rotation.x = -Math.PI / 2;
       outer.position.y = 0.1;
-      outer.scale.setScalar(z.radius);
+      const radius=z.radius+.2;
+      outer.scale.setScalar(radius);
+      const glyphs=compass(radius*.88,0xafe8ff);
+      glyphs.rotation.x=-Math.PI/2;
+      glyphs.position.y=.16;
+      g.add(glyphs);
       const hole = new THREE.Mesh(fx.geo.disc, fx.solid(0x030712, 1));
       hole.rotation.x = -Math.PI / 2;
       hole.position.y = 0.09;
@@ -623,9 +659,9 @@ export function createZoneViews(fx: FxBuilderContext): Record<string, (z: Zone) 
         object: g,
         update: (zn, time) => {
           const k = 1 - zn.life / zn.dur;
-          hole.scale.setScalar(Math.max(0.05, zn.radius * 0.8 * k));
-          inner.scale.setScalar(Math.max(0.05, zn.radius * (1 - k)));
-          outer.rotation.z = time * 1.5;
+          hole.scale.setScalar(Math.max(0.05, radius * 0.8 * k));
+          inner.scale.setScalar(Math.max(0.05, radius * (1 - k)));
+          glyphs.rotation.z = time * (1.5+k);
         },
       };
     },
@@ -649,7 +685,14 @@ export function createZoneViews(fx: FxBuilderContext): Record<string, (z: Zone) 
       core.rotation.x = Math.PI / 2;
       core.position.y = 0.1;
       core.scale.setScalar(z.radius * 0.4);
-      sky.add(rim, hole, core);
+      const orbit=compass(z.radius*.88,0xc2eaff);
+      orbit.rotation.x=-Math.PI/2;
+      orbit.position.y=.135;
+      g.add(orbit);
+      const vortex = new THREE.Mesh(fx.geo.hoop,fx.glow(0x9d66ff));
+      vortex.rotation.x=Math.PI/2;
+      vortex.scale.setScalar(z.radius*.72);
+      sky.add(rim,hole,core,vortex);
       g.add(edge, sky);
       return {
         object: g,
@@ -657,7 +700,9 @@ export function createZoneViews(fx: FxBuilderContext): Record<string, (z: Zone) 
           const k = Math.min(1, zn.life / 0.6, (zn.dur - zn.life) / 0.6);
           sky.scale.setScalar(0.01 + k);
           rim.rotation.z = time * 0.8;
-          edge.rotation.z = -time * 0.4;
+          orbit.rotation.z=-time*.43;
+          orbit.scale.setScalar(k);
+          vortex.rotation.y=.18*Math.sin(time*3);
           core.scale.setScalar(zn.radius * (0.35 + Math.sin(time * 4) * 0.06));
         },
       };

@@ -17,6 +17,7 @@ export interface FxRuntime {
 
 export interface FxBuilderContext extends FxRuntime {
   geo: {
+    crescent: THREE.ExtrudeGeometry;
     needle: THREE.BoxGeometry;
     sphere: THREE.SphereGeometry;
     box: THREE.BoxGeometry;

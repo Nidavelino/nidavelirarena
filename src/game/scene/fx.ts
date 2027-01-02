@@ -282,6 +282,12 @@ export class Fx {
     };
   }
   private geo = {
+    // One shared, bevelled crescent for every moon wave.
+    crescent: new THREE.ExtrudeGeometry(new THREE.Shape()
+      .moveTo(-1,-.56).quadraticCurveTo(0,1.29,1,-.56)
+      .quadraticCurveTo(0,.60,-1,-.56), {
+      depth:.045, bevelSize:.016, bevelThickness:.018, bevelSegments:1, curveSegments:18,
+    }).rotateX(Math.PI/2),
     needle: new THREE.BoxGeometry(0.09, 0.09, 1.2),
     sphere: new THREE.SphereGeometry(1, 8, 6),
     box: new THREE.BoxGeometry(1, 1, 1),

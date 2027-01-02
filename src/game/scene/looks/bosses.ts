@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { box, plastic, type LookDef } from "../rig";
-import { aimed, belt, blade, blocking, boots, costume, eyes, glow, hair, ward } from "./helpers";
+import { aimed, blade, blocking, boots, eyes, glow, hair, ward } from "./helpers";
 
 /** Brunj: a tall green orc with white hair combed back, round gold glasses, a white pirate coat and a moonlight greatsword. */
 export const brunjLook: LookDef = {
@@ -12,21 +12,8 @@ export const brunjLook: LookDef = {
   legs: 0x3b2a1e,
   face(ctx, s) {
     eyes(ctx, s, "#fde68a", true);
-    // Round gold glasses.
-    ctx.strokeStyle = "#d6ad5c";
-    ctx.lineWidth = s * 0.035;
-    for (const x of [0.3, 0.7]) {
-      ctx.beginPath();
-      ctx.arc(s * x, s * 0.47, s * 0.15, 0, Math.PI * 2);
-      ctx.stroke();
-    }
-    ctx.beginPath();
-    ctx.moveTo(s * 0.45, s * 0.47);
-    ctx.lineTo(s * 0.55, s * 0.47);
-    ctx.stroke();
-    // Tusks over the laugh.
-    ctx.fillStyle = "#f5f0dc";
-    for (const x of [0.27, 0.65]) ctx.fillRect(s * x, s * 0.6, s * 0.08, s * 0.16);
+    ctx.fillStyle="#eef4ff";
+    for (const x of [.18,.59]) ctx.fillRect(s*x,s*.285,s*.225,s*.045);
   },
   chest(ctx, s) {
     // The coat hangs open over a pale shirt; gold buttons down both edges.
@@ -58,36 +45,119 @@ export const brunjLook: LookDef = {
     ctx.fillRect(0, s * 0.06, s, s * 0.04);
   },
   build(rig) {
-    // Long white tails.
-    costume(rig, "severino", 0xe7e2d6, 0xd6ad5c);
-    hair(rig, 0xf1f5f9, 0.5, { slick: true });
-    belt(rig, 0x1c1917);
-    boots(rig, 0x1a120d);
-    const gold = plastic(0xd6ad5c, { metalness: 0.6 });
-    const white = plastic(0xf1ede4);
-    // A high collar and gold epaulettes.
-    rig.body.add(box(1.0, 0.18, 0.5, white, 0, 2.22, -0.04));
-    for (const arm of [rig.armL, rig.armR]) arm.add(box(0.5, 0.1, 0.5, gold, 0, 0.04, 0));
-    // Tusks and the glasses' rims, standing out from the face.
-    for (const side of [-1, 1]) {
-      const tusk = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.2, 5), plastic(0xf5f0dc));
-      tusk.position.set(side * 0.13, 0.2, 0.26);
-      rig.head.add(tusk);
-      const rim = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.015, 4, 12), gold);
-      rim.position.set(side * 0.12, 0.34, 0.25);
-      rig.head.add(rim);
+    const gold = plastic(0xdaa34b), pearl = plastic(0xfff4d9), midnight = plastic(0x182442);
+    const leather = plastic(0x48252a), wine = plastic(0x9e273c), jade = plastic(0x518842);
+    const silver = plastic(0xd5e2f1), moon = glow(0x58caff);
+    const star = (parent: THREE.Object3D,x:number,y:number,z:number,size:number) => {
+      const gem = new THREE.Mesh(new THREE.OctahedronGeometry(size), moon);
+      gem.scale.y=1.5;
+      gem.position.set(x,y,z);
+      parent.add(gem);
+    };
+    // Swept white crest, sideburns and a short tied mane.
+    rig.head.add(box(.59,.12,.58,pearl,0,.607,-.04),box(.56,.46,.19,silver,0,.38,-.26),
+      box(.088,.028,.035,gold,0,.33,.273));
+    for (let i=-2;i<=2;i++){
+      const lock=box(.129,.177,.57,i%2===0?pearl:silver,i*.111,.694-Math.abs(i)*.036,-.105);
+      lock.rotation.x=.34;
+      rig.head.add(lock);
     }
-    // The moonlight greatsword.
-    const sword = blade(0x93c5fd, 2.5, 0.36);
-    const moon = glow(0x60a5fa);
-    sword.add(box(0.03, 0.4, 2.4, moon, 0, 0, 1.55));
+    const mane=new THREE.Group();
+    mane.position.set(0,.48,-.36);
+    mane.add(box(.235,.145,.2,gold),box(.269,.58,.238,pearl,0,-.333,-.058));
+    rig.head.add(mane);
+    const tails=new THREE.Group();
+    tails.position.set(0,1.25,-.29);
+    rig.body.add(tails);
+    for(const side of [-1,1]){
+      const ear=new THREE.Mesh(new THREE.ConeGeometry(.094,.318,5),jade);
+      ear.position.set(side*.35,.34,0);
+      ear.rotation.z=-side*1.21;
+      const tusk = new THREE.Mesh(new THREE.ConeGeometry(.047,.177,6),pearl);
+      tusk.position.set(side*.132,.173,.268);
+      tusk.rotation.z=-side*.17;
+      const rim=new THREE.Mesh(new THREE.TorusGeometry(.087,.014,5,16),gold);
+      rim.position.set(side*.111,.334,.279);
+      rig.head.add(ear,tusk,rim,box(.063,.284,.28,silver,side*.26,.425,-.058),
+        box(.164,.023,.036,gold,side*.192,.35,.241));
+      const lapel=box(.143,.812,.084,midnight,side*.205,1.845,.241);
+      lapel.rotation.z=-side*.32;
+      const piping=box(.03,.797,.096,gold,side*.26,1.845,.242);
+      piping.rotation.z=lapel.rotation.z;
+      rig.body.add(lapel,piping,box(.18,.31,.54,midnight,side*.383,2.239,-.093));
+      const arm=side>0?rig.armL:rig.armR;
+      arm.add(box(.558,.143,.565,midnight,0,.028,0),box(.582,.062,.588,gold,0,.095,0),
+        box(.38,.295,.385,midnight,0,-.788,0),box(.404,.067,.401,gold,0,-.668,0),
+        box(.39,.052,.391,gold,0,-.906,0));
+      for(let i=-1;i<=1;i++) arm.add(box(.067,.19,.082,gold,side*.266,-.087,i*.161));
+      const leg=side>0?rig.legL:rig.legR;
+      leg.add(box(.43,.49,.48,leather,0,-.85,0),box(.46,.118,.51,midnight,0,-.615,0),
+        box(.454,.061,.508,gold,0,-.683,0),box(.438,.157,.586,midnight,0,-1.03,.05));
+      const tail=box(.505,1.02,.116,pearl,side*.302,-.47,0);
+      tail.rotation.z=side*.153;
+      const border=box(.062,1.02,.131,gold,side*.534,-.47,0);
+      border.rotation.z=tail.rotation.z;
+      tails.add(tail,border);
+    }
+    rig.body.add(box(.921,.21,.54,wine,0,1.32,0),box(.96,.127,.57,leather,0,1.21,0),
+      box(.22,.177,.065,gold,0,1.23,.298),box(.76,.44,.12,midnight,0,2.033,-.232));
+    const compass=new THREE.Mesh(new THREE.TorusGeometry(.216,.025,5,20),gold);
+    compass.position.set(0,1.874,-.302);
+    rig.body.add(compass);
+    star(rig.body,0,1.874,-.324,.144);
+    star(rig.body,0,1.23,.343,.072);
+    star(rig.head,-.346,.206,.03,.044);
+
+    // Faceted moonsteel blade with a bright cutting edge and a compass guard.
+    const sword=new THREE.Group();
+    sword.add(box(.117,.117,.714,leather,0,0,.013),box(.156,.832,.14,gold,0,0,.373),
+      box(.142,.384,2.03,midnight,0,0,1.45),box(.151,.078,2.078,moon,0,-.19,1.46),
+      box(.152,.043,2.04,silver,0,.189,1.45));
+    const tip=new THREE.Mesh(new THREE.ConeGeometry(1,.55,4),moon);
+    tip.scale.set(.084,1,.224);
+    tip.rotation.x=Math.PI/2;
+    tip.position.z=2.725;
+    sword.add(tip);
+    for(const side of [-1,1]){
+      const hook=box(.152,.117,.318,gold,0,.39*side,.455);
+      hook.rotation.x=-side*.46;
+      sword.add(hook);
+      for(let i=0;i<3;i++) star(sword,.082*side,0,.655+i*.368,.081-i*.014);
+    }
+    star(sword,0,0,-.342,.119);
     rig.handR.add(sword);
-    // His block: a portal that swallows what flies at him.
-    ward(rig, "portal", 0x60a5fa, 0x070b1f);
-    return (f, time) => {
-      // He sinks out of sight while he crosses his portal.
-      rig.body.visible = !(f.anim.name === "vanish" && f.anim.t > 0.3);
-      moon.emissiveIntensity = 1.5 + Math.sin(time * 4) * 0.5;
+
+    ward(rig,"portal",0x60a5fa,0x070b1f);
+    const orbit=new THREE.Group();
+    orbit.position.set(0,1.55,.88);
+    orbit.visible=false;
+    rig.body.add(orbit);
+    for(let i=0;i<8;i++){
+      const angle=i*Math.PI/4;
+      star(orbit,.81*Math.cos(angle),.81*Math.sin(angle),0,i%2?.041:.079);
+    }
+    const gateway=new THREE.Mesh(new THREE.TorusGeometry(.87,.055,5,32),moon);
+    gateway.rotation.x=-Math.PI/2;
+    gateway.position.y=.09;
+    gateway.visible=false;
+    rig.root.add(gateway);
+    sword.rotation.y=-.78;
+    return (f,time,dt)=>{
+      const speed=Math.min(1,f.speedNow/7);
+      const guarding=blocking(f);
+      const action=f.anim.name;
+      rig.body.visible=!(action==="vanish" && f.anim.t>.3);
+      tails.rotation.x=.123+speed*.44+.04*Math.sin(time*2);
+      mane.rotation.x=.16+speed*.36+.057*Math.sin(time*2.6);
+      sword.visible=!guarding && action!=="ult";
+      sword.rotation.y=THREE.MathUtils.damp(sword.rotation.y,action==="idle"?-.78:0,18,dt);
+      gateway.visible=action==="vanish";
+      if(gateway.visible) gateway.scale.setScalar(.08+Math.sin(Math.PI*Math.min(1,f.anim.t/f.anim.dur)));
+      orbit.visible=guarding || action==="ult";
+      orbit.position.set(0,guarding?1.55:2.6,guarding?.88:-.59);
+      orbit.scale.setScalar(guarding?1:1.62);
+      orbit.rotation.z=-time*1.62;
+      moon.emissiveIntensity=(action==="heavy" || action==="ult"?2.4:1.24)+Math.sin(time*4)*.34;
     };
   },
 };
